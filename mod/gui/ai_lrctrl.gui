@@ -1,0 +1,35 @@
+﻿# [FRENTE:ao_vivo] + colas 2 e 3 (26/11): relê os 4 canais .gui ao vivo (ai_live_plan/dm/bubbles/hb) SEM opção de inicialização.
+# Um sanduíche por ciclo (~8 s): debug_mode; reload gui ai_live_; debug_mode. Cada debug_mode faz um checksum de ~1-2 s no console.
+# [cola8c] sem modo debug, ai_real_fw volta para 'no' a cada ciclo (corrida no carregamento bloqueava as releituras da pausa).
+# [cola8] pausado: não segura ai_live_reloading (barrava a releitura de textos da pausa).
+# [cola7] só relê com o jogo ANDANDO há 6 s seguidos (ai_lr_quiet, gui/ai_lrquiet.gui): nunca junto do .yml/switchlanguage da pausa.
+# [cola6] trava ai_ldm_playing (só durante a cadeia) em vez de ai_ldm_step; marca ai_lr_using_sandwich de volta.
+# Formato provado em 30 min de bancada: widget SEM filhos e condição de entrada só com a trava. NÃO ponha 'ai_live_' no nome deste arquivo.
+widget = {
+	name = "ai_live_reload_ctrl"
+	layer = windows_layer
+	size = { 1 1 }
+	visible = "[IsInGame]"
+	alwaystransparent = yes
+	state = {
+		name = "ai_lr_wait"
+		trigger_when = "[Not(GetVariableSystem.Exists('ai_lr_lock'))]"
+		on_start = "[GetVariableSystem.Set('ai_lr_lock', 'yes')]"
+		duration = 5.0
+		alpha = 1.0
+		next = "ai_lr_fire"
+	}
+	state = {
+		name = "ai_lr_fire"
+		duration = 3.0
+		alpha = 0.99
+		on_start = "[GetVariableSystem.Set('ai_lr_using_sandwich', Select_CString(InDebugMode, 'no', 'yes'))]"
+		on_start = "[GetVariableSystem.Set('ai_real_fw', Select_CString(InDebugMode, GetVariableSystem.Get('ai_real_fw'), 'no'))]"
+		on_start = "[GetVariableSystem.Set('ai_live_reloading', 'yes')]"
+		on_start = "[GetVariableSystem.Clear(Select_CString(IsGamePaused, 'ai_live_reloading', 'ai_lr_noop'))]"
+		on_start = "[ExecuteConsoleCommandsForced(Select_CString(And5(And(IsInGame, EqualTo_string(GetVariableSystem.Get('ai_lr_quiet'), 'yes')), And(Not(IsPauseMenuShown), Not(IsGamePaused)), GetVariableSystem.Exists('ai_boot_done'), And(Not(GetVariableSystem.Exists('ai_x_busy')), Not(GetVariableSystem.Exists('ai_lsend'))), And(Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_ldm_playing')))), Select_CString(InDebugMode, 'reload gui ai_live_', 'debug_mode; reload gui ai_live_; debug_mode'), 'Log.ResetErrorCount AI_SKIP'))]"
+		on_finish = "[GetVariableSystem.Clear('ai_live_reloading')]"
+		on_finish = "[GetVariableSystem.Clear('ai_ldm_playing')]"
+		on_finish = "[GetVariableSystem.Clear('ai_lr_lock')]"
+	}
+}

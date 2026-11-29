@@ -1,0 +1,194 @@
+﻿# GERADO por tools/gen_contract_je.py [FRENTE:contratos_v2]. Botoes dos contratos no Diario: o efeito roda no proprio
+# script do botao (vanilla), sem comando de console nem evento disparado pela interface.
+
+je_ai_ct_quit_1 = {
+	name = "je_ai_ct_quit_1"
+	desc = "je_ai_ct_quit_1_desc"
+	visible = { has_variable = ai_ct1_cond NOT = { has_variable = ai_ct1_quit } }
+	possible = { has_variable = ai_ct1_cond }
+	ai_chance = { value = 0 }
+	effect = {
+		set_variable = ai_ct1_quit
+	}
+}
+
+je_ai_ct_pay_1 = {
+	name = "je_ai_ct_pay_1"
+	desc = "je_ai_ct_pay_1_desc"
+	visible = { has_variable = ai_ct1_cond var:ai_ct1_cond = 21 NOT = { has_variable = ai_ct1_done } }
+	possible = {
+		exists = var:ai_ct1_actor
+		OR = { AND = { var:ai_ct1_val = 5 gold_reserves >= 5000 } AND = { var:ai_ct1_val = 10 gold_reserves >= 10000 } AND = { var:ai_ct1_val = 15 gold_reserves >= 15000 } AND = { var:ai_ct1_val = 20 gold_reserves >= 20000 } AND = { var:ai_ct1_val = 25 gold_reserves >= 25000 } AND = { var:ai_ct1_val = 30 gold_reserves >= 30000 } AND = { var:ai_ct1_val = 50 gold_reserves >= 50000 } AND = { var:ai_ct1_val = 100 gold_reserves >= 100000 } AND = { var:ai_ct1_val = 200 gold_reserves >= 200000 } }
+	}
+	ai_chance = { value = 0 }
+	effect = {
+		if = { limit = { var:ai_ct1_val = 5 } add_treasury = -5000 var:ai_ct1_actor = { add_treasury = 5000 } }
+		if = { limit = { var:ai_ct1_val = 10 } add_treasury = -10000 var:ai_ct1_actor = { add_treasury = 10000 } }
+		if = { limit = { var:ai_ct1_val = 15 } add_treasury = -15000 var:ai_ct1_actor = { add_treasury = 15000 } }
+		if = { limit = { var:ai_ct1_val = 20 } add_treasury = -20000 var:ai_ct1_actor = { add_treasury = 20000 } }
+		if = { limit = { var:ai_ct1_val = 25 } add_treasury = -25000 var:ai_ct1_actor = { add_treasury = 25000 } }
+		if = { limit = { var:ai_ct1_val = 30 } add_treasury = -30000 var:ai_ct1_actor = { add_treasury = 30000 } }
+		if = { limit = { var:ai_ct1_val = 50 } add_treasury = -50000 var:ai_ct1_actor = { add_treasury = 50000 } }
+		if = { limit = { var:ai_ct1_val = 100 } add_treasury = -100000 var:ai_ct1_actor = { add_treasury = 100000 } }
+		if = { limit = { var:ai_ct1_val = 200 } add_treasury = -200000 var:ai_ct1_actor = { add_treasury = 200000 } }
+		set_variable = ai_ct1_done
+	}
+}
+
+je_ai_ct_obl_1 = {
+	name = "je_ai_ct_obl_1"
+	desc = "je_ai_ct_obl_1_desc"
+	visible = { has_variable = ai_ct1_cond var:ai_ct1_cond = 15 }
+	possible = {
+		exists = var:ai_ct1_actor
+		owes_obligation_to = var:ai_ct1_actor
+	}
+	ai_chance = { value = 0 }
+	effect = {
+		set_owes_obligation_to = { country = var:ai_ct1_actor setting = no }
+	}
+}
+
+je_ai_ct_quit_2 = {
+	name = "je_ai_ct_quit_2"
+	desc = "je_ai_ct_quit_2_desc"
+	visible = { has_variable = ai_ct2_cond NOT = { has_variable = ai_ct2_quit } }
+	possible = { has_variable = ai_ct2_cond }
+	ai_chance = { value = 0 }
+	effect = {
+		set_variable = ai_ct2_quit
+	}
+}
+
+je_ai_ct_pay_2 = {
+	name = "je_ai_ct_pay_2"
+	desc = "je_ai_ct_pay_2_desc"
+	visible = { has_variable = ai_ct2_cond var:ai_ct2_cond = 21 NOT = { has_variable = ai_ct2_done } }
+	possible = {
+		exists = var:ai_ct2_actor
+		OR = { AND = { var:ai_ct2_val = 5 gold_reserves >= 5000 } AND = { var:ai_ct2_val = 10 gold_reserves >= 10000 } AND = { var:ai_ct2_val = 15 gold_reserves >= 15000 } AND = { var:ai_ct2_val = 20 gold_reserves >= 20000 } AND = { var:ai_ct2_val = 25 gold_reserves >= 25000 } AND = { var:ai_ct2_val = 30 gold_reserves >= 30000 } AND = { var:ai_ct2_val = 50 gold_reserves >= 50000 } AND = { var:ai_ct2_val = 100 gold_reserves >= 100000 } AND = { var:ai_ct2_val = 200 gold_reserves >= 200000 } }
+	}
+	ai_chance = { value = 0 }
+	effect = {
+		if = { limit = { var:ai_ct2_val = 5 } add_treasury = -5000 var:ai_ct2_actor = { add_treasury = 5000 } }
+		if = { limit = { var:ai_ct2_val = 10 } add_treasury = -10000 var:ai_ct2_actor = { add_treasury = 10000 } }
+		if = { limit = { var:ai_ct2_val = 15 } add_treasury = -15000 var:ai_ct2_actor = { add_treasury = 15000 } }
+		if = { limit = { var:ai_ct2_val = 20 } add_treasury = -20000 var:ai_ct2_actor = { add_treasury = 20000 } }
+		if = { limit = { var:ai_ct2_val = 25 } add_treasury = -25000 var:ai_ct2_actor = { add_treasury = 25000 } }
+		if = { limit = { var:ai_ct2_val = 30 } add_treasury = -30000 var:ai_ct2_actor = { add_treasury = 30000 } }
+		if = { limit = { var:ai_ct2_val = 50 } add_treasury = -50000 var:ai_ct2_actor = { add_treasury = 50000 } }
+		if = { limit = { var:ai_ct2_val = 100 } add_treasury = -100000 var:ai_ct2_actor = { add_treasury = 100000 } }
+		if = { limit = { var:ai_ct2_val = 200 } add_treasury = -200000 var:ai_ct2_actor = { add_treasury = 200000 } }
+		set_variable = ai_ct2_done
+	}
+}
+
+je_ai_ct_obl_2 = {
+	name = "je_ai_ct_obl_2"
+	desc = "je_ai_ct_obl_2_desc"
+	visible = { has_variable = ai_ct2_cond var:ai_ct2_cond = 15 }
+	possible = {
+		exists = var:ai_ct2_actor
+		owes_obligation_to = var:ai_ct2_actor
+	}
+	ai_chance = { value = 0 }
+	effect = {
+		set_owes_obligation_to = { country = var:ai_ct2_actor setting = no }
+	}
+}
+
+je_ai_ct_quit_3 = {
+	name = "je_ai_ct_quit_3"
+	desc = "je_ai_ct_quit_3_desc"
+	visible = { has_variable = ai_ct3_cond NOT = { has_variable = ai_ct3_quit } }
+	possible = { has_variable = ai_ct3_cond }
+	ai_chance = { value = 0 }
+	effect = {
+		set_variable = ai_ct3_quit
+	}
+}
+
+je_ai_ct_pay_3 = {
+	name = "je_ai_ct_pay_3"
+	desc = "je_ai_ct_pay_3_desc"
+	visible = { has_variable = ai_ct3_cond var:ai_ct3_cond = 21 NOT = { has_variable = ai_ct3_done } }
+	possible = {
+		exists = var:ai_ct3_actor
+		OR = { AND = { var:ai_ct3_val = 5 gold_reserves >= 5000 } AND = { var:ai_ct3_val = 10 gold_reserves >= 10000 } AND = { var:ai_ct3_val = 15 gold_reserves >= 15000 } AND = { var:ai_ct3_val = 20 gold_reserves >= 20000 } AND = { var:ai_ct3_val = 25 gold_reserves >= 25000 } AND = { var:ai_ct3_val = 30 gold_reserves >= 30000 } AND = { var:ai_ct3_val = 50 gold_reserves >= 50000 } AND = { var:ai_ct3_val = 100 gold_reserves >= 100000 } AND = { var:ai_ct3_val = 200 gold_reserves >= 200000 } }
+	}
+	ai_chance = { value = 0 }
+	effect = {
+		if = { limit = { var:ai_ct3_val = 5 } add_treasury = -5000 var:ai_ct3_actor = { add_treasury = 5000 } }
+		if = { limit = { var:ai_ct3_val = 10 } add_treasury = -10000 var:ai_ct3_actor = { add_treasury = 10000 } }
+		if = { limit = { var:ai_ct3_val = 15 } add_treasury = -15000 var:ai_ct3_actor = { add_treasury = 15000 } }
+		if = { limit = { var:ai_ct3_val = 20 } add_treasury = -20000 var:ai_ct3_actor = { add_treasury = 20000 } }
+		if = { limit = { var:ai_ct3_val = 25 } add_treasury = -25000 var:ai_ct3_actor = { add_treasury = 25000 } }
+		if = { limit = { var:ai_ct3_val = 30 } add_treasury = -30000 var:ai_ct3_actor = { add_treasury = 30000 } }
+		if = { limit = { var:ai_ct3_val = 50 } add_treasury = -50000 var:ai_ct3_actor = { add_treasury = 50000 } }
+		if = { limit = { var:ai_ct3_val = 100 } add_treasury = -100000 var:ai_ct3_actor = { add_treasury = 100000 } }
+		if = { limit = { var:ai_ct3_val = 200 } add_treasury = -200000 var:ai_ct3_actor = { add_treasury = 200000 } }
+		set_variable = ai_ct3_done
+	}
+}
+
+je_ai_ct_obl_3 = {
+	name = "je_ai_ct_obl_3"
+	desc = "je_ai_ct_obl_3_desc"
+	visible = { has_variable = ai_ct3_cond var:ai_ct3_cond = 15 }
+	possible = {
+		exists = var:ai_ct3_actor
+		owes_obligation_to = var:ai_ct3_actor
+	}
+	ai_chance = { value = 0 }
+	effect = {
+		set_owes_obligation_to = { country = var:ai_ct3_actor setting = no }
+	}
+}
+
+je_ai_ct_quit_4 = {
+	name = "je_ai_ct_quit_4"
+	desc = "je_ai_ct_quit_4_desc"
+	visible = { has_variable = ai_ct4_cond NOT = { has_variable = ai_ct4_quit } }
+	possible = { has_variable = ai_ct4_cond }
+	ai_chance = { value = 0 }
+	effect = {
+		set_variable = ai_ct4_quit
+	}
+}
+
+je_ai_ct_pay_4 = {
+	name = "je_ai_ct_pay_4"
+	desc = "je_ai_ct_pay_4_desc"
+	visible = { has_variable = ai_ct4_cond var:ai_ct4_cond = 21 NOT = { has_variable = ai_ct4_done } }
+	possible = {
+		exists = var:ai_ct4_actor
+		OR = { AND = { var:ai_ct4_val = 5 gold_reserves >= 5000 } AND = { var:ai_ct4_val = 10 gold_reserves >= 10000 } AND = { var:ai_ct4_val = 15 gold_reserves >= 15000 } AND = { var:ai_ct4_val = 20 gold_reserves >= 20000 } AND = { var:ai_ct4_val = 25 gold_reserves >= 25000 } AND = { var:ai_ct4_val = 30 gold_reserves >= 30000 } AND = { var:ai_ct4_val = 50 gold_reserves >= 50000 } AND = { var:ai_ct4_val = 100 gold_reserves >= 100000 } AND = { var:ai_ct4_val = 200 gold_reserves >= 200000 } }
+	}
+	ai_chance = { value = 0 }
+	effect = {
+		if = { limit = { var:ai_ct4_val = 5 } add_treasury = -5000 var:ai_ct4_actor = { add_treasury = 5000 } }
+		if = { limit = { var:ai_ct4_val = 10 } add_treasury = -10000 var:ai_ct4_actor = { add_treasury = 10000 } }
+		if = { limit = { var:ai_ct4_val = 15 } add_treasury = -15000 var:ai_ct4_actor = { add_treasury = 15000 } }
+		if = { limit = { var:ai_ct4_val = 20 } add_treasury = -20000 var:ai_ct4_actor = { add_treasury = 20000 } }
+		if = { limit = { var:ai_ct4_val = 25 } add_treasury = -25000 var:ai_ct4_actor = { add_treasury = 25000 } }
+		if = { limit = { var:ai_ct4_val = 30 } add_treasury = -30000 var:ai_ct4_actor = { add_treasury = 30000 } }
+		if = { limit = { var:ai_ct4_val = 50 } add_treasury = -50000 var:ai_ct4_actor = { add_treasury = 50000 } }
+		if = { limit = { var:ai_ct4_val = 100 } add_treasury = -100000 var:ai_ct4_actor = { add_treasury = 100000 } }
+		if = { limit = { var:ai_ct4_val = 200 } add_treasury = -200000 var:ai_ct4_actor = { add_treasury = 200000 } }
+		set_variable = ai_ct4_done
+	}
+}
+
+je_ai_ct_obl_4 = {
+	name = "je_ai_ct_obl_4"
+	desc = "je_ai_ct_obl_4_desc"
+	visible = { has_variable = ai_ct4_cond var:ai_ct4_cond = 15 }
+	possible = {
+		exists = var:ai_ct4_actor
+		owes_obligation_to = var:ai_ct4_actor
+	}
+	ai_chance = { value = 0 }
+	effect = {
+		set_owes_obligation_to = { country = var:ai_ct4_actor setting = no }
+	}
+}

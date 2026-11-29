@@ -1,0 +1,4264 @@
+﻿namespace = ai_gov
+
+ai_gov.1 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_government_wage_level = very_low
+				debug_log = "AI_GOV_OK|act=gov_wage_very_low|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.2 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_government_wage_level = low
+				debug_log = "AI_GOV_OK|act=gov_wage_low|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.3 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_government_wage_level = medium
+				debug_log = "AI_GOV_OK|act=gov_wage_medium|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.4 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_government_wage_level = high
+				debug_log = "AI_GOV_OK|act=gov_wage_high|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.5 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_government_wage_level = very_high
+				debug_log = "AI_GOV_OK|act=gov_wage_very_high|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.6 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_military_wage_level = very_low
+				debug_log = "AI_GOV_OK|act=mil_wage_very_low|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.7 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_military_wage_level = low
+				debug_log = "AI_GOV_OK|act=mil_wage_low|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.8 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_military_wage_level = medium
+				debug_log = "AI_GOV_OK|act=mil_wage_medium|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.9 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_military_wage_level = high
+				debug_log = "AI_GOV_OK|act=mil_wage_high|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.10 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_military_wage_level = very_high
+				debug_log = "AI_GOV_OK|act=mil_wage_very_high|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.11 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				add_treasury = -200000
+				debug_log = "AI_GOV_OK|act=fiscal_m200k|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.12 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				add_treasury = -100000
+				debug_log = "AI_GOV_OK|act=fiscal_m100k|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.13 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				add_treasury = -50000
+				debug_log = "AI_GOV_OK|act=fiscal_m50k|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.14 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				add_treasury = 50000
+				debug_log = "AI_GOV_OK|act=fiscal_p50k|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.15 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				add_treasury = 100000
+				debug_log = "AI_GOV_OK|act=fiscal_p100k|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.16 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				add_treasury = 200000
+				debug_log = "AI_GOV_OK|act=fiscal_p200k|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.17 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { has_institution = institution_colonial_affairs } change_institution_investment_level = { institution = institution_colonial_affairs investment = 1 } }
+				debug_log = "AI_GOV_OK|act=inst_up_institution_colonial_affairs|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.18 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { has_institution = institution_social_security } change_institution_investment_level = { institution = institution_social_security investment = 1 } }
+				debug_log = "AI_GOV_OK|act=inst_up_institution_social_security|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.19 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { has_institution = institution_workplace_safety } change_institution_investment_level = { institution = institution_workplace_safety investment = 1 } }
+				debug_log = "AI_GOV_OK|act=inst_up_institution_workplace_safety|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.20 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { has_institution = institution_schools } change_institution_investment_level = { institution = institution_schools investment = 1 } }
+				debug_log = "AI_GOV_OK|act=inst_up_institution_schools|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.21 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { has_institution = institution_police } change_institution_investment_level = { institution = institution_police investment = 1 } }
+				debug_log = "AI_GOV_OK|act=inst_up_institution_police|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.22 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { has_institution = institution_health_system } change_institution_investment_level = { institution = institution_health_system investment = 1 } }
+				debug_log = "AI_GOV_OK|act=inst_up_institution_health_system|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.23 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { has_institution = institution_home_affairs } change_institution_investment_level = { institution = institution_home_affairs investment = 1 } }
+				debug_log = "AI_GOV_OK|act=inst_up_institution_home_affairs|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.24 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { has_institution = institution_colonial_affairs } change_institution_investment_level = { institution = institution_colonial_affairs investment = -1 } }
+				debug_log = "AI_GOV_OK|act=inst_down_institution_colonial_affairs|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.25 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { has_institution = institution_social_security } change_institution_investment_level = { institution = institution_social_security investment = -1 } }
+				debug_log = "AI_GOV_OK|act=inst_down_institution_social_security|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.26 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { has_institution = institution_workplace_safety } change_institution_investment_level = { institution = institution_workplace_safety investment = -1 } }
+				debug_log = "AI_GOV_OK|act=inst_down_institution_workplace_safety|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.27 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { has_institution = institution_schools } change_institution_investment_level = { institution = institution_schools investment = -1 } }
+				debug_log = "AI_GOV_OK|act=inst_down_institution_schools|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.28 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { has_institution = institution_police } change_institution_investment_level = { institution = institution_police investment = -1 } }
+				debug_log = "AI_GOV_OK|act=inst_down_institution_police|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.29 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { has_institution = institution_health_system } change_institution_investment_level = { institution = institution_health_system investment = -1 } }
+				debug_log = "AI_GOV_OK|act=inst_down_institution_health_system|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.30 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { has_institution = institution_home_affairs } change_institution_investment_level = { institution = institution_home_affairs investment = -1 } }
+				debug_log = "AI_GOV_OK|act=inst_down_institution_home_affairs|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.31 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				add_decree = decree_road_maintenance
+				debug_log = "AI_GOV_OK|act=decree_road_maintenance|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.32 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				add_decree = decree_violent_suppression
+				debug_log = "AI_GOV_OK|act=decree_violent_suppression|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.33 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				add_decree = decree_emergency_relief
+				debug_log = "AI_GOV_OK|act=decree_emergency_relief|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.34 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				add_decree = decree_promote_social_mobility
+				debug_log = "AI_GOV_OK|act=decree_promote_social_mobility|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.35 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				add_decree = decree_promote_national_values
+				debug_log = "AI_GOV_OK|act=decree_promote_national_values|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.36 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				add_decree = decree_encourage_manufacturing_industry
+				debug_log = "AI_GOV_OK|act=decree_encourage_manufacturing_industry|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.37 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				add_decree = decree_encourage_agricultural_industry
+				debug_log = "AI_GOV_OK|act=decree_encourage_agricultural_industry|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.38 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				add_decree = decree_encourage_resource_industry
+				debug_log = "AI_GOV_OK|act=decree_encourage_resource_industry|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.39 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				add_decree = decree_enlistment_efforts
+				debug_log = "AI_GOV_OK|act=decree_enlistment_efforts|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.40 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = {
+					limit = { OR = { is_at_war = yes is_diplomatic_play_committed_participant = yes } }
+					every_scope_army = {
+						limit = { is_army = yes is_mobilized = no }
+						mobilize_army = yes
+					}
+				}
+				else_if = {
+					limit = { NOT = { has_modifier = ai_mod_martial_order } }
+					add_modifier = { name = ai_mod_martial_order months = 12 }
+				}
+				debug_log = "AI_GOV_OK|act=mobilize_armies|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.41 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { NOT = { has_modifier = ai_mod_industrial_boom } } add_modifier = { name = ai_mod_industrial_boom months = 24 } }
+				debug_log = "AI_GOV_OK|act=boost_industrial_boom|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.42 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { NOT = { has_modifier = ai_mod_agrarian_boom } } add_modifier = { name = ai_mod_agrarian_boom months = 24 } }
+				debug_log = "AI_GOV_OK|act=boost_agrarian_boom|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.43 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { NOT = { has_modifier = ai_mod_public_works } } add_modifier = { name = ai_mod_public_works months = 24 } }
+				debug_log = "AI_GOV_OK|act=boost_public_works|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.44 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { NOT = { has_modifier = ai_mod_fiscal_reform } } add_modifier = { name = ai_mod_fiscal_reform months = 24 } }
+				debug_log = "AI_GOV_OK|act=boost_fiscal_reform|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.45 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { NOT = { has_modifier = ai_mod_scientific_vanguard } } add_modifier = { name = ai_mod_scientific_vanguard months = 24 } }
+				debug_log = "AI_GOV_OK|act=boost_scientific_vanguard|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.46 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { NOT = { has_modifier = ai_mod_literacy_campaign } } add_modifier = { name = ai_mod_literacy_campaign months = 24 } }
+				debug_log = "AI_GOV_OK|act=boost_literacy_campaign|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.47 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { NOT = { has_modifier = ai_mod_army_offensive } } add_modifier = { name = ai_mod_army_offensive months = 24 } }
+				debug_log = "AI_GOV_OK|act=boost_army_offensive|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.48 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { NOT = { has_modifier = ai_mod_martial_order } } add_modifier = { name = ai_mod_martial_order months = 24 } }
+				debug_log = "AI_GOV_OK|act=boost_martial_order|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.49 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				capital ?= { create_building = { building = building_railway level = 1 } }
+				debug_log = "AI_GOV_OK|act=build_railway|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.50 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				capital ?= { create_building = { building = building_university level = 1 } }
+				debug_log = "AI_GOV_OK|act=build_university|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.51 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				capital ?= { create_building = { building = building_government_administration level = 1 } }
+				debug_log = "AI_GOV_OK|act=build_govt_admin|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.52 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				capital ?= { create_building = { building = building_construction_sector level = 1 } }
+				debug_log = "AI_GOV_OK|act=build_construction|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.53 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				capital ?= { create_building = { building = building_barrack level = 1 } }
+				debug_log = "AI_GOV_OK|act=build_barracks|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.54 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				capital ?= { create_building = { building = building_arms_industry level = 1 } }
+				debug_log = "AI_GOV_OK|act=build_arms_industry|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.55 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = { limit = { has_diplomatic_pact = { who = scope:ai_other type = rivalry } } remove_diplomatic_pact = { country = scope:ai_other type = rivalry } }
+				debug_log = "AI_GOV_OK|act=end_rivalry|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.56 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = { limit = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } remove_diplomatic_pact = { country = scope:ai_other type = embargo } }
+				debug_log = "AI_GOV_OK|act=lift_embargo|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.57 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } NOT = { is_diplomatic_play_committed_participant = yes } scope:ai_other = { NOT = { has_law = law_type:law_free_trade } } }
+					create_diplomatic_play = { type = dp_open_market target_country = scope:ai_other }
+					debug_log = "AI_GOV_OK|act=open_market_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=open_market_play|actor=[THIS.GetCountry.GetTagName]" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.58 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } NOT = { is_diplomatic_play_committed_participant = yes } always = yes }
+					create_diplomatic_play = { type = dp_regime_change target_country = scope:ai_other }
+					debug_log = "AI_GOV_OK|act=regime_change_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=regime_change_play|actor=[THIS.GetCountry.GetTagName]" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.59 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } NOT = { is_diplomatic_play_committed_participant = yes } scope:ai_other = { NOT = { has_law = law_type:law_slavery_banned } } }
+					create_diplomatic_play = { type = dp_ban_slavery target_country = scope:ai_other }
+					debug_log = "AI_GOV_OK|act=ban_slavery_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=ban_slavery_play|actor=[THIS.GetCountry.GetTagName]" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.60 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_import_tariff_level = { goods = g:iron level = high_tariffs }
+				set_import_tariff_level = { goods = g:clothes level = high_tariffs }
+				debug_log = "AI_GOV_OK|act=tariff_protectionism|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.61 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_import_tariff_level = { goods = g:iron level = no_tariffs_or_subventions }
+				set_import_tariff_level = { goods = g:grain level = no_tariffs_or_subventions }
+				debug_log = "AI_GOV_OK|act=tariff_free_trade|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.62 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_export_tariff_level = { goods = g:coal level = high_subventions }
+				set_export_tariff_level = { goods = g:tools level = high_subventions }
+				debug_log = "AI_GOV_OK|act=tariff_export_push|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.63 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_import_tariff_level = { goods = g:grain level = no_tariffs_or_subventions }
+				set_export_tariff_level = { goods = g:grain level = high_tariffs }
+				debug_log = "AI_GOV_OK|act=tariff_food_security|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.64 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = {
+					limit = { OR = { is_at_war = yes is_diplomatic_play_committed_participant = yes } }
+					every_scope_army = {
+						limit = { is_army = yes }
+						fully_mobilize_army = yes
+					}
+					capital ?= {
+						if = { limit = { NOT = { has_decree = decree_enlistment_efforts } } add_decree = decree_enlistment_efforts }
+					}
+				}
+				else_if = {
+					limit = { NOT = { has_modifier = ai_mod_martial_order } }
+					add_modifier = { name = ai_mod_martial_order months = 12 }
+				}
+				debug_log = "AI_GOV_OK|act=conscript_armies|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.65 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				ig:ig_armed_forces ?= { if = { limit = { is_in_government = no is_marginal = no } add_ruling_interest_group = yes } }
+				debug_log = "AI_GOV_OK|act=cabinet_add_ig_armed_forces|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.66 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				ig:ig_devout ?= { if = { limit = { is_in_government = no is_marginal = no } add_ruling_interest_group = yes } }
+				debug_log = "AI_GOV_OK|act=cabinet_add_ig_devout|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.67 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				ig:ig_industrialists ?= { if = { limit = { is_in_government = no is_marginal = no } add_ruling_interest_group = yes } }
+				debug_log = "AI_GOV_OK|act=cabinet_add_ig_industrialists|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.68 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				ig:ig_intelligentsia ?= { if = { limit = { is_in_government = no is_marginal = no } add_ruling_interest_group = yes } }
+				debug_log = "AI_GOV_OK|act=cabinet_add_ig_intelligentsia|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.69 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				ig:ig_landowners ?= { if = { limit = { is_in_government = no is_marginal = no } add_ruling_interest_group = yes } }
+				debug_log = "AI_GOV_OK|act=cabinet_add_ig_landowners|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.70 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				ig:ig_petty_bourgeoisie ?= { if = { limit = { is_in_government = no is_marginal = no } add_ruling_interest_group = yes } }
+				debug_log = "AI_GOV_OK|act=cabinet_add_ig_petty_bourgeoisie|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.71 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				ig:ig_rural_folk ?= { if = { limit = { is_in_government = no is_marginal = no } add_ruling_interest_group = yes } }
+				debug_log = "AI_GOV_OK|act=cabinet_add_ig_rural_folk|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.72 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				ig:ig_trade_unions ?= { if = { limit = { is_in_government = no is_marginal = no } add_ruling_interest_group = yes } }
+				debug_log = "AI_GOV_OK|act=cabinet_add_ig_trade_unions|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.73 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				ig:ig_armed_forces ?= { if = { limit = { is_in_government = yes } remove_ruling_interest_group = yes } }
+				debug_log = "AI_GOV_OK|act=cabinet_remove_ig_armed_forces|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.74 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				ig:ig_devout ?= { if = { limit = { is_in_government = yes } remove_ruling_interest_group = yes } }
+				debug_log = "AI_GOV_OK|act=cabinet_remove_ig_devout|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.75 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				ig:ig_industrialists ?= { if = { limit = { is_in_government = yes } remove_ruling_interest_group = yes } }
+				debug_log = "AI_GOV_OK|act=cabinet_remove_ig_industrialists|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.76 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				ig:ig_intelligentsia ?= { if = { limit = { is_in_government = yes } remove_ruling_interest_group = yes } }
+				debug_log = "AI_GOV_OK|act=cabinet_remove_ig_intelligentsia|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.77 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				ig:ig_landowners ?= { if = { limit = { is_in_government = yes } remove_ruling_interest_group = yes } }
+				debug_log = "AI_GOV_OK|act=cabinet_remove_ig_landowners|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.78 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				ig:ig_petty_bourgeoisie ?= { if = { limit = { is_in_government = yes } remove_ruling_interest_group = yes } }
+				debug_log = "AI_GOV_OK|act=cabinet_remove_ig_petty_bourgeoisie|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.79 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				ig:ig_rural_folk ?= { if = { limit = { is_in_government = yes } remove_ruling_interest_group = yes } }
+				debug_log = "AI_GOV_OK|act=cabinet_remove_ig_rural_folk|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.80 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				ig:ig_trade_unions ?= { if = { limit = { is_in_government = yes } remove_ruling_interest_group = yes } }
+				debug_log = "AI_GOV_OK|act=cabinet_remove_ig_trade_unions|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.81 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { enacting_any_law = yes } cancel_enactment = yes }
+				debug_log = "AI_GOV_OK|act=cancel_law|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.82 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				every_scope_building = { limit = { OR = { is_building_type = building_arms_industry is_building_type = building_artillery_foundry is_building_type = building_munition_plant } } set_subsidized = yes }
+				debug_log = "AI_GOV_OK|act=subsidize_war_industry|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.83 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				every_scope_building = { limit = { is_building_type = building_railway } set_subsidized = yes }
+				debug_log = "AI_GOV_OK|act=subsidize_railways|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.84 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				every_scope_building = { limit = { OR = { is_building_type = building_arms_industry is_building_type = building_artillery_foundry is_building_type = building_munition_plant is_building_type = building_railway } } set_subsidized = no }
+				debug_log = "AI_GOV_OK|act=end_subsidies|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.85 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				capital ?= { start_building_construction = building_barrack }
+				debug_log = "AI_GOV_OK|act=queue_build_barracks|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.86 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				capital ?= { start_building_construction = building_arms_industry }
+				debug_log = "AI_GOV_OK|act=queue_build_arms_industry|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.87 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				capital ?= { start_building_construction = building_construction_sector }
+				debug_log = "AI_GOV_OK|act=queue_build_construction|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.88 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				capital ?= { start_building_construction = building_railway }
+				debug_log = "AI_GOV_OK|act=queue_build_railway|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.89 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				capital ?= { start_building_construction = building_iron_mine }
+				debug_log = "AI_GOV_OK|act=queue_build_iron_mine|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.90 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				capital ?= { start_building_construction = building_university }
+				debug_log = "AI_GOV_OK|act=queue_build_university|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.91 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			if = {
+				limit = {
+					scope:ai_actor = { NOT = { is_diplomatic_play_committed_participant = yes } NOT = { has_war_with = scope:ai_other } }
+					any_diplomatic_play = {
+						is_war = no
+						OR = {
+							initiator = scope:ai_other
+							target = scope:ai_other
+						}
+					}
+				}
+				random_diplomatic_play = {
+					limit = {
+						is_war = no
+						OR = {
+							initiator = scope:ai_other
+							target = scope:ai_other
+						}
+					}
+					if = {
+						limit = { initiator = scope:ai_other }
+						add_initiator_backers = { scope:ai_actor }
+					}
+					else = {
+						add_target_backers = { scope:ai_actor }
+					}
+				}
+				scope:ai_actor = { debug_log = "AI_GOV_OK|act=join_play_side|actor=[THIS.GetCountry.GetTagName]" }
+			}
+			else = {
+				scope:ai_actor = { debug_log = "AI_GOV_FAIL|act=join_play_side|actor=[THIS.GetCountry.GetTagName]" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.92 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_import_tariff_level = { goods = g:small_arms level = high_subventions }
+				set_import_tariff_level = { goods = g:artillery level = high_subventions }
+				set_export_tariff_level = { goods = g:iron level = high_tariffs }
+				debug_log = "AI_GOV_OK|act=tariff_war_arms|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.93 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = { limit = { enacting_any_law = yes } add_law_progress = 0.25 }
+				debug_log = "AI_GOV_OK|act=push_law|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.94 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { is_in_power_bloc = no }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_low|actor=[THIS.GetCountry.GetTagName]|reason=nobloc"
+				}
+				else_if = {
+					limit = { is_power_bloc_leader = no }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_low|actor=[THIS.GetCountry.GetTagName]|reason=notleader"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes scope:ai_other = { is_country_type = decentralized } scope:ai_other = { is_revolutionary = yes } } }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_low|actor=[THIS.GetCountry.GetTagName]|reason=rev"
+				}
+				else_if = {
+					limit = { is_in_same_power_bloc = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_low|actor=[THIS.GetCountry.GetTagName]|reason=samebloc"
+				}
+				else_if = {
+					limit = { scope:ai_other = { is_power_bloc_leader = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_low|actor=[THIS.GetCountry.GetTagName]|reason=otherleader"
+				}
+				else_if = {
+					limit = { OR = { has_war_with = scope:ai_other is_diplomatic_play_enemy_of = scope:ai_other power_bloc = { any_power_bloc_member = { is_diplomatic_play_enemy_of = scope:ai_other } } } }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_low|actor=[THIS.GetCountry.GetTagName]|reason=enemy"
+				}
+				else = {
+					power_bloc ?= { add_leverage = { target = scope:ai_other value = 100 } }
+					debug_log = "AI_GOV_OK|act=bloc_leverage_low|actor=[THIS.GetCountry.GetTagName]"
+				}
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.95 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { is_in_power_bloc = no }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_med|actor=[THIS.GetCountry.GetTagName]|reason=nobloc"
+				}
+				else_if = {
+					limit = { is_power_bloc_leader = no }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_med|actor=[THIS.GetCountry.GetTagName]|reason=notleader"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes scope:ai_other = { is_country_type = decentralized } scope:ai_other = { is_revolutionary = yes } } }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_med|actor=[THIS.GetCountry.GetTagName]|reason=rev"
+				}
+				else_if = {
+					limit = { is_in_same_power_bloc = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_med|actor=[THIS.GetCountry.GetTagName]|reason=samebloc"
+				}
+				else_if = {
+					limit = { scope:ai_other = { is_power_bloc_leader = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_med|actor=[THIS.GetCountry.GetTagName]|reason=otherleader"
+				}
+				else_if = {
+					limit = { OR = { has_war_with = scope:ai_other is_diplomatic_play_enemy_of = scope:ai_other power_bloc = { any_power_bloc_member = { is_diplomatic_play_enemy_of = scope:ai_other } } } }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_med|actor=[THIS.GetCountry.GetTagName]|reason=enemy"
+				}
+				else = {
+					power_bloc ?= { add_leverage = { target = scope:ai_other value = 250 } }
+					debug_log = "AI_GOV_OK|act=bloc_leverage_med|actor=[THIS.GetCountry.GetTagName]"
+				}
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.96 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { is_in_power_bloc = no }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_high|actor=[THIS.GetCountry.GetTagName]|reason=nobloc"
+				}
+				else_if = {
+					limit = { is_power_bloc_leader = no }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_high|actor=[THIS.GetCountry.GetTagName]|reason=notleader"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes scope:ai_other = { is_country_type = decentralized } scope:ai_other = { is_revolutionary = yes } } }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_high|actor=[THIS.GetCountry.GetTagName]|reason=rev"
+				}
+				else_if = {
+					limit = { is_in_same_power_bloc = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_high|actor=[THIS.GetCountry.GetTagName]|reason=samebloc"
+				}
+				else_if = {
+					limit = { scope:ai_other = { is_power_bloc_leader = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_high|actor=[THIS.GetCountry.GetTagName]|reason=otherleader"
+				}
+				else_if = {
+					limit = { OR = { has_war_with = scope:ai_other is_diplomatic_play_enemy_of = scope:ai_other power_bloc = { any_power_bloc_member = { is_diplomatic_play_enemy_of = scope:ai_other } } } }
+					debug_log = "AI_GOV_FAIL|act=bloc_leverage_high|actor=[THIS.GetCountry.GetTagName]|reason=enemy"
+				}
+				else = {
+					power_bloc ?= { add_leverage = { target = scope:ai_other value = 500 } }
+					debug_log = "AI_GOV_OK|act=bloc_leverage_high|actor=[THIS.GetCountry.GetTagName]"
+				}
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.97 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { is_in_power_bloc = no }
+					debug_log = "AI_GOV_FAIL|act=bloc_invite|actor=[THIS.GetCountry.GetTagName]|reason=nobloc"
+				}
+				else_if = {
+					limit = { is_power_bloc_leader = no }
+					debug_log = "AI_GOV_FAIL|act=bloc_invite|actor=[THIS.GetCountry.GetTagName]|reason=notleader"
+				}
+				else_if = {
+					limit = { scope:ai_other = { is_player = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_invite|actor=[THIS.GetCountry.GetTagName]|reason=player"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes scope:ai_other = { is_country_type = decentralized } scope:ai_other = { is_revolutionary = yes } } }
+					debug_log = "AI_GOV_FAIL|act=bloc_invite|actor=[THIS.GetCountry.GetTagName]|reason=rev"
+				}
+				else_if = {
+					limit = { is_in_same_power_bloc = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=bloc_invite|actor=[THIS.GetCountry.GetTagName]|reason=samebloc"
+				}
+				else_if = {
+					limit = { scope:ai_other = { is_subject = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_invite|actor=[THIS.GetCountry.GetTagName]|reason=subject"
+				}
+				else_if = {
+					limit = { scope:ai_other = { is_power_bloc_leader = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_invite|actor=[THIS.GetCountry.GetTagName]|reason=otherleader"
+				}
+				else_if = {
+					limit = { NOT = { OR = { prestige > scope:ai_other.prestige country_rank > scope:ai_other.country_rank } } }
+					debug_log = "AI_GOV_FAIL|act=bloc_invite|actor=[THIS.GetCountry.GetTagName]|reason=rank"
+				}
+				else_if = {
+					limit = { NOT = { power_bloc = { leverage_advantage = { target = scope:ai_other value >= leverage_threshold_to_invite } } } }
+					debug_log = "AI_GOV_FAIL|act=bloc_invite|actor=[THIS.GetCountry.GetTagName]|reason=leverage"
+				}
+				else_if = {
+					limit = { OR = { has_war_with = scope:ai_other is_diplomatic_play_enemy_of = scope:ai_other power_bloc = { any_power_bloc_member = { is_diplomatic_play_enemy_of = scope:ai_other } } } }
+					debug_log = "AI_GOV_FAIL|act=bloc_invite|actor=[THIS.GetCountry.GetTagName]|reason=enemy"
+				}
+				else_if = {
+					limit = { any_diplomatic_catalyst = { is_diplomatic_catalyst_type = catalyst_declined_bloc_invite target = scope:ai_other } }
+					debug_log = "AI_GOV_FAIL|act=bloc_invite|actor=[THIS.GetCountry.GetTagName]|reason=cooldown"
+				}
+				else = {
+					scope:ai_other = { join_power_bloc = scope:ai_actor }
+					debug_log = "AI_GOV_OK|act=bloc_invite|actor=[THIS.GetCountry.GetTagName]"
+				}
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.98 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes scope:ai_other = { is_country_type = decentralized } scope:ai_other = { is_revolutionary = yes } } }
+					debug_log = "AI_GOV_FAIL|act=bloc_join|actor=[THIS.GetCountry.GetTagName]|reason=rev"
+				}
+				else_if = {
+					limit = { is_subject = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_join|actor=[THIS.GetCountry.GetTagName]|reason=subject"
+				}
+				else_if = {
+					limit = { is_power_bloc_leader = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_join|actor=[THIS.GetCountry.GetTagName]|reason=isleader"
+				}
+				else_if = {
+					limit = { scope:ai_other = { is_power_bloc_leader = no } }
+					debug_log = "AI_GOV_FAIL|act=bloc_join|actor=[THIS.GetCountry.GetTagName]|reason=notleader"
+				}
+				else_if = {
+					limit = { is_in_same_power_bloc = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=bloc_join|actor=[THIS.GetCountry.GetTagName]|reason=samebloc"
+				}
+				else_if = {
+					limit = { NOT = { OR = { prestige < scope:ai_other.prestige country_rank < scope:ai_other.country_rank } } }
+					debug_log = "AI_GOV_FAIL|act=bloc_join|actor=[THIS.GetCountry.GetTagName]|reason=rank"
+				}
+				else_if = {
+					limit = { NOT = { scope:ai_other.power_bloc ?= { leverage_advantage = { target = scope:ai_actor value >= leverage_threshold_to_invite } } } }
+					debug_log = "AI_GOV_FAIL|act=bloc_join|actor=[THIS.GetCountry.GetTagName]|reason=leverage"
+				}
+				else_if = {
+					limit = { OR = { has_war_with = scope:ai_other is_diplomatic_play_enemy_of = scope:ai_other scope:ai_other.power_bloc ?= { any_power_bloc_member = { is_diplomatic_play_enemy_of = scope:ai_actor } } } }
+					debug_log = "AI_GOV_FAIL|act=bloc_join|actor=[THIS.GetCountry.GetTagName]|reason=enemy"
+				}
+				else = {
+					join_power_bloc = scope:ai_other
+					debug_log = "AI_GOV_OK|act=bloc_join|actor=[THIS.GetCountry.GetTagName]"
+				}
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.99 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = {
+					limit = { is_in_power_bloc = no }
+					debug_log = "AI_GOV_FAIL|act=bloc_leave|actor=[THIS.GetCountry.GetTagName]|reason=nobloc"
+				}
+				else_if = {
+					limit = { is_power_bloc_leader = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_leave|actor=[THIS.GetCountry.GetTagName]|reason=isleader"
+				}
+				else_if = {
+					limit = { is_subject = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_leave|actor=[THIS.GetCountry.GetTagName]|reason=subject"
+				}
+				else_if = {
+					limit = { can_leave_power_bloc = no }
+					debug_log = "AI_GOV_FAIL|act=bloc_leave|actor=[THIS.GetCountry.GetTagName]|reason=cantleave"
+				}
+				else = {
+					leave_power_bloc = yes
+					debug_log = "AI_GOV_OK|act=bloc_leave|actor=[THIS.GetCountry.GetTagName]"
+				}
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.100 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = {
+					limit = { is_in_power_bloc = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=inbloc|id=identity_trade_league|pr=principle_internal_trade_1"
+				}
+				else_if = {
+					limit = { is_subject = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=subject|id=identity_trade_league|pr=principle_internal_trade_1"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rev|id=identity_trade_league|pr=principle_internal_trade_1"
+				}
+				else_if = {
+					limit = { has_law_or_variant = law_type:law_isolationism }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=isolationism|id=identity_trade_league|pr=principle_internal_trade_1"
+				}
+				else_if = {
+					limit = { country_rank < rank_value:major_power }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rank|id=identity_trade_league|pr=principle_internal_trade_1"
+				}
+				else_if = {
+					limit = { NOT = { exists = global_var:ai_bloc_slot } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_trade_league|pr=principle_internal_trade_1"
+				}
+				else = {
+					if = {
+						limit = { global_var:ai_bloc_slot = 1 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_1 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=1|id=identity_trade_league|pr=principle_internal_trade_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_1 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_1
+								map_color = { 34 94 148 }
+								identity = identity_trade_league
+								principle = principle_internal_trade_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=1|id=identity_trade_league|pr=principle_internal_trade_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 2 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_2 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=2|id=identity_trade_league|pr=principle_internal_trade_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_2 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_2
+								map_color = { 42 138 92 }
+								identity = identity_trade_league
+								principle = principle_internal_trade_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=2|id=identity_trade_league|pr=principle_internal_trade_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 3 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_3 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=3|id=identity_trade_league|pr=principle_internal_trade_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_3 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_3
+								map_color = { 168 48 56 }
+								identity = identity_trade_league
+								principle = principle_internal_trade_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=3|id=identity_trade_league|pr=principle_internal_trade_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 4 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_4 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=4|id=identity_trade_league|pr=principle_internal_trade_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_4 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_4
+								map_color = { 196 146 38 }
+								identity = identity_trade_league
+								principle = principle_internal_trade_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=4|id=identity_trade_league|pr=principle_internal_trade_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 5 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_5 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=5|id=identity_trade_league|pr=principle_internal_trade_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_5 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_5
+								map_color = { 118 64 156 }
+								identity = identity_trade_league
+								principle = principle_internal_trade_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=5|id=identity_trade_league|pr=principle_internal_trade_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 6 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_6 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=6|id=identity_trade_league|pr=principle_internal_trade_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_6 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_6
+								map_color = { 198 102 44 }
+								identity = identity_trade_league
+								principle = principle_internal_trade_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=6|id=identity_trade_league|pr=principle_internal_trade_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 7 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_7 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=7|id=identity_trade_league|pr=principle_internal_trade_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_7 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_7
+								map_color = { 38 142 152 }
+								identity = identity_trade_league
+								principle = principle_internal_trade_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=7|id=identity_trade_league|pr=principle_internal_trade_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 8 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_8 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=8|id=identity_trade_league|pr=principle_internal_trade_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_8 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_8
+								map_color = { 146 58 108 }
+								identity = identity_trade_league
+								principle = principle_internal_trade_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=8|id=identity_trade_league|pr=principle_internal_trade_1"
+						}
+					}
+					else = {
+						debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_trade_league|pr=principle_internal_trade_1"
+					}
+				}
+			}
+		}
+		remove_global_variable ?= ai_bloc_slot
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.101 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = {
+					limit = { is_in_power_bloc = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=inbloc|id=identity_trade_league|pr=principle_external_trade_1"
+				}
+				else_if = {
+					limit = { is_subject = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=subject|id=identity_trade_league|pr=principle_external_trade_1"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rev|id=identity_trade_league|pr=principle_external_trade_1"
+				}
+				else_if = {
+					limit = { has_law_or_variant = law_type:law_isolationism }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=isolationism|id=identity_trade_league|pr=principle_external_trade_1"
+				}
+				else_if = {
+					limit = { country_rank < rank_value:major_power }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rank|id=identity_trade_league|pr=principle_external_trade_1"
+				}
+				else_if = {
+					limit = { NOT = { exists = global_var:ai_bloc_slot } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_trade_league|pr=principle_external_trade_1"
+				}
+				else = {
+					if = {
+						limit = { global_var:ai_bloc_slot = 1 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_1 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=1|id=identity_trade_league|pr=principle_external_trade_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_1 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_1
+								map_color = { 34 94 148 }
+								identity = identity_trade_league
+								principle = principle_external_trade_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=1|id=identity_trade_league|pr=principle_external_trade_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 2 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_2 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=2|id=identity_trade_league|pr=principle_external_trade_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_2 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_2
+								map_color = { 42 138 92 }
+								identity = identity_trade_league
+								principle = principle_external_trade_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=2|id=identity_trade_league|pr=principle_external_trade_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 3 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_3 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=3|id=identity_trade_league|pr=principle_external_trade_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_3 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_3
+								map_color = { 168 48 56 }
+								identity = identity_trade_league
+								principle = principle_external_trade_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=3|id=identity_trade_league|pr=principle_external_trade_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 4 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_4 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=4|id=identity_trade_league|pr=principle_external_trade_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_4 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_4
+								map_color = { 196 146 38 }
+								identity = identity_trade_league
+								principle = principle_external_trade_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=4|id=identity_trade_league|pr=principle_external_trade_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 5 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_5 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=5|id=identity_trade_league|pr=principle_external_trade_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_5 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_5
+								map_color = { 118 64 156 }
+								identity = identity_trade_league
+								principle = principle_external_trade_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=5|id=identity_trade_league|pr=principle_external_trade_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 6 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_6 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=6|id=identity_trade_league|pr=principle_external_trade_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_6 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_6
+								map_color = { 198 102 44 }
+								identity = identity_trade_league
+								principle = principle_external_trade_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=6|id=identity_trade_league|pr=principle_external_trade_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 7 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_7 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=7|id=identity_trade_league|pr=principle_external_trade_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_7 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_7
+								map_color = { 38 142 152 }
+								identity = identity_trade_league
+								principle = principle_external_trade_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=7|id=identity_trade_league|pr=principle_external_trade_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 8 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_8 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=8|id=identity_trade_league|pr=principle_external_trade_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_8 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_8
+								map_color = { 146 58 108 }
+								identity = identity_trade_league
+								principle = principle_external_trade_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=8|id=identity_trade_league|pr=principle_external_trade_1"
+						}
+					}
+					else = {
+						debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_trade_league|pr=principle_external_trade_1"
+					}
+				}
+			}
+		}
+		remove_global_variable ?= ai_bloc_slot
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.102 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = {
+					limit = { is_in_power_bloc = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=inbloc|id=identity_trade_league|pr=principle_market_unification_1"
+				}
+				else_if = {
+					limit = { is_subject = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=subject|id=identity_trade_league|pr=principle_market_unification_1"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rev|id=identity_trade_league|pr=principle_market_unification_1"
+				}
+				else_if = {
+					limit = { has_law_or_variant = law_type:law_isolationism }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=isolationism|id=identity_trade_league|pr=principle_market_unification_1"
+				}
+				else_if = {
+					limit = { country_rank < rank_value:major_power }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rank|id=identity_trade_league|pr=principle_market_unification_1"
+				}
+				else_if = {
+					limit = { NOT = { has_dlc_feature = power_bloc_features } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=dlc|id=identity_trade_league|pr=principle_market_unification_1"
+				}
+				else_if = {
+					limit = { NOT = { exists = global_var:ai_bloc_slot } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_trade_league|pr=principle_market_unification_1"
+				}
+				else = {
+					if = {
+						limit = { global_var:ai_bloc_slot = 1 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_1 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=1|id=identity_trade_league|pr=principle_market_unification_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_1 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_1
+								map_color = { 34 94 148 }
+								identity = identity_trade_league
+								principle = principle_market_unification_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=1|id=identity_trade_league|pr=principle_market_unification_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 2 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_2 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=2|id=identity_trade_league|pr=principle_market_unification_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_2 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_2
+								map_color = { 42 138 92 }
+								identity = identity_trade_league
+								principle = principle_market_unification_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=2|id=identity_trade_league|pr=principle_market_unification_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 3 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_3 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=3|id=identity_trade_league|pr=principle_market_unification_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_3 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_3
+								map_color = { 168 48 56 }
+								identity = identity_trade_league
+								principle = principle_market_unification_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=3|id=identity_trade_league|pr=principle_market_unification_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 4 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_4 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=4|id=identity_trade_league|pr=principle_market_unification_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_4 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_4
+								map_color = { 196 146 38 }
+								identity = identity_trade_league
+								principle = principle_market_unification_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=4|id=identity_trade_league|pr=principle_market_unification_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 5 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_5 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=5|id=identity_trade_league|pr=principle_market_unification_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_5 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_5
+								map_color = { 118 64 156 }
+								identity = identity_trade_league
+								principle = principle_market_unification_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=5|id=identity_trade_league|pr=principle_market_unification_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 6 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_6 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=6|id=identity_trade_league|pr=principle_market_unification_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_6 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_6
+								map_color = { 198 102 44 }
+								identity = identity_trade_league
+								principle = principle_market_unification_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=6|id=identity_trade_league|pr=principle_market_unification_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 7 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_7 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=7|id=identity_trade_league|pr=principle_market_unification_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_7 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_7
+								map_color = { 38 142 152 }
+								identity = identity_trade_league
+								principle = principle_market_unification_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=7|id=identity_trade_league|pr=principle_market_unification_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 8 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_8 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=8|id=identity_trade_league|pr=principle_market_unification_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_8 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_8
+								map_color = { 146 58 108 }
+								identity = identity_trade_league
+								principle = principle_market_unification_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=8|id=identity_trade_league|pr=principle_market_unification_1"
+						}
+					}
+					else = {
+						debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_trade_league|pr=principle_market_unification_1"
+					}
+				}
+			}
+		}
+		remove_global_variable ?= ai_bloc_slot
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.103 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = {
+					limit = { is_in_power_bloc = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=inbloc|id=identity_sovereign_empire|pr=principle_vassalization_1"
+				}
+				else_if = {
+					limit = { is_subject = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=subject|id=identity_sovereign_empire|pr=principle_vassalization_1"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rev|id=identity_sovereign_empire|pr=principle_vassalization_1"
+				}
+				else_if = {
+					limit = { has_law_or_variant = law_type:law_isolationism }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=isolationism|id=identity_sovereign_empire|pr=principle_vassalization_1"
+				}
+				else_if = {
+					limit = { country_rank < rank_value:major_power }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rank|id=identity_sovereign_empire|pr=principle_vassalization_1"
+				}
+				else_if = {
+					limit = { NOT = { has_dlc_feature = power_bloc_features } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=dlc|id=identity_sovereign_empire|pr=principle_vassalization_1"
+				}
+				else_if = {
+					limit = { country_has_monarchy_law = no }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=law|id=identity_sovereign_empire|pr=principle_vassalization_1"
+				}
+				else_if = {
+					limit = { NOT = { exists = global_var:ai_bloc_slot } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_sovereign_empire|pr=principle_vassalization_1"
+				}
+				else = {
+					if = {
+						limit = { global_var:ai_bloc_slot = 1 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_1 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=1|id=identity_sovereign_empire|pr=principle_vassalization_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_1 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_1
+								map_color = { 34 94 148 }
+								identity = identity_sovereign_empire
+								principle = principle_vassalization_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=1|id=identity_sovereign_empire|pr=principle_vassalization_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 2 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_2 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=2|id=identity_sovereign_empire|pr=principle_vassalization_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_2 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_2
+								map_color = { 42 138 92 }
+								identity = identity_sovereign_empire
+								principle = principle_vassalization_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=2|id=identity_sovereign_empire|pr=principle_vassalization_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 3 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_3 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=3|id=identity_sovereign_empire|pr=principle_vassalization_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_3 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_3
+								map_color = { 168 48 56 }
+								identity = identity_sovereign_empire
+								principle = principle_vassalization_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=3|id=identity_sovereign_empire|pr=principle_vassalization_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 4 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_4 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=4|id=identity_sovereign_empire|pr=principle_vassalization_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_4 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_4
+								map_color = { 196 146 38 }
+								identity = identity_sovereign_empire
+								principle = principle_vassalization_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=4|id=identity_sovereign_empire|pr=principle_vassalization_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 5 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_5 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=5|id=identity_sovereign_empire|pr=principle_vassalization_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_5 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_5
+								map_color = { 118 64 156 }
+								identity = identity_sovereign_empire
+								principle = principle_vassalization_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=5|id=identity_sovereign_empire|pr=principle_vassalization_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 6 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_6 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=6|id=identity_sovereign_empire|pr=principle_vassalization_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_6 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_6
+								map_color = { 198 102 44 }
+								identity = identity_sovereign_empire
+								principle = principle_vassalization_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=6|id=identity_sovereign_empire|pr=principle_vassalization_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 7 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_7 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=7|id=identity_sovereign_empire|pr=principle_vassalization_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_7 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_7
+								map_color = { 38 142 152 }
+								identity = identity_sovereign_empire
+								principle = principle_vassalization_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=7|id=identity_sovereign_empire|pr=principle_vassalization_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 8 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_8 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=8|id=identity_sovereign_empire|pr=principle_vassalization_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_8 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_8
+								map_color = { 146 58 108 }
+								identity = identity_sovereign_empire
+								principle = principle_vassalization_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=8|id=identity_sovereign_empire|pr=principle_vassalization_1"
+						}
+					}
+					else = {
+						debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_sovereign_empire|pr=principle_vassalization_1"
+					}
+				}
+			}
+		}
+		remove_global_variable ?= ai_bloc_slot
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.104 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = {
+					limit = { is_in_power_bloc = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=inbloc|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+				}
+				else_if = {
+					limit = { is_subject = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=subject|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rev|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+				}
+				else_if = {
+					limit = { has_law_or_variant = law_type:law_isolationism }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=isolationism|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+				}
+				else_if = {
+					limit = { country_rank < rank_value:major_power }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rank|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+				}
+				else_if = {
+					limit = { NOT = { has_dlc_feature = power_bloc_features } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=dlc|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+				}
+				else_if = {
+					limit = { country_has_monarchy_law = no }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=law|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+				}
+				else_if = {
+					limit = { NOT = { exists = global_var:ai_bloc_slot } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+				}
+				else = {
+					if = {
+						limit = { global_var:ai_bloc_slot = 1 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_1 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=1|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_1 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_1
+								map_color = { 34 94 148 }
+								identity = identity_sovereign_empire
+								principle = principle_exploit_members_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=1|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 2 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_2 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=2|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_2 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_2
+								map_color = { 42 138 92 }
+								identity = identity_sovereign_empire
+								principle = principle_exploit_members_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=2|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 3 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_3 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=3|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_3 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_3
+								map_color = { 168 48 56 }
+								identity = identity_sovereign_empire
+								principle = principle_exploit_members_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=3|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 4 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_4 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=4|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_4 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_4
+								map_color = { 196 146 38 }
+								identity = identity_sovereign_empire
+								principle = principle_exploit_members_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=4|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 5 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_5 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=5|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_5 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_5
+								map_color = { 118 64 156 }
+								identity = identity_sovereign_empire
+								principle = principle_exploit_members_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=5|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 6 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_6 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=6|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_6 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_6
+								map_color = { 198 102 44 }
+								identity = identity_sovereign_empire
+								principle = principle_exploit_members_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=6|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 7 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_7 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=7|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_7 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_7
+								map_color = { 38 142 152 }
+								identity = identity_sovereign_empire
+								principle = principle_exploit_members_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=7|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 8 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_8 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=8|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_8 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_8
+								map_color = { 146 58 108 }
+								identity = identity_sovereign_empire
+								principle = principle_exploit_members_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=8|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+						}
+					}
+					else = {
+						debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_sovereign_empire|pr=principle_exploit_members_1"
+					}
+				}
+			}
+		}
+		remove_global_variable ?= ai_bloc_slot
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.105 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = {
+					limit = { is_in_power_bloc = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=inbloc|id=identity_ideological_union|pr=principle_ideological_truth_1"
+				}
+				else_if = {
+					limit = { is_subject = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=subject|id=identity_ideological_union|pr=principle_ideological_truth_1"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rev|id=identity_ideological_union|pr=principle_ideological_truth_1"
+				}
+				else_if = {
+					limit = { has_law_or_variant = law_type:law_isolationism }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=isolationism|id=identity_ideological_union|pr=principle_ideological_truth_1"
+				}
+				else_if = {
+					limit = { country_rank < rank_value:major_power }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rank|id=identity_ideological_union|pr=principle_ideological_truth_1"
+				}
+				else_if = {
+					limit = { NOT = { has_dlc_feature = power_bloc_features } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=dlc|id=identity_ideological_union|pr=principle_ideological_truth_1"
+				}
+				else_if = {
+					limit = { NOT = { exists = global_var:ai_bloc_slot } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_ideological_union|pr=principle_ideological_truth_1"
+				}
+				else = {
+					if = {
+						limit = { global_var:ai_bloc_slot = 1 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_1 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=1|id=identity_ideological_union|pr=principle_ideological_truth_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_1 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_1
+								map_color = { 34 94 148 }
+								identity = identity_ideological_union
+								principle = principle_ideological_truth_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=1|id=identity_ideological_union|pr=principle_ideological_truth_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 2 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_2 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=2|id=identity_ideological_union|pr=principle_ideological_truth_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_2 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_2
+								map_color = { 42 138 92 }
+								identity = identity_ideological_union
+								principle = principle_ideological_truth_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=2|id=identity_ideological_union|pr=principle_ideological_truth_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 3 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_3 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=3|id=identity_ideological_union|pr=principle_ideological_truth_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_3 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_3
+								map_color = { 168 48 56 }
+								identity = identity_ideological_union
+								principle = principle_ideological_truth_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=3|id=identity_ideological_union|pr=principle_ideological_truth_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 4 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_4 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=4|id=identity_ideological_union|pr=principle_ideological_truth_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_4 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_4
+								map_color = { 196 146 38 }
+								identity = identity_ideological_union
+								principle = principle_ideological_truth_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=4|id=identity_ideological_union|pr=principle_ideological_truth_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 5 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_5 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=5|id=identity_ideological_union|pr=principle_ideological_truth_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_5 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_5
+								map_color = { 118 64 156 }
+								identity = identity_ideological_union
+								principle = principle_ideological_truth_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=5|id=identity_ideological_union|pr=principle_ideological_truth_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 6 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_6 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=6|id=identity_ideological_union|pr=principle_ideological_truth_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_6 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_6
+								map_color = { 198 102 44 }
+								identity = identity_ideological_union
+								principle = principle_ideological_truth_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=6|id=identity_ideological_union|pr=principle_ideological_truth_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 7 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_7 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=7|id=identity_ideological_union|pr=principle_ideological_truth_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_7 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_7
+								map_color = { 38 142 152 }
+								identity = identity_ideological_union
+								principle = principle_ideological_truth_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=7|id=identity_ideological_union|pr=principle_ideological_truth_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 8 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_8 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=8|id=identity_ideological_union|pr=principle_ideological_truth_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_8 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_8
+								map_color = { 146 58 108 }
+								identity = identity_ideological_union
+								principle = principle_ideological_truth_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=8|id=identity_ideological_union|pr=principle_ideological_truth_1"
+						}
+					}
+					else = {
+						debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_ideological_union|pr=principle_ideological_truth_1"
+					}
+				}
+			}
+		}
+		remove_global_variable ?= ai_bloc_slot
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.106 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = {
+					limit = { is_in_power_bloc = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=inbloc|id=identity_ideological_union|pr=principle_creative_legislature_1"
+				}
+				else_if = {
+					limit = { is_subject = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=subject|id=identity_ideological_union|pr=principle_creative_legislature_1"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rev|id=identity_ideological_union|pr=principle_creative_legislature_1"
+				}
+				else_if = {
+					limit = { has_law_or_variant = law_type:law_isolationism }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=isolationism|id=identity_ideological_union|pr=principle_creative_legislature_1"
+				}
+				else_if = {
+					limit = { country_rank < rank_value:major_power }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rank|id=identity_ideological_union|pr=principle_creative_legislature_1"
+				}
+				else_if = {
+					limit = { NOT = { has_dlc_feature = power_bloc_features } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=dlc|id=identity_ideological_union|pr=principle_creative_legislature_1"
+				}
+				else_if = {
+					limit = { NOT = { exists = global_var:ai_bloc_slot } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_ideological_union|pr=principle_creative_legislature_1"
+				}
+				else = {
+					if = {
+						limit = { global_var:ai_bloc_slot = 1 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_1 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=1|id=identity_ideological_union|pr=principle_creative_legislature_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_1 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_1
+								map_color = { 34 94 148 }
+								identity = identity_ideological_union
+								principle = principle_creative_legislature_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=1|id=identity_ideological_union|pr=principle_creative_legislature_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 2 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_2 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=2|id=identity_ideological_union|pr=principle_creative_legislature_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_2 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_2
+								map_color = { 42 138 92 }
+								identity = identity_ideological_union
+								principle = principle_creative_legislature_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=2|id=identity_ideological_union|pr=principle_creative_legislature_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 3 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_3 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=3|id=identity_ideological_union|pr=principle_creative_legislature_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_3 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_3
+								map_color = { 168 48 56 }
+								identity = identity_ideological_union
+								principle = principle_creative_legislature_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=3|id=identity_ideological_union|pr=principle_creative_legislature_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 4 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_4 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=4|id=identity_ideological_union|pr=principle_creative_legislature_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_4 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_4
+								map_color = { 196 146 38 }
+								identity = identity_ideological_union
+								principle = principle_creative_legislature_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=4|id=identity_ideological_union|pr=principle_creative_legislature_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 5 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_5 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=5|id=identity_ideological_union|pr=principle_creative_legislature_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_5 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_5
+								map_color = { 118 64 156 }
+								identity = identity_ideological_union
+								principle = principle_creative_legislature_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=5|id=identity_ideological_union|pr=principle_creative_legislature_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 6 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_6 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=6|id=identity_ideological_union|pr=principle_creative_legislature_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_6 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_6
+								map_color = { 198 102 44 }
+								identity = identity_ideological_union
+								principle = principle_creative_legislature_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=6|id=identity_ideological_union|pr=principle_creative_legislature_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 7 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_7 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=7|id=identity_ideological_union|pr=principle_creative_legislature_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_7 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_7
+								map_color = { 38 142 152 }
+								identity = identity_ideological_union
+								principle = principle_creative_legislature_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=7|id=identity_ideological_union|pr=principle_creative_legislature_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 8 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_8 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=8|id=identity_ideological_union|pr=principle_creative_legislature_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_8 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_8
+								map_color = { 146 58 108 }
+								identity = identity_ideological_union
+								principle = principle_creative_legislature_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=8|id=identity_ideological_union|pr=principle_creative_legislature_1"
+						}
+					}
+					else = {
+						debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_ideological_union|pr=principle_creative_legislature_1"
+					}
+				}
+			}
+		}
+		remove_global_variable ?= ai_bloc_slot
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.107 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = {
+					limit = { is_in_power_bloc = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=inbloc|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+				}
+				else_if = {
+					limit = { is_subject = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=subject|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rev|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+				}
+				else_if = {
+					limit = { has_law_or_variant = law_type:law_isolationism }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=isolationism|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+				}
+				else_if = {
+					limit = { country_rank < rank_value:major_power }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rank|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+				}
+				else_if = {
+					limit = { NOT = { has_dlc_feature = power_bloc_features } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=dlc|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+				}
+				else_if = {
+					limit = { has_law_or_variant = law_type:law_national_militia }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=law|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+				}
+				else_if = {
+					limit = { NOT = { exists = global_var:ai_bloc_slot } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+				}
+				else = {
+					if = {
+						limit = { global_var:ai_bloc_slot = 1 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_1 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=1|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_1 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_1
+								map_color = { 34 94 148 }
+								identity = identity_military_treaty_organization
+								principle = principle_defensive_cooperation_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=1|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 2 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_2 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=2|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_2 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_2
+								map_color = { 42 138 92 }
+								identity = identity_military_treaty_organization
+								principle = principle_defensive_cooperation_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=2|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 3 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_3 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=3|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_3 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_3
+								map_color = { 168 48 56 }
+								identity = identity_military_treaty_organization
+								principle = principle_defensive_cooperation_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=3|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 4 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_4 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=4|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_4 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_4
+								map_color = { 196 146 38 }
+								identity = identity_military_treaty_organization
+								principle = principle_defensive_cooperation_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=4|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 5 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_5 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=5|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_5 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_5
+								map_color = { 118 64 156 }
+								identity = identity_military_treaty_organization
+								principle = principle_defensive_cooperation_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=5|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 6 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_6 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=6|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_6 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_6
+								map_color = { 198 102 44 }
+								identity = identity_military_treaty_organization
+								principle = principle_defensive_cooperation_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=6|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 7 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_7 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=7|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_7 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_7
+								map_color = { 38 142 152 }
+								identity = identity_military_treaty_organization
+								principle = principle_defensive_cooperation_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=7|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 8 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_8 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=8|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_8 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_8
+								map_color = { 146 58 108 }
+								identity = identity_military_treaty_organization
+								principle = principle_defensive_cooperation_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=8|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+						}
+					}
+					else = {
+						debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_military_treaty_organization|pr=principle_defensive_cooperation_1"
+					}
+				}
+			}
+		}
+		remove_global_variable ?= ai_bloc_slot
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.108 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = {
+					limit = { is_in_power_bloc = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=inbloc|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+				}
+				else_if = {
+					limit = { is_subject = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=subject|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rev|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+				}
+				else_if = {
+					limit = { has_law_or_variant = law_type:law_isolationism }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=isolationism|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+				}
+				else_if = {
+					limit = { country_rank < rank_value:major_power }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rank|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+				}
+				else_if = {
+					limit = { NOT = { has_dlc_feature = power_bloc_features } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=dlc|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+				}
+				else_if = {
+					limit = { has_law_or_variant = law_type:law_national_militia }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=law|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+				}
+				else_if = {
+					limit = { NOT = { exists = global_var:ai_bloc_slot } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+				}
+				else = {
+					if = {
+						limit = { global_var:ai_bloc_slot = 1 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_1 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=1|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_1 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_1
+								map_color = { 34 94 148 }
+								identity = identity_military_treaty_organization
+								principle = principle_aggressive_coordination_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=1|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 2 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_2 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=2|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_2 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_2
+								map_color = { 42 138 92 }
+								identity = identity_military_treaty_organization
+								principle = principle_aggressive_coordination_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=2|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 3 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_3 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=3|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_3 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_3
+								map_color = { 168 48 56 }
+								identity = identity_military_treaty_organization
+								principle = principle_aggressive_coordination_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=3|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 4 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_4 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=4|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_4 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_4
+								map_color = { 196 146 38 }
+								identity = identity_military_treaty_organization
+								principle = principle_aggressive_coordination_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=4|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 5 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_5 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=5|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_5 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_5
+								map_color = { 118 64 156 }
+								identity = identity_military_treaty_organization
+								principle = principle_aggressive_coordination_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=5|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 6 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_6 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=6|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_6 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_6
+								map_color = { 198 102 44 }
+								identity = identity_military_treaty_organization
+								principle = principle_aggressive_coordination_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=6|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 7 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_7 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=7|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_7 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_7
+								map_color = { 38 142 152 }
+								identity = identity_military_treaty_organization
+								principle = principle_aggressive_coordination_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=7|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 8 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_8 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=8|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_8 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_8
+								map_color = { 146 58 108 }
+								identity = identity_military_treaty_organization
+								principle = principle_aggressive_coordination_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=8|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+						}
+					}
+					else = {
+						debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_military_treaty_organization|pr=principle_aggressive_coordination_1"
+					}
+				}
+			}
+		}
+		remove_global_variable ?= ai_bloc_slot
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.109 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = {
+					limit = { is_in_power_bloc = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=inbloc|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+				}
+				else_if = {
+					limit = { is_subject = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=subject|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rev|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+				}
+				else_if = {
+					limit = { has_law_or_variant = law_type:law_isolationism }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=isolationism|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+				}
+				else_if = {
+					limit = { country_rank < rank_value:major_power }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rank|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+				}
+				else_if = {
+					limit = { NOT = { has_dlc_feature = power_bloc_features } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=dlc|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+				}
+				else_if = {
+					limit = { has_law_or_variant = law_type:law_national_militia }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=law|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+				}
+				else_if = {
+					limit = { NOT = { exists = global_var:ai_bloc_slot } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+				}
+				else = {
+					if = {
+						limit = { global_var:ai_bloc_slot = 1 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_1 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=1|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_1 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_1
+								map_color = { 34 94 148 }
+								identity = identity_military_treaty_organization
+								principle = principle_military_industry_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=1|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 2 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_2 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=2|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_2 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_2
+								map_color = { 42 138 92 }
+								identity = identity_military_treaty_organization
+								principle = principle_military_industry_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=2|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 3 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_3 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=3|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_3 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_3
+								map_color = { 168 48 56 }
+								identity = identity_military_treaty_organization
+								principle = principle_military_industry_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=3|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 4 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_4 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=4|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_4 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_4
+								map_color = { 196 146 38 }
+								identity = identity_military_treaty_organization
+								principle = principle_military_industry_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=4|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 5 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_5 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=5|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_5 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_5
+								map_color = { 118 64 156 }
+								identity = identity_military_treaty_organization
+								principle = principle_military_industry_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=5|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 6 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_6 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=6|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_6 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_6
+								map_color = { 198 102 44 }
+								identity = identity_military_treaty_organization
+								principle = principle_military_industry_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=6|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 7 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_7 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=7|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_7 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_7
+								map_color = { 38 142 152 }
+								identity = identity_military_treaty_organization
+								principle = principle_military_industry_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=7|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 8 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_8 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=8|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_8 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_8
+								map_color = { 146 58 108 }
+								identity = identity_military_treaty_organization
+								principle = principle_military_industry_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=8|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+						}
+					}
+					else = {
+						debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_military_treaty_organization|pr=principle_military_industry_1"
+					}
+				}
+			}
+		}
+		remove_global_variable ?= ai_bloc_slot
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.110 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = {
+					limit = { is_in_power_bloc = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=inbloc|id=identity_religious|pr=principle_sacred_civics_1"
+				}
+				else_if = {
+					limit = { is_subject = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=subject|id=identity_religious|pr=principle_sacred_civics_1"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rev|id=identity_religious|pr=principle_sacred_civics_1"
+				}
+				else_if = {
+					limit = { has_law_or_variant = law_type:law_isolationism }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=isolationism|id=identity_religious|pr=principle_sacred_civics_1"
+				}
+				else_if = {
+					limit = { country_rank < rank_value:major_power }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rank|id=identity_religious|pr=principle_sacred_civics_1"
+				}
+				else_if = {
+					limit = { NOT = { has_dlc_feature = power_bloc_features } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=dlc|id=identity_religious|pr=principle_sacred_civics_1"
+				}
+				else_if = {
+					limit = { NOR = { has_law_or_variant = law_type:law_state_religion has_law_or_variant = law_type:law_freedom_of_conscience } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=law|id=identity_religious|pr=principle_sacred_civics_1"
+				}
+				else_if = {
+					limit = { NOT = { exists = global_var:ai_bloc_slot } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_religious|pr=principle_sacred_civics_1"
+				}
+				else = {
+					if = {
+						limit = { global_var:ai_bloc_slot = 1 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_1 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=1|id=identity_religious|pr=principle_sacred_civics_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_1 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_1
+								map_color = { 34 94 148 }
+								identity = identity_religious
+								principle = principle_sacred_civics_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=1|id=identity_religious|pr=principle_sacred_civics_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 2 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_2 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=2|id=identity_religious|pr=principle_sacred_civics_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_2 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_2
+								map_color = { 42 138 92 }
+								identity = identity_religious
+								principle = principle_sacred_civics_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=2|id=identity_religious|pr=principle_sacred_civics_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 3 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_3 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=3|id=identity_religious|pr=principle_sacred_civics_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_3 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_3
+								map_color = { 168 48 56 }
+								identity = identity_religious
+								principle = principle_sacred_civics_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=3|id=identity_religious|pr=principle_sacred_civics_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 4 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_4 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=4|id=identity_religious|pr=principle_sacred_civics_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_4 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_4
+								map_color = { 196 146 38 }
+								identity = identity_religious
+								principle = principle_sacred_civics_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=4|id=identity_religious|pr=principle_sacred_civics_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 5 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_5 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=5|id=identity_religious|pr=principle_sacred_civics_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_5 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_5
+								map_color = { 118 64 156 }
+								identity = identity_religious
+								principle = principle_sacred_civics_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=5|id=identity_religious|pr=principle_sacred_civics_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 6 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_6 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=6|id=identity_religious|pr=principle_sacred_civics_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_6 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_6
+								map_color = { 198 102 44 }
+								identity = identity_religious
+								principle = principle_sacred_civics_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=6|id=identity_religious|pr=principle_sacred_civics_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 7 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_7 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=7|id=identity_religious|pr=principle_sacred_civics_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_7 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_7
+								map_color = { 38 142 152 }
+								identity = identity_religious
+								principle = principle_sacred_civics_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=7|id=identity_religious|pr=principle_sacred_civics_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 8 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_8 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=8|id=identity_religious|pr=principle_sacred_civics_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_8 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_8
+								map_color = { 146 58 108 }
+								identity = identity_religious
+								principle = principle_sacred_civics_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=8|id=identity_religious|pr=principle_sacred_civics_1"
+						}
+					}
+					else = {
+						debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_religious|pr=principle_sacred_civics_1"
+					}
+				}
+			}
+		}
+		remove_global_variable ?= ai_bloc_slot
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.111 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = {
+					limit = { is_in_power_bloc = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=inbloc|id=identity_religious|pr=principle_divine_economics_1"
+				}
+				else_if = {
+					limit = { is_subject = yes }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=subject|id=identity_religious|pr=principle_divine_economics_1"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rev|id=identity_religious|pr=principle_divine_economics_1"
+				}
+				else_if = {
+					limit = { has_law_or_variant = law_type:law_isolationism }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=isolationism|id=identity_religious|pr=principle_divine_economics_1"
+				}
+				else_if = {
+					limit = { country_rank < rank_value:major_power }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=rank|id=identity_religious|pr=principle_divine_economics_1"
+				}
+				else_if = {
+					limit = { NOT = { has_dlc_feature = power_bloc_features } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=dlc|id=identity_religious|pr=principle_divine_economics_1"
+				}
+				else_if = {
+					limit = { NOR = { has_law_or_variant = law_type:law_state_religion has_law_or_variant = law_type:law_freedom_of_conscience } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=law|id=identity_religious|pr=principle_divine_economics_1"
+				}
+				else_if = {
+					limit = { NOT = { exists = global_var:ai_bloc_slot } }
+					debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_religious|pr=principle_divine_economics_1"
+				}
+				else = {
+					if = {
+						limit = { global_var:ai_bloc_slot = 1 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_1 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=1|id=identity_religious|pr=principle_divine_economics_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_1 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_1
+								map_color = { 34 94 148 }
+								identity = identity_religious
+								principle = principle_divine_economics_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=1|id=identity_religious|pr=principle_divine_economics_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 2 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_2 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=2|id=identity_religious|pr=principle_divine_economics_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_2 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_2
+								map_color = { 42 138 92 }
+								identity = identity_religious
+								principle = principle_divine_economics_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=2|id=identity_religious|pr=principle_divine_economics_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 3 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_3 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=3|id=identity_religious|pr=principle_divine_economics_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_3 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_3
+								map_color = { 168 48 56 }
+								identity = identity_religious
+								principle = principle_divine_economics_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=3|id=identity_religious|pr=principle_divine_economics_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 4 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_4 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=4|id=identity_religious|pr=principle_divine_economics_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_4 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_4
+								map_color = { 196 146 38 }
+								identity = identity_religious
+								principle = principle_divine_economics_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=4|id=identity_religious|pr=principle_divine_economics_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 5 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_5 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=5|id=identity_religious|pr=principle_divine_economics_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_5 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_5
+								map_color = { 118 64 156 }
+								identity = identity_religious
+								principle = principle_divine_economics_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=5|id=identity_religious|pr=principle_divine_economics_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 6 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_6 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=6|id=identity_religious|pr=principle_divine_economics_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_6 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_6
+								map_color = { 198 102 44 }
+								identity = identity_religious
+								principle = principle_divine_economics_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=6|id=identity_religious|pr=principle_divine_economics_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 7 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_7 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=7|id=identity_religious|pr=principle_divine_economics_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_7 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_7
+								map_color = { 38 142 152 }
+								identity = identity_religious
+								principle = principle_divine_economics_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=7|id=identity_religious|pr=principle_divine_economics_1"
+						}
+					}
+					else_if = {
+						limit = { global_var:ai_bloc_slot = 8 }
+						if = {
+							limit = { has_global_variable = ai_bloc_slot_used_8 }
+							debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=slotused|slot=8|id=identity_religious|pr=principle_divine_economics_1"
+						}
+						else = {
+							set_global_variable = { name = ai_bloc_slot_used_8 value = yes }
+							create_power_bloc = {
+								name = AI_BLOC_NAME_8
+								map_color = { 146 58 108 }
+								identity = identity_religious
+								principle = principle_divine_economics_1
+							}
+							debug_log = "AI_GOV_OK|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|slot=8|id=identity_religious|pr=principle_divine_economics_1"
+						}
+					}
+					else = {
+						debug_log = "AI_GOV_FAIL|act=bloc_create|actor=[THIS.GetCountry.GetTagName]|reason=noslot|id=identity_religious|pr=principle_divine_economics_1"
+					}
+				}
+			}
+		}
+		remove_global_variable ?= ai_bloc_slot
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.120 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = ai_bloc_slot value = 1 }
+	}
+}
+
+ai_gov.121 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = ai_bloc_slot value = 2 }
+	}
+}
+
+ai_gov.122 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = ai_bloc_slot value = 3 }
+	}
+}
+
+ai_gov.123 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = ai_bloc_slot value = 4 }
+	}
+}
+
+ai_gov.124 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = ai_bloc_slot value = 5 }
+	}
+}
+
+ai_gov.125 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = ai_bloc_slot value = 6 }
+	}
+}
+
+ai_gov.126 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = ai_bloc_slot value = 7 }
+	}
+}
+
+ai_gov.127 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		set_global_variable = { name = ai_bloc_slot value = 8 }
+	}
+}
+
+ai_gov.140 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } NOT = { is_diplomatic_play_committed_participant = yes } scope:ai_other = { NOT = { is_country_type = decentralized } } scope:ai_other = { is_subject = no } }
+					create_diplomatic_play = { type = dp_make_protectorate target_country = scope:ai_other }
+					debug_log = "AI_GOV_OK|act=protectorate_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=protectorate_play|actor=[THIS.GetCountry.GetTagName]" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.141 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } NOT = { is_diplomatic_play_committed_participant = yes } scope:ai_other = { NOT = { is_country_type = decentralized } } scope:ai_other = { is_subject = no } }
+					create_diplomatic_play = { type = dp_make_tributary target_country = scope:ai_other }
+					debug_log = "AI_GOV_OK|act=tributary_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=tributary_play|actor=[THIS.GetCountry.GetTagName]" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.144 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } NOT = { is_diplomatic_play_committed_participant = yes } scope:ai_other = { NOT = { is_country_type = decentralized } } always = yes }
+					create_diplomatic_play = { type = dp_contain_threat target_country = scope:ai_other }
+					debug_log = "AI_GOV_OK|act=contain_threat_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=contain_threat_play|actor=[THIS.GetCountry.GetTagName]" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.142 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_other = {
+				if = { limit = { any_scope_state = { NOT = { is_capital = yes } is_coastal = yes } }
+					random_scope_state = { limit = { NOT = { is_capital = yes } is_coastal = yes } save_scope_as = ai_tstate } }
+			}
+			scope:ai_actor = {
+				if = {
+					limit = { exists = scope:ai_tstate NOT = { has_war_with = scope:ai_other } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } NOT = { is_diplomatic_play_committed_participant = yes } scope:ai_other = { NOT = { is_country_type = decentralized } } }
+					create_diplomatic_play = { type = dp_take_treaty_port target_state = scope:ai_tstate }
+					debug_log = "AI_GOV_OK|act=treaty_port_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=treaty_port_play|actor=[THIS.GetCountry.GetTagName]" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gov.143 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_other = {
+				if = { limit = { any_scope_state = { NOT = { is_capital = yes } has_claim_by = scope:ai_actor } }
+					random_scope_state = { limit = { NOT = { is_capital = yes } has_claim_by = scope:ai_actor } save_scope_as = ai_tstate } }
+				else_if = { limit = { any_scope_state = { NOT = { is_capital = yes } any_neighbouring_state = { owner = scope:ai_actor } } }
+					random_scope_state = { limit = { NOT = { is_capital = yes } any_neighbouring_state = { owner = scope:ai_actor } } save_scope_as = ai_tstate } }
+			}
+			scope:ai_actor = {
+				if = {
+					limit = { exists = scope:ai_tstate NOT = { has_war_with = scope:ai_other } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } NOT = { is_diplomatic_play_committed_participant = yes } scope:ai_other = { NOT = { is_country_type = decentralized } } }
+					create_diplomatic_play = { type = dp_return_state target_state = scope:ai_tstate }
+					debug_log = "AI_GOV_OK|act=return_state_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=return_state_play|actor=[THIS.GetCountry.GetTagName]" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}

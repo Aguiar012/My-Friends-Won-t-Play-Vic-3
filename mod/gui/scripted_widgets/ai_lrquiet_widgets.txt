@@ -1,0 +1,3 @@
+﻿gui/ai_lrquiet.gui = ai_lr_quiet_reset
+gui/ai_lrquiet.gui = ai_lr_quiet_arm
+gui/ai_lrquiet.gui = ai_qr_pause_clear

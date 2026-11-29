@@ -1,0 +1,533 @@
+﻿# Non-destructive on_action hooks for Gabinete Imperial IA
+on_game_started_after_lobby = {
+	on_actions = {
+		ai_gabinete_lobby_start_pulse
+	}
+}
+
+on_monthly_pulse_country = {
+	on_actions = {
+		ai_gabinete_monthly_country_pulse
+	}
+}
+
+ai_gabinete_lobby_start_pulse = {
+	effect = {
+		every_country = {
+			limit = { is_player = yes }
+		# identificador desta partida (fica gravado no save): a ponte separa a memoria das IAs por partida
+		if = { limit = { NOT = { has_global_variable = ai_campaign_id } } set_global_variable = { name = ai_campaign_id value = { integer_range = { min = 1 max = 999999 } } } }
+		debug_log = "AI_SNAPSHOT_START|campaign=[GetGlobalVariable('ai_campaign_id').GetValue|0]|date=[GetCurrentGameDate.GetString]|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|gold=[THIS.GetCountry.GetGoldReserves|0]|goldlim=[THIS.GetCountry.GetGoldReserveLimit|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|gdp=[THIS.GetCountry.GetGDP|0]|prestige=[THIS.GetCountry.GetPrestige|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|loyalists=[THIS.GetCountry.GetNumLoyalists|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+		currently_enacting_law ?= {
+			debug_log = "AI_SNAPSHOT_ENACT|law=[THIS.GetLaw.GetNameNoFormatting]|phase=[THIS.GetLaw.GetEnactmentPhase|0]"
+		}
+		ruler ?= {
+			debug_log = "AI_SNAPSHOT_RULER|name=[THIS.GetCharacter.GetFullNameWithTitleNoFormatting]|age=[THIS.GetCharacter.GetAge]|ideology=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]"
+		}
+		every_interest_group = {
+			debug_log = "AI_SNAPSHOT_IG|name=[THIS.GetInterestGroup.GetNameNoFormatting]|clout=[THIS.GetInterestGroup.GetClout|%1]|approval=[THIS.GetInterestGroup.GetApprovalValue|0]|ingov=[THIS.GetInterestGroup.IsInGovernment]"
+			# lider lido dentro do proprio escopo (GetLeader.X direto no pulso mensal derrubou o jogo, 18/11)
+			leader ?= {
+				debug_log = "AI_SNAPSHOT_IGL|leader=[THIS.GetCharacter.GetFullNameNoFormatting]|ideology=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]"
+			}
+		}
+		every_active_law = {
+			debug_log = "AI_SNAPSHOT_LAW|name=[THIS.GetLaw.GetNameNoFormatting]"
+		}
+		ordered_scope_state = {
+			order_by = state_population
+			max = 8
+			check_range_bounds = no
+			debug_log = "AI_SNAPSHOT_STATE|name=[THIS.GetState.GetNameNoFormatting]|pop=[THIS.GetState.GetPopulationSize|0]|gdp=[THIS.GetState.GetGDPContribution|0]"
+		}
+		every_scope_war = {
+			debug_log = "AI_SNAPSHOT_WAR|name=[THIS.GetWar.GetNameNoFormatting]"
+		}
+		ai_emit_player_extra = yes   # [FRENTE:eventos_vivos] etapa 2
+		clear_global_variable_list = ai_chat_countries
+		save_scope_as = ai_player
+		every_country = {
+			limit = {
+				country_rank >= rank_value:great_power
+				is_revolutionary = no
+				is_secessionist = no
+				NOT = { this = scope:ai_player }
+			}
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=gp|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			# o que o agente desse pais enxerga do proprio governo (mesmos campos seguros do retrato do jogador)
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+			ai_emit_country_rel_att = yes
+		}
+		ordered_country = {
+			limit = {
+				is_country_alive = yes
+				OR = {
+					has_war_with = scope:ai_player
+					is_diplomatic_play_enemy_of = scope:ai_player
+				}
+				country_rank < rank_value:great_power
+				NOT = { is_country_type = decentralized }
+				OR = {
+					is_subject = no
+					is_direct_subject_of = scope:ai_player
+					country_rank >= rank_value:major_power
+					is_adjacent_to_country = scope:ai_player
+				}
+				is_revolutionary = no
+				is_secessionist = no
+				NOT = { this = scope:ai_player }
+			}
+			order_by = prestige
+			max = 6
+			check_range_bounds = no
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=war|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			# o que o agente desse pais enxerga do proprio governo (mesmos campos seguros do retrato do jogador)
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+			ai_emit_country_rel_att = yes
+		}
+		# [FRENTE:war_aid] aliados reais de guerra do jogador (sem micro-suditos de terceiros como Hyderabad/Ilhas Jonicas lotarem o chat)
+		ordered_country = {
+			limit = {
+				is_country_alive = yes
+				is_revolutionary = no
+				is_secessionist = no
+				NOT = { is_country_type = decentralized }
+				OR = {
+					is_subject = no
+					is_direct_subject_of = scope:ai_player
+				}
+				is_in_war_together = scope:ai_player
+				NOT = { has_war_with = scope:ai_player }
+				country_rank < rank_value:great_power
+				NOT = { this = scope:ai_player }
+				NOT = { is_target_in_global_variable_list = { name = ai_chat_countries target = this } }
+			}
+			order_by = prestige
+			max = 4
+			check_range_bounds = no
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=ally|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+			ai_emit_country_rel_att = yes
+		}
+		every_country = {
+			limit = {
+				is_direct_subject_of = scope:ai_player
+				country_rank < rank_value:great_power
+				is_revolutionary = no
+				is_secessionist = no
+				NOT = { this = scope:ai_player }
+			}
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=subject|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			# o que o agente desse pais enxerga do proprio governo (mesmos campos seguros do retrato do jogador)
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+			ai_emit_country_rel_att = yes
+		}
+		every_country = {
+			limit = {
+				scope:ai_player = { is_direct_subject_of = prev }
+				country_rank < rank_value:great_power
+				is_revolutionary = no
+				is_secessionist = no
+				NOT = { this = scope:ai_player }
+			}
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=overlord|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			# o que o agente desse pais enxerga do proprio governo (mesmos campos seguros do retrato do jogador)
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+			ai_emit_country_rel_att = yes
+		}
+		ordered_country = {
+			limit = {
+				is_country_alive = yes
+				is_revolutionary = no
+				is_secessionist = no
+				is_adjacent_to_country = scope:ai_player
+				country_rank < rank_value:great_power
+				NOT = { this = scope:ai_player }
+				NOT = { has_war_with = scope:ai_player }
+				NOT = { is_diplomatic_play_enemy_of = scope:ai_player }
+			}
+			order_by = prestige
+			max = 12
+			check_range_bounds = no
+			if = {
+				limit = { NOT = { is_target_in_global_variable_list = { name = ai_chat_countries target = this } } }
+				add_to_global_variable_list = { name = ai_chat_countries target = this }
+				debug_log = "AI_GP|role=neighbor|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
+				ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+				debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+				ai_emit_country_rel_att = yes
+			}
+			debug_log = "AI_NEIGHBOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
+		}
+		every_country = {
+			limit = {
+				is_country_alive = yes
+				is_revolutionary = no
+				is_secessionist = no
+				NOT = { this = scope:ai_player }
+				OR = {
+					has_diplomatic_pact = { who = scope:ai_player type = embargo }
+					scope:ai_player = { has_diplomatic_pact = { who = prev type = embargo } }
+				}
+			}
+			debug_log = "AI_SNAPSHOT_EMBARGO|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+		}
+		every_in_global_list = {
+			variable = ai_chat_extra_countries
+			limit = {
+				is_country_alive = yes
+				is_revolutionary = no
+				is_secessionist = no
+				NOT = { this = scope:ai_player }
+				NOT = { is_target_in_global_variable_list = { name = ai_chat_countries target = this } }
+			}
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=extra|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+			ai_emit_country_rel_att = yes
+		}
+		# Mercado (top 3 faltas + 3 sobras + 2 imp/exp) do jogador e dos paises acompanhados (dedup por mercado via ai_mkt_done)
+		clear_global_variable_list = ai_mkt_done
+		scope:ai_player = { ai_emit_country_market = yes }
+		every_in_global_list = {
+			variable = ai_chat_countries
+			limit = { is_country_alive = yes }
+			ai_emit_country_market = yes
+		}
+		clear_global_variable_list = ai_mkt_done
+		# Blocos de poder (somente tags e numeros de simulacao, zero getters de UI)
+		clear_global_variable_list = ai_pact_done
+		scope:ai_player = {
+			ai_emit_country_bloc = yes
+			ai_emit_country_bloc_leverage = yes
+			ai_emit_country_journals = yes   # [FRENTE:diario_pais] registros do Diario do jogador (AI_JE_C / AI_JE_HAS)
+			ai_emit_country_wars = yes       # [FRENTE:guerra] guerras ativas e faixa de apoio a guerra (AI_WAR_ME / AI_WAR_VS / AI_WAR_ALLY)
+			ai_emit_country_mil_tech = yes   # [FRENTE:8b_mil_tech] poder efetivo exercito/marinha, reconhecimento, nivel de infantaria e desejo de liberdade
+		}
+		every_in_global_list = {
+			variable = ai_chat_countries
+			limit = { is_country_alive = yes }
+			ai_emit_country_bloc = yes
+			ai_emit_country_bloc_leverage = yes
+			ai_emit_country_journals = yes   # [FRENTE:diario_pais] registros do Diario de cada potencia (AI_JE_C / AI_JE_HAS)
+			ai_emit_country_wars = yes       # [FRENTE:guerra] guerras ativas e faixa de apoio a guerra (AI_WAR_ME / AI_WAR_VS / AI_WAR_ALLY)
+			ai_emit_country_mil_tech = yes   # [FRENTE:8b_mil_tech] poder efetivo exercito/marinha, reconhecimento, nivel de infantaria e desejo de liberdade
+		}
+		clear_global_variable_list = ai_pact_done
+		set_global_variable = { name = ai_je_snap_tick value = 1 }
+		trigger_event = { id = ai_week.1 days = 7 }
+		trigger_event = { id = ai_week.1 days = 14 }
+		trigger_event = { id = ai_week.1 days = 21 }
+		debug_log = "AI_SNAPSHOT_END|tag=[THIS.GetCountry.GetTagName]" 
+		}
+	}
+}
+
+ai_gabinete_monthly_country_pulse = {
+	effect = {
+		if = {
+			limit = { is_player = yes }
+		# identificador desta partida (fica gravado no save): a ponte separa a memoria das IAs por partida
+		if = { limit = { NOT = { has_global_variable = ai_campaign_id } } set_global_variable = { name = ai_campaign_id value = { integer_range = { min = 1 max = 999999 } } } }
+		debug_log = "AI_SNAPSHOT_START|campaign=[GetGlobalVariable('ai_campaign_id').GetValue|0]|date=[GetCurrentGameDate.GetString]|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|gold=[THIS.GetCountry.GetGoldReserves|0]|goldlim=[THIS.GetCountry.GetGoldReserveLimit|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|gdp=[THIS.GetCountry.GetGDP|0]|prestige=[THIS.GetCountry.GetPrestige|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|loyalists=[THIS.GetCountry.GetNumLoyalists|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+		currently_enacting_law ?= {
+			debug_log = "AI_SNAPSHOT_ENACT|law=[THIS.GetLaw.GetNameNoFormatting]|phase=[THIS.GetLaw.GetEnactmentPhase|0]"
+		}
+		ruler ?= {
+			debug_log = "AI_SNAPSHOT_RULER|name=[THIS.GetCharacter.GetFullNameWithTitleNoFormatting]|age=[THIS.GetCharacter.GetAge]|ideology=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]"
+		}
+		every_interest_group = {
+			debug_log = "AI_SNAPSHOT_IG|name=[THIS.GetInterestGroup.GetNameNoFormatting]|clout=[THIS.GetInterestGroup.GetClout|%1]|approval=[THIS.GetInterestGroup.GetApprovalValue|0]|ingov=[THIS.GetInterestGroup.IsInGovernment]"
+			# lider lido dentro do proprio escopo (GetLeader.X direto no pulso mensal derrubou o jogo, 18/11)
+			leader ?= {
+				debug_log = "AI_SNAPSHOT_IGL|leader=[THIS.GetCharacter.GetFullNameNoFormatting]|ideology=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]"
+			}
+		}
+		every_active_law = {
+			debug_log = "AI_SNAPSHOT_LAW|name=[THIS.GetLaw.GetNameNoFormatting]"
+		}
+		ordered_scope_state = {
+			order_by = state_population
+			max = 8
+			check_range_bounds = no
+			debug_log = "AI_SNAPSHOT_STATE|name=[THIS.GetState.GetNameNoFormatting]|pop=[THIS.GetState.GetPopulationSize|0]|gdp=[THIS.GetState.GetGDPContribution|0]"
+		}
+		every_scope_war = {
+			debug_log = "AI_SNAPSHOT_WAR|name=[THIS.GetWar.GetNameNoFormatting]"
+		}
+		ai_emit_player_extra = yes   # [FRENTE:eventos_vivos] etapa 2
+		clear_global_variable_list = ai_chat_countries
+		save_scope_as = ai_player
+		every_country = {
+			limit = {
+				country_rank >= rank_value:great_power
+				is_revolutionary = no
+				is_secessionist = no
+				NOT = { this = scope:ai_player }
+			}
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=gp|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			# o que o agente desse pais enxerga do proprio governo (mesmos campos seguros do retrato do jogador)
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+			ai_emit_country_rel_att = yes
+		}
+		ordered_country = {
+			limit = {
+				is_country_alive = yes
+				OR = {
+					has_war_with = scope:ai_player
+					is_diplomatic_play_enemy_of = scope:ai_player
+				}
+				country_rank < rank_value:great_power
+				NOT = { is_country_type = decentralized }
+				OR = {
+					is_subject = no
+					is_direct_subject_of = scope:ai_player
+					country_rank >= rank_value:major_power
+					is_adjacent_to_country = scope:ai_player
+				}
+				is_revolutionary = no
+				is_secessionist = no
+				NOT = { this = scope:ai_player }
+			}
+			order_by = prestige
+			max = 6
+			check_range_bounds = no
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=war|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			# o que o agente desse pais enxerga do proprio governo (mesmos campos seguros do retrato do jogador)
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+			ai_emit_country_rel_att = yes
+		}
+		# [FRENTE:war_aid] aliados reais de guerra do jogador (sem micro-suditos de terceiros como Hyderabad/Ilhas Jonicas lotarem o chat)
+		ordered_country = {
+			limit = {
+				is_country_alive = yes
+				is_revolutionary = no
+				is_secessionist = no
+				NOT = { is_country_type = decentralized }
+				OR = {
+					is_subject = no
+					is_direct_subject_of = scope:ai_player
+				}
+				is_in_war_together = scope:ai_player
+				NOT = { has_war_with = scope:ai_player }
+				country_rank < rank_value:great_power
+				NOT = { this = scope:ai_player }
+				NOT = { is_target_in_global_variable_list = { name = ai_chat_countries target = this } }
+			}
+			order_by = prestige
+			max = 4
+			check_range_bounds = no
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=ally|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+			ai_emit_country_rel_att = yes
+		}
+		every_country = {
+			limit = {
+				is_direct_subject_of = scope:ai_player
+				country_rank < rank_value:great_power
+				is_revolutionary = no
+				is_secessionist = no
+				NOT = { this = scope:ai_player }
+			}
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=subject|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			# o que o agente desse pais enxerga do proprio governo (mesmos campos seguros do retrato do jogador)
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+			ai_emit_country_rel_att = yes
+		}
+		every_country = {
+			limit = {
+				scope:ai_player = { is_direct_subject_of = prev }
+				country_rank < rank_value:great_power
+				is_revolutionary = no
+				is_secessionist = no
+				NOT = { this = scope:ai_player }
+			}
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=overlord|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			# o que o agente desse pais enxerga do proprio governo (mesmos campos seguros do retrato do jogador)
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+			ai_emit_country_rel_att = yes
+		}
+		ordered_country = {
+			limit = {
+				is_country_alive = yes
+				is_revolutionary = no
+				is_secessionist = no
+				is_adjacent_to_country = scope:ai_player
+				country_rank < rank_value:great_power
+				NOT = { this = scope:ai_player }
+				NOT = { has_war_with = scope:ai_player }
+				NOT = { is_diplomatic_play_enemy_of = scope:ai_player }
+			}
+			order_by = prestige
+			max = 12
+			check_range_bounds = no
+			if = {
+				limit = { NOT = { is_target_in_global_variable_list = { name = ai_chat_countries target = this } } }
+				add_to_global_variable_list = { name = ai_chat_countries target = this }
+				debug_log = "AI_GP|role=neighbor|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
+				ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+				debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+				ai_emit_country_rel_att = yes
+			}
+			debug_log = "AI_NEIGHBOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
+		}
+		every_country = {
+			limit = {
+				is_country_alive = yes
+				is_revolutionary = no
+				is_secessionist = no
+				NOT = { this = scope:ai_player }
+				OR = {
+					has_diplomatic_pact = { who = scope:ai_player type = embargo }
+					scope:ai_player = { has_diplomatic_pact = { who = prev type = embargo } }
+				}
+			}
+			debug_log = "AI_SNAPSHOT_EMBARGO|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+		}
+		every_in_global_list = {
+			variable = ai_chat_extra_countries
+			limit = {
+				is_country_alive = yes
+				is_revolutionary = no
+				is_secessionist = no
+				NOT = { this = scope:ai_player }
+				NOT = { is_target_in_global_variable_list = { name = ai_chat_countries target = this } }
+			}
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=extra|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+			ai_emit_country_rel_att = yes
+		}
+		# Mercado (top 3 faltas + 3 sobras + 2 imp/exp) do jogador e dos paises acompanhados (dedup por mercado via ai_mkt_done)
+		clear_global_variable_list = ai_mkt_done
+		scope:ai_player = { ai_emit_country_market = yes }
+		every_in_global_list = {
+			variable = ai_chat_countries
+			limit = { is_country_alive = yes }
+			ai_emit_country_market = yes
+		}
+		clear_global_variable_list = ai_mkt_done
+		# Blocos de poder (somente tags e numeros de simulacao, zero getters de UI)
+		clear_global_variable_list = ai_pact_done
+		# [FRENTE:perf] 23/11: snapshot de Diario (403 has_journal_entry x N paises) roda trimestralmente (1o mes + a cada 3 meses)
+		if = {
+			limit = {
+				OR = {
+					NOT = { has_global_variable = ai_je_snap_tick }
+					global_var:ai_je_snap_tick >= 3
+				}
+			}
+			set_global_variable = { name = ai_je_snap_tick value = 1 }
+			scope:ai_player = { ai_emit_country_journals = yes }
+			every_in_global_list = {
+				variable = ai_chat_countries
+				limit = { is_country_alive = yes }
+				ai_emit_country_journals = yes
+			}
+		}
+		else = {
+			change_global_variable = { name = ai_je_snap_tick add = 1 }
+		}
+		scope:ai_player = {
+			ai_emit_country_bloc = yes
+			ai_emit_country_bloc_leverage = yes
+			ai_emit_country_wars = yes       # [FRENTE:guerra] guerras ativas e faixa de apoio a guerra (AI_WAR_ME / AI_WAR_VS / AI_WAR_ALLY)
+			ai_emit_country_mil_tech = yes   # [FRENTE:8b_mil_tech] poder efetivo exercito/marinha, reconhecimento, nivel de infantaria e desejo de liberdade
+		}
+		every_in_global_list = {
+			variable = ai_chat_countries
+			limit = { is_country_alive = yes }
+			ai_emit_country_bloc = yes
+			ai_emit_country_bloc_leverage = yes
+			ai_emit_country_wars = yes       # [FRENTE:guerra] guerras ativas e faixa de apoio a guerra (AI_WAR_ME / AI_WAR_VS / AI_WAR_ALLY)
+			ai_emit_country_mil_tech = yes   # [FRENTE:8b_mil_tech] poder efetivo exercito/marinha, reconhecimento, nivel de infantaria e desejo de liberdade
+		}
+		clear_global_variable_list = ai_pact_done
+		trigger_event = { id = ai_week.1 days = 7 }
+		trigger_event = { id = ai_week.1 days = 14 }
+		trigger_event = { id = ai_week.1 days = 21 }
+		debug_log = "AI_SNAPSHOT_END|tag=[THIS.GetCountry.GetTagName]" 
+		}
+	}
+}
+
+# Prevents orphaned-event warnings in error.log; never called directly
+ai_gabinete_event_registry = {
+	events = {
+		ai_gabinete.1
+		ai_gabinete.2
+		ai_gabinete.3
+		ai_gabinete.4
+		ai_gabinete.5
+		ai_gabinete.101
+		ai_gabinete.102
+		ai_gabinete.103
+		ai_gabinete.104
+		ai_gabinete.105
+		ai_gabinete.106
+		ai_gabinete.107
+		ai_gabinete.108
+		ai_gabinete.109
+		ai_gabinete.110
+		ai_gabinete.111
+		ai_gabinete.112
+		ai_gabinete.113
+		ai_gabinete.114
+		ai_gabinete.115
+		ai_gabinete.116
+		ai_gabinete.117
+		ai_gabinete.118
+		ai_gabinete.119
+		ai_gabinete.120
+		ai_gabinete.121
+		ai_gabinete.122
+		ai_gabinete.123
+		ai_gabinete.124
+		ai_gabinete.125
+		ai_gabinete.126
+		ai_gabinete.127
+		ai_gabinete.128
+		ai_gabinete.201
+		ai_gabinete.202
+		ai_gabinete.203
+		ai_gabinete.204
+		ai_gabinete.205
+		ai_gabinete.206
+		ai_gabinete.207
+		ai_gabinete.208
+		ai_gabinete.209
+		ai_gabinete.210
+		ai_gabinete.211
+		ai_gabinete.212
+		ai_gabinete.213
+		ai_gabinete.214
+		ai_gabinete.215
+		ai_gabinete.216
+		ai_gabinete.217
+		ai_gabinete.218
+		ai_gabinete.219
+		ai_gabinete.220
+	}
+}

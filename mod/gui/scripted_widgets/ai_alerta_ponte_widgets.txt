@@ -1,0 +1,1 @@
+﻿gui/ai_alerta_ponte.gui = ai_bridge_alert

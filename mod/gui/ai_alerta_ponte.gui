@@ -1,0 +1,130 @@
+﻿# Alerta "IA desconectada" no topo da tela, no estilo dos alertas vanilla (topfrontend.gui: fundo
+# alert_button_background_brighter tingido com ALERT_COLOR_RED, aro alert_button_rim, brilho girando
+# alert_animation, icone 63x63 e o "!" de nao lido do current situation).
+# Aparece quando a ponte NAO esta viva: AI_BRIDGE_STATUS = UNCONFIGURED, ou o ai_bridge_watch marcou
+# ai_beat_stale (2 releituras sem o batimento mudar). Some quando fica verde (ai_beat_live).
+# Nos primeiros 8 s de jogo nao aparece (ai_alert_armed), para nao piscar ao carregar.
+# Clique: so abre as Configuracoes do Gabinete (variavel de interface; nenhum comando nem evento).
+widget = {
+	name = "ai_bridge_alert"
+	layer = windows_layer
+	visible = "[And3(IsInGame, Not(IsPauseMenuShown), Not(IsGameOverScreenShown))]"
+	size = { 70 70 }
+	parentanchor = top|left
+	position = { 718 78 }
+	allow_outside = yes
+	alwaystransparent = yes
+
+	# trava de inicio: dispara uma vez por sessao
+	widget = {
+		size = { 1 1 }
+		alpha = 0
+		alwaystransparent = yes
+		state = {
+			name = "ai_alert_arm"
+			trigger_when = "[And(IsInGame, Not(GetVariableSystem.Exists('ai_alert_armed')))]"
+			duration = 8.0
+			alpha = 1.0   # sem propriedade visual o jogo descarta o estado ("no valid state properties")
+			on_finish = "[GetVariableSystem.Set('ai_alert_armed', 'yes')]"
+		}
+	}
+
+	widget = {
+		name = "ai_bridge_alert_body"
+		size = { 70 70 }
+		allow_outside = yes
+		visible = "[And(GetVariableSystem.Exists('ai_alert_armed'), Or(GetVariableSystem.Exists('ai_bridge_incompat'), And3(Not(GetVariableSystem.Exists('ai_live_ver')), Not(And(GetVariableSystem.Exists('ai_beat_live'), Not(GetVariableSystem.Exists('ai_beat_stale')))), Or(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), GetVariableSystem.Exists('ai_beat_stale')))))]"
+
+		# entrada igual a dos alertas vanilla (cai de cima, quica, som de alerta)
+		state = {
+			name = _show
+			next = "ai_al_add1"
+			position_y = -40
+			alpha = 0
+			duration = 0
+			start_sound = { soundeffect = "event:/SFX/UI/Alerts/warning_fist_appear" }
+		}
+		state = { name = "ai_al_add1" next = "ai_al_add2" position_y = 5 alpha = 1 duration = 0.25 using = Animation_Curve_Default }
+		state = { name = "ai_al_add2" next = "ai_al_add3" position_y = -2 alpha = 1 duration = 0.08 using = Animation_Curve_Default }
+		state = { name = "ai_al_add3" position_y = 0 alpha = 1 duration = 0.08 using = Animation_Curve_Default }
+
+		button = {
+			size = { 100% 100% }
+			texture = "gfx/interface/icons/alert_icons/alert_button_background_brighter.png"
+			color = { 0.78 0.25 0.25 1 }
+			effectname = "NoHighlight"
+			using = current_situation_button_sound
+			onclick = "[GetVariableSystem.Set('ai_gabinete_open', 'yes')]"
+			allow_outside = yes
+
+			icon = {
+				size = { 100% 100% }
+				texture = "gfx/interface/icons/alert_icons/alert_button_rim.png"
+				alwaystransparent = yes
+			}
+
+			# brilho girando (mesmo efeito dos alertas vanilla), laco pelo padrao que funciona (CLAUDE.md sec. 10)
+			modify_texture = {
+				name = "ai_al_glow"
+				texture = "gfx/interface/icons/alert_icons/alert_animation.dds"
+				spriteType = Corneredstretched
+				spriteborder = { 0 0 }
+				blend_mode = overlay
+				rotate_uv = 0
+				alpha = 0.8
+			}
+			state = {
+				name = "ai_al_glow1"
+				trigger_when = "[Not(GetVariableSystem.Exists('ai_al_glow_on'))]"
+				on_start = "[GetVariableSystem.Set('ai_al_glow_on', 'yes')]"
+				next = "ai_al_glow2"
+				duration = 1.5
+				modify_texture = { name = "ai_al_glow" rotate_uv = -22.5 }
+			}
+			state = {
+				name = "ai_al_glow2"
+				duration = 0
+				modify_texture = { name = "ai_al_glow" rotate_uv = 0 }
+				on_finish = "[GetVariableSystem.Clear('ai_al_glow_on')]"
+			}
+
+			modify_texture = {
+				name = "ai_al_enter"
+				texture = "gfx/interface/buttons/button_icons/icon_button_mouse_enter.dds"
+				spriteType = Corneredstretched
+				spriteborder = { 0 0 }
+				blend_mode = overlay
+				alpha = 0
+				rotate_uv = 0
+			}
+			state = {
+				name = _mouse_enter
+				using = button_animation_duration
+				modify_texture = { name = "ai_al_enter" alpha = 1 rotate_uv = 180 }
+			}
+			state = {
+				name = _mouse_leave
+				using = button_animation_duration
+				modify_texture = { name = "ai_al_enter" alpha = 0 rotate_uv = 0 }
+			}
+
+			icon = {
+				size = { 63 63 }
+				parentanchor = center
+				texture = "gfx/interface/icons/ai_gabinete/ai_alert_disconnected.dds"
+				tooltip = "AI_ALERT_BRIDGE_TT"
+				using = tooltip_below
+			}
+
+			# "!" de urgencia no canto (o mesmo do current situation com alertas nao lidos)
+			icon = {
+				parentanchor = right|top
+				position = { 4 -2 }
+				size = { 25 25 }
+				framesize = { 150 150 }
+				texture = "gfx/interface/current_situations/icon_situation_unread.dds"
+				alwaystransparent = yes
+			}
+		}
+	}
+}

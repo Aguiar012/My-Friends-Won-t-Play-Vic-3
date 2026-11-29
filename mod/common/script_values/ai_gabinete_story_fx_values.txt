@@ -1,0 +1,42 @@
+﻿ai_fx_money_small = {  # aporte: 1% do PIB anual do jogador, arredondado a 1000
+	value = root.gdp
+	multiply = 0.01
+	divide = 1000
+	round = yes
+	multiply = 1000
+	min = 1000
+}
+ai_fx_money_medium = {  # 2,5% do PIB
+	value = root.gdp
+	multiply = 0.025
+	divide = 1000
+	round = yes
+	multiply = 1000
+	min = 2000
+}
+ai_fx_money_large = {  # 5% do PIB
+	value = root.gdp
+	multiply = 0.05
+	divide = 1000
+	round = yes
+	multiply = 1000
+	min = 5000
+}
+# teto do tesouro (provado 20/11): acima de gold_reserves_limit o add_treasury se perde. O aporte e o que cabe.
+ai_fx_room = {
+	value = root.gold_reserves_limit
+	subtract = root.gold_reserves
+	min = 0
+}
+ai_fx_pay_small = {
+	value = ai_fx_money_small
+	max = ai_fx_room
+}
+ai_fx_pay_medium = {
+	value = ai_fx_money_medium
+	max = ai_fx_room
+}
+ai_fx_pay_large = {
+	value = ai_fx_money_large
+	max = ai_fx_room
+}

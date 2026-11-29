@@ -1,0 +1,35 @@
+﻿ai_gab_diplo_feed = {
+	type = country
+	group = "ai_gabinete_diplo_group"
+	texture = "gfx/interface/icons/notification_icons/diplomatic_play.dds"
+	notification_type = feed
+	color = neutral
+	feed_grouping = no
+}
+
+ai_gab_rumor_feed = {
+	type = country
+	group = "ai_gabinete_rumor_group"
+	texture = "gfx/interface/icons/notification_icons/interest.dds"
+	notification_type = feed
+	color = neutral
+	feed_grouping = no
+}
+
+ai_gab_alert_toast = {
+	type = country
+	group = "ai_gabinete_alert_group"
+	texture = "gfx/interface/icons/notification_icons/influence_bad.dds"
+	notification_type = toast
+	color = bad
+	feed_grouping = no
+}
+
+ai_gab_treaty_toast = {
+	type = country
+	group = "ai_gabinete_treaty_group"
+	texture = "gfx/interface/icons/notification_icons/influence.dds"
+	notification_type = toast
+	color = good
+	feed_grouping = no
+}

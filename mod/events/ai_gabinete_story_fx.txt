@@ -1,0 +1,4565 @@
+﻿namespace = ai_fxk
+
+ai_fxk.9 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		ai_fx_clear = yes
+		ai_fxo_clear = yes   # [FRENTE:efeito_nativo]
+		debug_log = "AI_FXK_RESET|gold=[THIS.GetCountry.GetGoldReserves|0]|lim=[THIS.GetCountry.GetGoldReserveLimit|0]"
+	}
+}
+
+ai_fxk.1011 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 11 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 11 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 11 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=credit_line|tier=1"
+	}
+}
+
+ai_fxk.1012 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 12 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 12 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 12 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=credit_line|tier=2"
+	}
+}
+
+ai_fxk.1013 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 13 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 13 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 13 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=credit_line|tier=3"
+	}
+}
+
+ai_fxk.1021 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 21 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 21 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 21 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=subsidy|tier=1"
+	}
+}
+
+ai_fxk.1022 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 22 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 22 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 22 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=subsidy|tier=2"
+	}
+}
+
+ai_fxk.1023 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 23 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 23 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 23 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=subsidy|tier=3"
+	}
+}
+
+ai_fxk.1031 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 31 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 31 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 31 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=tribute|tier=1"
+	}
+}
+
+ai_fxk.1032 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 32 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 32 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 32 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=tribute|tier=2"
+	}
+}
+
+ai_fxk.1033 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 33 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 33 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 33 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=tribute|tier=3"
+	}
+}
+
+ai_fxk.1041 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 41 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 41 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 41 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=investment|tier=1"
+	}
+}
+
+ai_fxk.1042 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 42 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 42 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 42 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=investment|tier=2"
+	}
+}
+
+ai_fxk.1043 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 43 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 43 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 43 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=investment|tier=3"
+	}
+}
+
+ai_fxk.1051 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 51 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 51 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 51 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=trade_boom|tier=1"
+	}
+}
+
+ai_fxk.1052 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 52 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 52 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 52 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=trade_boom|tier=2"
+	}
+}
+
+ai_fxk.1053 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 53 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 53 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 53 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=trade_boom|tier=3"
+	}
+}
+
+ai_fxk.1061 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 61 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 61 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 61 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=embargo_pain|tier=1"
+	}
+}
+
+ai_fxk.1062 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 62 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 62 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 62 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=embargo_pain|tier=2"
+	}
+}
+
+ai_fxk.1063 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 63 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 63 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 63 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=embargo_pain|tier=3"
+	}
+}
+
+ai_fxk.1071 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 71 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 71 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 71 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=military_mission|tier=1"
+	}
+}
+
+ai_fxk.1072 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 72 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 72 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 72 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=military_mission|tier=2"
+	}
+}
+
+ai_fxk.1073 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 73 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 73 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 73 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=military_mission|tier=3"
+	}
+}
+
+ai_fxk.1081 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 81 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 81 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 81 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=naval_mission|tier=1"
+	}
+}
+
+ai_fxk.1082 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 82 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 82 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 82 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=naval_mission|tier=2"
+	}
+}
+
+ai_fxk.1083 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 83 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 83 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 83 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=naval_mission|tier=3"
+	}
+}
+
+ai_fxk.1091 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 91 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 91 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 91 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=arms_shipment|tier=1"
+	}
+}
+
+ai_fxk.1092 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 92 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 92 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 92 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=arms_shipment|tier=2"
+	}
+}
+
+ai_fxk.1093 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 93 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 93 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 93 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=arms_shipment|tier=3"
+	}
+}
+
+ai_fxk.1101 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 101 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 101 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 101 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=tech_exchange|tier=1"
+	}
+}
+
+ai_fxk.1102 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 102 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 102 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 102 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=tech_exchange|tier=2"
+	}
+}
+
+ai_fxk.1103 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 103 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 103 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 103 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=tech_exchange|tier=3"
+	}
+}
+
+ai_fxk.1111 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 111 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 111 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 111 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=immigrants|tier=1"
+	}
+}
+
+ai_fxk.1112 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 112 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 112 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 112 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=immigrants|tier=2"
+	}
+}
+
+ai_fxk.1113 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 113 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 113 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 113 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=immigrants|tier=3"
+	}
+}
+
+ai_fxk.1121 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 121 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 121 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 121 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=administrators|tier=1"
+	}
+}
+
+ai_fxk.1122 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 122 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 122 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 122 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=administrators|tier=2"
+	}
+}
+
+ai_fxk.1123 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 123 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 123 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 123 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=administrators|tier=3"
+	}
+}
+
+ai_fxk.1131 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 131 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 131 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 131 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=popular_support|tier=1"
+	}
+}
+
+ai_fxk.1132 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 132 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 132 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 132 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=popular_support|tier=2"
+	}
+}
+
+ai_fxk.1133 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 133 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 133 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 133 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=popular_support|tier=3"
+	}
+}
+
+ai_fxk.1141 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 141 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 141 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 141 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=unrest|tier=1"
+	}
+}
+
+ai_fxk.1142 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 142 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 142 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 142 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=unrest|tier=2"
+	}
+}
+
+ai_fxk.1143 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 143 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 143 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 143 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=unrest|tier=3"
+	}
+}
+
+ai_fxk.1151 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 151 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 151 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 151 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=legitimacy_boost|tier=1"
+	}
+}
+
+ai_fxk.1152 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 152 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 152 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 152 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=legitimacy_boost|tier=2"
+	}
+}
+
+ai_fxk.1153 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 153 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 153 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 153 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=legitimacy_boost|tier=3"
+	}
+}
+
+ai_fxk.1161 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 161 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 161 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 161 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=court_scandal|tier=1"
+	}
+}
+
+ai_fxk.1162 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 162 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 162 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 162 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=court_scandal|tier=2"
+	}
+}
+
+ai_fxk.1163 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 163 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 163 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 163 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=court_scandal|tier=3"
+	}
+}
+
+ai_fxk.1171 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 171 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 171 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 171 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=law_momentum|tier=1"
+	}
+}
+
+ai_fxk.1172 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 172 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 172 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 172 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=law_momentum|tier=2"
+	}
+}
+
+ai_fxk.1173 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 173 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 173 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 173 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=law_momentum|tier=3"
+	}
+}
+
+ai_fxk.1181 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 181 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 181 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 181 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=prestige_gift|tier=1"
+	}
+}
+
+ai_fxk.1182 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 182 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 182 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 182 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=prestige_gift|tier=2"
+	}
+}
+
+ai_fxk.1183 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 183 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 183 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 183 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=prestige_gift|tier=3"
+	}
+}
+
+ai_fxk.1191 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 191 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 191 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 191 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=humiliation|tier=1"
+	}
+}
+
+ai_fxk.1192 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 192 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 192 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 192 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=humiliation|tier=2"
+	}
+}
+
+ai_fxk.1193 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 193 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 193 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 193 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=humiliation|tier=3"
+	}
+}
+
+ai_fxk.1201 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 201 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 201 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 201 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=influence_boost|tier=1"
+	}
+}
+
+ai_fxk.1202 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 202 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 202 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 202 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=influence_boost|tier=2"
+	}
+}
+
+ai_fxk.1203 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 203 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 203 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 203 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=influence_boost|tier=3"
+	}
+}
+
+ai_fxk.1211 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 211 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 211 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 211 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=warm_relations|tier=1"
+	}
+}
+
+ai_fxk.1212 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 212 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 212 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 212 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=warm_relations|tier=2"
+	}
+}
+
+ai_fxk.1213 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 213 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 213 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 213 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=warm_relations|tier=3"
+	}
+}
+
+ai_fxk.1221 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 221 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 221 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 221 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=cold_relations|tier=1"
+	}
+}
+
+ai_fxk.1222 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 222 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 222 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 222 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=cold_relations|tier=2"
+	}
+}
+
+ai_fxk.1223 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 223 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 223 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 223 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=cold_relations|tier=3"
+	}
+}
+
+ai_fxk.1231 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 231 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 231 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 231 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=owed_favor|tier=1"
+	}
+}
+
+ai_fxk.1241 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 241 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 241 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 241 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=favor_owed|tier=1"
+	}
+}
+
+ai_fxk.1251 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 251 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 251 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 251 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=truce|tier=1"
+	}
+}
+
+ai_fxk.1252 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 252 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 252 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 252 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=truce|tier=2"
+	}
+}
+
+ai_fxk.1253 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 253 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 253 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 253 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=truce|tier=3"
+	}
+}
+
+ai_fxk.1261 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 261 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 261 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 261 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=infamy_relief|tier=1"
+	}
+}
+
+ai_fxk.1262 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 262 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 262 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 262 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=infamy_relief|tier=2"
+	}
+}
+
+ai_fxk.1263 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 263 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 263 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 263 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=infamy_relief|tier=3"
+	}
+}
+
+ai_fxk.1271 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 271 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 271 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 271 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=infamy_stain|tier=1"
+	}
+}
+
+ai_fxk.1272 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 272 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 272 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 272 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=infamy_stain|tier=2"
+	}
+}
+
+ai_fxk.1273 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 273 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 273 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 273 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=infamy_stain|tier=3"
+	}
+}
+
+ai_fxk.1281 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 281 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 281 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 281 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=treasury_cost|tier=1"
+	}
+}
+
+ai_fxk.1282 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 282 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 282 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 282 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=treasury_cost|tier=2"
+	}
+}
+
+ai_fxk.1283 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 283 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 283 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 283 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=treasury_cost|tier=3"
+	}
+}
+
+ai_fxk.1291 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 291 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 291 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 291 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=treasury_windfall|tier=1"
+	}
+}
+
+ai_fxk.1292 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 292 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 292 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 292 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=treasury_windfall|tier=2"
+	}
+}
+
+ai_fxk.1293 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 293 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 293 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 293 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=treasury_windfall|tier=3"
+	}
+}
+
+ai_fxk.1301 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 301 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 301 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 301 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=radicals_upper|tier=1"
+	}
+}
+
+ai_fxk.1302 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 302 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 302 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 302 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=radicals_upper|tier=2"
+	}
+}
+
+ai_fxk.1303 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 303 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 303 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 303 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=radicals_upper|tier=3"
+	}
+}
+
+ai_fxk.1311 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 311 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 311 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 311 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=loyalists_upper|tier=1"
+	}
+}
+
+ai_fxk.1312 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 312 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 312 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 312 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=loyalists_upper|tier=2"
+	}
+}
+
+ai_fxk.1313 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 313 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 313 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 313 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=loyalists_upper|tier=3"
+	}
+}
+
+ai_fxk.1321 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 321 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 321 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 321 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=radicals_lower|tier=1"
+	}
+}
+
+ai_fxk.1322 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 322 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 322 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 322 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=radicals_lower|tier=2"
+	}
+}
+
+ai_fxk.1323 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 323 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 323 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 323 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=radicals_lower|tier=3"
+	}
+}
+
+ai_fxk.1331 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 331 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 331 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 331 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=loyalists_lower|tier=1"
+	}
+}
+
+ai_fxk.1332 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 332 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 332 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 332 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=loyalists_lower|tier=2"
+	}
+}
+
+ai_fxk.1333 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 333 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 333 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 333 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=loyalists_lower|tier=3"
+	}
+}
+
+ai_fxk.1341 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 341 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 341 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 341 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=radicals_officers|tier=1"
+	}
+}
+
+ai_fxk.1342 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 342 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 342 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 342 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=radicals_officers|tier=2"
+	}
+}
+
+ai_fxk.1343 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 343 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 343 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 343 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=radicals_officers|tier=3"
+	}
+}
+
+ai_fxk.1351 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 351 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 351 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 351 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=loyalists_officers|tier=1"
+	}
+}
+
+ai_fxk.1352 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 352 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 352 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 352 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=loyalists_officers|tier=2"
+	}
+}
+
+ai_fxk.1353 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 353 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 353 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 353 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=loyalists_officers|tier=3"
+	}
+}
+
+ai_fxk.1361 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 361 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 361 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 361 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=law_boost|tier=1"
+	}
+}
+
+ai_fxk.1362 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 362 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 362 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 362 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=law_boost|tier=2"
+	}
+}
+
+ai_fxk.1363 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 363 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 363 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 363 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=law_boost|tier=3"
+	}
+}
+
+ai_fxk.1371 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 371 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 371 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 371 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=law_setback|tier=1"
+	}
+}
+
+ai_fxk.1372 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 372 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 372 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 372 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=law_setback|tier=2"
+	}
+}
+
+ai_fxk.1373 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 373 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 373 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 373 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=law_setback|tier=3"
+	}
+}
+
+ai_fxk.1381 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 381 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 381 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 381 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=authority_surge|tier=1"
+	}
+}
+
+ai_fxk.1382 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 382 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 382 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 382 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=authority_surge|tier=2"
+	}
+}
+
+ai_fxk.1383 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 383 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 383 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 383 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=authority_surge|tier=3"
+	}
+}
+
+ai_fxk.1391 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 391 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 391 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 391 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=authority_drain|tier=1"
+	}
+}
+
+ai_fxk.1392 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 392 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 392 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 392 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=authority_drain|tier=2"
+	}
+}
+
+ai_fxk.1393 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 393 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 393 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 393 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=authority_drain|tier=3"
+	}
+}
+
+ai_fxk.1401 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 401 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 401 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 401 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=industrial_boom|tier=1"
+	}
+}
+
+ai_fxk.1402 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 402 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 402 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 402 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=industrial_boom|tier=2"
+	}
+}
+
+ai_fxk.1403 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 403 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 403 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 403 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=industrial_boom|tier=3"
+	}
+}
+
+ai_fxk.1411 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 411 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 411 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 411 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=agrarian_boom|tier=1"
+	}
+}
+
+ai_fxk.1412 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 412 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 412 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 412 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=agrarian_boom|tier=2"
+	}
+}
+
+ai_fxk.1413 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 413 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 413 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 413 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=agrarian_boom|tier=3"
+	}
+}
+
+ai_fxk.1421 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 421 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 421 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 421 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=border_devastation|tier=1"
+	}
+}
+
+ai_fxk.1422 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 422 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 422 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 422 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=border_devastation|tier=2"
+	}
+}
+
+ai_fxk.1423 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 423 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 423 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 423 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=border_devastation|tier=3"
+	}
+}
+
+ai_fxk.1431 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 431 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 431 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 431 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=recruit_admiral|tier=1"
+	}
+}
+
+ai_fxk.1432 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 432 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 432 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 432 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=recruit_admiral|tier=2"
+	}
+}
+
+ai_fxk.1441 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 441 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 441 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 441 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=foreign_agitator|tier=1"
+	}
+}
+
+ai_fxk.1442 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 442 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 442 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 442 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=foreign_agitator|tier=2"
+	}
+}
+
+ai_fxk.1451 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 451 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 451 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 451 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=ruler_popularity_up|tier=1"
+	}
+}
+
+ai_fxk.1452 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 452 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 452 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 452 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=ruler_popularity_up|tier=2"
+	}
+}
+
+ai_fxk.1453 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 453 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 453 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 453 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=ruler_popularity_up|tier=3"
+	}
+}
+
+ai_fxk.1461 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 461 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 461 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 461 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=ruler_popularity_down|tier=1"
+	}
+}
+
+ai_fxk.1462 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 462 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 462 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 462 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=ruler_popularity_down|tier=2"
+	}
+}
+
+ai_fxk.1463 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 463 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 463 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 463 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=ruler_popularity_down|tier=3"
+	}
+}
+
+ai_fxk.1471 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 471 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 471 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 471 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=movement_agitation|tier=1"
+	}
+}
+
+ai_fxk.1472 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 472 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 472 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 472 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=movement_agitation|tier=2"
+	}
+}
+
+ai_fxk.1473 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 473 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 473 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 473 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=movement_agitation|tier=3"
+	}
+}
+
+ai_fxk.1481 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 481 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 481 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 481 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=war_mobilization|tier=1"
+	}
+}
+
+ai_fxk.1482 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 482 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 482 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 482 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=war_mobilization|tier=2"
+	}
+}
+
+ai_fxk.1483 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_a1 = 0 } set_global_variable = { name = ai_fx_a1 value = 483 } }
+		else_if = { limit = { global_var:ai_fx_a2 = 0 } set_global_variable = { name = ai_fx_a2 value = 483 } }
+		else_if = { limit = { global_var:ai_fx_a3 = 0 } set_global_variable = { name = ai_fx_a3 value = 483 } }
+		debug_log = "AI_FXK_SET|opt=a|kit=war_mobilization|tier=3"
+	}
+}
+
+ai_fxk.2011 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 11 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 11 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 11 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=credit_line|tier=1"
+	}
+}
+
+ai_fxk.2012 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 12 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 12 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 12 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=credit_line|tier=2"
+	}
+}
+
+ai_fxk.2013 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 13 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 13 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 13 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=credit_line|tier=3"
+	}
+}
+
+ai_fxk.2021 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 21 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 21 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 21 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=subsidy|tier=1"
+	}
+}
+
+ai_fxk.2022 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 22 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 22 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 22 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=subsidy|tier=2"
+	}
+}
+
+ai_fxk.2023 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 23 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 23 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 23 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=subsidy|tier=3"
+	}
+}
+
+ai_fxk.2031 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 31 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 31 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 31 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=tribute|tier=1"
+	}
+}
+
+ai_fxk.2032 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 32 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 32 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 32 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=tribute|tier=2"
+	}
+}
+
+ai_fxk.2033 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 33 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 33 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 33 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=tribute|tier=3"
+	}
+}
+
+ai_fxk.2041 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 41 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 41 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 41 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=investment|tier=1"
+	}
+}
+
+ai_fxk.2042 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 42 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 42 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 42 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=investment|tier=2"
+	}
+}
+
+ai_fxk.2043 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 43 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 43 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 43 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=investment|tier=3"
+	}
+}
+
+ai_fxk.2051 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 51 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 51 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 51 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=trade_boom|tier=1"
+	}
+}
+
+ai_fxk.2052 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 52 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 52 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 52 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=trade_boom|tier=2"
+	}
+}
+
+ai_fxk.2053 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 53 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 53 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 53 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=trade_boom|tier=3"
+	}
+}
+
+ai_fxk.2061 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 61 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 61 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 61 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=embargo_pain|tier=1"
+	}
+}
+
+ai_fxk.2062 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 62 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 62 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 62 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=embargo_pain|tier=2"
+	}
+}
+
+ai_fxk.2063 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 63 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 63 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 63 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=embargo_pain|tier=3"
+	}
+}
+
+ai_fxk.2071 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 71 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 71 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 71 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=military_mission|tier=1"
+	}
+}
+
+ai_fxk.2072 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 72 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 72 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 72 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=military_mission|tier=2"
+	}
+}
+
+ai_fxk.2073 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 73 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 73 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 73 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=military_mission|tier=3"
+	}
+}
+
+ai_fxk.2081 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 81 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 81 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 81 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=naval_mission|tier=1"
+	}
+}
+
+ai_fxk.2082 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 82 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 82 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 82 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=naval_mission|tier=2"
+	}
+}
+
+ai_fxk.2083 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 83 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 83 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 83 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=naval_mission|tier=3"
+	}
+}
+
+ai_fxk.2091 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 91 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 91 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 91 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=arms_shipment|tier=1"
+	}
+}
+
+ai_fxk.2092 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 92 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 92 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 92 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=arms_shipment|tier=2"
+	}
+}
+
+ai_fxk.2093 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 93 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 93 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 93 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=arms_shipment|tier=3"
+	}
+}
+
+ai_fxk.2101 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 101 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 101 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 101 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=tech_exchange|tier=1"
+	}
+}
+
+ai_fxk.2102 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 102 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 102 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 102 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=tech_exchange|tier=2"
+	}
+}
+
+ai_fxk.2103 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 103 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 103 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 103 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=tech_exchange|tier=3"
+	}
+}
+
+ai_fxk.2111 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 111 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 111 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 111 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=immigrants|tier=1"
+	}
+}
+
+ai_fxk.2112 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 112 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 112 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 112 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=immigrants|tier=2"
+	}
+}
+
+ai_fxk.2113 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 113 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 113 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 113 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=immigrants|tier=3"
+	}
+}
+
+ai_fxk.2121 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 121 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 121 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 121 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=administrators|tier=1"
+	}
+}
+
+ai_fxk.2122 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 122 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 122 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 122 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=administrators|tier=2"
+	}
+}
+
+ai_fxk.2123 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 123 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 123 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 123 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=administrators|tier=3"
+	}
+}
+
+ai_fxk.2131 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 131 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 131 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 131 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=popular_support|tier=1"
+	}
+}
+
+ai_fxk.2132 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 132 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 132 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 132 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=popular_support|tier=2"
+	}
+}
+
+ai_fxk.2133 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 133 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 133 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 133 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=popular_support|tier=3"
+	}
+}
+
+ai_fxk.2141 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 141 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 141 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 141 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=unrest|tier=1"
+	}
+}
+
+ai_fxk.2142 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 142 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 142 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 142 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=unrest|tier=2"
+	}
+}
+
+ai_fxk.2143 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 143 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 143 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 143 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=unrest|tier=3"
+	}
+}
+
+ai_fxk.2151 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 151 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 151 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 151 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=legitimacy_boost|tier=1"
+	}
+}
+
+ai_fxk.2152 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 152 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 152 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 152 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=legitimacy_boost|tier=2"
+	}
+}
+
+ai_fxk.2153 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 153 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 153 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 153 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=legitimacy_boost|tier=3"
+	}
+}
+
+ai_fxk.2161 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 161 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 161 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 161 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=court_scandal|tier=1"
+	}
+}
+
+ai_fxk.2162 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 162 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 162 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 162 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=court_scandal|tier=2"
+	}
+}
+
+ai_fxk.2163 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 163 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 163 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 163 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=court_scandal|tier=3"
+	}
+}
+
+ai_fxk.2171 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 171 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 171 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 171 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=law_momentum|tier=1"
+	}
+}
+
+ai_fxk.2172 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 172 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 172 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 172 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=law_momentum|tier=2"
+	}
+}
+
+ai_fxk.2173 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 173 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 173 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 173 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=law_momentum|tier=3"
+	}
+}
+
+ai_fxk.2181 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 181 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 181 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 181 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=prestige_gift|tier=1"
+	}
+}
+
+ai_fxk.2182 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 182 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 182 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 182 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=prestige_gift|tier=2"
+	}
+}
+
+ai_fxk.2183 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 183 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 183 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 183 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=prestige_gift|tier=3"
+	}
+}
+
+ai_fxk.2191 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 191 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 191 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 191 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=humiliation|tier=1"
+	}
+}
+
+ai_fxk.2192 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 192 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 192 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 192 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=humiliation|tier=2"
+	}
+}
+
+ai_fxk.2193 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 193 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 193 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 193 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=humiliation|tier=3"
+	}
+}
+
+ai_fxk.2201 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 201 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 201 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 201 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=influence_boost|tier=1"
+	}
+}
+
+ai_fxk.2202 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 202 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 202 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 202 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=influence_boost|tier=2"
+	}
+}
+
+ai_fxk.2203 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 203 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 203 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 203 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=influence_boost|tier=3"
+	}
+}
+
+ai_fxk.2211 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 211 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 211 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 211 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=warm_relations|tier=1"
+	}
+}
+
+ai_fxk.2212 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 212 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 212 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 212 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=warm_relations|tier=2"
+	}
+}
+
+ai_fxk.2213 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 213 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 213 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 213 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=warm_relations|tier=3"
+	}
+}
+
+ai_fxk.2221 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 221 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 221 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 221 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=cold_relations|tier=1"
+	}
+}
+
+ai_fxk.2222 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 222 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 222 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 222 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=cold_relations|tier=2"
+	}
+}
+
+ai_fxk.2223 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 223 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 223 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 223 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=cold_relations|tier=3"
+	}
+}
+
+ai_fxk.2231 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 231 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 231 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 231 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=owed_favor|tier=1"
+	}
+}
+
+ai_fxk.2241 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 241 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 241 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 241 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=favor_owed|tier=1"
+	}
+}
+
+ai_fxk.2251 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 251 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 251 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 251 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=truce|tier=1"
+	}
+}
+
+ai_fxk.2252 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 252 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 252 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 252 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=truce|tier=2"
+	}
+}
+
+ai_fxk.2253 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 253 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 253 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 253 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=truce|tier=3"
+	}
+}
+
+ai_fxk.2261 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 261 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 261 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 261 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=infamy_relief|tier=1"
+	}
+}
+
+ai_fxk.2262 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 262 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 262 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 262 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=infamy_relief|tier=2"
+	}
+}
+
+ai_fxk.2263 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 263 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 263 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 263 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=infamy_relief|tier=3"
+	}
+}
+
+ai_fxk.2271 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 271 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 271 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 271 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=infamy_stain|tier=1"
+	}
+}
+
+ai_fxk.2272 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 272 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 272 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 272 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=infamy_stain|tier=2"
+	}
+}
+
+ai_fxk.2273 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 273 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 273 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 273 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=infamy_stain|tier=3"
+	}
+}
+
+ai_fxk.2281 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 281 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 281 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 281 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=treasury_cost|tier=1"
+	}
+}
+
+ai_fxk.2282 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 282 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 282 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 282 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=treasury_cost|tier=2"
+	}
+}
+
+ai_fxk.2283 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 283 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 283 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 283 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=treasury_cost|tier=3"
+	}
+}
+
+ai_fxk.2291 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 291 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 291 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 291 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=treasury_windfall|tier=1"
+	}
+}
+
+ai_fxk.2292 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 292 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 292 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 292 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=treasury_windfall|tier=2"
+	}
+}
+
+ai_fxk.2293 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 293 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 293 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 293 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=treasury_windfall|tier=3"
+	}
+}
+
+ai_fxk.2301 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 301 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 301 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 301 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=radicals_upper|tier=1"
+	}
+}
+
+ai_fxk.2302 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 302 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 302 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 302 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=radicals_upper|tier=2"
+	}
+}
+
+ai_fxk.2303 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 303 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 303 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 303 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=radicals_upper|tier=3"
+	}
+}
+
+ai_fxk.2311 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 311 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 311 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 311 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=loyalists_upper|tier=1"
+	}
+}
+
+ai_fxk.2312 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 312 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 312 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 312 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=loyalists_upper|tier=2"
+	}
+}
+
+ai_fxk.2313 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 313 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 313 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 313 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=loyalists_upper|tier=3"
+	}
+}
+
+ai_fxk.2321 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 321 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 321 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 321 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=radicals_lower|tier=1"
+	}
+}
+
+ai_fxk.2322 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 322 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 322 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 322 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=radicals_lower|tier=2"
+	}
+}
+
+ai_fxk.2323 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 323 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 323 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 323 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=radicals_lower|tier=3"
+	}
+}
+
+ai_fxk.2331 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 331 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 331 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 331 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=loyalists_lower|tier=1"
+	}
+}
+
+ai_fxk.2332 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 332 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 332 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 332 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=loyalists_lower|tier=2"
+	}
+}
+
+ai_fxk.2333 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 333 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 333 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 333 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=loyalists_lower|tier=3"
+	}
+}
+
+ai_fxk.2341 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 341 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 341 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 341 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=radicals_officers|tier=1"
+	}
+}
+
+ai_fxk.2342 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 342 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 342 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 342 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=radicals_officers|tier=2"
+	}
+}
+
+ai_fxk.2343 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 343 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 343 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 343 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=radicals_officers|tier=3"
+	}
+}
+
+ai_fxk.2351 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 351 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 351 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 351 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=loyalists_officers|tier=1"
+	}
+}
+
+ai_fxk.2352 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 352 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 352 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 352 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=loyalists_officers|tier=2"
+	}
+}
+
+ai_fxk.2353 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 353 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 353 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 353 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=loyalists_officers|tier=3"
+	}
+}
+
+ai_fxk.2361 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 361 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 361 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 361 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=law_boost|tier=1"
+	}
+}
+
+ai_fxk.2362 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 362 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 362 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 362 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=law_boost|tier=2"
+	}
+}
+
+ai_fxk.2363 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 363 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 363 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 363 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=law_boost|tier=3"
+	}
+}
+
+ai_fxk.2371 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 371 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 371 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 371 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=law_setback|tier=1"
+	}
+}
+
+ai_fxk.2372 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 372 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 372 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 372 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=law_setback|tier=2"
+	}
+}
+
+ai_fxk.2373 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 373 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 373 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 373 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=law_setback|tier=3"
+	}
+}
+
+ai_fxk.2381 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 381 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 381 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 381 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=authority_surge|tier=1"
+	}
+}
+
+ai_fxk.2382 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 382 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 382 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 382 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=authority_surge|tier=2"
+	}
+}
+
+ai_fxk.2383 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 383 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 383 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 383 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=authority_surge|tier=3"
+	}
+}
+
+ai_fxk.2391 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 391 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 391 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 391 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=authority_drain|tier=1"
+	}
+}
+
+ai_fxk.2392 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 392 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 392 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 392 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=authority_drain|tier=2"
+	}
+}
+
+ai_fxk.2393 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 393 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 393 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 393 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=authority_drain|tier=3"
+	}
+}
+
+ai_fxk.2401 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 401 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 401 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 401 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=industrial_boom|tier=1"
+	}
+}
+
+ai_fxk.2402 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 402 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 402 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 402 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=industrial_boom|tier=2"
+	}
+}
+
+ai_fxk.2403 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 403 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 403 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 403 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=industrial_boom|tier=3"
+	}
+}
+
+ai_fxk.2411 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 411 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 411 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 411 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=agrarian_boom|tier=1"
+	}
+}
+
+ai_fxk.2412 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 412 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 412 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 412 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=agrarian_boom|tier=2"
+	}
+}
+
+ai_fxk.2413 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 413 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 413 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 413 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=agrarian_boom|tier=3"
+	}
+}
+
+ai_fxk.2421 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 421 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 421 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 421 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=border_devastation|tier=1"
+	}
+}
+
+ai_fxk.2422 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 422 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 422 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 422 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=border_devastation|tier=2"
+	}
+}
+
+ai_fxk.2423 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 423 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 423 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 423 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=border_devastation|tier=3"
+	}
+}
+
+ai_fxk.2431 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 431 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 431 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 431 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=recruit_admiral|tier=1"
+	}
+}
+
+ai_fxk.2432 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 432 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 432 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 432 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=recruit_admiral|tier=2"
+	}
+}
+
+ai_fxk.2441 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 441 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 441 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 441 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=foreign_agitator|tier=1"
+	}
+}
+
+ai_fxk.2442 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 442 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 442 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 442 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=foreign_agitator|tier=2"
+	}
+}
+
+ai_fxk.2451 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 451 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 451 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 451 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=ruler_popularity_up|tier=1"
+	}
+}
+
+ai_fxk.2452 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 452 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 452 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 452 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=ruler_popularity_up|tier=2"
+	}
+}
+
+ai_fxk.2453 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 453 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 453 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 453 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=ruler_popularity_up|tier=3"
+	}
+}
+
+ai_fxk.2461 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 461 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 461 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 461 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=ruler_popularity_down|tier=1"
+	}
+}
+
+ai_fxk.2462 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 462 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 462 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 462 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=ruler_popularity_down|tier=2"
+	}
+}
+
+ai_fxk.2463 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 463 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 463 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 463 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=ruler_popularity_down|tier=3"
+	}
+}
+
+ai_fxk.2471 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 471 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 471 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 471 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=movement_agitation|tier=1"
+	}
+}
+
+ai_fxk.2472 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 472 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 472 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 472 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=movement_agitation|tier=2"
+	}
+}
+
+ai_fxk.2473 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 473 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 473 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 473 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=movement_agitation|tier=3"
+	}
+}
+
+ai_fxk.2481 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 481 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 481 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 481 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=war_mobilization|tier=1"
+	}
+}
+
+ai_fxk.2482 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 482 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 482 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 482 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=war_mobilization|tier=2"
+	}
+}
+
+ai_fxk.2483 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_b1 = 0 } set_global_variable = { name = ai_fx_b1 value = 483 } }
+		else_if = { limit = { global_var:ai_fx_b2 = 0 } set_global_variable = { name = ai_fx_b2 value = 483 } }
+		else_if = { limit = { global_var:ai_fx_b3 = 0 } set_global_variable = { name = ai_fx_b3 value = 483 } }
+		debug_log = "AI_FXK_SET|opt=b|kit=war_mobilization|tier=3"
+	}
+}
+
+ai_fxk.3011 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 11 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 11 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 11 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=credit_line|tier=1"
+	}
+}
+
+ai_fxk.3012 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 12 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 12 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 12 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=credit_line|tier=2"
+	}
+}
+
+ai_fxk.3013 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 13 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 13 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 13 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=credit_line|tier=3"
+	}
+}
+
+ai_fxk.3021 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 21 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 21 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 21 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=subsidy|tier=1"
+	}
+}
+
+ai_fxk.3022 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 22 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 22 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 22 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=subsidy|tier=2"
+	}
+}
+
+ai_fxk.3023 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 23 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 23 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 23 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=subsidy|tier=3"
+	}
+}
+
+ai_fxk.3031 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 31 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 31 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 31 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=tribute|tier=1"
+	}
+}
+
+ai_fxk.3032 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 32 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 32 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 32 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=tribute|tier=2"
+	}
+}
+
+ai_fxk.3033 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 33 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 33 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 33 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=tribute|tier=3"
+	}
+}
+
+ai_fxk.3041 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 41 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 41 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 41 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=investment|tier=1"
+	}
+}
+
+ai_fxk.3042 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 42 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 42 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 42 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=investment|tier=2"
+	}
+}
+
+ai_fxk.3043 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 43 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 43 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 43 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=investment|tier=3"
+	}
+}
+
+ai_fxk.3051 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 51 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 51 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 51 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=trade_boom|tier=1"
+	}
+}
+
+ai_fxk.3052 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 52 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 52 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 52 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=trade_boom|tier=2"
+	}
+}
+
+ai_fxk.3053 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 53 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 53 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 53 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=trade_boom|tier=3"
+	}
+}
+
+ai_fxk.3061 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 61 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 61 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 61 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=embargo_pain|tier=1"
+	}
+}
+
+ai_fxk.3062 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 62 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 62 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 62 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=embargo_pain|tier=2"
+	}
+}
+
+ai_fxk.3063 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 63 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 63 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 63 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=embargo_pain|tier=3"
+	}
+}
+
+ai_fxk.3071 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 71 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 71 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 71 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=military_mission|tier=1"
+	}
+}
+
+ai_fxk.3072 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 72 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 72 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 72 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=military_mission|tier=2"
+	}
+}
+
+ai_fxk.3073 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 73 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 73 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 73 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=military_mission|tier=3"
+	}
+}
+
+ai_fxk.3081 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 81 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 81 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 81 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=naval_mission|tier=1"
+	}
+}
+
+ai_fxk.3082 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 82 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 82 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 82 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=naval_mission|tier=2"
+	}
+}
+
+ai_fxk.3083 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 83 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 83 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 83 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=naval_mission|tier=3"
+	}
+}
+
+ai_fxk.3091 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 91 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 91 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 91 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=arms_shipment|tier=1"
+	}
+}
+
+ai_fxk.3092 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 92 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 92 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 92 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=arms_shipment|tier=2"
+	}
+}
+
+ai_fxk.3093 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 93 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 93 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 93 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=arms_shipment|tier=3"
+	}
+}
+
+ai_fxk.3101 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 101 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 101 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 101 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=tech_exchange|tier=1"
+	}
+}
+
+ai_fxk.3102 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 102 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 102 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 102 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=tech_exchange|tier=2"
+	}
+}
+
+ai_fxk.3103 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 103 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 103 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 103 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=tech_exchange|tier=3"
+	}
+}
+
+ai_fxk.3111 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 111 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 111 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 111 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=immigrants|tier=1"
+	}
+}
+
+ai_fxk.3112 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 112 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 112 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 112 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=immigrants|tier=2"
+	}
+}
+
+ai_fxk.3113 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 113 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 113 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 113 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=immigrants|tier=3"
+	}
+}
+
+ai_fxk.3121 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 121 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 121 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 121 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=administrators|tier=1"
+	}
+}
+
+ai_fxk.3122 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 122 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 122 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 122 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=administrators|tier=2"
+	}
+}
+
+ai_fxk.3123 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 123 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 123 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 123 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=administrators|tier=3"
+	}
+}
+
+ai_fxk.3131 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 131 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 131 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 131 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=popular_support|tier=1"
+	}
+}
+
+ai_fxk.3132 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 132 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 132 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 132 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=popular_support|tier=2"
+	}
+}
+
+ai_fxk.3133 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 133 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 133 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 133 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=popular_support|tier=3"
+	}
+}
+
+ai_fxk.3141 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 141 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 141 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 141 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=unrest|tier=1"
+	}
+}
+
+ai_fxk.3142 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 142 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 142 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 142 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=unrest|tier=2"
+	}
+}
+
+ai_fxk.3143 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 143 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 143 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 143 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=unrest|tier=3"
+	}
+}
+
+ai_fxk.3151 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 151 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 151 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 151 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=legitimacy_boost|tier=1"
+	}
+}
+
+ai_fxk.3152 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 152 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 152 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 152 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=legitimacy_boost|tier=2"
+	}
+}
+
+ai_fxk.3153 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 153 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 153 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 153 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=legitimacy_boost|tier=3"
+	}
+}
+
+ai_fxk.3161 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 161 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 161 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 161 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=court_scandal|tier=1"
+	}
+}
+
+ai_fxk.3162 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 162 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 162 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 162 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=court_scandal|tier=2"
+	}
+}
+
+ai_fxk.3163 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 163 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 163 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 163 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=court_scandal|tier=3"
+	}
+}
+
+ai_fxk.3171 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 171 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 171 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 171 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=law_momentum|tier=1"
+	}
+}
+
+ai_fxk.3172 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 172 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 172 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 172 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=law_momentum|tier=2"
+	}
+}
+
+ai_fxk.3173 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 173 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 173 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 173 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=law_momentum|tier=3"
+	}
+}
+
+ai_fxk.3181 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 181 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 181 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 181 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=prestige_gift|tier=1"
+	}
+}
+
+ai_fxk.3182 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 182 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 182 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 182 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=prestige_gift|tier=2"
+	}
+}
+
+ai_fxk.3183 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 183 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 183 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 183 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=prestige_gift|tier=3"
+	}
+}
+
+ai_fxk.3191 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 191 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 191 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 191 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=humiliation|tier=1"
+	}
+}
+
+ai_fxk.3192 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 192 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 192 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 192 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=humiliation|tier=2"
+	}
+}
+
+ai_fxk.3193 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 193 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 193 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 193 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=humiliation|tier=3"
+	}
+}
+
+ai_fxk.3201 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 201 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 201 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 201 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=influence_boost|tier=1"
+	}
+}
+
+ai_fxk.3202 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 202 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 202 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 202 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=influence_boost|tier=2"
+	}
+}
+
+ai_fxk.3203 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 203 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 203 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 203 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=influence_boost|tier=3"
+	}
+}
+
+ai_fxk.3211 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 211 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 211 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 211 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=warm_relations|tier=1"
+	}
+}
+
+ai_fxk.3212 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 212 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 212 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 212 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=warm_relations|tier=2"
+	}
+}
+
+ai_fxk.3213 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 213 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 213 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 213 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=warm_relations|tier=3"
+	}
+}
+
+ai_fxk.3221 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 221 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 221 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 221 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=cold_relations|tier=1"
+	}
+}
+
+ai_fxk.3222 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 222 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 222 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 222 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=cold_relations|tier=2"
+	}
+}
+
+ai_fxk.3223 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 223 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 223 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 223 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=cold_relations|tier=3"
+	}
+}
+
+ai_fxk.3231 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 231 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 231 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 231 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=owed_favor|tier=1"
+	}
+}
+
+ai_fxk.3241 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 241 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 241 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 241 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=favor_owed|tier=1"
+	}
+}
+
+ai_fxk.3251 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 251 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 251 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 251 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=truce|tier=1"
+	}
+}
+
+ai_fxk.3252 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 252 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 252 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 252 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=truce|tier=2"
+	}
+}
+
+ai_fxk.3253 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 253 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 253 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 253 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=truce|tier=3"
+	}
+}
+
+ai_fxk.3261 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 261 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 261 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 261 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=infamy_relief|tier=1"
+	}
+}
+
+ai_fxk.3262 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 262 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 262 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 262 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=infamy_relief|tier=2"
+	}
+}
+
+ai_fxk.3263 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 263 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 263 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 263 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=infamy_relief|tier=3"
+	}
+}
+
+ai_fxk.3271 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 271 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 271 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 271 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=infamy_stain|tier=1"
+	}
+}
+
+ai_fxk.3272 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 272 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 272 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 272 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=infamy_stain|tier=2"
+	}
+}
+
+ai_fxk.3273 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 273 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 273 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 273 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=infamy_stain|tier=3"
+	}
+}
+
+ai_fxk.3281 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 281 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 281 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 281 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=treasury_cost|tier=1"
+	}
+}
+
+ai_fxk.3282 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 282 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 282 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 282 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=treasury_cost|tier=2"
+	}
+}
+
+ai_fxk.3283 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 283 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 283 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 283 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=treasury_cost|tier=3"
+	}
+}
+
+ai_fxk.3291 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 291 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 291 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 291 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=treasury_windfall|tier=1"
+	}
+}
+
+ai_fxk.3292 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 292 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 292 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 292 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=treasury_windfall|tier=2"
+	}
+}
+
+ai_fxk.3293 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 293 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 293 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 293 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=treasury_windfall|tier=3"
+	}
+}
+
+ai_fxk.3301 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 301 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 301 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 301 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=radicals_upper|tier=1"
+	}
+}
+
+ai_fxk.3302 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 302 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 302 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 302 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=radicals_upper|tier=2"
+	}
+}
+
+ai_fxk.3303 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 303 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 303 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 303 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=radicals_upper|tier=3"
+	}
+}
+
+ai_fxk.3311 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 311 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 311 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 311 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=loyalists_upper|tier=1"
+	}
+}
+
+ai_fxk.3312 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 312 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 312 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 312 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=loyalists_upper|tier=2"
+	}
+}
+
+ai_fxk.3313 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 313 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 313 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 313 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=loyalists_upper|tier=3"
+	}
+}
+
+ai_fxk.3321 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 321 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 321 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 321 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=radicals_lower|tier=1"
+	}
+}
+
+ai_fxk.3322 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 322 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 322 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 322 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=radicals_lower|tier=2"
+	}
+}
+
+ai_fxk.3323 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 323 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 323 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 323 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=radicals_lower|tier=3"
+	}
+}
+
+ai_fxk.3331 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 331 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 331 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 331 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=loyalists_lower|tier=1"
+	}
+}
+
+ai_fxk.3332 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 332 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 332 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 332 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=loyalists_lower|tier=2"
+	}
+}
+
+ai_fxk.3333 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 333 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 333 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 333 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=loyalists_lower|tier=3"
+	}
+}
+
+ai_fxk.3341 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 341 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 341 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 341 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=radicals_officers|tier=1"
+	}
+}
+
+ai_fxk.3342 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 342 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 342 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 342 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=radicals_officers|tier=2"
+	}
+}
+
+ai_fxk.3343 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 343 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 343 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 343 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=radicals_officers|tier=3"
+	}
+}
+
+ai_fxk.3351 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 351 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 351 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 351 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=loyalists_officers|tier=1"
+	}
+}
+
+ai_fxk.3352 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 352 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 352 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 352 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=loyalists_officers|tier=2"
+	}
+}
+
+ai_fxk.3353 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 353 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 353 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 353 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=loyalists_officers|tier=3"
+	}
+}
+
+ai_fxk.3361 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 361 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 361 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 361 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=law_boost|tier=1"
+	}
+}
+
+ai_fxk.3362 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 362 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 362 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 362 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=law_boost|tier=2"
+	}
+}
+
+ai_fxk.3363 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 363 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 363 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 363 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=law_boost|tier=3"
+	}
+}
+
+ai_fxk.3371 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 371 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 371 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 371 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=law_setback|tier=1"
+	}
+}
+
+ai_fxk.3372 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 372 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 372 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 372 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=law_setback|tier=2"
+	}
+}
+
+ai_fxk.3373 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 373 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 373 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 373 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=law_setback|tier=3"
+	}
+}
+
+ai_fxk.3381 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 381 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 381 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 381 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=authority_surge|tier=1"
+	}
+}
+
+ai_fxk.3382 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 382 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 382 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 382 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=authority_surge|tier=2"
+	}
+}
+
+ai_fxk.3383 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 383 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 383 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 383 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=authority_surge|tier=3"
+	}
+}
+
+ai_fxk.3391 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 391 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 391 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 391 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=authority_drain|tier=1"
+	}
+}
+
+ai_fxk.3392 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 392 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 392 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 392 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=authority_drain|tier=2"
+	}
+}
+
+ai_fxk.3393 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 393 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 393 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 393 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=authority_drain|tier=3"
+	}
+}
+
+ai_fxk.3401 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 401 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 401 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 401 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=industrial_boom|tier=1"
+	}
+}
+
+ai_fxk.3402 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 402 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 402 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 402 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=industrial_boom|tier=2"
+	}
+}
+
+ai_fxk.3403 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 403 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 403 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 403 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=industrial_boom|tier=3"
+	}
+}
+
+ai_fxk.3411 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 411 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 411 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 411 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=agrarian_boom|tier=1"
+	}
+}
+
+ai_fxk.3412 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 412 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 412 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 412 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=agrarian_boom|tier=2"
+	}
+}
+
+ai_fxk.3413 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 413 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 413 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 413 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=agrarian_boom|tier=3"
+	}
+}
+
+ai_fxk.3421 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 421 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 421 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 421 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=border_devastation|tier=1"
+	}
+}
+
+ai_fxk.3422 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 422 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 422 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 422 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=border_devastation|tier=2"
+	}
+}
+
+ai_fxk.3423 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 423 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 423 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 423 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=border_devastation|tier=3"
+	}
+}
+
+ai_fxk.3431 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 431 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 431 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 431 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=recruit_admiral|tier=1"
+	}
+}
+
+ai_fxk.3432 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 432 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 432 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 432 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=recruit_admiral|tier=2"
+	}
+}
+
+ai_fxk.3441 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 441 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 441 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 441 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=foreign_agitator|tier=1"
+	}
+}
+
+ai_fxk.3442 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 442 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 442 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 442 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=foreign_agitator|tier=2"
+	}
+}
+
+ai_fxk.3451 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 451 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 451 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 451 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=ruler_popularity_up|tier=1"
+	}
+}
+
+ai_fxk.3452 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 452 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 452 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 452 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=ruler_popularity_up|tier=2"
+	}
+}
+
+ai_fxk.3453 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 453 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 453 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 453 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=ruler_popularity_up|tier=3"
+	}
+}
+
+ai_fxk.3461 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 461 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 461 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 461 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=ruler_popularity_down|tier=1"
+	}
+}
+
+ai_fxk.3462 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 462 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 462 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 462 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=ruler_popularity_down|tier=2"
+	}
+}
+
+ai_fxk.3463 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 463 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 463 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 463 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=ruler_popularity_down|tier=3"
+	}
+}
+
+ai_fxk.3471 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 471 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 471 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 471 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=movement_agitation|tier=1"
+	}
+}
+
+ai_fxk.3472 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 472 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 472 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 472 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=movement_agitation|tier=2"
+	}
+}
+
+ai_fxk.3473 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 473 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 473 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 473 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=movement_agitation|tier=3"
+	}
+}
+
+ai_fxk.3481 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 481 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 481 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 481 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=war_mobilization|tier=1"
+	}
+}
+
+ai_fxk.3482 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 482 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 482 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 482 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=war_mobilization|tier=2"
+	}
+}
+
+ai_fxk.3483 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = { limit = { global_var:ai_fx_c1 = 0 } set_global_variable = { name = ai_fx_c1 value = 483 } }
+		else_if = { limit = { global_var:ai_fx_c2 = 0 } set_global_variable = { name = ai_fx_c2 value = 483 } }
+		else_if = { limit = { global_var:ai_fx_c3 = 0 } set_global_variable = { name = ai_fx_c3 value = 483 } }
+		debug_log = "AI_FXK_SET|opt=c|kit=war_mobilization|tier=3"
+	}
+}

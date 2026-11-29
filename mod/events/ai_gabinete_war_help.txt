@@ -1,0 +1,28 @@
+﻿# [FRENTE:aliados_tropas 27/11] Ação das IAs: manda um exército para o front do aliado (ação send_troops da ponte).
+namespace = ai_whelp
+
+# ai_whelp.1: o ator (global_var:ai_plan_actor) manda um exército livre para o front onde o alvo (global_var:ai_plan_other) luta.
+ai_whelp.1 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { exists = global_var:ai_plan_actor } }
+			debug_log = "AI_GOV_FAIL|act=send_troops|actor=NONE|reason=no_actor"
+		}
+		else_if = {
+			limit = { NOT = { exists = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { debug_log = "AI_GOV_FAIL|act=send_troops|actor=[THIS.GetCountry.GetTagName]|reason=no_other" }
+		}
+		else_if = {
+			limit = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			global_var:ai_plan_actor = { debug_log = "AI_GOV_FAIL|act=send_troops|actor=[THIS.GetCountry.GetTagName]|reason=same" }
+		}
+		else = {
+			global_var:ai_plan_other = { save_scope_as = ai_help_to }
+			global_var:ai_plan_actor = { ai_war_send_army = yes }
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}

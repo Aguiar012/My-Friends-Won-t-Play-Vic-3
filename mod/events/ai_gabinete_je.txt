@@ -1,0 +1,136 @@
+﻿namespace = ai_je
+
+ai_je.1 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { has_journal_entry = je_ai_ultimatum } }
+			remove_variable ?= ai_je_ult_paid
+			remove_variable ?= ai_je_ult_defied
+			remove_variable ?= ai_je_ult_cost_high
+			set_variable = ai_je_ult_cost_low
+			if = {
+				limit = { exists = global_var:ai_plan_actor }
+				global_var:ai_plan_actor = { save_scope_as = ai_je_actor }
+				set_variable = { name = ai_je_ult_target value = scope:ai_je_actor }
+				add_journal_entry = { type = je_ai_ultimatum target = scope:ai_je_actor }
+			}
+			else = {
+				add_journal_entry = { type = je_ai_ultimatum }
+			}
+			debug_log = "AI_JE_OPEN|kind=ultimatum_low"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_je.2 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { has_journal_entry = je_ai_ultimatum } }
+			remove_variable ?= ai_je_ult_paid
+			remove_variable ?= ai_je_ult_defied
+			remove_variable ?= ai_je_ult_cost_low
+			remove_variable ?= ai_je_ult_cost_high
+			if = {
+				limit = { exists = global_var:ai_plan_actor }
+				global_var:ai_plan_actor = { save_scope_as = ai_je_actor }
+				set_variable = { name = ai_je_ult_target value = scope:ai_je_actor }
+				add_journal_entry = { type = je_ai_ultimatum target = scope:ai_je_actor }
+			}
+			else = {
+				add_journal_entry = { type = je_ai_ultimatum }
+			}
+			debug_log = "AI_JE_OPEN|kind=ultimatum_med"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_je.3 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { has_journal_entry = je_ai_ultimatum } }
+			remove_variable ?= ai_je_ult_paid
+			remove_variable ?= ai_je_ult_defied
+			remove_variable ?= ai_je_ult_cost_low
+			set_variable = ai_je_ult_cost_high
+			if = {
+				limit = { exists = global_var:ai_plan_actor }
+				global_var:ai_plan_actor = { save_scope_as = ai_je_actor }
+				set_variable = { name = ai_je_ult_target value = scope:ai_je_actor }
+				add_journal_entry = { type = je_ai_ultimatum target = scope:ai_je_actor }
+			}
+			else = {
+				add_journal_entry = { type = je_ai_ultimatum }
+			}
+			debug_log = "AI_JE_OPEN|kind=ultimatum_high"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_je.4 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				NOT = { has_journal_entry = je_ai_pledge }
+				exists = global_var:ai_plan_actor
+			}
+			global_var:ai_plan_actor = { save_scope_as = ai_je_actor }
+			remove_variable ?= ai_je_pledge_treaty
+			set_variable = ai_je_pledge_rel
+			set_variable = { name = ai_je_pledge_target value = scope:ai_je_actor }
+			add_journal_entry = { type = je_ai_pledge target = scope:ai_je_actor }
+			debug_log = "AI_JE_OPEN|kind=pledge_relations"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_je.5 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				NOT = { has_journal_entry = je_ai_pledge }
+				exists = global_var:ai_plan_actor
+			}
+			global_var:ai_plan_actor = { save_scope_as = ai_je_actor }
+			remove_variable ?= ai_je_pledge_rel
+			set_variable = ai_je_pledge_treaty
+			set_variable = { name = ai_je_pledge_target value = scope:ai_je_actor }
+			add_journal_entry = { type = je_ai_pledge target = scope:ai_je_actor }
+			debug_log = "AI_JE_OPEN|kind=pledge_treaty"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_je.6 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { has_journal_entry = je_ai_crisis } }
+			remove_variable ?= ai_je_crisis_resolved
+			add_journal_entry = { type = je_ai_crisis }
+			debug_log = "AI_JE_OPEN|kind=crisis"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}

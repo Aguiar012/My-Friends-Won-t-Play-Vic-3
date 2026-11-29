@@ -1,0 +1,1258 @@
+{
+  "ABK": {
+    "file": "assets/flags/ABK.png",
+    "coa": "ABK"
+  },
+  "ABS": {
+    "file": "assets/flags/ABS.png",
+    "coa": "ABS"
+  },
+  "ABU": {
+    "file": "assets/flags/ABU.png",
+    "coa": "ABU_subject_GBR"
+  },
+  "ACE": {
+    "file": "assets/flags/ACE.png",
+    "coa": "ACE"
+  },
+  "AIT": {
+    "file": "assets/flags/AIT.png",
+    "coa": "AIT"
+  },
+  "AJR": {
+    "file": "assets/flags/AJR.png",
+    "coa": "AJR"
+  },
+  "ALK": {
+    "file": "assets/flags/ALK.png",
+    "coa": "ALK"
+  },
+  "ALW": {
+    "file": "assets/flags/ALW.png",
+    "coa": "ALW"
+  },
+  "ANH": {
+    "file": "assets/flags/ANH.png",
+    "coa": "ANH"
+  },
+  "ARB": {
+    "file": "assets/flags/ARB.png",
+    "coa": "ARB"
+  },
+  "ARG": {
+    "file": "assets/flags/ARG.png",
+    "coa": "ARG_dictatorship"
+  },
+  "ASH": {
+    "file": "assets/flags/ASH.png",
+    "coa": "ASH"
+  },
+  "ASM": {
+    "file": "assets/flags/ASM.png",
+    "coa": "ASM"
+  },
+  "AST": {
+    "file": "assets/flags/AST.png",
+    "coa": "AST_monarchy"
+  },
+  "ATB": {
+    "file": "assets/flags/ATB.png",
+    "coa": "ATB"
+  },
+  "AUS": {
+    "file": "assets/flags/AUS.png",
+    "coa": "AUS"
+  },
+  "AWA": {
+    "file": "assets/flags/AWA.png",
+    "coa": "AWA"
+  },
+  "AWS": {
+    "file": "assets/flags/AWS.png",
+    "coa": "red_flag"
+  },
+  "BAD": {
+    "file": "assets/flags/BAD.png",
+    "coa": "BAD"
+  },
+  "BAG": {
+    "file": "assets/flags/BAG.png",
+    "coa": "BAG"
+  },
+  "BAL": {
+    "file": "assets/flags/BAL.png",
+    "coa": "BAL"
+  },
+  "BAS": {
+    "file": "assets/flags/BAS.png",
+    "coa": "BAS"
+  },
+  "BAV": {
+    "file": "assets/flags/BAV.png",
+    "coa": "BAV"
+  },
+  "BCE": {
+    "file": "assets/flags/BCE.png",
+    "coa": "CEY"
+  },
+  "BEL": {
+    "file": "assets/flags/BEL.png",
+    "coa": "BEL"
+  },
+  "BER": {
+    "file": "assets/flags/BER.png",
+    "coa": "BER+BIC_republic"
+  },
+  "BGM": {
+    "file": "assets/flags/BGM.png",
+    "coa": "BGM"
+  },
+  "BHN": {
+    "file": "assets/flags/BHN.png",
+    "coa": "BHN"
+  },
+  "BHO": {
+    "file": "assets/flags/BHO.png",
+    "coa": "BHO"
+  },
+  "BHT": {
+    "file": "assets/flags/BHT.png",
+    "coa": "BHT"
+  },
+  "BHU": {
+    "file": "assets/flags/BHU.png",
+    "coa": "BHU"
+  },
+  "BHV": {
+    "file": "assets/flags/BHV.png",
+    "coa": "BHV"
+  },
+  "BHW": {
+    "file": "assets/flags/BHW.png",
+    "coa": "BHW"
+  },
+  "BIC": {
+    "file": "assets/flags/BIC.png",
+    "coa": "BIC_republic+GBR_uk"
+  },
+  "BIK": {
+    "file": "assets/flags/BIK.png",
+    "coa": "BIK"
+  },
+  "BKH": {
+    "file": "assets/flags/BKH.png",
+    "coa": "BKH"
+  },
+  "BLA": {
+    "file": "assets/flags/BLA.png",
+    "coa": "BLA"
+  },
+  "BLG": {
+    "file": "assets/flags/BLG.png",
+    "coa": "BLG"
+  },
+  "BNJ": {
+    "file": "assets/flags/BNJ.png",
+    "coa": "BNJ"
+  },
+  "BOL": {
+    "file": "assets/flags/BOL.png",
+    "coa": "BOL"
+  },
+  "BRA": {
+    "file": "assets/flags/BRA.png",
+    "coa": "BRA"
+  },
+  "BRE": {
+    "file": "assets/flags/BRE.png",
+    "coa": "BRE_republic"
+  },
+  "BRU": {
+    "file": "assets/flags/BRU.png",
+    "coa": "BRU"
+  },
+  "BRZ": {
+    "file": "assets/flags/BRZ.png",
+    "coa": "BRZ"
+  },
+  "BST": {
+    "file": "assets/flags/BST.png",
+    "coa": "BST"
+  },
+  "BUG": {
+    "file": "assets/flags/BUG.png",
+    "coa": "BUG"
+  },
+  "BUK": {
+    "file": "assets/flags/BUK.png",
+    "coa": "BUK"
+  },
+  "BUN": {
+    "file": "assets/flags/BUN.png",
+    "coa": "BUN_motto"
+  },
+  "BUR": {
+    "file": "assets/flags/BUR.png",
+    "coa": "BUR"
+  },
+  "BYZ": {
+    "file": "assets/flags/BYZ.png",
+    "coa": "BYZ"
+  },
+  "CAL": {
+    "file": "assets/flags/CAL.png",
+    "coa": "CAL"
+  },
+  "CAM": {
+    "file": "assets/flags/CAM.png",
+    "coa": "CAM"
+  },
+  "CAN": {
+    "file": "assets/flags/CAN.png",
+    "coa": "CAN_republic"
+  },
+  "CHC": {
+    "file": "assets/flags/CHC.png",
+    "coa": "CHC_imamate"
+  },
+  "CHI": {
+    "file": "assets/flags/CHI.png",
+    "coa": "CHI_absolute_monarchy"
+  },
+  "CHL": {
+    "file": "assets/flags/CHL.png",
+    "coa": "CHL"
+  },
+  "CHP": {
+    "file": "assets/flags/CHP.png",
+    "coa": "CHP"
+  },
+  "CHT": {
+    "file": "assets/flags/CHT.png",
+    "coa": "CHT"
+  },
+  "CIR": {
+    "file": "assets/flags/CIR.png",
+    "coa": "CIR"
+  },
+  "CLM": {
+    "file": "assets/flags/CLM.png",
+    "coa": "CLM"
+  },
+  "CMI": {
+    "file": "assets/flags/CMI.png",
+    "coa": "CMI"
+  },
+  "COB": {
+    "file": "assets/flags/COB.png",
+    "coa": "COB"
+  },
+  "COC": {
+    "file": "assets/flags/COC.png",
+    "coa": "COC_tricolor_roundel"
+  },
+  "COM": {
+    "file": "assets/flags/COM.png",
+    "coa": "COM"
+  },
+  "CON": {
+    "file": "assets/flags/CON.png",
+    "coa": "CON"
+  },
+  "COO": {
+    "file": "assets/flags/COO.png",
+    "coa": "COO"
+  },
+  "CRO": {
+    "file": "assets/flags/CRO.png",
+    "coa": "CRO_subject+AUS"
+  },
+  "CSA": {
+    "file": "assets/flags/CSA.png",
+    "coa": "CSA"
+  },
+  "CUB": {
+    "file": "assets/flags/CUB.png",
+    "coa": "CUB_spa"
+  },
+  "DAH": {
+    "file": "assets/flags/DAH.png",
+    "coa": "DAH"
+  },
+  "DAI": {
+    "file": "assets/flags/DAI.png",
+    "coa": "DAI"
+  },
+  "DEI": {
+    "file": "assets/flags/DEI.png",
+    "coa": "DEI"
+  },
+  "DEN": {
+    "file": "assets/flags/DEN.png",
+    "coa": "DEN"
+  },
+  "DHA": {
+    "file": "assets/flags/DHA.png",
+    "coa": "DHA"
+  },
+  "ECU": {
+    "file": "assets/flags/ECU.png",
+    "coa": "ECU"
+  },
+  "EGY": {
+    "file": "assets/flags/EGY.png",
+    "coa": "EGY"
+  },
+  "ETH": {
+    "file": "assets/flags/ETH.png",
+    "coa": "ETH"
+  },
+  "FIN": {
+    "file": "assets/flags/FIN.png",
+    "coa": "FIN"
+  },
+  "FJI": {
+    "file": "assets/flags/FJI.png",
+    "coa": "FJI"
+  },
+  "FND": {
+    "file": "assets/flags/FND.png",
+    "coa": "FND_andes_federation"
+  },
+  "FRA": {
+    "file": "assets/flags/FRA.png",
+    "coa": "FRA"
+  },
+  "FRM": {
+    "file": "assets/flags/FRM.png",
+    "coa": "FRM"
+  },
+  "FZN": {
+    "file": "assets/flags/FZN.png",
+    "coa": "FZN"
+  },
+  "GAR": {
+    "file": "assets/flags/GAR.png",
+    "coa": "GAR+BIC_republic"
+  },
+  "GBR": {
+    "file": "assets/flags/GBR.png",
+    "coa": "GBR_uk"
+  },
+  "GCO": {
+    "file": "assets/flags/GCO.png",
+    "coa": "CLM_gran_colombia"
+  },
+  "GER": {
+    "file": "assets/flags/GER.png",
+    "coa": "GER_modern"
+  },
+  "GJM": {
+    "file": "assets/flags/GJM.png",
+    "coa": "GJM"
+  },
+  "GRE": {
+    "file": "assets/flags/GRE.png",
+    "coa": "GRE"
+  },
+  "GWA": {
+    "file": "assets/flags/GWA.png",
+    "coa": "GWA_subject+BIC_republic"
+  },
+  "HAI": {
+    "file": "assets/flags/HAI.png",
+    "coa": "HAI"
+  },
+  "HAM": {
+    "file": "assets/flags/HAM.png",
+    "coa": "HAM"
+  },
+  "HAN": {
+    "file": "assets/flags/HAN.png",
+    "coa": "HAN"
+  },
+  "HAR": {
+    "file": "assets/flags/HAR.png",
+    "coa": "HAR"
+  },
+  "HAW": {
+    "file": "assets/flags/HAW.png",
+    "coa": "HAW"
+  },
+  "HBC": {
+    "file": "assets/flags/HBC.png",
+    "coa": "HBC_subject+GBR_uk"
+  },
+  "HDJ": {
+    "file": "assets/flags/HDJ.png",
+    "coa": "HDJ"
+  },
+  "HEK": {
+    "file": "assets/flags/HEK.png",
+    "coa": "HEK"
+  },
+  "HER": {
+    "file": "assets/flags/HER.png",
+    "coa": "HER"
+  },
+  "HES": {
+    "file": "assets/flags/HES.png",
+    "coa": "HES"
+  },
+  "HOH": {
+    "file": "assets/flags/HOH.png",
+    "coa": "HOH"
+  },
+  "HOL": {
+    "file": "assets/flags/HOL.png",
+    "coa": "HOL"
+  },
+  "HRO": {
+    "file": "assets/flags/HRO.png",
+    "coa": "HRO"
+  },
+  "HUN": {
+    "file": "assets/flags/HUN.png",
+    "coa": "HUN_monarchy"
+  },
+  "HYD": {
+    "file": "assets/flags/HYD.png",
+    "coa": "HYD"
+  },
+  "IBE": {
+    "file": "assets/flags/IBE.png",
+    "coa": "IBE"
+  },
+  "IDA": {
+    "file": "assets/flags/IDA.png",
+    "coa": "IDA"
+  },
+  "IND": {
+    "file": "assets/flags/IND.png",
+    "coa": "IND"
+  },
+  "ION": {
+    "file": "assets/flags/ION.png",
+    "coa": "ION"
+  },
+  "IQU": {
+    "file": "assets/flags/IQU.png",
+    "coa": "IQU"
+  },
+  "IRC": {
+    "file": "assets/flags/IRC.png",
+    "coa": "IRC"
+  },
+  "IRE": {
+    "file": "assets/flags/IRE.png",
+    "coa": "IRE"
+  },
+  "ISQ": {
+    "file": "assets/flags/ISQ.png",
+    "coa": "ISQ"
+  },
+  "ITA": {
+    "file": "assets/flags/ITA.png",
+    "coa": "ITA_republic"
+  },
+  "JAB": {
+    "file": "assets/flags/JAB.png",
+    "coa": "JAB"
+  },
+  "JAI": {
+    "file": "assets/flags/JAI.png",
+    "coa": "JAI"
+  },
+  "JAP": {
+    "file": "assets/flags/JAP.png",
+    "coa": "JAP_tokugawa"
+  },
+  "JAS": {
+    "file": "assets/flags/JAS.png",
+    "coa": "JAS"
+  },
+  "JEY": {
+    "file": "assets/flags/JEY.png",
+    "coa": "JEY"
+  },
+  "JHN": {
+    "file": "assets/flags/JHN.png",
+    "coa": "JHN"
+  },
+  "JMB": {
+    "file": "assets/flags/JMB.png",
+    "coa": "JMB"
+  },
+  "JOD": {
+    "file": "assets/flags/JOD.png",
+    "coa": "JOD"
+  },
+  "JOH": {
+    "file": "assets/flags/JOH.png",
+    "coa": "JOH"
+  },
+  "JUN": {
+    "file": "assets/flags/JUN.png",
+    "coa": "JUN"
+  },
+  "KAB": {
+    "file": "assets/flags/KAB.png",
+    "coa": "KAB"
+  },
+  "KAF": {
+    "file": "assets/flags/KAF.png",
+    "coa": "KAF"
+  },
+  "KAL": {
+    "file": "assets/flags/KAL.png",
+    "coa": "KAL"
+  },
+  "KAN": {
+    "file": "assets/flags/KAN.png",
+    "coa": "KAN"
+  },
+  "KAS": {
+    "file": "assets/flags/KAS.png",
+    "coa": "KAS"
+  },
+  "KAT": {
+    "file": "assets/flags/KAT.png",
+    "coa": "KAT"
+  },
+  "KAU": {
+    "file": "assets/flags/KAU.png",
+    "coa": "KAU"
+  },
+  "KHI": {
+    "file": "assets/flags/KHI.png",
+    "coa": "KHI"
+  },
+  "KHP": {
+    "file": "assets/flags/KHP.png",
+    "coa": "KHP"
+  },
+  "KKI": {
+    "file": "assets/flags/KKI.png",
+    "coa": "KKI"
+  },
+  "KNK": {
+    "file": "assets/flags/KNK.png",
+    "coa": "KNK"
+  },
+  "KNO": {
+    "file": "assets/flags/KNO.png",
+    "coa": "KNO"
+  },
+  "KOK": {
+    "file": "assets/flags/KOK.png",
+    "coa": "KOK_monarchy"
+  },
+  "KOR": {
+    "file": "assets/flags/KOR.png",
+    "coa": "KOR"
+  },
+  "KOT": {
+    "file": "assets/flags/KOT.png",
+    "coa": "KOT"
+  },
+  "KRA": {
+    "file": "assets/flags/KRA.png",
+    "coa": "KRA"
+  },
+  "KTI": {
+    "file": "assets/flags/KTI.png",
+    "coa": "KTI"
+  },
+  "KUN": {
+    "file": "assets/flags/KUN.png",
+    "coa": "KUN"
+  },
+  "KUT": {
+    "file": "assets/flags/KUT.png",
+    "coa": "KUT_subject+BIC_republic"
+  },
+  "KZH": {
+    "file": "assets/flags/KZH.png",
+    "coa": "KZH"
+  },
+  "LAD": {
+    "file": "assets/flags/LAD.png",
+    "coa": "LAD"
+  },
+  "LAH": {
+    "file": "assets/flags/LAH.png",
+    "coa": "LAH"
+  },
+  "LAN": {
+    "file": "assets/flags/LAN.png",
+    "coa": "LAN"
+  },
+  "LIB": {
+    "file": "assets/flags/LIB.png",
+    "coa": "LIB"
+  },
+  "LIP": {
+    "file": "assets/flags/LIP.png",
+    "coa": "LIP"
+  },
+  "LKT": {
+    "file": "assets/flags/LKT.png",
+    "coa": "LKT"
+  },
+  "LUA": {
+    "file": "assets/flags/LUA.png",
+    "coa": "LUA"
+  },
+  "LUB": {
+    "file": "assets/flags/LUB.png",
+    "coa": "LUB_republic"
+  },
+  "LUC": {
+    "file": "assets/flags/LUC.png",
+    "coa": "LUC"
+  },
+  "LUX": {
+    "file": "assets/flags/LUX.png",
+    "coa": "LUX"
+  },
+  "MAD": {
+    "file": "assets/flags/MAD.png",
+    "coa": "MAD"
+  },
+  "MAH": {
+    "file": "assets/flags/MAH.png",
+    "coa": "MAH"
+  },
+  "MAI": {
+    "file": "assets/flags/MAI.png",
+    "coa": "MAI"
+  },
+  "MAK": {
+    "file": "assets/flags/MAK.png",
+    "coa": "MAK"
+  },
+  "MAS": {
+    "file": "assets/flags/MAS.png",
+    "coa": "MAS"
+  },
+  "MBS": {
+    "file": "assets/flags/MBS.png",
+    "coa": "MBS"
+  },
+  "MEC": {
+    "file": "assets/flags/MEC.png",
+    "coa": "MEC_absolute_monarchy"
+  },
+  "MEI": {
+    "file": "assets/flags/MEI.png",
+    "coa": "MEI"
+  },
+  "MEW": {
+    "file": "assets/flags/MEW.png",
+    "coa": "MEW"
+  },
+  "MEX": {
+    "file": "assets/flags/MEX.png",
+    "coa": "MEX"
+  },
+  "MGD": {
+    "file": "assets/flags/MGD.png",
+    "coa": "MGD"
+  },
+  "MGH": {
+    "file": "assets/flags/MGH.png",
+    "coa": "MGH"
+  },
+  "MJT": {
+    "file": "assets/flags/MJT.png",
+    "coa": "MJT"
+  },
+  "MKT": {
+    "file": "assets/flags/MKT.png",
+    "coa": "MKT"
+  },
+  "MLD": {
+    "file": "assets/flags/MLD.png",
+    "coa": "MLD"
+  },
+  "MNL": {
+    "file": "assets/flags/MNL.png",
+    "coa": "MNL"
+  },
+  "MNP": {
+    "file": "assets/flags/MNP.png",
+    "coa": "MNP"
+  },
+  "MOD": {
+    "file": "assets/flags/MOD.png",
+    "coa": "MOD"
+  },
+  "MOL": {
+    "file": "assets/flags/MOL.png",
+    "coa": "MOL"
+  },
+  "MON": {
+    "file": "assets/flags/MON.png",
+    "coa": "MON_theocracy"
+  },
+  "MOR": {
+    "file": "assets/flags/MOR.png",
+    "coa": "MOR"
+  },
+  "MSN": {
+    "file": "assets/flags/MSN.png",
+    "coa": "MSN"
+  },
+  "MST": {
+    "file": "assets/flags/MST.png",
+    "coa": "MST"
+  },
+  "MUG": {
+    "file": "assets/flags/MUG.png",
+    "coa": "MUG+BIC_republic"
+  },
+  "MYB": {
+    "file": "assets/flags/MYB.png",
+    "coa": "MYB_bicolor+BIC_republic"
+  },
+  "MYS": {
+    "file": "assets/flags/MYS.png",
+    "coa": "MYS"
+  },
+  "NAG": {
+    "file": "assets/flags/NAG.png",
+    "coa": "NAG+BIC_republic"
+  },
+  "NAM": {
+    "file": "assets/flags/NAM.png",
+    "coa": "NAM"
+  },
+  "NAR": {
+    "file": "assets/flags/NAR.png",
+    "coa": "NAR+BIC_republic"
+  },
+  "NAS": {
+    "file": "assets/flags/NAS.png",
+    "coa": "NAS"
+  },
+  "NAW": {
+    "file": "assets/flags/NAW.png",
+    "coa": "NAW"
+  },
+  "NBS": {
+    "file": "assets/flags/NBS.png",
+    "coa": "NBS_subject+GBR_uk"
+  },
+  "NEJ": {
+    "file": "assets/flags/NEJ.png",
+    "coa": "NEJ"
+  },
+  "NEP": {
+    "file": "assets/flags/NEP.png",
+    "coa": "NEP"
+  },
+  "NET": {
+    "file": "assets/flags/NET.png",
+    "coa": "NET"
+  },
+  "NGA": {
+    "file": "assets/flags/NGA.png",
+    "coa": "NGA"
+  },
+  "NGF": {
+    "file": "assets/flags/NGF.png",
+    "coa": "NGF"
+  },
+  "NOR": {
+    "file": "assets/flags/NOR.png",
+    "coa": "NOR"
+  },
+  "NPU": {
+    "file": "assets/flags/NPU.png",
+    "coa": "PEU"
+  },
+  "NRU": {
+    "file": "assets/flags/NRU.png",
+    "coa": "NRU"
+  },
+  "NSW": {
+    "file": "assets/flags/NSW.png",
+    "coa": "NSW+GBR_uk"
+  },
+  "NTU": {
+    "file": "assets/flags/NTU.png",
+    "coa": "NTU"
+  },
+  "NVJ": {
+    "file": "assets/flags/NVJ.png",
+    "coa": "NVJ"
+  },
+  "NVS": {
+    "file": "assets/flags/NVS.png",
+    "coa": "NVS_subject+GBR_uk"
+  },
+  "NZL": {
+    "file": "assets/flags/NZL.png",
+    "coa": "NZL"
+  },
+  "NZP": {
+    "file": "assets/flags/NZP.png",
+    "coa": "NZP"
+  },
+  "OLD": {
+    "file": "assets/flags/OLD.png",
+    "coa": "OLD"
+  },
+  "OMA": {
+    "file": "assets/flags/OMA.png",
+    "coa": "OMA"
+  },
+  "ONT": {
+    "file": "assets/flags/ONT.png",
+    "coa": "ONT_subject+GBR_uk"
+  },
+  "ORA": {
+    "file": "assets/flags/ORA.png",
+    "coa": "ORA"
+  },
+  "ORG": {
+    "file": "assets/flags/ORG.png",
+    "coa": "ORG_subject_GBR+GBR_uk"
+  },
+  "OZH": {
+    "file": "assets/flags/OZH.png",
+    "coa": "OZH"
+  },
+  "PAN": {
+    "file": "assets/flags/PAN.png",
+    "coa": "PAN"
+  },
+  "PAP": {
+    "file": "assets/flags/PAP.png",
+    "coa": "PAP"
+  },
+  "PAR": {
+    "file": "assets/flags/PAR.png",
+    "coa": "PAR"
+  },
+  "PAT": {
+    "file": "assets/flags/PAT.png",
+    "coa": "PAT"
+  },
+  "PBC": {
+    "file": "assets/flags/PBC.png",
+    "coa": "PBC"
+  },
+  "PCO": {
+    "file": "assets/flags/PCO.png",
+    "coa": "PCO_spa_burgundy"
+  },
+  "PER": {
+    "file": "assets/flags/PER.png",
+    "coa": "PER"
+  },
+  "PEU": {
+    "file": "assets/flags/PEU.png",
+    "coa": "PEU"
+  },
+  "PHI": {
+    "file": "assets/flags/PHI.png",
+    "coa": "PHI_subject+SPA"
+  },
+  "PHL": {
+    "file": "assets/flags/PHL.png",
+    "coa": "PHL"
+  },
+  "PLC": {
+    "file": "assets/flags/PLC.png",
+    "coa": "PLC"
+  },
+  "PLP": {
+    "file": "assets/flags/PLP.png",
+    "coa": "PLP"
+  },
+  "PLT": {
+    "file": "assets/flags/PLT.png",
+    "coa": "PLT"
+  },
+  "PLY": {
+    "file": "assets/flags/PLY.png",
+    "coa": "PLY"
+  },
+  "PNI": {
+    "file": "assets/flags/PNI.png",
+    "coa": "PNI"
+  },
+  "POL": {
+    "file": "assets/flags/POL.png",
+    "coa": "POL_absolute_monarchy"
+  },
+  "PON": {
+    "file": "assets/flags/PON.png",
+    "coa": "PON+DEI"
+  },
+  "POR": {
+    "file": "assets/flags/POR.png",
+    "coa": "POR"
+  },
+  "PPU": {
+    "file": "assets/flags/PPU.png",
+    "coa": "PPU"
+  },
+  "PRA": {
+    "file": "assets/flags/PRA.png",
+    "coa": "PRA"
+  },
+  "PRG": {
+    "file": "assets/flags/PRG.png",
+    "coa": "PRG"
+  },
+  "PRK": {
+    "file": "assets/flags/PRK.png",
+    "coa": "PRK"
+  },
+  "PRU": {
+    "file": "assets/flags/PRU.png",
+    "coa": "PRU_absolute_monarchy"
+  },
+  "PTA": {
+    "file": "assets/flags/PTA.png",
+    "coa": "PTA_simple"
+  },
+  "PTN": {
+    "file": "assets/flags/PTN.png",
+    "coa": "PTN_stripes"
+  },
+  "PUD": {
+    "file": "assets/flags/PUD.png",
+    "coa": "PUD_green"
+  },
+  "QUE": {
+    "file": "assets/flags/QUE.png",
+    "coa": "QUE_subject+GBR_uk"
+  },
+  "QWR": {
+    "file": "assets/flags/QWR.png",
+    "coa": "QWR"
+  },
+  "ROM": {
+    "file": "assets/flags/ROM.png",
+    "coa": "ROM"
+  },
+  "RUS": {
+    "file": "assets/flags/RUS.png",
+    "coa": "RUS"
+  },
+  "RYU": {
+    "file": "assets/flags/RYU.png",
+    "coa": "RYU"
+  },
+  "SAF": {
+    "file": "assets/flags/SAF.png",
+    "coa": "SAF"
+  },
+  "SAK": {
+    "file": "assets/flags/SAK.png",
+    "coa": "SAK"
+  },
+  "SAR": {
+    "file": "assets/flags/SAR.png",
+    "coa": "SAR"
+  },
+  "SAS": {
+    "file": "assets/flags/SAS.png",
+    "coa": "SAS_subject+GBR_uk"
+  },
+  "SAT": {
+    "file": "assets/flags/SAT.png",
+    "coa": "SAT"
+  },
+  "SAX": {
+    "file": "assets/flags/SAX.png",
+    "coa": "SAX"
+  },
+  "SCA": {
+    "file": "assets/flags/SCA.png",
+    "coa": "SCA"
+  },
+  "SCH": {
+    "file": "assets/flags/SCH.png",
+    "coa": "SCH"
+  },
+  "SCM": {
+    "file": "assets/flags/SCM.png",
+    "coa": "SCM"
+  },
+  "SCO": {
+    "file": "assets/flags/SCO.png",
+    "coa": "SCO"
+  },
+  "SCW": {
+    "file": "assets/flags/SCW.png",
+    "coa": "SCW"
+  },
+  "SEL": {
+    "file": "assets/flags/SEL.png",
+    "coa": "SEL"
+  },
+  "SEQ": {
+    "file": "assets/flags/SEQ.png",
+    "coa": "SEQ"
+  },
+  "SER": {
+    "file": "assets/flags/SER.png",
+    "coa": "SER"
+  },
+  "SGF": {
+    "file": "assets/flags/SGF.png",
+    "coa": "SGF"
+  },
+  "SHS": {
+    "file": "assets/flags/SHS.png",
+    "coa": "SHS"
+  },
+  "SHW": {
+    "file": "assets/flags/SHW.png",
+    "coa": "SHW"
+  },
+  "SIA": {
+    "file": "assets/flags/SIA.png",
+    "coa": "SIA"
+  },
+  "SIC": {
+    "file": "assets/flags/SIC.png",
+    "coa": "SIC"
+  },
+  "SIK": {
+    "file": "assets/flags/SIK.png",
+    "coa": "SIK"
+  },
+  "SIL": {
+    "file": "assets/flags/SIL.png",
+    "coa": "SIL_subject+GBR_uk"
+  },
+  "SIN": {
+    "file": "assets/flags/SIN.png",
+    "coa": "SIN"
+  },
+  "SMB": {
+    "file": "assets/flags/SMB.png",
+    "coa": "SMB+DEI"
+  },
+  "SML": {
+    "file": "assets/flags/SML.png",
+    "coa": "SML"
+  },
+  "SOK": {
+    "file": "assets/flags/SOK.png",
+    "coa": "SOK"
+  },
+  "SPA": {
+    "file": "assets/flags/SPA.png",
+    "coa": "SPA"
+  },
+  "SPC": {
+    "file": "assets/flags/SPC.png",
+    "coa": "SPC"
+  },
+  "SPU": {
+    "file": "assets/flags/SPU.png",
+    "coa": "SPU"
+  },
+  "SRK": {
+    "file": "assets/flags/SRK.png",
+    "coa": "SRK"
+  },
+  "STG": {
+    "file": "assets/flags/STG.png",
+    "coa": "STG"
+  },
+  "SUL": {
+    "file": "assets/flags/SUL.png",
+    "coa": "SUL"
+  },
+  "SUR": {
+    "file": "assets/flags/SUR.png",
+    "coa": "SUR"
+  },
+  "SVN": {
+    "file": "assets/flags/SVN.png",
+    "coa": "SVN"
+  },
+  "SWE": {
+    "file": "assets/flags/SWE.png",
+    "coa": "SWE"
+  },
+  "SWI": {
+    "file": "assets/flags/SWI.png",
+    "coa": "SWI"
+  },
+  "SWZ": {
+    "file": "assets/flags/SWZ.png",
+    "coa": "SWZ"
+  },
+  "TAS": {
+    "file": "assets/flags/TAS.png",
+    "coa": "TAS_subject+GBR_uk"
+  },
+  "TEX": {
+    "file": "assets/flags/TEX.png",
+    "coa": "TEX"
+  },
+  "TGI": {
+    "file": "assets/flags/TGI.png",
+    "coa": "TGI"
+  },
+  "TGR": {
+    "file": "assets/flags/TGR.png",
+    "coa": "TGR"
+  },
+  "TIB": {
+    "file": "assets/flags/TIB.png",
+    "coa": "TIB"
+  },
+  "TID": {
+    "file": "assets/flags/TID.png",
+    "coa": "TID"
+  },
+  "TIP": {
+    "file": "assets/flags/TIP.png",
+    "coa": "TIP"
+  },
+  "TKI": {
+    "file": "assets/flags/TKI.png",
+    "coa": "TKI"
+  },
+  "TNG": {
+    "file": "assets/flags/TNG.png",
+    "coa": "TNG"
+  },
+  "TPG": {
+    "file": "assets/flags/TPG.png",
+    "coa": "TPG"
+  },
+  "TRA": {
+    "file": "assets/flags/TRA.png",
+    "coa": "TRA"
+  },
+  "TRI": {
+    "file": "assets/flags/TRI.png",
+    "coa": "TRI+TUR"
+  },
+  "TRN": {
+    "file": "assets/flags/TRN.png",
+    "coa": "TRN"
+  },
+  "TRS": {
+    "file": "assets/flags/TRS.png",
+    "coa": "TRS"
+  },
+  "TUG": {
+    "file": "assets/flags/TUG.png",
+    "coa": "TUG"
+  },
+  "TUN": {
+    "file": "assets/flags/TUN.png",
+    "coa": "TUN"
+  },
+  "TUR": {
+    "file": "assets/flags/TUR.png",
+    "coa": "TUR"
+  },
+  "TUS": {
+    "file": "assets/flags/TUS.png",
+    "coa": "TUS"
+  },
+  "UBD": {
+    "file": "assets/flags/UBD.png",
+    "coa": "UBD"
+  },
+  "UCA": {
+    "file": "assets/flags/UCA.png",
+    "coa": "UCA"
+  },
+  "UKR": {
+    "file": "assets/flags/UKR.png",
+    "coa": "UKR"
+  },
+  "UNT": {
+    "file": "assets/flags/UNT.png",
+    "coa": "UNT_subject"
+  },
+  "URU": {
+    "file": "assets/flags/URU.png",
+    "coa": "URU"
+  },
+  "USA": {
+    "file": "assets/flags/USA.png",
+    "coa": "USA"
+  },
+  "UZH": {
+    "file": "assets/flags/UZH.png",
+    "coa": "UZH"
+  },
+  "VNT": {
+    "file": "assets/flags/VNT.png",
+    "coa": "VNT"
+  },
+  "VNZ": {
+    "file": "assets/flags/VNZ.png",
+    "coa": "VNZ_oligarchy"
+  },
+  "WAL": {
+    "file": "assets/flags/WAL.png",
+    "coa": "WAL"
+  },
+  "WAS": {
+    "file": "assets/flags/WAS.png",
+    "coa": "WAS_subject+GBR_uk"
+  },
+  "WBL": {
+    "file": "assets/flags/WBL.png",
+    "coa": "WBL"
+  },
+  "WEI": {
+    "file": "assets/flags/WEI.png",
+    "coa": "WEI"
+  },
+  "WLD": {
+    "file": "assets/flags/WLD.png",
+    "coa": "WLD"
+  },
+  "WLG": {
+    "file": "assets/flags/WLG.png",
+    "coa": "WLG"
+  },
+  "WLT": {
+    "file": "assets/flags/WLT.png",
+    "coa": "WLT"
+  },
+  "WSG": {
+    "file": "assets/flags/WSG.png",
+    "coa": "WSG"
+  },
+  "WTU": {
+    "file": "assets/flags/WTU.png",
+    "coa": "WTU"
+  },
+  "WUR": {
+    "file": "assets/flags/WUR.png",
+    "coa": "WUR"
+  },
+  "YOG": {
+    "file": "assets/flags/YOG.png",
+    "coa": "YOG"
+  },
+  "YUG": {
+    "file": "assets/flags/YUG.png",
+    "coa": "YUG"
+  },
+  "ZAI": {
+    "file": "assets/flags/ZAI.png",
+    "coa": "YEM"
+  },
+  "ZUL": {
+    "file": "assets/flags/ZUL.png",
+    "coa": "ZUL"
+  }
+}

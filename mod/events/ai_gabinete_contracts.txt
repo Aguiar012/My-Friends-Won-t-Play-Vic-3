@@ -1,0 +1,361 @@
+﻿namespace = ai_ctr
+
+ai_ctr.1 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				NOT = { OR = { has_journal_entry = je_ai_contract_1_3 has_journal_entry = je_ai_contract_1_6 has_journal_entry = je_ai_contract_1_12 has_journal_entry = je_ai_contract_1_24 } }
+				exists = global_var:ai_plan_actor
+				NOT = { global_var:ai_plan_actor = root }
+				exists = global_var:ai_ctc
+				exists = global_var:ai_ctp
+				exists = global_var:ai_ctd
+				# contrato que ja nasce cumprido (ou ja nasce quebrado) nao e contrato
+				NOT = { AND = { global_var:ai_ctc = 1 is_diplomatic_play_ally_of = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 2 is_in_war_together = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 4 any_scope_treaty = { binds = global_var:ai_plan_actor } } }
+				NOT = { AND = { global_var:ai_ctc = 6 global_var:ai_plan_actor.relations:root >= 50 } }
+				NOT = { AND = { OR = { global_var:ai_ctc = 3 global_var:ai_ctc = 5 global_var:ai_ctc = 7 global_var:ai_ctc = 9 global_var:ai_ctc = 10 global_var:ai_ctc = 13 global_var:ai_ctc = 18 global_var:ai_ctc = 19 } NOT = { exists = global_var:ai_plan_other } } }
+				# [FRENTE:contratos_v2] travas das condicoes novas
+				NOT = { AND = { global_var:ai_ctc = 7 trigger_if = { limit = { exists = global_var:ai_plan_other } has_war_with = global_var:ai_plan_other } trigger_else = { always = no } } }
+				NOT = { AND = { global_var:ai_ctc = 8 has_war_with = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 9 trigger_if = { limit = { exists = global_var:ai_plan_other } has_diplomatic_pact = { who = global_var:ai_plan_other type = embargo is_initiator = yes } } trigger_else = { always = no } } }   # [SO-LOG] is_initiator
+				NOT = { AND = { global_var:ai_ctc = 10 trigger_if = { limit = { exists = global_var:ai_plan_other } has_diplomatic_pact = { who = global_var:ai_plan_other type = rivalry is_initiator = yes } } trigger_else = { always = no } } }   # [SO-LOG] is_initiator
+				NOT = { AND = { global_var:ai_ctc = 11 has_diplomatic_pact = { who = global_var:ai_plan_actor type = rivalry is_initiator = yes } } }   # [SO-LOG] is_initiator
+				NOT = { AND = { global_var:ai_ctc = 12 is_in_same_power_bloc = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 13 trigger_if = { limit = { exists = global_var:ai_plan_other } is_in_same_power_bloc = global_var:ai_plan_other } trigger_else = { always = no } } }
+				NOT = { AND = { global_var:ai_ctc = 14 is_in_customs_union_with = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 15 NOT = { owes_obligation_to = global_var:ai_plan_actor } } }
+				NOT = { AND = { OR = { global_var:ai_ctc = 16 global_var:ai_ctc = 17 global_var:ai_ctc = 21 } NOT = { exists = global_var:ai_ctv } } }
+				NOT = { AND = { global_var:ai_ctc = 16 exists = global_var:ai_ctv infamy >= global_var:ai_ctv } }
+				NOT = { AND = { global_var:ai_ctc = 17 exists = global_var:ai_ctv global_var:ai_plan_actor.relations:root >= global_var:ai_ctv } }
+				NOT = { AND = { global_var:ai_ctc = 17 exists = global_var:ai_ctv global_var:ai_ctv > 100 } }
+				NOT = { AND = { global_var:ai_ctc = 18 trigger_if = { limit = { exists = global_var:ai_plan_other } is_violating_sovereignty_of = global_var:ai_plan_other } trigger_else = { always = no } } }   # [SO-LOG]
+				NOT = { AND = { global_var:ai_ctc = 19 trigger_if = { limit = { exists = global_var:ai_plan_other } has_diplomats_expelled = global_var:ai_plan_other } trigger_else = { always = no } } }
+				NOT = { AND = { global_var:ai_ctc = 20 has_truce_with = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 22 NOT = { has_diplomatic_pact = { who = global_var:ai_plan_actor type = embargo } } } }
+				NOT = { AND = { global_var:ai_ctc = 30 has_law = law_type:law_free_trade } }
+				NOT = { AND = { global_var:ai_ctc = 31 has_law = law_type:law_protectionism } }
+				NOT = { AND = { global_var:ai_ctc = 32 has_law = law_type:law_slavery_banned } }
+				NOT = { AND = { global_var:ai_ctc = 33 has_law = law_type:law_freedom_of_conscience } }
+				NOT = { AND = { global_var:ai_ctc = 34 has_law = law_type:law_total_separation } }
+				NOT = { AND = { global_var:ai_ctc = 35 has_law = law_type:law_multicultural } }
+				NOT = { AND = { global_var:ai_ctc = 36 has_law = law_type:law_census_voting } }
+				NOT = { AND = { global_var:ai_ctc = 37 has_law = law_type:law_universal_suffrage } }
+				NOT = { AND = { global_var:ai_ctc = 38 has_law = law_type:law_laissez_faire } }
+				NOT = { AND = { global_var:ai_ctc = 39 has_law = law_type:law_public_schools } }
+				NOT = { AND = { global_var:ai_ctc = 40 has_law = law_type:law_protected_speech } }
+				NOT = { AND = { global_var:ai_ctc = 41 has_law = law_type:law_right_of_assembly } }
+			}
+			global_var:ai_plan_actor = { save_scope_as = ai_ct_actor }
+			set_variable = { name = ai_ct1_cond value = global_var:ai_ctc }
+			set_variable = { name = ai_ct1_pay value = global_var:ai_ctp }
+			set_variable = { name = ai_ct1_actor value = scope:ai_ct_actor }
+			if = { limit = { exists = global_var:ai_ctv } set_variable = { name = ai_ct1_val value = global_var:ai_ctv } }
+			else = { set_variable = { name = ai_ct1_val value = 10 } }
+			if = { limit = { exists = global_var:ai_plan_other } set_variable = { name = ai_ct1_rival value = global_var:ai_plan_other } }
+			if = { limit = { exists = global_var:ai_ctx } set_variable = { name = ai_ct1_pun value = global_var:ai_ctx } }
+			# [FRENTE:contrato_rico] 2a etapa e 2o pagamento
+			if = { limit = { exists = global_var:ai_cte } set_variable = { name = ai_ct1_cond2 value = global_var:ai_cte } }
+			if = { limit = { exists = global_var:ai_ctg } set_variable = { name = ai_ct1_val2 value = global_var:ai_ctg } }
+			if = { limit = { exists = global_var:ai_ctb } set_variable = { name = ai_ct1_pay2 value = global_var:ai_ctb } }
+			if = { limit = { exists = global_var:ai_ctw } set_variable = { name = ai_ct1_pv value = global_var:ai_ctw } }
+			else = { set_variable = { name = ai_ct1_pv value = var:ai_ct1_val } }
+			if = { limit = { exists = global_var:ai_ctz } set_variable = { name = ai_ct1_pv2 value = global_var:ai_ctz } }
+			else = { set_variable = { name = ai_ct1_pv2 value = var:ai_ct1_pv } }
+			if = { limit = { global_var:ai_ctd = 3 } add_journal_entry = { type = je_ai_contract_1_3 target = scope:ai_ct_actor } }
+			else_if = { limit = { global_var:ai_ctd = 6 } add_journal_entry = { type = je_ai_contract_1_6 target = scope:ai_ct_actor } }
+			else_if = { limit = { global_var:ai_ctd = 12 } add_journal_entry = { type = je_ai_contract_1_12 target = scope:ai_ct_actor } }
+			else_if = { limit = { global_var:ai_ctd = 24 } add_journal_entry = { type = je_ai_contract_1_24 target = scope:ai_ct_actor } }
+			else = { add_journal_entry = { type = je_ai_contract_1_12 target = scope:ai_ct_actor } }
+			scope:ai_ct_actor = { debug_log = "AI_JE_OPEN|kind=contract|slot=1|actor=[THIS.GetCountry.GetTagName]" }
+		}
+		else = {
+			debug_log = "AI_JE_FAIL|kind=contract|slot=1"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+		remove_global_variable ?= ai_ctc
+		remove_global_variable ?= ai_ctp
+		remove_global_variable ?= ai_ctv
+		remove_global_variable ?= ai_ctd
+		remove_global_variable ?= ai_ctx
+		remove_global_variable ?= ai_cte
+		remove_global_variable ?= ai_ctg
+		remove_global_variable ?= ai_ctb
+		remove_global_variable ?= ai_ctw
+		remove_global_variable ?= ai_ctz
+	}
+}
+
+ai_ctr.2 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				NOT = { OR = { has_journal_entry = je_ai_contract_2_3 has_journal_entry = je_ai_contract_2_6 has_journal_entry = je_ai_contract_2_12 has_journal_entry = je_ai_contract_2_24 } }
+				exists = global_var:ai_plan_actor
+				NOT = { global_var:ai_plan_actor = root }
+				exists = global_var:ai_ctc
+				exists = global_var:ai_ctp
+				exists = global_var:ai_ctd
+				# contrato que ja nasce cumprido (ou ja nasce quebrado) nao e contrato
+				NOT = { AND = { global_var:ai_ctc = 1 is_diplomatic_play_ally_of = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 2 is_in_war_together = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 4 any_scope_treaty = { binds = global_var:ai_plan_actor } } }
+				NOT = { AND = { global_var:ai_ctc = 6 global_var:ai_plan_actor.relations:root >= 50 } }
+				NOT = { AND = { OR = { global_var:ai_ctc = 3 global_var:ai_ctc = 5 global_var:ai_ctc = 7 global_var:ai_ctc = 9 global_var:ai_ctc = 10 global_var:ai_ctc = 13 global_var:ai_ctc = 18 global_var:ai_ctc = 19 } NOT = { exists = global_var:ai_plan_other } } }
+				# [FRENTE:contratos_v2] travas das condicoes novas
+				NOT = { AND = { global_var:ai_ctc = 7 trigger_if = { limit = { exists = global_var:ai_plan_other } has_war_with = global_var:ai_plan_other } trigger_else = { always = no } } }
+				NOT = { AND = { global_var:ai_ctc = 8 has_war_with = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 9 trigger_if = { limit = { exists = global_var:ai_plan_other } has_diplomatic_pact = { who = global_var:ai_plan_other type = embargo is_initiator = yes } } trigger_else = { always = no } } }   # [SO-LOG] is_initiator
+				NOT = { AND = { global_var:ai_ctc = 10 trigger_if = { limit = { exists = global_var:ai_plan_other } has_diplomatic_pact = { who = global_var:ai_plan_other type = rivalry is_initiator = yes } } trigger_else = { always = no } } }   # [SO-LOG] is_initiator
+				NOT = { AND = { global_var:ai_ctc = 11 has_diplomatic_pact = { who = global_var:ai_plan_actor type = rivalry is_initiator = yes } } }   # [SO-LOG] is_initiator
+				NOT = { AND = { global_var:ai_ctc = 12 is_in_same_power_bloc = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 13 trigger_if = { limit = { exists = global_var:ai_plan_other } is_in_same_power_bloc = global_var:ai_plan_other } trigger_else = { always = no } } }
+				NOT = { AND = { global_var:ai_ctc = 14 is_in_customs_union_with = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 15 NOT = { owes_obligation_to = global_var:ai_plan_actor } } }
+				NOT = { AND = { OR = { global_var:ai_ctc = 16 global_var:ai_ctc = 17 global_var:ai_ctc = 21 } NOT = { exists = global_var:ai_ctv } } }
+				NOT = { AND = { global_var:ai_ctc = 16 exists = global_var:ai_ctv infamy >= global_var:ai_ctv } }
+				NOT = { AND = { global_var:ai_ctc = 17 exists = global_var:ai_ctv global_var:ai_plan_actor.relations:root >= global_var:ai_ctv } }
+				NOT = { AND = { global_var:ai_ctc = 17 exists = global_var:ai_ctv global_var:ai_ctv > 100 } }
+				NOT = { AND = { global_var:ai_ctc = 18 trigger_if = { limit = { exists = global_var:ai_plan_other } is_violating_sovereignty_of = global_var:ai_plan_other } trigger_else = { always = no } } }   # [SO-LOG]
+				NOT = { AND = { global_var:ai_ctc = 19 trigger_if = { limit = { exists = global_var:ai_plan_other } has_diplomats_expelled = global_var:ai_plan_other } trigger_else = { always = no } } }
+				NOT = { AND = { global_var:ai_ctc = 20 has_truce_with = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 22 NOT = { has_diplomatic_pact = { who = global_var:ai_plan_actor type = embargo } } } }
+				NOT = { AND = { global_var:ai_ctc = 30 has_law = law_type:law_free_trade } }
+				NOT = { AND = { global_var:ai_ctc = 31 has_law = law_type:law_protectionism } }
+				NOT = { AND = { global_var:ai_ctc = 32 has_law = law_type:law_slavery_banned } }
+				NOT = { AND = { global_var:ai_ctc = 33 has_law = law_type:law_freedom_of_conscience } }
+				NOT = { AND = { global_var:ai_ctc = 34 has_law = law_type:law_total_separation } }
+				NOT = { AND = { global_var:ai_ctc = 35 has_law = law_type:law_multicultural } }
+				NOT = { AND = { global_var:ai_ctc = 36 has_law = law_type:law_census_voting } }
+				NOT = { AND = { global_var:ai_ctc = 37 has_law = law_type:law_universal_suffrage } }
+				NOT = { AND = { global_var:ai_ctc = 38 has_law = law_type:law_laissez_faire } }
+				NOT = { AND = { global_var:ai_ctc = 39 has_law = law_type:law_public_schools } }
+				NOT = { AND = { global_var:ai_ctc = 40 has_law = law_type:law_protected_speech } }
+				NOT = { AND = { global_var:ai_ctc = 41 has_law = law_type:law_right_of_assembly } }
+			}
+			global_var:ai_plan_actor = { save_scope_as = ai_ct_actor }
+			set_variable = { name = ai_ct2_cond value = global_var:ai_ctc }
+			set_variable = { name = ai_ct2_pay value = global_var:ai_ctp }
+			set_variable = { name = ai_ct2_actor value = scope:ai_ct_actor }
+			if = { limit = { exists = global_var:ai_ctv } set_variable = { name = ai_ct2_val value = global_var:ai_ctv } }
+			else = { set_variable = { name = ai_ct2_val value = 10 } }
+			if = { limit = { exists = global_var:ai_plan_other } set_variable = { name = ai_ct2_rival value = global_var:ai_plan_other } }
+			if = { limit = { exists = global_var:ai_ctx } set_variable = { name = ai_ct2_pun value = global_var:ai_ctx } }
+			# [FRENTE:contrato_rico] 2a etapa e 2o pagamento
+			if = { limit = { exists = global_var:ai_cte } set_variable = { name = ai_ct2_cond2 value = global_var:ai_cte } }
+			if = { limit = { exists = global_var:ai_ctg } set_variable = { name = ai_ct2_val2 value = global_var:ai_ctg } }
+			if = { limit = { exists = global_var:ai_ctb } set_variable = { name = ai_ct2_pay2 value = global_var:ai_ctb } }
+			if = { limit = { exists = global_var:ai_ctw } set_variable = { name = ai_ct2_pv value = global_var:ai_ctw } }
+			else = { set_variable = { name = ai_ct2_pv value = var:ai_ct2_val } }
+			if = { limit = { exists = global_var:ai_ctz } set_variable = { name = ai_ct2_pv2 value = global_var:ai_ctz } }
+			else = { set_variable = { name = ai_ct2_pv2 value = var:ai_ct2_pv } }
+			if = { limit = { global_var:ai_ctd = 3 } add_journal_entry = { type = je_ai_contract_2_3 target = scope:ai_ct_actor } }
+			else_if = { limit = { global_var:ai_ctd = 6 } add_journal_entry = { type = je_ai_contract_2_6 target = scope:ai_ct_actor } }
+			else_if = { limit = { global_var:ai_ctd = 12 } add_journal_entry = { type = je_ai_contract_2_12 target = scope:ai_ct_actor } }
+			else_if = { limit = { global_var:ai_ctd = 24 } add_journal_entry = { type = je_ai_contract_2_24 target = scope:ai_ct_actor } }
+			else = { add_journal_entry = { type = je_ai_contract_2_12 target = scope:ai_ct_actor } }
+			scope:ai_ct_actor = { debug_log = "AI_JE_OPEN|kind=contract|slot=2|actor=[THIS.GetCountry.GetTagName]" }
+		}
+		else = {
+			debug_log = "AI_JE_FAIL|kind=contract|slot=2"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+		remove_global_variable ?= ai_ctc
+		remove_global_variable ?= ai_ctp
+		remove_global_variable ?= ai_ctv
+		remove_global_variable ?= ai_ctd
+		remove_global_variable ?= ai_ctx
+		remove_global_variable ?= ai_cte
+		remove_global_variable ?= ai_ctg
+		remove_global_variable ?= ai_ctb
+		remove_global_variable ?= ai_ctw
+		remove_global_variable ?= ai_ctz
+	}
+}
+
+ai_ctr.3 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				NOT = { OR = { has_journal_entry = je_ai_contract_3_3 has_journal_entry = je_ai_contract_3_6 has_journal_entry = je_ai_contract_3_12 has_journal_entry = je_ai_contract_3_24 } }
+				exists = global_var:ai_plan_actor
+				NOT = { global_var:ai_plan_actor = root }
+				exists = global_var:ai_ctc
+				exists = global_var:ai_ctp
+				exists = global_var:ai_ctd
+				# contrato que ja nasce cumprido (ou ja nasce quebrado) nao e contrato
+				NOT = { AND = { global_var:ai_ctc = 1 is_diplomatic_play_ally_of = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 2 is_in_war_together = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 4 any_scope_treaty = { binds = global_var:ai_plan_actor } } }
+				NOT = { AND = { global_var:ai_ctc = 6 global_var:ai_plan_actor.relations:root >= 50 } }
+				NOT = { AND = { OR = { global_var:ai_ctc = 3 global_var:ai_ctc = 5 global_var:ai_ctc = 7 global_var:ai_ctc = 9 global_var:ai_ctc = 10 global_var:ai_ctc = 13 global_var:ai_ctc = 18 global_var:ai_ctc = 19 } NOT = { exists = global_var:ai_plan_other } } }
+				# [FRENTE:contratos_v2] travas das condicoes novas
+				NOT = { AND = { global_var:ai_ctc = 7 trigger_if = { limit = { exists = global_var:ai_plan_other } has_war_with = global_var:ai_plan_other } trigger_else = { always = no } } }
+				NOT = { AND = { global_var:ai_ctc = 8 has_war_with = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 9 trigger_if = { limit = { exists = global_var:ai_plan_other } has_diplomatic_pact = { who = global_var:ai_plan_other type = embargo is_initiator = yes } } trigger_else = { always = no } } }   # [SO-LOG] is_initiator
+				NOT = { AND = { global_var:ai_ctc = 10 trigger_if = { limit = { exists = global_var:ai_plan_other } has_diplomatic_pact = { who = global_var:ai_plan_other type = rivalry is_initiator = yes } } trigger_else = { always = no } } }   # [SO-LOG] is_initiator
+				NOT = { AND = { global_var:ai_ctc = 11 has_diplomatic_pact = { who = global_var:ai_plan_actor type = rivalry is_initiator = yes } } }   # [SO-LOG] is_initiator
+				NOT = { AND = { global_var:ai_ctc = 12 is_in_same_power_bloc = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 13 trigger_if = { limit = { exists = global_var:ai_plan_other } is_in_same_power_bloc = global_var:ai_plan_other } trigger_else = { always = no } } }
+				NOT = { AND = { global_var:ai_ctc = 14 is_in_customs_union_with = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 15 NOT = { owes_obligation_to = global_var:ai_plan_actor } } }
+				NOT = { AND = { OR = { global_var:ai_ctc = 16 global_var:ai_ctc = 17 global_var:ai_ctc = 21 } NOT = { exists = global_var:ai_ctv } } }
+				NOT = { AND = { global_var:ai_ctc = 16 exists = global_var:ai_ctv infamy >= global_var:ai_ctv } }
+				NOT = { AND = { global_var:ai_ctc = 17 exists = global_var:ai_ctv global_var:ai_plan_actor.relations:root >= global_var:ai_ctv } }
+				NOT = { AND = { global_var:ai_ctc = 17 exists = global_var:ai_ctv global_var:ai_ctv > 100 } }
+				NOT = { AND = { global_var:ai_ctc = 18 trigger_if = { limit = { exists = global_var:ai_plan_other } is_violating_sovereignty_of = global_var:ai_plan_other } trigger_else = { always = no } } }   # [SO-LOG]
+				NOT = { AND = { global_var:ai_ctc = 19 trigger_if = { limit = { exists = global_var:ai_plan_other } has_diplomats_expelled = global_var:ai_plan_other } trigger_else = { always = no } } }
+				NOT = { AND = { global_var:ai_ctc = 20 has_truce_with = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 22 NOT = { has_diplomatic_pact = { who = global_var:ai_plan_actor type = embargo } } } }
+				NOT = { AND = { global_var:ai_ctc = 30 has_law = law_type:law_free_trade } }
+				NOT = { AND = { global_var:ai_ctc = 31 has_law = law_type:law_protectionism } }
+				NOT = { AND = { global_var:ai_ctc = 32 has_law = law_type:law_slavery_banned } }
+				NOT = { AND = { global_var:ai_ctc = 33 has_law = law_type:law_freedom_of_conscience } }
+				NOT = { AND = { global_var:ai_ctc = 34 has_law = law_type:law_total_separation } }
+				NOT = { AND = { global_var:ai_ctc = 35 has_law = law_type:law_multicultural } }
+				NOT = { AND = { global_var:ai_ctc = 36 has_law = law_type:law_census_voting } }
+				NOT = { AND = { global_var:ai_ctc = 37 has_law = law_type:law_universal_suffrage } }
+				NOT = { AND = { global_var:ai_ctc = 38 has_law = law_type:law_laissez_faire } }
+				NOT = { AND = { global_var:ai_ctc = 39 has_law = law_type:law_public_schools } }
+				NOT = { AND = { global_var:ai_ctc = 40 has_law = law_type:law_protected_speech } }
+				NOT = { AND = { global_var:ai_ctc = 41 has_law = law_type:law_right_of_assembly } }
+			}
+			global_var:ai_plan_actor = { save_scope_as = ai_ct_actor }
+			set_variable = { name = ai_ct3_cond value = global_var:ai_ctc }
+			set_variable = { name = ai_ct3_pay value = global_var:ai_ctp }
+			set_variable = { name = ai_ct3_actor value = scope:ai_ct_actor }
+			if = { limit = { exists = global_var:ai_ctv } set_variable = { name = ai_ct3_val value = global_var:ai_ctv } }
+			else = { set_variable = { name = ai_ct3_val value = 10 } }
+			if = { limit = { exists = global_var:ai_plan_other } set_variable = { name = ai_ct3_rival value = global_var:ai_plan_other } }
+			if = { limit = { exists = global_var:ai_ctx } set_variable = { name = ai_ct3_pun value = global_var:ai_ctx } }
+			# [FRENTE:contrato_rico] 2a etapa e 2o pagamento
+			if = { limit = { exists = global_var:ai_cte } set_variable = { name = ai_ct3_cond2 value = global_var:ai_cte } }
+			if = { limit = { exists = global_var:ai_ctg } set_variable = { name = ai_ct3_val2 value = global_var:ai_ctg } }
+			if = { limit = { exists = global_var:ai_ctb } set_variable = { name = ai_ct3_pay2 value = global_var:ai_ctb } }
+			if = { limit = { exists = global_var:ai_ctw } set_variable = { name = ai_ct3_pv value = global_var:ai_ctw } }
+			else = { set_variable = { name = ai_ct3_pv value = var:ai_ct3_val } }
+			if = { limit = { exists = global_var:ai_ctz } set_variable = { name = ai_ct3_pv2 value = global_var:ai_ctz } }
+			else = { set_variable = { name = ai_ct3_pv2 value = var:ai_ct3_pv } }
+			if = { limit = { global_var:ai_ctd = 3 } add_journal_entry = { type = je_ai_contract_3_3 target = scope:ai_ct_actor } }
+			else_if = { limit = { global_var:ai_ctd = 6 } add_journal_entry = { type = je_ai_contract_3_6 target = scope:ai_ct_actor } }
+			else_if = { limit = { global_var:ai_ctd = 12 } add_journal_entry = { type = je_ai_contract_3_12 target = scope:ai_ct_actor } }
+			else_if = { limit = { global_var:ai_ctd = 24 } add_journal_entry = { type = je_ai_contract_3_24 target = scope:ai_ct_actor } }
+			else = { add_journal_entry = { type = je_ai_contract_3_12 target = scope:ai_ct_actor } }
+			scope:ai_ct_actor = { debug_log = "AI_JE_OPEN|kind=contract|slot=3|actor=[THIS.GetCountry.GetTagName]" }
+		}
+		else = {
+			debug_log = "AI_JE_FAIL|kind=contract|slot=3"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+		remove_global_variable ?= ai_ctc
+		remove_global_variable ?= ai_ctp
+		remove_global_variable ?= ai_ctv
+		remove_global_variable ?= ai_ctd
+		remove_global_variable ?= ai_ctx
+		remove_global_variable ?= ai_cte
+		remove_global_variable ?= ai_ctg
+		remove_global_variable ?= ai_ctb
+		remove_global_variable ?= ai_ctw
+		remove_global_variable ?= ai_ctz
+	}
+}
+
+ai_ctr.4 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				NOT = { OR = { has_journal_entry = je_ai_contract_4_3 has_journal_entry = je_ai_contract_4_6 has_journal_entry = je_ai_contract_4_12 has_journal_entry = je_ai_contract_4_24 } }
+				exists = global_var:ai_plan_actor
+				NOT = { global_var:ai_plan_actor = root }
+				exists = global_var:ai_ctc
+				exists = global_var:ai_ctp
+				exists = global_var:ai_ctd
+				# contrato que ja nasce cumprido (ou ja nasce quebrado) nao e contrato
+				NOT = { AND = { global_var:ai_ctc = 1 is_diplomatic_play_ally_of = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 2 is_in_war_together = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 4 any_scope_treaty = { binds = global_var:ai_plan_actor } } }
+				NOT = { AND = { global_var:ai_ctc = 6 global_var:ai_plan_actor.relations:root >= 50 } }
+				NOT = { AND = { OR = { global_var:ai_ctc = 3 global_var:ai_ctc = 5 global_var:ai_ctc = 7 global_var:ai_ctc = 9 global_var:ai_ctc = 10 global_var:ai_ctc = 13 global_var:ai_ctc = 18 global_var:ai_ctc = 19 } NOT = { exists = global_var:ai_plan_other } } }
+				# [FRENTE:contratos_v2] travas das condicoes novas
+				NOT = { AND = { global_var:ai_ctc = 7 trigger_if = { limit = { exists = global_var:ai_plan_other } has_war_with = global_var:ai_plan_other } trigger_else = { always = no } } }
+				NOT = { AND = { global_var:ai_ctc = 8 has_war_with = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 9 trigger_if = { limit = { exists = global_var:ai_plan_other } has_diplomatic_pact = { who = global_var:ai_plan_other type = embargo is_initiator = yes } } trigger_else = { always = no } } }   # [SO-LOG] is_initiator
+				NOT = { AND = { global_var:ai_ctc = 10 trigger_if = { limit = { exists = global_var:ai_plan_other } has_diplomatic_pact = { who = global_var:ai_plan_other type = rivalry is_initiator = yes } } trigger_else = { always = no } } }   # [SO-LOG] is_initiator
+				NOT = { AND = { global_var:ai_ctc = 11 has_diplomatic_pact = { who = global_var:ai_plan_actor type = rivalry is_initiator = yes } } }   # [SO-LOG] is_initiator
+				NOT = { AND = { global_var:ai_ctc = 12 is_in_same_power_bloc = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 13 trigger_if = { limit = { exists = global_var:ai_plan_other } is_in_same_power_bloc = global_var:ai_plan_other } trigger_else = { always = no } } }
+				NOT = { AND = { global_var:ai_ctc = 14 is_in_customs_union_with = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 15 NOT = { owes_obligation_to = global_var:ai_plan_actor } } }
+				NOT = { AND = { OR = { global_var:ai_ctc = 16 global_var:ai_ctc = 17 global_var:ai_ctc = 21 } NOT = { exists = global_var:ai_ctv } } }
+				NOT = { AND = { global_var:ai_ctc = 16 exists = global_var:ai_ctv infamy >= global_var:ai_ctv } }
+				NOT = { AND = { global_var:ai_ctc = 17 exists = global_var:ai_ctv global_var:ai_plan_actor.relations:root >= global_var:ai_ctv } }
+				NOT = { AND = { global_var:ai_ctc = 17 exists = global_var:ai_ctv global_var:ai_ctv > 100 } }
+				NOT = { AND = { global_var:ai_ctc = 18 trigger_if = { limit = { exists = global_var:ai_plan_other } is_violating_sovereignty_of = global_var:ai_plan_other } trigger_else = { always = no } } }   # [SO-LOG]
+				NOT = { AND = { global_var:ai_ctc = 19 trigger_if = { limit = { exists = global_var:ai_plan_other } has_diplomats_expelled = global_var:ai_plan_other } trigger_else = { always = no } } }
+				NOT = { AND = { global_var:ai_ctc = 20 has_truce_with = global_var:ai_plan_actor } }
+				NOT = { AND = { global_var:ai_ctc = 22 NOT = { has_diplomatic_pact = { who = global_var:ai_plan_actor type = embargo } } } }
+				NOT = { AND = { global_var:ai_ctc = 30 has_law = law_type:law_free_trade } }
+				NOT = { AND = { global_var:ai_ctc = 31 has_law = law_type:law_protectionism } }
+				NOT = { AND = { global_var:ai_ctc = 32 has_law = law_type:law_slavery_banned } }
+				NOT = { AND = { global_var:ai_ctc = 33 has_law = law_type:law_freedom_of_conscience } }
+				NOT = { AND = { global_var:ai_ctc = 34 has_law = law_type:law_total_separation } }
+				NOT = { AND = { global_var:ai_ctc = 35 has_law = law_type:law_multicultural } }
+				NOT = { AND = { global_var:ai_ctc = 36 has_law = law_type:law_census_voting } }
+				NOT = { AND = { global_var:ai_ctc = 37 has_law = law_type:law_universal_suffrage } }
+				NOT = { AND = { global_var:ai_ctc = 38 has_law = law_type:law_laissez_faire } }
+				NOT = { AND = { global_var:ai_ctc = 39 has_law = law_type:law_public_schools } }
+				NOT = { AND = { global_var:ai_ctc = 40 has_law = law_type:law_protected_speech } }
+				NOT = { AND = { global_var:ai_ctc = 41 has_law = law_type:law_right_of_assembly } }
+			}
+			global_var:ai_plan_actor = { save_scope_as = ai_ct_actor }
+			set_variable = { name = ai_ct4_cond value = global_var:ai_ctc }
+			set_variable = { name = ai_ct4_pay value = global_var:ai_ctp }
+			set_variable = { name = ai_ct4_actor value = scope:ai_ct_actor }
+			if = { limit = { exists = global_var:ai_ctv } set_variable = { name = ai_ct4_val value = global_var:ai_ctv } }
+			else = { set_variable = { name = ai_ct4_val value = 10 } }
+			if = { limit = { exists = global_var:ai_plan_other } set_variable = { name = ai_ct4_rival value = global_var:ai_plan_other } }
+			if = { limit = { exists = global_var:ai_ctx } set_variable = { name = ai_ct4_pun value = global_var:ai_ctx } }
+			# [FRENTE:contrato_rico] 2a etapa e 2o pagamento
+			if = { limit = { exists = global_var:ai_cte } set_variable = { name = ai_ct4_cond2 value = global_var:ai_cte } }
+			if = { limit = { exists = global_var:ai_ctg } set_variable = { name = ai_ct4_val2 value = global_var:ai_ctg } }
+			if = { limit = { exists = global_var:ai_ctb } set_variable = { name = ai_ct4_pay2 value = global_var:ai_ctb } }
+			if = { limit = { exists = global_var:ai_ctw } set_variable = { name = ai_ct4_pv value = global_var:ai_ctw } }
+			else = { set_variable = { name = ai_ct4_pv value = var:ai_ct4_val } }
+			if = { limit = { exists = global_var:ai_ctz } set_variable = { name = ai_ct4_pv2 value = global_var:ai_ctz } }
+			else = { set_variable = { name = ai_ct4_pv2 value = var:ai_ct4_pv } }
+			if = { limit = { global_var:ai_ctd = 3 } add_journal_entry = { type = je_ai_contract_4_3 target = scope:ai_ct_actor } }
+			else_if = { limit = { global_var:ai_ctd = 6 } add_journal_entry = { type = je_ai_contract_4_6 target = scope:ai_ct_actor } }
+			else_if = { limit = { global_var:ai_ctd = 12 } add_journal_entry = { type = je_ai_contract_4_12 target = scope:ai_ct_actor } }
+			else_if = { limit = { global_var:ai_ctd = 24 } add_journal_entry = { type = je_ai_contract_4_24 target = scope:ai_ct_actor } }
+			else = { add_journal_entry = { type = je_ai_contract_4_12 target = scope:ai_ct_actor } }
+			scope:ai_ct_actor = { debug_log = "AI_JE_OPEN|kind=contract|slot=4|actor=[THIS.GetCountry.GetTagName]" }
+		}
+		else = {
+			debug_log = "AI_JE_FAIL|kind=contract|slot=4"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+		remove_global_variable ?= ai_ctc
+		remove_global_variable ?= ai_ctp
+		remove_global_variable ?= ai_ctv
+		remove_global_variable ?= ai_ctd
+		remove_global_variable ?= ai_ctx
+		remove_global_variable ?= ai_cte
+		remove_global_variable ?= ai_ctg
+		remove_global_variable ?= ai_ctb
+		remove_global_variable ?= ai_ctw
+		remove_global_variable ?= ai_ctz
+	}
+}

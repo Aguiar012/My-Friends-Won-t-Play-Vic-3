@@ -1,0 +1,18 @@
+{
+  "name": "My Friends Won't Play Vic 3",
+  "id": "aguiartiago012.gabinete_ia",
+  "version": "1.1.0",
+  "supported_game_version": "1.15.*",
+  "picture": "thumbnail.png",
+  "short_description": "Living LLM-powered diplomacy for Victoria 3: chat directly with Great Powers in-game, face scheming rivals with long-term memory, negotiate real treaties, and play free with a Google Gemini key — no -debug_mode or DLC required.",
+  "tags": [
+    "Gameplay",
+    "Events",
+    "Utilities",
+    "Alternative History"
+  ],
+  "relationships": [],
+  "game_custom_data": {
+    "multiplayer_synchronized": true
+  }
+}

@@ -1,0 +1,157 @@
+﻿# Generated Atomic Modifiers for Gabinete Imperial IA
+
+ai_mod_industrial_boom = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	building_group_bg_manufacturing_throughput_add = 0.15
+}
+
+ai_mod_industrial_crisis = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+	building_group_bg_manufacturing_throughput_add = -0.15
+}
+
+ai_mod_agrarian_boom = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	building_group_bg_agriculture_throughput_add = 0.15
+}
+
+ai_mod_agrarian_crisis = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	building_group_bg_agriculture_throughput_add = -0.15
+}
+
+ai_mod_public_works = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	country_construction_add = 15
+}
+
+ai_mod_construction_halt = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_negative.dds
+	country_construction_add = -10
+}
+
+ai_mod_easy_credit = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_minting_mult = 0.2
+	country_loan_interest_rate_mult = -0.15
+}
+
+ai_mod_financial_panic = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	country_loan_interest_rate_mult = 0.25
+	building_throughput_add = -0.08
+}
+
+ai_mod_fiscal_reform = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_minting_mult = 0.12
+	country_bureaucracy_add = 75
+}
+
+ai_mod_centralization = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fist_positive.dds
+	country_authority_add = 150
+}
+
+ai_mod_authority_erosion = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fist_negative.dds
+	country_authority_add = -120
+}
+
+ai_mod_admin_reform = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	country_bureaucracy_add = 150
+}
+
+ai_mod_admin_chaos = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_bureaucracy_add = -120
+}
+
+ai_mod_diplomatic_prestige = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	country_influence_add = 150
+	country_prestige_add = 40
+}
+
+ai_mod_diplomatic_scandal = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_negative.dds
+	country_prestige_add = -40
+	country_infamy_decay_mult = -0.25
+}
+
+ai_mod_legitimacy_surge = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds
+	country_legitimacy_base_add = 15
+}
+
+ai_mod_legitimacy_crisis = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds
+	country_legitimacy_base_add = -15
+}
+
+ai_mod_scientific_vanguard = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_lightbulb_positive.dds
+	country_tech_research_speed_mult = 0.2
+	country_tech_spread_mult = 0.2
+}
+
+ai_mod_obscurantism = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_lightbulb_negative.dds
+	country_tech_research_speed_mult = -0.15
+}
+
+ai_mod_literacy_campaign = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_lightbulb_positive.dds
+	state_education_access_add = 0.15
+}
+
+ai_mod_popular_prosperity = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_standard_of_living_add = 1.0
+}
+
+ai_mod_popular_hardship = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	state_standard_of_living_add = -1.0
+}
+
+ai_mod_public_sanitation = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	state_mortality_mult = -0.08
+	state_birth_rate_mult = 0.08
+}
+
+ai_mod_migration_magnet = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds
+	country_mass_migration_attraction_mult = 0.5
+}
+
+ai_mod_army_offensive = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_positive.dds
+	unit_army_offense_mult = 0.15
+	unit_morale_loss_mult = -0.1
+}
+
+ai_mod_national_defense = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_positive.dds
+	unit_army_defense_mult = 0.15
+	unit_morale_loss_mult = -0.1
+}
+
+ai_mod_military_disarray = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_negative.dds
+	unit_army_offense_mult = -0.12
+	unit_army_defense_mult = -0.12
+}
+
+ai_mod_martial_order = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fist_positive.dds
+	state_turmoil_effects_mult = -0.35
+	country_authority_add = 75
+}
+
+ai_ruler_popular = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	character_popularity_add = 35
+}

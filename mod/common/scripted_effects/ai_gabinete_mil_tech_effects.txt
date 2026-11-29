@@ -1,0 +1,213 @@
+﻿# [FRENTE:8b_mil_tech] [FRENTE:8e_gaps_telemetria] Telemetria tatica mensal de qualidade militar, projecao naval, reconhecimento, desejo de liberdade, pactos nativos, suseranos e relacao/atitude simulation-safe.
+# Somente getters/triggers verificados no Victoria 3 1.15.2 (GetArmyPowerProjection, GetNavyPowerProjection, GetLibertyDesireRaw, is_country_type, has_technology_researched, has_diplomatic_pact, has_truce_with, is_subject, overlord, has_attitude, relations).
+# Scope: country
+
+ai_emit_country_rel_att = {
+	if = {
+		limit = {
+			is_country_alive = yes
+			exists = scope:ai_player
+			NOT = { this = scope:ai_player }
+		}
+		set_global_variable = { name = ai_rel_tmp value = "relations(scope:ai_player)" }
+		if = {
+			limit = { has_attitude = { who = scope:ai_player attitude = rebellious } }
+			debug_log = "AI_GPREL|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=rebellious"
+		}
+		else_if = {
+			limit = { has_attitude = { who = scope:ai_player attitude = antagonistic } }
+			debug_log = "AI_GPREL|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=antagonistic"
+		}
+		else_if = {
+			limit = { has_attitude = { who = scope:ai_player attitude = belligerent } }
+			debug_log = "AI_GPREL|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=belligerent"
+		}
+		else_if = {
+			limit = { has_attitude = { who = scope:ai_player attitude = domineering } }
+			debug_log = "AI_GPREL|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=domineering"
+		}
+		else_if = {
+			limit = { has_attitude = { who = scope:ai_player attitude = wary } }
+			debug_log = "AI_GPREL|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=wary"
+		}
+		else_if = {
+			limit = { has_attitude = { who = scope:ai_player attitude = cautious } }
+			debug_log = "AI_GPREL|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=cautious"
+		}
+		else_if = {
+			limit = { has_attitude = { who = scope:ai_player attitude = disinterested } }
+			debug_log = "AI_GPREL|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=disinterested"
+		}
+		else_if = {
+			limit = { has_attitude = { who = scope:ai_player attitude = cooperative } }
+			debug_log = "AI_GPREL|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=cooperative"
+		}
+		else_if = {
+			limit = { has_attitude = { who = scope:ai_player attitude = conciliatory } }
+			debug_log = "AI_GPREL|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=conciliatory"
+		}
+		else_if = {
+			limit = { has_attitude = { who = scope:ai_player attitude = genial } }
+			debug_log = "AI_GPREL|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=genial"
+		}
+		else_if = {
+			limit = { has_attitude = { who = scope:ai_player attitude = loyal } }
+			debug_log = "AI_GPREL|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=loyal"
+		}
+		else_if = {
+			limit = { has_attitude = { who = scope:ai_player attitude = protective } }
+			debug_log = "AI_GPREL|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=protective"
+		}
+		else = {
+			debug_log = "AI_GPREL|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=cautious"
+		}
+		remove_global_variable ?= ai_rel_tmp
+	}
+}
+
+ai_emit_pact_pair_with_me = {
+	if = {
+		limit = {
+			is_country_alive = yes
+			exists = scope:ai_pact_me
+			NOT = { this = scope:ai_pact_me }
+		}
+		save_scope_as = ai_pact_other
+		if = {
+			limit = {
+				any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = alliance } }
+			}
+			debug_log = "AI_PACT|a=[SCOPE.sCountry('ai_pact_me').GetTagName]|b=[THIS.GetCountry.GetTagName]|t=alliance"
+		}
+		if = {
+			limit = {
+				any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = defensive_pact } }
+			}
+			debug_log = "AI_PACT|a=[SCOPE.sCountry('ai_pact_me').GetTagName]|b=[THIS.GetCountry.GetTagName]|t=defensive_pact"
+		}
+		if = {
+			limit = {
+				any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = guarantee_independence source_country = scope:ai_pact_me } }
+			}
+			debug_log = "AI_PACT|a=[SCOPE.sCountry('ai_pact_me').GetTagName]|b=[THIS.GetCountry.GetTagName]|t=guarantee_independence"
+		}
+		if = {
+			limit = {
+				any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = guarantee_independence source_country = scope:ai_pact_other } }
+			}
+			debug_log = "AI_PACT|a=[THIS.GetCountry.GetTagName]|b=[SCOPE.sCountry('ai_pact_me').GetTagName]|t=guarantee_independence"
+		}
+		if = {
+			limit = {
+				is_in_customs_union_with = scope:ai_pact_me
+			}
+			debug_log = "AI_PACT|a=[SCOPE.sCountry('ai_pact_me').GetTagName]|b=[THIS.GetCountry.GetTagName]|t=customs_union"
+		}
+		if = {
+			limit = {
+				has_truce_with = scope:ai_pact_me
+			}
+			debug_log = "AI_PACT|a=[SCOPE.sCountry('ai_pact_me').GetTagName]|b=[THIS.GetCountry.GetTagName]|t=truce"
+		}
+	}
+}
+
+ai_emit_country_mil_tech = {
+	if = {
+		limit = { is_country_alive = yes }
+		if = { limit = { is_country_type = unrecognized } set_global_variable = { name = ai_recog_tmp value = 0 } }
+		else = { set_global_variable = { name = ai_recog_tmp value = 1 } }
+		if = { limit = { has_technology_researched = bolt_action_rifles } set_global_variable = { name = ai_mtier_tmp value = 5 } }
+		else_if = { limit = { has_technology_researched = trench_works } set_global_variable = { name = ai_mtier_tmp value = 4 } }
+		else_if = { limit = { has_technology_researched = general_staff } set_global_variable = { name = ai_mtier_tmp value = 3 } }
+		else_if = { limit = { has_technology_researched = line_infantry } set_global_variable = { name = ai_mtier_tmp value = 2 } }
+		else = { set_global_variable = { name = ai_mtier_tmp value = 1 } }
+		if = {
+			limit = { is_subject = yes }
+			debug_log = "AI_MILTECH|tag=[THIS.GetCountry.GetTagName]|mil_proj=[THIS.GetCountry.GetArmyPowerProjection|0]|nav_proj=[THIS.GetCountry.GetNavyPowerProjection|0]|recog=[GetGlobalVariable('ai_recog_tmp').GetValue|0]|mil_tier=[GetGlobalVariable('ai_mtier_tmp').GetValue|0]|ld=[THIS.GetCountry.GetLibertyDesireRaw|0]"
+		}
+		else = {
+			debug_log = "AI_MILTECH|tag=[THIS.GetCountry.GetTagName]|mil_proj=[THIS.GetCountry.GetArmyPowerProjection|0]|nav_proj=[THIS.GetCountry.GetNavyPowerProjection|0]|recog=[GetGlobalVariable('ai_recog_tmp').GetValue|0]|mil_tier=[GetGlobalVariable('ai_mtier_tmp').GetValue|0]"
+		}
+		remove_global_variable ?= ai_recog_tmp
+		remove_global_variable ?= ai_mtier_tmp
+		save_scope_as = ai_pact_me
+		if = {
+			limit = { is_subject = yes }
+			overlord ?= {
+				save_scope_as = ai_ov_tmp
+				scope:ai_pact_me = {
+					set_global_variable = { name = ai_rel_tmp value = "relations(scope:ai_ov_tmp)" }
+					if = {
+						limit = { has_attitude = { who = scope:ai_ov_tmp attitude = rebellious } }
+						debug_log = "AI_SUBJ_OV|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=rebellious"
+					}
+					else_if = {
+						limit = { has_attitude = { who = scope:ai_ov_tmp attitude = loyal } }
+						debug_log = "AI_SUBJ_OV|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=loyal"
+					}
+					else_if = {
+						limit = { has_attitude = { who = scope:ai_ov_tmp attitude = antagonistic } }
+						debug_log = "AI_SUBJ_OV|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=antagonistic"
+					}
+					else_if = {
+						limit = { has_attitude = { who = scope:ai_ov_tmp attitude = belligerent } }
+						debug_log = "AI_SUBJ_OV|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=belligerent"
+					}
+					else_if = {
+						limit = { has_attitude = { who = scope:ai_ov_tmp attitude = cautious } }
+						debug_log = "AI_SUBJ_OV|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=cautious"
+					}
+					else_if = {
+						limit = { has_attitude = { who = scope:ai_ov_tmp attitude = cooperative } }
+						debug_log = "AI_SUBJ_OV|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=cooperative"
+					}
+					else_if = {
+						limit = { has_attitude = { who = scope:ai_ov_tmp attitude = conciliatory } }
+						debug_log = "AI_SUBJ_OV|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=conciliatory"
+					}
+					else_if = {
+						limit = { has_attitude = { who = scope:ai_ov_tmp attitude = genial } }
+						debug_log = "AI_SUBJ_OV|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=genial"
+					}
+					else = {
+						debug_log = "AI_SUBJ_OV|tag=[THIS.GetCountry.GetTagName]|rel=[GetGlobalVariable('ai_rel_tmp').GetValue|0]|att=cautious"
+					}
+					remove_global_variable ?= ai_rel_tmp
+				}
+				# [FRENTE:subj_overlord_fix] THIS.GetCountry.GetTagName no escopo do proprio overlord SEMPRE resolve a TAG real (SCOPE.sCountry ficava vazio no debug_log!)
+				debug_log = "AI_SUBJ_OV_TAG|ov=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		# [FRENTE:perf] 23/11: deduplica pares simetricos A<->B via ai_pact_done (parser JS e 100% simetrico e guarantee checa ambas direcoes)
+		add_to_global_variable_list = { name = ai_pact_done target = this }
+		scope:ai_player ?= {
+			if = {
+				limit = {
+					NOT = { this = scope:ai_pact_me }
+					NOT = { is_target_in_global_variable_list = { name = ai_pact_done target = this } }
+				}
+				ai_emit_pact_pair_with_me = yes
+			}
+		}
+		every_in_global_list = {
+			variable = ai_chat_countries
+			limit = {
+				is_country_alive = yes
+				NOT = { this = scope:ai_pact_me }
+				NOT = { is_target_in_global_variable_list = { name = ai_pact_done target = this } }
+			}
+			ai_emit_pact_pair_with_me = yes
+		}
+		every_country = {
+			limit = {
+				is_country_alive = yes
+				country_rank >= rank_value:great_power
+				NOT = { this = scope:ai_pact_me }
+				NOT = { is_target_in_global_variable_list = { name = ai_chat_countries target = this } }
+				NOT = { is_target_in_global_variable_list = { name = ai_pact_done target = this } }
+			}
+			ai_emit_pact_pair_with_me = yes
+		}
+	}
+}

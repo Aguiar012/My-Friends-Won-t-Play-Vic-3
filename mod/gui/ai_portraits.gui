@@ -1,0 +1,535 @@
+﻿# ==========================================================
+# 8. CONVERSA PRIVADA: retrato 3D do governante do outro pais (grande) e o seu (pequeno, no canto)
+# ==========================================================
+widget = {
+	name = "ai_dm_portraits"
+	layer = layer_lens_toolbar
+	visible = "[And(And(Or3(IsGamePaused, InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')), Not(InformationPanelBar.IsAnyPanelOpen)), And5(IsInGame, Not(IsPauseMenuShown), GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, Or(GetVariableSystem.Exists('ai_dm_idx'), And3(GetVariableSystem.Exists('ai_lobby_target'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), And(Not(EqualTo_string(GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), Not(EqualTo_string(GetVariableSystem.Get('ai_lobby_target'), 'DECRETO'))))), And3(Not(GetVariableSystem.Exists('ai_chat_tiny')), Not(Or(GetVariableSystem.Exists('ai_gabinete_open'), And(EqualTo_string(GetVariableSystem.Get('ai_gaz_seen'), 'reabrir'), Not(EqualTo_string(Localize('AI_GAZ_HEAD'), ''))))), Or(Or3(GetVariableSystem.Exists('ai_ltyping'), GetVariableSystem.Exists('ai_pick_leader'), And(GetVariableSystem.Exists('ai_chat_open'), Not(InformationPanelBar.IsAnyPanelOpen))), And(GetVariableSystem.Exists('ai_sala_mode'), Or3(GetVariableSystem.Exists('ai_chat_hover'), GetVariableSystem.Exists('ai_portrait_hover'), And3(IsGamePaused, Not(InformationPanelBar.IsAnyPanelOpen), Not(GetVariableSystem.Exists('ai_chat_hidden')))))))))]"
+	parentanchor = bottom|left
+	position = { 610 -10 }
+	size = { 304 452 }
+	alwaystransparent = no
+	onmousehierarchyenter = "[GetVariableSystem.Set('ai_portrait_hover', 'yes')]"
+	onmousehierarchyleave = "[GetVariableSystem.Clear('ai_portrait_hover')]"
+	using = clickthrough_blocker
+	using = entry_bg_fancy_solid_bg
+	blockoverride "entry_bg_fancy_bg_alpha" { alpha = 0.96 }
+
+	# CONTROLADOR UNICO DE EXPRESSAO 3D (vinculado diretamente a ai_lobby_target: zero troca de lider, zero pulo em recarga de .yml!)
+	widget = {
+		name = "ai_anim_ctrl"
+		size = { 1 1 }
+		alwaystransparent = yes
+		state = {
+			name = "ai_act_sync"
+			trigger_when = "[Not(EqualTo_string(GetVariableSystem.Get('ai_anim_key'), Concatenate(Concatenate(Concatenate(Select_CString(And(GetVariableSystem.Exists('ai_lobby_target'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target')))), GetVariableSystem.Get('ai_lobby_target'), Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG'))), '_'), Select_CString(GetVariableSystem.Exists('ai_lhas_text'), 'typing', Select_CString(GetVariableSystem.Exists('ai_await'), 'await', Concatenate(Concatenate(Select_CString(And(GetVariableSystem.Exists('ai_ldm_play_seq'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_ldm_play_seq'), Select_CString(And(GetVariableSystem.Exists('ai_dm_idx'), EqualTo_string(Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG')), GetVariableSystem.Get('ai_lobby_target'))), Localize(Concatenate(Concatenate('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx')), '_SEQ')), 'dm_0')), '_'), Select_CString(And(GetVariableSystem.Exists('ai_ldm_play_seq'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_ldm_mood'), Select_CString(And(GetVariableSystem.Exists('ai_dm_idx'), EqualTo_string(Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG')), GetVariableSystem.Get('ai_lobby_target'))), Localize(Concatenate(Concatenate('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx')), '_MOOD')), 'idle')))))), Select_CString(And(GetVariableSystem.Exists('ai_ldm_step'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target'))), '_spk', '_end'))))]"
+			duration = 0.02
+			alpha = 1
+			on_start = "[GetVariableSystem.Clear('ai_anim_test')]"
+			on_start = "[GetVariableSystem.Clear('ai_fx_shake_seen')]"
+			on_start = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]"
+			on_start = "[GetVariableSystem.Set('ai_anim_key', Concatenate(Concatenate(Concatenate(Select_CString(And(GetVariableSystem.Exists('ai_lobby_target'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target')))), GetVariableSystem.Get('ai_lobby_target'), Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG'))), '_'), Select_CString(GetVariableSystem.Exists('ai_lhas_text'), 'typing', Select_CString(GetVariableSystem.Exists('ai_await'), 'await', Concatenate(Concatenate(Select_CString(And(GetVariableSystem.Exists('ai_ldm_play_seq'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_ldm_play_seq'), Select_CString(And(GetVariableSystem.Exists('ai_dm_idx'), EqualTo_string(Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG')), GetVariableSystem.Get('ai_lobby_target'))), Localize(Concatenate(Concatenate('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx')), '_SEQ')), 'dm_0')), '_'), Select_CString(And(GetVariableSystem.Exists('ai_ldm_play_seq'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_ldm_mood'), Select_CString(And(GetVariableSystem.Exists('ai_dm_idx'), EqualTo_string(Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG')), GetVariableSystem.Get('ai_lobby_target'))), Localize(Concatenate(Concatenate('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx')), '_MOOD')), 'idle')))))), Select_CString(And(GetVariableSystem.Exists('ai_ldm_step'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target'))), '_spk', '_end')))]"
+			on_start = "[GetVariableSystem.Set('ai_anim_is_dm0', Select_CString(EqualTo_string(Select_CString(And(GetVariableSystem.Exists('ai_ldm_play_seq'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_ldm_play_seq'), Select_CString(And(GetVariableSystem.Exists('ai_dm_idx'), EqualTo_string(Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG')), GetVariableSystem.Get('ai_lobby_target'))), Localize(Concatenate(Concatenate('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx')), '_SEQ')), 'dm_0')), 'dm_0'), 'yes', 'no'))]"
+			on_start = "[GetVariableSystem.Set('ai_anim_raw', Select_CString(GetVariableSystem.Exists('ai_lhas_text'), 'ai_listening', Select_CString(GetVariableSystem.Exists('ai_await'), 'ai_thinking', Select_CString(And(GetVariableSystem.Exists('ai_ldm_play_seq'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_ldm_mood'), Select_CString(And(GetVariableSystem.Exists('ai_dm_idx'), EqualTo_string(Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG')), GetVariableSystem.Get('ai_lobby_target'))), Localize(Concatenate(Concatenate('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx')), '_MOOD')), 'idle')))))]"
+			on_finish = "[GetVariableSystem.Set('ai_anim_key', Concatenate(Concatenate(Concatenate(Select_CString(And(GetVariableSystem.Exists('ai_lobby_target'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target')))), GetVariableSystem.Get('ai_lobby_target'), Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG'))), '_'), Select_CString(GetVariableSystem.Exists('ai_lhas_text'), 'typing', Select_CString(GetVariableSystem.Exists('ai_await'), 'await', Concatenate(Concatenate(Select_CString(And(GetVariableSystem.Exists('ai_ldm_play_seq'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_ldm_play_seq'), Select_CString(And(GetVariableSystem.Exists('ai_dm_idx'), EqualTo_string(Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG')), GetVariableSystem.Get('ai_lobby_target'))), Localize(Concatenate(Concatenate('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx')), '_SEQ')), 'dm_0')), '_'), Select_CString(And(GetVariableSystem.Exists('ai_ldm_play_seq'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_ldm_mood'), Select_CString(And(GetVariableSystem.Exists('ai_dm_idx'), EqualTo_string(Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG')), GetVariableSystem.Get('ai_lobby_target'))), Localize(Concatenate(Concatenate('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx')), '_MOOD')), 'idle')))))), Select_CString(And(GetVariableSystem.Exists('ai_ldm_step'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target'))), '_spk', '_end')))]"
+			on_finish = "[GetVariableSystem.Set('ai_anim_target', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_listening'), 'ai_listening', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_thinking'), 'ai_thinking', Select_CString(And(GetVariableSystem.Exists('ai_ldm_step'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target'))), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_cry_laugh'), 'ai_cry_laugh', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_laugh'), 'ai_laugh', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_eyes_pop'), 'ai_eyes_pop', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_shock'), 'ai_shock', Select_CString(Or(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_whisper_look'), EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_whisper')), 'ai_whisper_look', Select_CString(Or3(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_angry'), EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_threat'), EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_deep_sigh')), 'ai_talk_angry', Select_CString(Or4(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_happy'), EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_boastful'), EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_proud'), EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_greedy')), 'ai_talk_happy', Select_CString(Or5(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_cold'), EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_sideeye'), EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_smirk'), EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_scheming'), EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_patronize')), 'ai_talk_scheming', 'ai_talk')))))))), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_cry_laugh'), 'ai_cry_laugh', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_eyes_pop'), 'ai_eyes_pop', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_deep_sigh'), 'ai_deep_sigh', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_patronize'), 'ai_patronize', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_facepalm'), 'ai_facepalm', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_sideeye'), 'ai_sideeye', Select_CString(Or(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_whisper_look'), EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_whisper')), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_is_dm0'), 'yes'), 'ai_scheming', 'ai_whisper_look'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_greedy'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_is_dm0'), 'yes'), 'ai_scheming', 'ai_greedy'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_shock'), 'ai_shock', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_laugh'), 'ai_laugh', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_smirk'), 'ai_smirk', Select_CString(Or(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_angry'), EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_threat')), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_is_dm0'), 'yes'), 'ai_angry', 'ai_talk_angry'), Select_CString(Or3(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_happy'), EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_boastful'), EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_proud')), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_is_dm0'), 'yes'), 'ai_happy', 'ai_talk_happy'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_cold'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_is_dm0'), 'yes'), 'ai_cold', 'ai_sideeye'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_scheming'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_is_dm0'), 'yes'), 'ai_scheming', 'ai_talk_scheming'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_raw'), 'ai_sad'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_is_dm0'), 'yes'), 'ai_sad', 'ai_talk'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_is_dm0'), 'yes'), 'ai_proud', 'ai_talk')))))))))))))))))))))]"
+			next = "ai_act_done"
+		}
+		state = {
+			name = "ai_act_done"
+			duration = 0.02
+			alpha = 1
+		}
+	}
+
+	# PONTE DE REUSO DE ENTIDADE 3D (contorna cmp ecx, 2 em CPortraitManager::GetOrCreatePortraitEntity 0x1432600f9!):
+	# Pausa o retrato animado por 1 quadro (~0.052s: 1 frame pulado em 30fps, seguro ate ~19fps) enquanto um GetPortrait
+	# JA PRE-AQUECIDO (alpha=0.004 atras do retrato vivo -> zero quadro frio/vazio!) assume por 1 quadro sem piscada ->
+	# curFrame - lastFrame >= 2 -> motor recicla a MESMA Entity #0 viva -> CPdxSkeletonAnimator faz crossfade 3D suave!
+	widget = {
+		name = "ai_anim_bridge_ctrl"
+		size = { 1 1 }
+		alwaystransparent = yes
+		state = {
+			name = "ai_br_init"
+			trigger_when = "[And(GetVariableSystem.Exists('ai_anim_target'), Not(GetVariableSystem.Exists('ai_anim_shown')))]"
+			duration = 0.02
+			alpha = 1
+			on_start = "[GetVariableSystem.Set('ai_anim_shown', GetVariableSystem.Get('ai_anim_target'))]"
+			on_start = "[GetVariableSystem.Set('ai_anim_prev', GetVariableSystem.Get('ai_anim_target'))]"
+		}
+		state = {
+			name = "ai_br_start"
+			trigger_when = "[And3(GetVariableSystem.Exists('ai_anim_target'), GetVariableSystem.Exists('ai_anim_shown'), And(Not(GetVariableSystem.Exists('ai_anim_bridge')), Not(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), GetVariableSystem.Get('ai_anim_target')))))]"
+			duration = 0.052
+			alpha = 1
+			on_start = "[GetVariableSystem.Clear('ai_anim_warm_gap')]"
+			on_start = "[GetVariableSystem.Set('ai_anim_bridge', 'yes')]"
+			next = "ai_br_commit"
+		}
+		state = {
+			name = "ai_br_commit"
+			duration = 0.02
+			alpha = 1
+			on_start = "[GetVariableSystem.Set('ai_anim_shown', GetVariableSystem.Get('ai_anim_target'))]"
+			on_start = "[GetVariableSystem.Clear('ai_anim_bridge')]"
+		}
+		state = {
+			name = "ai_br_recover"
+			trigger_when = "[And(GetVariableSystem.Exists('ai_anim_bridge'), Or(Not(GetVariableSystem.Exists('ai_anim_target')), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), GetVariableSystem.Get('ai_anim_target'))))]"
+			duration = 0.02
+			alpha = 1
+			on_start = "[GetVariableSystem.Clear('ai_anim_bridge')]"
+		}
+	}
+
+	# PRE-AQUECIMENTO SILENCIOSO DO QUADRO DE PONTE (atualiza ai_anim_prev 0.14s APOS a troca, sem nunca roubar Entity #0 no frame de commit!)
+	widget = {
+		name = "ai_anim_warm_ctrl"
+		size = { 1 1 }
+		alwaystransparent = yes
+		state = {
+			name = "ai_warm_delay"
+			trigger_when = "[And3(Not(GetVariableSystem.Exists('ai_anim_bridge')), GetVariableSystem.Exists('ai_anim_shown'), And(Not(GetVariableSystem.Exists('ai_anim_warm_gap')), Not(EqualTo_string(GetVariableSystem.Get('ai_anim_prev'), GetVariableSystem.Get('ai_anim_shown')))))]"
+			duration = 0.14
+			alpha = 1
+			next = "ai_warm_gap"
+		}
+		state = {
+			name = "ai_warm_gap"
+			duration = 0.06
+			alpha = 1
+			on_start = "[GetVariableSystem.Set('ai_anim_warm_gap', 'yes')]"
+			next = "ai_warm_commit"
+		}
+		state = {
+			name = "ai_warm_commit"
+			duration = 0.02
+			alpha = 1
+			on_start = "[GetVariableSystem.Set('ai_anim_prev', GetVariableSystem.Get('ai_anim_shown'))]"
+			on_start = "[GetVariableSystem.Clear('ai_anim_warm_gap')]"
+		}
+		state = {
+			name = "ai_warm_abort"
+			trigger_when = "[Or(GetVariableSystem.Exists('ai_anim_bridge'), And(GetVariableSystem.Exists('ai_anim_warm_gap'), EqualTo_string(GetVariableSystem.Get('ai_anim_prev'), GetVariableSystem.Get('ai_anim_shown'))))]"
+			duration = 0.02
+			alpha = 1
+			on_start = "[GetVariableSystem.Clear('ai_anim_warm_gap')]"
+		}
+	}
+
+	# SINCRONIA DE VOZ NA TELA (dispara AI_REQ|LIVE_DM_OK|<TAG>| 0.15s apos a resposta aparecer, fora de colisao com switchlanguage!):
+	widget = {
+		name = "ai_voice_sync_ctrl"
+		size = { 1 1 }
+		alwaystransparent = yes
+		state = {
+			name = "ai_voice_fire"
+			trigger_when = "[And5(Not(GetVariableSystem.Exists('ai_lhas_text')), Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_lsend')), Not(GetVariableSystem.Exists('ai_anim_bridge')), And4(GetVariableSystem.Exists('ai_lobby_target'), Not(StringIsEmpty(Select_CString(And(GetVariableSystem.Exists('ai_ldm_play_seq'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_ldm_play_seq'), Select_CString(And(GetVariableSystem.Exists('ai_dm_idx'), EqualTo_string(Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG')), GetVariableSystem.Get('ai_lobby_target'))), Localize(Concatenate(Concatenate('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx')), '_SEQ')), 'dm_0')))), Not(EqualTo_string(Select_CString(And(GetVariableSystem.Exists('ai_ldm_play_seq'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_ldm_play_seq'), Select_CString(And(GetVariableSystem.Exists('ai_dm_idx'), EqualTo_string(Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG')), GetVariableSystem.Get('ai_lobby_target'))), Localize(Concatenate(Concatenate('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx')), '_SEQ')), 'dm_0')), 'dm_0')), Not(EqualTo_string(GetVariableSystem.Get('ai_voice_spoken_seq'), Concatenate(Concatenate(GetVariableSystem.Get('ai_lobby_target'), '_'), Select_CString(And(GetVariableSystem.Exists('ai_ldm_play_seq'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_ldm_play_seq'), Select_CString(And(GetVariableSystem.Exists('ai_dm_idx'), EqualTo_string(Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG')), GetVariableSystem.Get('ai_lobby_target'))), Localize(Concatenate(Concatenate('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx')), '_SEQ')), 'dm_0')))))))]"
+			duration = 0.15
+			alpha = 1
+			on_start = "[GetVariableSystem.Set('ai_voice_spoken_seq', Concatenate(Concatenate(GetVariableSystem.Get('ai_lobby_target'), '_'), Select_CString(And(GetVariableSystem.Exists('ai_ldm_play_seq'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_ldm_play_seq'), Select_CString(And(GetVariableSystem.Exists('ai_dm_idx'), EqualTo_string(Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG')), GetVariableSystem.Get('ai_lobby_target'))), Localize(Concatenate(Concatenate('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx')), '_SEQ')), 'dm_0'))))]"
+			on_finish = "[ExecuteConsoleCommandsForced(Concatenate(Concatenate('Log.ResetErrorCount AI_REQ|LIVE_DM_OK|', GetVariableSystem.Get('ai_lobby_target')), '|'))]"
+		}
+	}
+
+	# fallback discreto quando o pais ainda nao entrou em ai_chat_countries (coberto pelo item abaixo quando presente)
+	widget = {
+		visible = "[IsDataModelEmpty(GetGlobalList('ai_chat_countries'))]"
+		parentanchor = bottom|left
+		position = { 4 -4 }
+		size = { 296 78 }
+		background = { using = entry_bg_simple_solid alpha = 0.96 }
+		textbox = {
+			position = { 12 10 }
+			size = { 274 22 }
+			align = left|nobaseline
+			elide = right
+			using = header_font
+			fontsize = 16
+			raw_text = "#gold [Select_CString(GetVariableSystem.Exists('ai_lobby_target_name'), GetVariableSystem.Get('ai_lobby_target_name'), Localize(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx'))))]#!"
+		}
+		textbox = {
+			position = { 12 36 }
+			size = { 274 36 }
+			multiline = yes
+			align = left|top
+			using = tooltip_font
+			fontsize = 13
+			raw_text = "#weak [Localize('AI_UI_PAUSE_LOAD_PORTRAIT')]#!"
+		}
+	}
+
+	# governante do outro pais (vinculado DIRETO a ai_lobby_target -> 0 troca de lider na primeira abertura!)
+	flowcontainer = {
+		datamodel = "[GetGlobalList('ai_chat_countries')]"
+		position = { 0 0 }
+		item = {
+			widget = {
+				size = { 304 452 }
+				visible = "[And3(Scope.GetCountry.IsValid, GetScriptedGui('ai_sg_is_normal_country').IsShown(GuiScope.SetRoot(Scope.GetCountry.MakeScope).End), EqualTo_string(Scope.GetCountry.GetTagName, Select_CString(And(GetVariableSystem.Exists('ai_lobby_target'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target')))), GetVariableSystem.Get('ai_lobby_target'), Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG')))))]"
+				datacontext = "[Scope.GetCountry]"
+
+				# Moldura com scissor = yes para conter o shake de mesa e o zoom dramatico sem vazar da caixa!
+				widget = {
+					size = { 296 376 }
+					position = { 4 4 }
+					scissor = yes
+
+					# FX 1: SHAKE DE MESA (treme o retrato quando grita / fica furioso / ameaca!)
+					widget = {
+						name = "ai_fx_shake_wrap"
+						size = { 296 376 }
+						position = { 0 0 }
+						state = {
+							name = "ai_shk_1"
+							trigger_when = "[And(Not(EqualTo_string(GetVariableSystem.Get('ai_fx_shake_seen'), Select_CString(GetVariableSystem.Exists('ai_anim_shown'), GetVariableSystem.Get('ai_anim_shown'), 'ai_proud'))), Or3(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_talk_angry'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_angry'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_threat')))]"
+							duration = 0.045
+							position = { 7 -3 }
+							on_start = "[GetVariableSystem.Set('ai_fx_shake_seen', Select_CString(GetVariableSystem.Exists('ai_anim_shown'), GetVariableSystem.Get('ai_anim_shown'), 'ai_proud'))]"
+							next = "ai_shk_2"
+						}
+						state = { name = "ai_shk_2" duration = 0.045 position = { -6 3 } next = "ai_shk_3" }
+						state = { name = "ai_shk_3" duration = 0.045 position = { 5 -2 } next = "ai_shk_4" }
+						state = { name = "ai_shk_4" duration = 0.045 position = { -4 2 } next = "ai_shk_5" }
+						state = { name = "ai_shk_5" duration = 0.05  position = { 2 -1 } next = "ai_shk_6" }
+						state = { name = "ai_shk_6" duration = 0.07  position = { 0 0 } }
+
+						# FX 2: ZOOM DRAMATICO ESTILO THE OFFICE (aproxima rapido no rosto em choque / deboche / side-eye / fofoca!)
+						widget = {
+							name = "ai_fx_zoom_wrap"
+							size = { 296 376 }
+							parentanchor = center
+							widgetanchor = center
+							position = { 0 0 }
+							scale = 1.0
+							state = {
+								name = "ai_zm_in"
+								trigger_when = "[And(Not(EqualTo_string(GetVariableSystem.Get('ai_fx_zoom_seen'), Select_CString(GetVariableSystem.Exists('ai_anim_shown'), GetVariableSystem.Get('ai_anim_shown'), 'ai_proud'))), Or3(Or3(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_shock'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_eyes_pop'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_cry_laugh')), Or3(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_smirk'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_sideeye'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_whisper_look')), Or(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_deep_sigh'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_patronize'))))]"
+								duration = 0.14
+								bezier = { 0.16 1.0 0.3 1.0 }
+								scale = 1.13
+								position = { 0 14 }
+								on_start = "[GetVariableSystem.Set('ai_fx_zoom_seen', Select_CString(GetVariableSystem.Exists('ai_anim_shown'), GetVariableSystem.Get('ai_anim_shown'), 'ai_proud'))]"
+								next = "ai_zm_hold"
+							}
+							state = {
+								name = "ai_zm_hold"
+								duration = 0.72
+								scale = 1.13
+								position = { 0 14 }
+								next = "ai_zm_out"
+							}
+							state = {
+								name = "ai_zm_out"
+								duration = 0.45
+								bezier = { 0.25 0.1 0.25 1.0 }
+								scale = 1.0
+								position = { 0 0 }
+							}
+
+							# Retrato 3D UNICO (sem widget duplicado disputando o mesmo SPortraitRenderTarget!):
+							# Como o cache de CPortraitManager reutiliza a mesma entidade viva entre animacoes,
+							# o CPdxSkeletonAnimator aplica crossfade esqueletal 3D nativo via animation_blend_time (zero pulo, estilo Unity!)
+							# Quadro estatico de ponte SEMPRE PRE-AQUECIDO (alpha=0.004 fora da ponte = invisivel mas ja renderizado em VRAM -> zero quadro frio/piscada nos 0.052s!)
+							character_portrait_base = {
+								visible = "[And(Not(GetVariableSystem.Exists('ai_dance_stage')), Or(GetVariableSystem.Exists('ai_anim_bridge'), Not(GetVariableSystem.Exists('ai_anim_warm_gap'))))]"
+								alpha = "[Select_float(GetVariableSystem.Exists('ai_anim_bridge'), '(float)1.0', '(float)0.004')]"
+								alwaystransparent = yes
+								datacontext = "[Country.GetRuler]"
+								size = { 296 376 }
+								position = { 0 0 }
+								blockoverride "portrait_position" { position = { 0 6 } }
+								blockoverride "portrait_size" { size = { 338 380 } }
+								blockoverride "portrait_texture" {
+									portrait_texture = "[Character.GetPortrait('ruler_environment', 'camera_torso', Select_CString(GetVariableSystem.Exists('ai_anim_prev'), GetVariableSystem.Get('ai_anim_prev'), 'ai_proud'), GetPortraitRenderSize(PdxGuiWidget.Self))]"
+								}
+								blockoverride "portrait_mask" { mask = "gfx/interface/portraits/portrait_mask_no_fade_bottom.dds" }
+								blockoverride "portrait_button" {}
+								blockoverride "portrait_icons" {}
+								blockoverride "tooltip" {}
+							}
+							# Retrato 3D animado principal (reutiliza a MESMA Entity #0 viva apos 1 frame pulado -> crossfade 3D real estilo Unity!)
+							character_portrait_base = {
+								visible = "[And(Not(GetVariableSystem.Exists('ai_dance_stage')), Not(GetVariableSystem.Exists('ai_anim_bridge')))]"
+								datacontext = "[Country.GetRuler]"
+								size = { 296 376 }
+								position = { 0 0 }
+								blockoverride "portrait_position" { position = { 0 6 } }
+								blockoverride "portrait_size" { size = { 338 380 } }
+								blockoverride "portrait_texture" {
+									portrait_texture = "[Character.GetAnimatedPortrait('ruler_environment', 'camera_torso', Select_CString(GetVariableSystem.Exists('ai_anim_shown'), GetVariableSystem.Get('ai_anim_shown'), 'ai_proud'), GetPortraitRenderSize(PdxGuiWidget.Self))]"
+								}
+								blockoverride "portrait_mask" { mask = "gfx/interface/portraits/portrait_mask_no_fade_bottom.dds" }
+								blockoverride "portrait_icons" {}
+								blockoverride "tooltip" {}
+							}
+						}
+					}
+				}
+
+				widget = {
+					parentanchor = bottom|left
+					position = { 4 -4 }
+					size = { 296 78 }
+					background = { using = entry_bg_simple_solid alpha = 1.0 }
+					textbox = {
+						position = { 12 6 }
+						size = { 274 22 }
+						align = left|nobaseline
+						elide = right
+						using = header_font
+						fontsize = 17
+						raw_text = "#gold [Country.GetRuler.GetFullNameWithTitleNoFormatting]#!"
+					}
+					textbox = {
+						position = { 12 30 }
+						size = { 274 20 }
+						align = left|nobaseline
+						elide = right
+						using = tooltip_font
+						fontsize = 14
+						raw_text = "[Country.GetFlagTextIcon] [Country.GetNameNoFormatting] #weak [Localize('AI_UI_PRIVATE_TAG')]#!"
+					}
+					icon = { position = { 12 52 } size = { 20 20 } texture = "[Country.GetAttitudeTowards(GetPlayer).GetTexture]" tooltip = "[Country.GetAttitudeTowards(GetPlayer).GetTooltip]" }
+					textbox = { position = { 36 52 } size = { 250 20 } align = left|nobaseline elide = right using = tooltip_font fontsize = 14 tooltip = "[Country.GetAttitudeTowards(GetPlayer).GetTooltip]" raw_text = "#bold [Country.GetAttitudeTowards(GetPlayer).GetName]#!  ·  [Country.GetRelationsWithDesc(GetPlayer)]" }
+				}
+			}
+		}
+	}
+
+	# Indicador vivo discreto do estado atual da conversa (Ouvindo / Pensando / Falando / Reacao)
+	widget = {
+		parentanchor = bottom|right
+		position = { -10 -86 }
+		size = { 116 20 }
+		alwaystransparent = yes
+		visible = "[Or3(GetVariableSystem.Exists('ai_lhas_text'), GetVariableSystem.Exists('ai_await'), Or3(Or3(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_talk'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_talk_happy'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_talk_angry')), Or3(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_talk_scheming'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_laugh'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_cry_laugh')), Or3(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_shock'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_eyes_pop'), Or3(Or3(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_facepalm'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_sideeye'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_whisper_look')), Or(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_deep_sigh'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_patronize')), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_smirk')))))]"
+		background = { using = dark_area alpha = 0.72 }
+		textbox = {
+			size = { 100% 100% }
+			align = center|nobaseline
+			using = fontsize_xsmall
+			raw_text = "[Select_CString(GetVariableSystem.Exists('ai_lhas_text'), Localize('AI_UI_PORT_LISTENING'), Select_CString(Or(GetVariableSystem.Exists('ai_await'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_thinking')), Localize('AI_UI_PORT_THINKING'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_talk_angry'), Localize('AI_UI_PORT_FURIOUS'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_cry_laugh'), Localize('AI_UI_PORT_LAUGHING_HARD'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_laugh'), Localize('AI_UI_PORT_LAUGHING'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_eyes_pop'), Localize('AI_UI_PORT_WHAT'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_shock'), Localize('AI_UI_PORT_SHOCKED'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_deep_sigh'), Localize('AI_UI_PORT_PATIENCE'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_patronize'), Localize('AI_UI_PORT_POOR_THING'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_facepalm'), Localize('AI_UI_PORT_FACEPALM'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_sideeye'), Localize('AI_UI_PORT_SUSPICIOUS'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_smirk'), Localize('AI_UI_PORT_MOCKING'), Select_CString(Or(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_whisper_look'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_talk_scheming')), Localize('AI_UI_PORT_WHISPERING'), Localize('AI_UI_PORT_SPEAKING'))))))))))))))]"
+		}
+	}
+
+	# PAINEL DEBUG DE CARETAS 3D (transicao esqueletal 3D nativa via animation_blend_time + shake/zoom!)
+	button = {
+		visible = "[InDebugMode]"
+		using = default_button
+		parentanchor = top|left
+		position = { 6 6 }
+		size = { 150 22 }
+		fontsize = 11
+		raw_text = "Caras 3D · [Select_CString(GetVariableSystem.Exists('ai_anim_shown'), GetVariableSystem.Get('ai_anim_shown'), 'ai_proud')]"
+		raw_tooltip = "Mostra ou esconde os botoes de teste das expressoes faciais 3D (somente em debug_mode)"
+		onclick = "[GetVariableSystem.Toggle('ai_hide_anim_debug')]"
+	}
+
+	flowcontainer = {
+		visible = "[And(InDebugMode, Not(GetVariableSystem.Exists('ai_hide_anim_debug')))]"
+		parentanchor = top|left
+		position = { 6 31 }
+		direction = horizontal
+		spacing = 3
+
+		# Coluna 1: falas + gestos comicos 3D (crossfade nativo animation_blend_time + next_state!)
+		flowcontainer = {
+			direction = vertical
+			spacing = 2
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "fala" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_talk')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "grita!" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_talk_angry')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "alegre" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_talk_happy')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "sussurra" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_talk_scheming')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "CHOCADO" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_shock')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "RINDO!" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_laugh')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "meme!" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_cry_laugh')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "susto!" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_eyes_pop')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "deboche" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_smirk')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "pensa..." onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_thinking')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "facepalm" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_facepalm')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "side-eye" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_sideeye')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "fofoca" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_whisper_look')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "dinheiro" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_greedy')]" }
+		}
+
+		# Coluna 2: poses de repouso + auto
+		flowcontainer = {
+			direction = vertical
+			spacing = 2
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "auto" onclick = "[GetVariableSystem.Clear('ai_anim_key')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "ouvindo" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_listening')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "neutro" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_proud')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "feliz" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_happy')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "bravo" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_angry')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "trama" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_scheming')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "frio" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_cold')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "triste" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_sad')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "paciência" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_deep_sigh')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "coitado" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_patronize')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "dança 1" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_dance')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "dança 2" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_dance_party')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "PALCO!" onclick = "[GetVariableSystem.Set('ai_dance_stage', 'yes')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_dance_neon')]" }
+		}
+	}
+
+	# [PROMO_DANCE] Botoes discretos de preview ao passar o mouse no retrato (somem ao tirar o cursor -> gravacao 100% limpa!)
+	flowcontainer = {
+		visible = "[And(Not(InDebugMode), GetVariableSystem.Exists('ai_portrait_hover'))]"
+		parentanchor = top|right
+		position = { -8 8 }
+		direction = horizontal
+		spacing = 4
+		button = {
+			using = default_button
+			size = { 82 22 }
+			fontsize = 11
+			raw_text = "Palco NEON"
+			raw_tooltip = "Abre o palco gigante de corpo inteiro (760x880) com a coreografia NEON 130 BPM."
+			onclick = "[GetVariableSystem.Set('ai_dance_stage', 'yes')]"
+			onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]"
+			onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]"
+			onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_dance_neon')]"
+		}
+		button = {
+			using = default_button
+			size = { 56 22 }
+			fontsize = 11
+			raw_text = "Vibe"
+			raw_tooltip = "Preview no retrato: Vibe Imperial (120 BPM)."
+			onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]"
+			onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]"
+			onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_dance')]"
+		}
+		button = {
+			visible = "[Or3(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_dance'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_dance_party'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_dance_neon'))]"
+			using = default_button
+			size = { 46 22 }
+			fontsize = 11
+			raw_text = "Parar"
+			onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_proud')]"
+		}
+	}
+}
+
+# ==========================================================
+# 9. PALCO GIGANTE DE DANCA (CORPO INTEIRO 760x880 PARA GRAVACAO PROMOCIONAL)
+# ==========================================================
+widget = {
+	name = "ai_dance_stage_win"
+	layer = layer_lens_toolbar
+	visible = "[And3(IsInGame, Not(IsPauseMenuShown), GetVariableSystem.Exists('ai_dance_stage'))]"
+	parentanchor = center
+	size = { 760 880 }
+	alwaystransparent = no
+	using = clickthrough_blocker
+	using = entry_bg_fancy_solid_bg
+	blockoverride "entry_bg_fancy_bg_alpha" { alpha = 0.98 }
+
+	flowcontainer = {
+		datamodel = "[GetGlobalList('ai_chat_countries')]"
+		position = { 8 8 }
+		item = {
+			widget = {
+				size = { 744 864 }
+				visible = "[And3(Scope.GetCountry.IsValid, GetScriptedGui('ai_sg_is_normal_country').IsShown(GuiScope.SetRoot(Scope.GetCountry.MakeScope).End), EqualTo_string(Scope.GetCountry.GetTagName, Select_CString(And(GetVariableSystem.Exists('ai_lobby_target'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target')))), GetVariableSystem.Get('ai_lobby_target'), Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG')))))]"
+				datacontext = "[Scope.GetCountry]"
+				scissor = yes
+
+				character_portrait_base = {
+					datacontext = "[Country.GetRuler]"
+					size = { 744 864 }
+					position = { 0 0 }
+					blockoverride "portrait_position" { position = { 0 0 } }
+					blockoverride "portrait_size" { size = { 744 864 } }
+					blockoverride "portrait_texture" {
+						portrait_texture = "[Character.GetAnimatedPortrait('ruler_environment', Select_CString(GetVariableSystem.Exists('ai_stage_cam_med'), 'camera_ai_dance_medium', 'camera_ai_dance_full'), Select_CString(GetVariableSystem.Exists('ai_stage_anim'), GetVariableSystem.Get('ai_stage_anim'), 'ai_dance_neon'), GetPortraitRenderSize(PdxGuiWidget.Self))]"
+					}
+					blockoverride "portrait_mask" { mask = "gfx/interface/portraits/portrait_mask_no_fade_bottom.dds" }
+					blockoverride "portrait_button" {}
+					blockoverride "portrait_icons" {}
+					blockoverride "tooltip" {}
+				}
+			}
+		}
+	}
+
+	# Botao X sempre acessivel no canto superior direito + atalho ESC (fecha na hora!)
+	close_button = { # [close_button 27/11]
+		parentanchor = top|right
+		position = { -10 10 }
+		shortcut = "close_window"
+		onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_proud')]"
+		onclick = "[GetVariableSystem.Clear('ai_stage_anim')]"
+		onclick = "[GetVariableSystem.Clear('ai_stage_bar_hover')]"
+		onclick = "[GetVariableSystem.Clear('ai_dance_stage')]"
+	}
+
+	# Barra de controle superior (alwaystransparent = no para capturar hover; tire o mouse do topo para gravar limpo!)
+	widget = {
+		parentanchor = top|left
+		position = { 8 8 }
+		size = { 690 44 }
+		alwaystransparent = no
+		background = { using = dark_area alpha = 0.01 }
+		onmousehierarchyenter = "[GetVariableSystem.Set('ai_stage_bar_hover', 'yes')]"
+		onmousehierarchyleave = "[GetVariableSystem.Clear('ai_stage_bar_hover')]"
+
+		flowcontainer = {
+			visible = "[GetVariableSystem.Exists('ai_stage_bar_hover')]"
+			parentanchor = vcenter|left
+			position = { 6 0 }
+			direction = horizontal
+			spacing = 6
+			margin = { 8 5 }
+			background = { using = dark_area alpha = 0.85 }
+
+			button = {
+				using = default_button
+				size = { 104 26 }
+				fontsize = 12
+				raw_text = "Mocap Dança 1"
+				onclick = "[GetVariableSystem.Set('ai_stage_anim', 'ai_dance_neon')]"
+			}
+			button = {
+				using = default_button
+				size = { 104 26 }
+				fontsize = 12
+				raw_text = "Mocap Dança 2"
+				onclick = "[GetVariableSystem.Set('ai_stage_anim', 'ai_dance_party')]"
+			}
+			button = {
+				using = default_button
+				size = { 74 26 }
+				fontsize = 12
+				raw_text = "Vibe"
+				onclick = "[GetVariableSystem.Set('ai_stage_anim', 'ai_dance')]"
+			}
+			button = {
+				using = default_button
+				size = { 114 26 }
+				fontsize = 12
+				raw_text = "[Select_CString(GetVariableSystem.Exists('ai_stage_cam_med'), 'Cam: Meio Corpo', 'Cam: Corpo Inteiro')]"
+				onclick = "[GetVariableSystem.Toggle('ai_stage_cam_med')]"
+			}
+			button = {
+				using = default_button
+				size = { 56 26 }
+				fontsize = 12
+				raw_text = "Parar"
+				onclick = "[GetVariableSystem.Set('ai_stage_anim', 'ai_proud')]"
+			}
+			button = {
+				using = default_button
+				size = { 64 26 }
+				fontsize = 12
+				raw_text = "Fechar"
+				onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_proud')]"
+				onclick = "[GetVariableSystem.Clear('ai_stage_anim')]"
+				onclick = "[GetVariableSystem.Clear('ai_stage_bar_hover')]"
+				onclick = "[GetVariableSystem.Clear('ai_dance_stage')]"
+			}
+		}
+	}
+}

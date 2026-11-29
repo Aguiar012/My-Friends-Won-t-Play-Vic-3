@@ -1,0 +1,200 @@
+﻿je_ai_ultimatum = {
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+	group = je_group_foreign_affairs
+	activation_description = {
+		always = yes
+	}
+	should_be_pinned_by_default_uninvolved_or_context = yes
+
+	scripted_button = ai_je_btn_pay_tribute
+	scripted_button = ai_je_btn_defy_ultimatum
+
+	status_desc = {
+		first_valid = {
+			triggered_desc = {
+				desc = je_ai_ultimatum_status
+			}
+		}
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			has_variable = ai_je_ult_paid
+		}
+		effect = {
+			remove_variable ?= ai_je_ult_paid
+			remove_variable ?= ai_je_ult_defied
+			remove_variable ?= ai_je_ult_cost_low
+			remove_variable ?= ai_je_ult_cost_high
+			remove_variable ?= ai_je_ult_target
+		}
+	}
+
+	outcome = {
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = {
+			has_variable = ai_je_ult_defied
+		}
+		effect = {
+			remove_variable ?= ai_je_ult_paid
+			remove_variable ?= ai_je_ult_defied
+			remove_variable ?= ai_je_ult_cost_low
+			remove_variable ?= ai_je_ult_cost_high
+			remove_variable ?= ai_je_ult_target
+		}
+	}
+
+	outcome = {
+		header = JOURNAL_ENTRY_TIMEOUT
+		effect_header = JOURNAL_ENTRY_ON_TIMEOUT
+		flags = { timeout }
+		conclusion_desc = JOURNAL_ENTRY_TIMEOUT_CONCLUSION_DESC
+		effect = {
+			add_radicals = { value = 0.03 }
+			var:ai_je_ult_target ?= {
+				change_relations = { country = root value = -30 }
+			}
+			debug_log = "AI_JE_DONE|kind=ultimatum|result=timeout"
+			remove_variable ?= ai_je_ult_paid
+			remove_variable ?= ai_je_ult_defied
+			remove_variable ?= ai_je_ult_cost_low
+			remove_variable ?= ai_je_ult_cost_high
+			remove_variable ?= ai_je_ult_target
+		}
+	}
+
+	timeout = 365
+	weight = 1000
+}
+
+je_ai_pledge = {
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	group = je_group_foreign_affairs
+	activation_description = {
+		always = yes
+	}
+	should_be_pinned_by_default_uninvolved_or_context = yes
+
+	status_desc = {
+		first_valid = {
+			triggered_desc = {
+				desc = je_ai_pledge_status
+			}
+		}
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			exists = scope:target
+			trigger_if = {
+				limit = { has_variable = ai_je_pledge_rel }
+				scope:target.relations:root >= 25
+			}
+			trigger_else = {
+				any_scope_treaty = {
+					binds = scope:target
+				}
+			}
+		}
+		effect = {
+			add_loyalists = { value = 0.03 }
+			debug_log = "AI_JE_DONE|kind=pledge|result=fulfilled"
+			remove_variable ?= ai_je_pledge_rel
+			remove_variable ?= ai_je_pledge_treaty
+			remove_variable ?= ai_je_pledge_target
+		}
+	}
+
+	outcome = {
+		flags = { hidden invalid_outcome }
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = {
+			NOT = { exists = scope:target }
+		}
+		effect = {
+			remove_variable ?= ai_je_pledge_rel
+			remove_variable ?= ai_je_pledge_treaty
+			remove_variable ?= ai_je_pledge_target
+		}
+	}
+
+	outcome = {
+		header = JOURNAL_ENTRY_TIMEOUT
+		effect_header = JOURNAL_ENTRY_ON_TIMEOUT
+		flags = { timeout }
+		conclusion_desc = JOURNAL_ENTRY_TIMEOUT_CONCLUSION_DESC
+		effect = {
+			if = {
+				limit = { exists = scope:target }
+				scope:target = {
+					change_relations = { country = root value = -25 }
+				}
+			}
+			debug_log = "AI_JE_DONE|kind=pledge|result=timeout"
+			remove_variable ?= ai_je_pledge_rel
+			remove_variable ?= ai_je_pledge_treaty
+			remove_variable ?= ai_je_pledge_target
+		}
+	}
+
+	timeout = 730
+	weight = 1000
+}
+
+je_ai_crisis = {
+	icon = "gfx/interface/icons/event_icons/event_protest.dds"
+	group = je_group_internal_affairs
+	activation_description = {
+		always = yes
+	}
+	should_be_pinned_by_default_uninvolved_or_context = yes
+
+	scripted_button = ai_je_btn_fulfill_crisis
+
+	status_desc = {
+		first_valid = {
+			triggered_desc = {
+				desc = je_ai_crisis_status
+			}
+		}
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			has_variable = ai_je_crisis_resolved
+		}
+		effect = {
+			remove_variable ?= ai_je_crisis_resolved
+		}
+	}
+
+	outcome = {
+		header = JOURNAL_ENTRY_TIMEOUT
+		effect_header = JOURNAL_ENTRY_ON_TIMEOUT
+		flags = { timeout }
+		conclusion_desc = JOURNAL_ENTRY_TIMEOUT_CONCLUSION_DESC
+		effect = {
+			add_radicals = { value = 0.05 }
+			debug_log = "AI_JE_DONE|kind=crisis|result=timeout"
+			remove_variable ?= ai_je_crisis_resolved
+		}
+	}
+
+	timeout = 365
+	weight = 1000
+}

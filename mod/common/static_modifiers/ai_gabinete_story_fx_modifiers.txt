@@ -1,0 +1,447 @@
+﻿ai_fx_m_credit_line_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_loan_interest_rate_mult = -0.1
+}
+
+ai_fx_m_credit_line_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_loan_interest_rate_mult = -0.2
+}
+
+ai_fx_m_credit_line_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_loan_interest_rate_mult = -0.3
+}
+
+ai_fx_m_subsidy_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_minting_add = 1
+}
+
+ai_fx_m_subsidy_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_minting_add = 1
+}
+
+ai_fx_m_subsidy_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_minting_add = 1
+}
+
+ai_fx_m_tribute_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	country_expenses_add = 1
+}
+
+ai_fx_m_tribute_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	country_expenses_add = 1
+}
+
+ai_fx_m_tribute_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	country_expenses_add = 1
+}
+
+ai_fx_m_investment_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	country_construction_add = 2
+	state_construction_mult = 0.03
+}
+
+ai_fx_m_investment_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	country_construction_add = 4
+	state_construction_mult = 0.05
+}
+
+ai_fx_m_investment_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	country_construction_add = 7
+	state_construction_mult = 0.08
+}
+
+ai_fx_m_trade_boom_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_tax_collection_mult = 0.03
+	state_trade_advantage_mult = 0.05
+}
+
+ai_fx_m_trade_boom_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_tax_collection_mult = 0.06
+	state_trade_advantage_mult = 0.1
+}
+
+ai_fx_m_trade_boom_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	state_tax_collection_mult = 0.1
+	state_trade_advantage_mult = 0.15
+}
+
+ai_fx_m_embargo_pain_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	state_tax_collection_mult = -0.03
+	state_trade_advantage_mult = -0.05
+}
+
+ai_fx_m_embargo_pain_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	state_tax_collection_mult = -0.06
+	state_trade_advantage_mult = -0.1
+}
+
+ai_fx_m_embargo_pain_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	state_tax_collection_mult = -0.1
+	state_trade_advantage_mult = -0.15
+}
+
+ai_fx_m_military_mission_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_positive.dds
+	unit_army_offense_mult = 0.05
+	country_military_tech_spread_mult = 0.1
+}
+
+ai_fx_m_military_mission_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_positive.dds
+	unit_army_offense_mult = 0.08
+	country_military_tech_spread_mult = 0.2
+}
+
+ai_fx_m_military_mission_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_positive.dds
+	unit_army_offense_mult = 0.12
+	country_military_tech_spread_mult = 0.3
+}
+
+ai_fx_m_naval_mission_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_positive.dds
+	country_ship_construction_add = 1
+	ship_hull_damage_mult = 0.05
+}
+
+ai_fx_m_naval_mission_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_positive.dds
+	country_ship_construction_add = 2
+	ship_hull_damage_mult = 0.08
+}
+
+ai_fx_m_naval_mission_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_positive.dds
+	country_ship_construction_add = 3
+	ship_hull_damage_mult = 0.12
+}
+
+ai_fx_m_arms_shipment_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_positive.dds
+	unit_army_defense_mult = 0.05
+}
+
+ai_fx_m_arms_shipment_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_positive.dds
+	unit_army_defense_mult = 0.08
+}
+
+ai_fx_m_arms_shipment_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_positive.dds
+	unit_army_defense_mult = 0.12
+}
+
+ai_fx_m_tech_exchange_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_lightbulb_positive.dds
+	country_weekly_innovation_add = 5
+	country_tech_spread_mult = 0.1
+}
+
+ai_fx_m_tech_exchange_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_lightbulb_positive.dds
+	country_weekly_innovation_add = 10
+	country_tech_spread_mult = 0.2
+}
+
+ai_fx_m_tech_exchange_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_lightbulb_positive.dds
+	country_weekly_innovation_add = 18
+	country_tech_spread_mult = 0.3
+}
+
+ai_fx_m_immigrants_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds
+	state_migration_pull_mult = 0.1
+}
+
+ai_fx_m_immigrants_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds
+	state_migration_pull_mult = 0.2
+}
+
+ai_fx_m_immigrants_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds
+	state_migration_pull_mult = 0.35
+}
+
+ai_fx_m_administrators_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	country_bureaucracy_add = 10
+}
+
+ai_fx_m_administrators_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	country_bureaucracy_add = 25
+}
+
+ai_fx_m_administrators_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	country_bureaucracy_add = 50
+}
+
+ai_fx_m_legitimacy_boost_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	country_legitimacy_base_add = 5
+}
+
+ai_fx_m_legitimacy_boost_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	country_legitimacy_base_add = 10
+}
+
+ai_fx_m_legitimacy_boost_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	country_legitimacy_base_add = 15
+}
+
+ai_fx_m_court_scandal_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds
+	country_legitimacy_base_add = -5
+	country_prestige_mult = -0.03
+}
+
+ai_fx_m_court_scandal_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds
+	country_legitimacy_base_add = -10
+	country_prestige_mult = -0.06
+}
+
+ai_fx_m_court_scandal_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds
+	country_legitimacy_base_add = -15
+	country_prestige_mult = -0.1
+}
+
+ai_fx_m_prestige_gift_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	country_prestige_add = 5
+}
+
+ai_fx_m_prestige_gift_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	country_prestige_add = 10
+}
+
+ai_fx_m_prestige_gift_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	country_prestige_add = 20
+}
+
+ai_fx_m_humiliation_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds
+	country_prestige_add = -5
+}
+
+ai_fx_m_humiliation_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds
+	country_prestige_add = -10
+}
+
+ai_fx_m_humiliation_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds
+	country_prestige_add = -20
+}
+
+ai_fx_m_influence_boost_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	country_influence_add = 5
+}
+
+ai_fx_m_influence_boost_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	country_influence_add = 10
+}
+
+ai_fx_m_influence_boost_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	country_influence_add = 20
+}
+
+ai_fx_m_law_boost_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	country_law_enactment_success_add = 0.05
+}
+
+ai_fx_m_law_boost_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	country_law_enactment_success_add = 0.1
+}
+
+ai_fx_m_law_boost_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	country_law_enactment_success_add = 0.15
+}
+
+ai_fx_m_law_setback_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_law_enactment_success_add = -0.05
+}
+
+ai_fx_m_law_setback_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_law_enactment_success_add = -0.1
+}
+
+ai_fx_m_law_setback_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	country_law_enactment_success_add = -0.15
+}
+
+ai_fx_m_authority_surge_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	country_authority_add = 50
+}
+
+ai_fx_m_authority_surge_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	country_authority_add = 100
+}
+
+ai_fx_m_authority_surge_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	country_authority_add = 200
+}
+
+ai_fx_m_authority_drain_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_negative.dds
+	country_authority_add = -50
+}
+
+ai_fx_m_authority_drain_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_negative.dds
+	country_authority_add = -100
+}
+
+ai_fx_m_authority_drain_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_negative.dds
+	country_authority_add = -200
+}
+
+ai_fx_m_industrial_boom_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	building_group_bg_manufacturing_throughput_add = 0.05
+	state_infrastructure_mult = 0.05
+}
+
+ai_fx_m_industrial_boom_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	building_group_bg_manufacturing_throughput_add = 0.1
+	state_infrastructure_mult = 0.1
+}
+
+ai_fx_m_industrial_boom_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	building_group_bg_manufacturing_throughput_add = 0.15
+	state_infrastructure_mult = 0.15
+}
+
+ai_fx_m_agrarian_boom_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	building_group_bg_agriculture_throughput_add = 0.05
+	building_group_bg_plantations_throughput_add = 0.05
+}
+
+ai_fx_m_agrarian_boom_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	building_group_bg_agriculture_throughput_add = 0.1
+	building_group_bg_plantations_throughput_add = 0.1
+}
+
+ai_fx_m_agrarian_boom_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_gear_positive.dds
+	building_group_bg_agriculture_throughput_add = 0.15
+	building_group_bg_plantations_throughput_add = 0.15
+}
+
+ai_fx_m_ruler_popularity_up_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	character_popularity_add = 15
+}
+
+ai_fx_m_ruler_popularity_up_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	character_popularity_add = 30
+}
+
+ai_fx_m_ruler_popularity_up_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_positive.dds
+	character_popularity_add = 50
+}
+
+ai_fx_m_ruler_popularity_down_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_negative.dds
+	character_popularity_add = -15
+}
+
+ai_fx_m_ruler_popularity_down_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_negative.dds
+	character_popularity_add = -30
+}
+
+ai_fx_m_ruler_popularity_down_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_statue_negative.dds
+	character_popularity_add = -50
+}
+
+ai_fx_m_movement_agitation_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	political_movement_radicalism_add = 0.1
+	political_movement_pop_attraction_mult = 0.1
+}
+
+ai_fx_m_movement_agitation_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	political_movement_radicalism_add = 0.2
+	political_movement_pop_attraction_mult = 0.2
+}
+
+ai_fx_m_movement_agitation_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_fire_negative.dds
+	political_movement_radicalism_add = 0.3
+	political_movement_pop_attraction_mult = 0.3
+}
+
+ai_fx_m_war_mobilization_1 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_positive.dds
+	state_conscription_rate_mult = 0.01
+	unit_morale_loss_mult = -0.05
+}
+
+ai_fx_m_war_mobilization_2 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_positive.dds
+	state_conscription_rate_mult = 0.02
+	unit_morale_loss_mult = -0.1
+}
+
+ai_fx_m_war_mobilization_3 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_rifle_positive.dds
+	state_conscription_rate_mult = 0.03
+	unit_morale_loss_mult = -0.15
+}
+
+ai_fx_m_subsidy_pay = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_negative.dds
+	country_expenses_add = 1
+}
+
+ai_fx_m_tribute_recv = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_coins_positive.dds
+	country_minting_add = 1
+}

@@ -1,0 +1,85 @@
+﻿# [FRENTE:aliados_tropas 27/11] Aliado manda um exército de verdade para o front onde o jogador luta.
+# Teste de 27/11: deploy_to_front recusa quem não chega por terra ("não consegue chegar"), ex. o exército britânico na Europa
+# para a Guiana. Por isso o envio é um EMBARQUE: o aliado marca o exército (ai_help_target + ai_help_ship de 45 dias) e,
+# no pulso mensal do jogador depois do prazo, um exército livre dele aparece no front (teleport_to_front, como no vanilla).
+# Escopo: o país que manda. scope:ai_help_to = quem recebe (é sempre o ROOT: o jogador). Resultado no debug.log.
+ai_war_send_army = {
+	save_scope_as = ai_help_from
+	if = {
+		limit = { OR = { is_country_alive = no scope:ai_help_to = { is_country_alive = no } } }
+		debug_log = "AI_GOV_FAIL|act=send_troops|actor=[THIS.GetCountry.GetTagName]|reason=dead"
+	}
+	else_if = {
+		limit = { NOT = { is_in_war_together = scope:ai_help_to } }
+		debug_log = "AI_GOV_FAIL|act=send_troops|actor=[THIS.GetCountry.GetTagName]|reason=not_together"
+	}
+	else_if = {
+		limit = { scope:ai_help_to = { NOT = { any_military_formation = { is_army = yes is_on_front = yes } } } }
+		debug_log = "AI_GOV_FAIL|act=send_troops|actor=[THIS.GetCountry.GetTagName]|reason=no_front"
+	}
+	else_if = {
+		limit = { has_variable = ai_help_target }
+		debug_log = "AI_GOV_FAIL|act=send_troops|actor=[THIS.GetCountry.GetTagName]|reason=already_sent"
+	}
+	else_if = {
+		limit = { NOT = { any_military_formation = { is_army = yes is_on_front = no any_combat_unit = { count >= 2 } } } }
+		debug_log = "AI_GOV_FAIL|act=send_troops|actor=[THIS.GetCountry.GetTagName]|reason=no_free_army"
+	}
+	else = {
+		set_variable = { name = ai_help_target value = scope:ai_help_to }
+		set_variable = { name = ai_help_ship days = 30 }
+		if = {
+			limit = { has_global_variable = ai_help_auto }
+			debug_log = "AI_GOV_OK|act=send_troops|actor=[THIS.GetCountry.GetTagName]|eta=30|auto=1"
+		}
+		else = {
+			debug_log = "AI_GOV_OK|act=send_troops|actor=[THIS.GetCountry.GetTagName]|eta=30"
+		}
+	}
+}
+
+# Chegada do exército embarcado. Escopo: quem mandou (tem var:ai_help_target e o prazo ai_help_ship já acabou).
+ai_war_help_arrive = {
+	save_scope_as = ai_help_from
+	var:ai_help_target = { save_scope_as = ai_help_to }
+	remove_variable = ai_help_target
+	if = {
+		limit = { NOT = { is_in_war_together = scope:ai_help_to } }
+		debug_log = "AI_GOV_FAIL|act=send_troops_arrived|actor=[THIS.GetCountry.GetTagName]|reason=not_together"
+	}
+	else = {
+		scope:ai_help_to = {
+			random_military_formation = {
+				limit = {
+					is_army = yes
+					is_on_front = yes
+					front = { any_scope_state = { owner = { has_war_with = scope:ai_help_from } } }
+				}
+				front = { save_scope_as = ai_help_front }
+			}
+			if = {
+				limit = { NOT = { exists = scope:ai_help_front } }
+				random_military_formation = {
+					limit = { is_army = yes is_on_front = yes }
+					front = { save_scope_as = ai_help_front }
+				}
+			}
+		}
+		if = {
+			limit = { NOT = { exists = scope:ai_help_front } }
+			debug_log = "AI_GOV_FAIL|act=send_troops_arrived|actor=[THIS.GetCountry.GetTagName]|reason=no_front"
+		}
+		else_if = {
+			limit = { NOT = { any_military_formation = { is_army = yes is_on_front = no any_combat_unit = { count >= 2 } } } }
+			debug_log = "AI_GOV_FAIL|act=send_troops_arrived|actor=[THIS.GetCountry.GetTagName]|reason=no_free_army"
+		}
+		else = {
+			random_military_formation = {
+				limit = { is_army = yes is_on_front = no any_combat_unit = { count >= 2 } }
+				if = { limit = { is_mobilized = no } mobilize_army = yes }
+				teleport_to_front = scope:ai_help_front
+			}
+			debug_log = "AI_GOV_OK|act=send_troops_arrived|actor=[THIS.GetCountry.GetTagName]"
+		}
+	}
+}

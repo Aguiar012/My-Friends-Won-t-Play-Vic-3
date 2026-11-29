@@ -1,0 +1,23 @@
+﻿# [PROMO_DANCE] Cameras fixas em tripe (zero balanco de camera!) para o palco de mocap!
+
+camera_ai_dance_full = {
+	camera = {
+		position = cylindrical{ 540 104 0 }
+		look_at = { 0 100 0 }
+		fov = 28
+		camera_near_far = { 10 1500 }
+	}
+
+	unknown = "gfx/portraits/example_portraits/unknown.dds"
+}
+
+camera_ai_dance_medium = {
+	camera = {
+		position = cylindrical{ 345 128 0 }
+		look_at = { 0 124 0 }
+		fov = 27
+		camera_near_far = { 10 1500 }
+	}
+
+	unknown = "gfx/portraits/example_portraits/unknown.dds"
+}

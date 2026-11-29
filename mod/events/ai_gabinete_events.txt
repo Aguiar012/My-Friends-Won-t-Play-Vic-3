@@ -1,0 +1,1064 @@
+﻿namespace = ai_gabinete
+
+# 1. Gazeta Imperial (Decreto Promulgado)
+ai_gabinete.1 = {
+	type = country_event
+	placement = root
+	title = AI_EVENT_TITLE
+	desc = AI_EVENT_DESC
+	flavor = AI_EVENT_FLAVOR
+
+	duration = 3
+
+	event_image = {
+		video = "europenorthamerica_capitalists_meeting"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	immediate = {
+		debug_log = "AI_APPLIED_OK|seq=[Localize('AI_SEQ')]|tag=[THIS.GetCountry.GetTagName]"
+	}
+
+	option = {
+		name = AI_EVENT_OPT_A
+		default_option = yes
+	}
+
+	option = {
+		name = AI_EVENT_OPT_B
+	}
+}
+
+# 2. Pacto / Despacho de Audiencia
+ai_gabinete.2 = {
+	type = country_event
+	placement = root
+	title = AI_EVENT_TITLE
+	desc = AI_EVENT_DESC
+	flavor = AI_EVENT_FLAVOR
+
+	duration = 3
+
+	event_image = {
+		video = "asia_politician_parliament_motion"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_imperial_eagle.dds"
+
+	immediate = {
+		debug_log = "AI_APPLIED_OK|seq=[Localize('AI_SEQ')]|tag=[THIS.GetCountry.GetTagName]"
+	}
+
+	option = {
+		name = AI_EVENT_OPT_A
+		default_option = yes
+	}
+}
+
+# 3. Silent acknowledgment (for chat updates or silent decrees)
+ai_gabinete.3 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		debug_log = "AI_APPLIED_OK|seq=[Localize('AI_SEQ')]|tag=[THIS.GetCountry.GetTagName]"
+	}
+}
+
+# 4. Instant pause-safe country state snapshot export (works even while game is paused!)
+ai_gabinete.4 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		debug_log = "AI_SNAPSHOT_START|campaign=[GetGlobalVariable('ai_campaign_id').GetValue|0]|date=[GetCurrentGameDate.GetString]|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|gdp=[THIS.GetCountry.GetGDP|0]|prestige=[THIS.GetCountry.GetPrestige|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|loyalists=[THIS.GetCountry.GetNumLoyalists|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+		currently_enacting_law ?= {
+			debug_log = "AI_SNAPSHOT_ENACT|law=[THIS.GetLaw.GetNameNoFormatting]|phase=[THIS.GetLaw.GetEnactmentPhase|0]"
+		}
+		ruler ?= {
+			debug_log = "AI_SNAPSHOT_RULER|name=[THIS.GetCharacter.GetFullNameWithTitleNoFormatting]|age=[THIS.GetCharacter.GetAge]|ideology=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]"
+		}
+		every_interest_group = {
+			debug_log = "AI_SNAPSHOT_IG|name=[THIS.GetInterestGroup.GetNameNoFormatting]|clout=[THIS.GetInterestGroup.GetClout|%1]|approval=[THIS.GetInterestGroup.GetApprovalValue|0]|ingov=[THIS.GetInterestGroup.IsInGovernment]|leader=[THIS.GetInterestGroup.GetLeader.GetFullNameNoFormatting]|ideology=[THIS.GetInterestGroup.GetLeader.GetIdeology.GetNameNoFormatting]"
+		}
+		every_active_law = {
+			debug_log = "AI_SNAPSHOT_LAW|name=[THIS.GetLaw.GetNameNoFormatting]"
+		}
+		ordered_scope_state = {
+			order_by = state_population
+			max = 8
+			check_range_bounds = no
+			debug_log = "AI_SNAPSHOT_STATE|name=[THIS.GetState.GetNameNoFormatting]|pop=[THIS.GetState.GetPopulationSize|0]|gdp=[THIS.GetState.GetGDPContribution|0]"
+		}
+		every_scope_war = {
+			debug_log = "AI_SNAPSHOT_WAR|name=[THIS.GetWar.GetNameNoFormatting]"
+		}
+		clear_global_variable_list = ai_chat_countries
+		save_scope_as = ai_player
+		every_country = {
+			limit = {
+				country_rank >= rank_value:great_power
+				NOT = { this = scope:ai_player }
+			}
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=gp|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|flag=[THIS.GetCountry.GetFlagTextIcon]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]|rel=[THIS.GetCountry.GetRelationsWith(SCOPE.sCountry('ai_player'))]|att=[THIS.GetCountry.GetAttitudeTowards(SCOPE.sCountry('ai_player')).GetName]|ruler=[THIS.GetCountry.GetRuler.GetFullNameNoFormatting]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+			every_active_law = { debug_log = "AI_GPLAW|name=[THIS.GetLaw.GetNameNoFormatting]" }
+		}
+		ordered_country = {
+			limit = {
+				is_country_alive = yes
+				OR = {
+					has_war_with = scope:ai_player
+					is_diplomatic_play_enemy_of = scope:ai_player
+				}
+				country_rank < rank_value:great_power
+				NOT = { is_country_type = decentralized }
+				OR = {
+					is_subject = no
+					is_direct_subject_of = scope:ai_player
+					country_rank >= rank_value:major_power
+					is_adjacent_to_country = scope:ai_player
+				}
+				NOT = { this = scope:ai_player }
+			}
+			order_by = prestige
+			max = 6
+			check_range_bounds = no
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=war|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|flag=[THIS.GetCountry.GetFlagTextIcon]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]|rel=[THIS.GetCountry.GetRelationsWith(SCOPE.sCountry('ai_player'))]|att=[THIS.GetCountry.GetAttitudeTowards(SCOPE.sCountry('ai_player')).GetName]|ruler=[THIS.GetCountry.GetRuler.GetFullNameNoFormatting]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+			every_active_law = { debug_log = "AI_GPLAW|name=[THIS.GetLaw.GetNameNoFormatting]" }
+		}
+		every_country = {
+			limit = {
+				is_direct_subject_of = scope:ai_player
+				country_rank < rank_value:great_power
+				NOT = { this = scope:ai_player }
+			}
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=subject|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|flag=[THIS.GetCountry.GetFlagTextIcon]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]|rel=[THIS.GetCountry.GetRelationsWith(SCOPE.sCountry('ai_player'))]|att=[THIS.GetCountry.GetAttitudeTowards(SCOPE.sCountry('ai_player')).GetName]|ruler=[THIS.GetCountry.GetRuler.GetFullNameNoFormatting]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+			every_active_law = { debug_log = "AI_GPLAW|name=[THIS.GetLaw.GetNameNoFormatting]" }
+		}
+		every_country = {
+			limit = {
+				scope:ai_player = { is_direct_subject_of = prev }
+				country_rank < rank_value:great_power
+				NOT = { this = scope:ai_player }
+			}
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=overlord|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|flag=[THIS.GetCountry.GetFlagTextIcon]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]|rel=[THIS.GetCountry.GetRelationsWith(SCOPE.sCountry('ai_player'))]|att=[THIS.GetCountry.GetAttitudeTowards(SCOPE.sCountry('ai_player')).GetName]|ruler=[THIS.GetCountry.GetRuler.GetFullNameNoFormatting]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+			every_active_law = { debug_log = "AI_GPLAW|name=[THIS.GetLaw.GetNameNoFormatting]" }
+		}
+		ordered_country = {
+			limit = {
+				is_country_alive = yes
+				is_adjacent_to_country = scope:ai_player
+				country_rank < rank_value:great_power
+				NOT = { this = scope:ai_player }
+				NOT = { is_target_in_global_variable_list = { name = ai_chat_countries target = this } }
+			}
+			order_by = prestige
+			max = 12
+			check_range_bounds = no
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=neighbor|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|flag=[THIS.GetCountry.GetFlagTextIcon]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]|rel=[THIS.GetCountry.GetRelationsWith(SCOPE.sCountry('ai_player'))]|att=[THIS.GetCountry.GetAttitudeTowards(SCOPE.sCountry('ai_player')).GetName]|ruler=[THIS.GetCountry.GetRuler.GetFullNameNoFormatting]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+		}
+		every_country = {
+			limit = {
+				is_country_alive = yes
+				NOT = { this = scope:ai_player }
+				OR = {
+					has_diplomatic_pact = { who = scope:ai_player type = embargo }
+					scope:ai_player = { has_diplomatic_pact = { who = prev type = embargo } }
+				}
+			}
+			debug_log = "AI_SNAPSHOT_EMBARGO|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+		}
+		every_in_global_list = {
+			variable = ai_chat_extra_countries
+			limit = {
+				is_country_alive = yes
+				NOT = { this = scope:ai_player }
+				NOT = { is_target_in_global_variable_list = { name = ai_chat_countries target = this } }
+			}
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+			debug_log = "AI_GP|role=extra|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|flag=[THIS.GetCountry.GetFlagTextIcon]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]|rel=[THIS.GetCountry.GetRelationsWith(SCOPE.sCountry('ai_player'))]|att=[THIS.GetCountry.GetAttitudeTowards(SCOPE.sCountry('ai_player')).GetName]|ruler=[THIS.GetCountry.GetRuler.GetFullNameNoFormatting]"
+			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
+		}
+		# Blocos de poder e mercado no snapshot inicial/mensal (somente tags e numeros de simulacao)
+		clear_global_variable_list = ai_mkt_done
+		clear_global_variable_list = ai_pact_done
+		scope:ai_player = {
+			ai_emit_country_bloc = yes
+			ai_emit_country_bloc_leverage = yes
+			# [FRENTE:neon1_v64fix] emite AI_MKT tambem no ai_gabinete.4 (garante mercado ja no mes 1)
+			ai_emit_country_market = yes
+			ai_emit_country_journals = yes
+			ai_emit_country_wars = yes
+			ai_emit_country_mil_tech = yes
+		}
+		every_in_global_list = {
+			variable = ai_chat_countries
+			limit = { is_country_alive = yes }
+			ai_emit_country_bloc = yes
+			ai_emit_country_bloc_leverage = yes
+			# [FRENTE:neon1_v64fix] emite AI_MKT tambem no ai_gabinete.4 (garante mercado ja no mes 1)
+			ai_emit_country_market = yes
+			ai_emit_country_journals = yes
+			ai_emit_country_wars = yes
+			ai_emit_country_mil_tech = yes
+		}
+		clear_global_variable_list = ai_mkt_done
+		clear_global_variable_list = ai_pact_done
+		debug_log = "AI_SNAPSHOT_END|tag=[THIS.GetCountry.GetTagName]" 
+	}
+}
+
+# 5. Pause-safe registration of ANY country (selected via ai_sel.<n> -> global_var:ai_plan_actor) into ai_chat_countries + gpCache log
+ai_gabinete.5 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		save_scope_as = ai_player
+		if = {
+			limit = { has_global_variable = ai_plan_actor }
+			global_var:ai_plan_actor = {
+				if = {
+					limit = {
+						is_country_alive = yes
+						NOT = { this = scope:ai_player }
+					}
+					if = {
+						limit = { NOT = { is_target_in_global_variable_list = { name = ai_chat_countries target = this } } }
+						add_to_global_variable_list = { name = ai_chat_countries target = this }
+					}
+					if = {
+						limit = { NOT = { is_target_in_global_variable_list = { name = ai_chat_extra_countries target = this } } }
+						add_to_global_variable_list = { name = ai_chat_extra_countries target = this }
+					}
+					debug_log = "AI_GP|role=extra|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|flag=[THIS.GetCountry.GetFlagTextIcon]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]|rel=[THIS.GetCountry.GetRelationsWith(SCOPE.sCountry('ai_player'))]|att=[THIS.GetCountry.GetAttitudeTowards(SCOPE.sCountry('ai_player')).GetName]|ruler=[THIS.GetCountry.GetRuler.GetFullNameNoFormatting]"
+					ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
+				}
+			}
+		}
+	}
+}
+
+ai_gabinete.101 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_industrial_boom
+		add_modifier = {
+			name = ai_mod_industrial_boom
+			months = 36
+		}
+	}
+}
+
+ai_gabinete.102 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_industrial_crisis
+		add_modifier = {
+			name = ai_mod_industrial_crisis
+			months = 24
+		}
+	}
+}
+
+ai_gabinete.103 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_agrarian_boom
+		add_modifier = {
+			name = ai_mod_agrarian_boom
+			months = 36
+		}
+	}
+}
+
+ai_gabinete.104 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_agrarian_crisis
+		add_modifier = {
+			name = ai_mod_agrarian_crisis
+			months = 24
+		}
+	}
+}
+
+ai_gabinete.105 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_public_works
+		add_modifier = {
+			name = ai_mod_public_works
+			months = 36
+		}
+	}
+}
+
+ai_gabinete.106 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_construction_halt
+		add_modifier = {
+			name = ai_mod_construction_halt
+			months = 24
+		}
+	}
+}
+
+ai_gabinete.107 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_easy_credit
+		add_modifier = {
+			name = ai_mod_easy_credit
+			months = 36
+		}
+	}
+}
+
+ai_gabinete.108 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_financial_panic
+		add_modifier = {
+			name = ai_mod_financial_panic
+			months = 24
+		}
+	}
+}
+
+ai_gabinete.109 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_fiscal_reform
+		add_modifier = {
+			name = ai_mod_fiscal_reform
+			months = 36
+		}
+	}
+}
+
+ai_gabinete.110 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_centralization
+		add_modifier = {
+			name = ai_mod_centralization
+			months = 36
+		}
+	}
+}
+
+ai_gabinete.111 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_authority_erosion
+		add_modifier = {
+			name = ai_mod_authority_erosion
+			months = 24
+		}
+	}
+}
+
+ai_gabinete.112 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_admin_reform
+		add_modifier = {
+			name = ai_mod_admin_reform
+			months = 36
+		}
+	}
+}
+
+ai_gabinete.113 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_admin_chaos
+		add_modifier = {
+			name = ai_mod_admin_chaos
+			months = 24
+		}
+	}
+}
+
+ai_gabinete.114 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_diplomatic_prestige
+		add_modifier = {
+			name = ai_mod_diplomatic_prestige
+			months = 36
+		}
+	}
+}
+
+ai_gabinete.115 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_diplomatic_scandal
+		add_modifier = {
+			name = ai_mod_diplomatic_scandal
+			months = 24
+		}
+	}
+}
+
+ai_gabinete.116 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_legitimacy_surge
+		add_modifier = {
+			name = ai_mod_legitimacy_surge
+			months = 36
+		}
+	}
+}
+
+ai_gabinete.117 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_legitimacy_crisis
+		add_modifier = {
+			name = ai_mod_legitimacy_crisis
+			months = 24
+		}
+	}
+}
+
+ai_gabinete.118 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_scientific_vanguard
+		add_modifier = {
+			name = ai_mod_scientific_vanguard
+			months = 36
+		}
+	}
+}
+
+ai_gabinete.119 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_obscurantism
+		add_modifier = {
+			name = ai_mod_obscurantism
+			months = 24
+		}
+	}
+}
+
+ai_gabinete.120 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_literacy_campaign
+		add_modifier = {
+			name = ai_mod_literacy_campaign
+			months = 36
+		}
+	}
+}
+
+ai_gabinete.121 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_popular_prosperity
+		add_modifier = {
+			name = ai_mod_popular_prosperity
+			months = 36
+		}
+	}
+}
+
+ai_gabinete.122 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_popular_hardship
+		add_modifier = {
+			name = ai_mod_popular_hardship
+			months = 24
+		}
+	}
+}
+
+ai_gabinete.123 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_public_sanitation
+		add_modifier = {
+			name = ai_mod_public_sanitation
+			months = 36
+		}
+	}
+}
+
+ai_gabinete.124 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_migration_magnet
+		add_modifier = {
+			name = ai_mod_migration_magnet
+			months = 36
+		}
+	}
+}
+
+ai_gabinete.125 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_army_offensive
+		add_modifier = {
+			name = ai_mod_army_offensive
+			months = 36
+		}
+	}
+}
+
+ai_gabinete.126 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_national_defense
+		add_modifier = {
+			name = ai_mod_national_defense
+			months = 36
+		}
+	}
+}
+
+ai_gabinete.127 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_military_disarray
+		add_modifier = {
+			name = ai_mod_military_disarray
+			months = 24
+		}
+	}
+}
+
+ai_gabinete.128 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		remove_modifier = ai_mod_martial_order
+		add_modifier = {
+			name = ai_mod_martial_order
+			months = 36
+		}
+	}
+}
+
+ai_gabinete.201 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_loyalists = { value = 0.03 }
+	}
+}
+
+ai_gabinete.202 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_loyalists = { value = 0.08 }
+	}
+}
+
+ai_gabinete.203 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_radicals = { value = 0.10 strata = upper }
+	}
+}
+
+ai_gabinete.204 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_radicals = { value = 0.06 strata = lower }
+	}
+}
+
+ai_gabinete.205 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_radicals = { value = 0.05 }
+	}
+}
+
+ai_gabinete.206 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_loyalists = { value = 0.10 strata = upper }
+	}
+}
+
+ai_gabinete.207 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_loyalists = { value = 0.06 strata = lower }
+	}
+}
+
+ai_gabinete.208 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		change_infamy = 5
+	}
+}
+
+ai_gabinete.209 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		change_infamy = 15
+	}
+}
+
+ai_gabinete.210 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		change_infamy = -8
+	}
+}
+
+ai_gabinete.211 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		capital ?= { create_building = { building = building_railway level = 1 } }
+	}
+}
+
+ai_gabinete.212 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		capital ?= { create_building = { building = building_university level = 1 } }
+	}
+}
+
+ai_gabinete.213 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		capital ?= { create_building = { building = building_government_administration level = 1 } }
+	}
+}
+
+ai_gabinete.214 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		capital ?= { create_building = { building = building_construction_sector level = 1 } }
+	}
+}
+
+ai_gabinete.215 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		capital ?= { create_building = { building = building_textile_mill level = 1 } }
+	}
+}
+
+ai_gabinete.216 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		capital ?= { create_building = { building = building_steel_mill level = 1 } }
+	}
+}
+
+ai_gabinete.217 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		capital ?= { create_building = { building = building_barrack level = 2 } }
+	}
+}
+
+ai_gabinete.218 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		capital ?= { create_building = { building = building_arms_industry level = 1 } }
+	}
+}
+
+ai_gabinete.219 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		capital ?= { create_building = { building = building_port level = 1 } }
+	}
+}
+
+ai_gabinete.220 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		ruler ?= { remove_modifier = ai_ruler_popular add_modifier = { name = ai_ruler_popular months = 36 } }
+	}
+}
+
+# ==========================================================================
+# CONSELHO DAS POTENCIAS: acoes das IAs. A ponte manda "event ai_sel.<ator>; event ai_selo.<outro>; event ai_gabinete.30x"
+# (o console ignora o TAG em "event id TAG": o evento sempre roda no pais do jogador, por isso os seletores).
+# ==========================================================================
+ai_gabinete.301 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = global_var:ai_plan_actor
+				exists = global_var:ai_plan_other
+				NOT = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			}
+			global_var:ai_plan_actor = {
+				save_scope_as = ai_actor
+			}
+			global_var:ai_plan_other = {
+				save_scope_as = ai_other
+			}
+			scope:ai_actor = {
+				change_relations = { country = scope:ai_other value = 30 }
+			}
+			scope:ai_actor = { debug_log = "AI_PLAN_OK|act=improve_relations|actor=[THIS.GetCountry.GetTagName]" }
+			scope:ai_other = { debug_log = "AI_PLAN_OK2|act=improve_relations|other=[THIS.GetCountry.GetTagName]" }
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gabinete.302 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = global_var:ai_plan_actor
+				exists = global_var:ai_plan_other
+				NOT = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			}
+			global_var:ai_plan_actor = {
+				save_scope_as = ai_actor
+			}
+			global_var:ai_plan_other = {
+				save_scope_as = ai_other
+			}
+			scope:ai_actor = {
+				change_relations = { country = scope:ai_other value = -30 }
+			}
+			scope:ai_actor = { debug_log = "AI_PLAN_OK|act=damage_relations|actor=[THIS.GetCountry.GetTagName]" }
+			scope:ai_other = { debug_log = "AI_PLAN_OK2|act=damage_relations|other=[THIS.GetCountry.GetTagName]" }
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gabinete.303 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = global_var:ai_plan_actor
+				exists = global_var:ai_plan_other
+				NOT = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			}
+			global_var:ai_plan_actor = {
+				save_scope_as = ai_actor
+			}
+			global_var:ai_plan_other = {
+				save_scope_as = ai_other
+			}
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = rivalry } } }
+					create_diplomatic_pact = { country = scope:ai_other type = rivalry }
+				}
+			}
+			scope:ai_actor = { debug_log = "AI_PLAN_OK|act=rivalry|actor=[THIS.GetCountry.GetTagName]" }
+			scope:ai_other = { debug_log = "AI_PLAN_OK2|act=rivalry|other=[THIS.GetCountry.GetTagName]" }
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gabinete.304 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = global_var:ai_plan_actor
+				exists = global_var:ai_plan_other
+				NOT = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			}
+			global_var:ai_plan_actor = {
+				save_scope_as = ai_actor
+			}
+			global_var:ai_plan_other = {
+				save_scope_as = ai_other
+			}
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
+					create_diplomatic_pact = { country = scope:ai_other type = embargo }
+				}
+			}
+			scope:ai_actor = { debug_log = "AI_PLAN_OK|act=embargo|actor=[THIS.GetCountry.GetTagName]" }
+			scope:ai_other = { debug_log = "AI_PLAN_OK2|act=embargo|other=[THIS.GetCountry.GetTagName]" }
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gabinete.305 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = global_var:ai_plan_actor
+				exists = global_var:ai_plan_other
+				NOT = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			}
+			global_var:ai_plan_actor = {
+				save_scope_as = ai_actor
+			}
+			global_var:ai_plan_other = {
+				save_scope_as = ai_other
+			}
+			scope:ai_actor = {
+				add_treasury = -25000
+				scope:ai_other = { add_treasury = 25000 }
+			}
+			scope:ai_actor = { debug_log = "AI_PLAN_OK|act=fund|actor=[THIS.GetCountry.GetTagName]" }
+			scope:ai_other = { debug_log = "AI_PLAN_OK2|act=fund|other=[THIS.GetCountry.GetTagName]" }
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gabinete.307 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = global_var:ai_plan_actor
+				exists = global_var:ai_plan_other
+				NOT = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			}
+			global_var:ai_plan_actor = {
+				save_scope_as = ai_actor
+			}
+			global_var:ai_plan_other = {
+				save_scope_as = ai_other
+			}
+			scope:ai_actor = {
+				if = {
+					limit = {
+						NOT = { has_war_with = scope:ai_other }
+						NOT = { is_subject_of = scope:ai_other }
+						scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } }
+					}
+					create_diplomatic_play = {
+						type = dp_humiliation
+						target_country = scope:ai_other
+					}
+				}
+			}
+			scope:ai_actor = { debug_log = "AI_PLAN_OK|act=humiliation_play|actor=[THIS.GetCountry.GetTagName]" }
+			scope:ai_other = { debug_log = "AI_PLAN_OK2|act=humiliation_play|other=[THIS.GetCountry.GetTagName]" }
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gabinete.309 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		debug_log = "AI_TARGET_TEST|this=[THIS.GetCountry.GetTagName]"
+	}
+}
+
+ai_gabinete.311 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = global_var:ai_plan_actor
+				exists = global_var:ai_plan_other
+				NOT = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			}
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_other = { add_radicals = { value = 0.03 } }
+			scope:ai_actor = { debug_log = "AI_PLAN_OK|act=incite_unrest|actor=[THIS.GetCountry.GetTagName]" }
+			scope:ai_other = { debug_log = "AI_PLAN_OK2|act=incite_unrest|other=[THIS.GetCountry.GetTagName]" }
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gabinete.312 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				add_loyalists = { value = 0.03 }
+				debug_log = "AI_PLAN_OK|act=propaganda|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gabinete.313 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				add_treasury = 40000
+				debug_log = "AI_PLAN_OK|act=war_chest|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_gabinete.315 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = global_var:ai_plan_actor
+				exists = global_var:ai_plan_other
+				NOT = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			}
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = { change_relations = { country = scope:ai_other value = 60 } }
+			scope:ai_actor = { debug_log = "AI_PLAN_OK|act=reconcile|actor=[THIS.GetCountry.GetTagName]" }
+			scope:ai_other = { debug_log = "AI_PLAN_OK2|act=reconcile|other=[THIS.GetCountry.GetTagName]" }
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+# Jogada de CONQUISTA: o ator (ai_plan_actor) exige um estado do outro (ai_plan_other); se ninguem recuar, vira guerra.
+# Escolhe um estado vizinho do ator; sem vizinho, qualquer estado que nao seja a capital.
+ai_gabinete.316 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = global_var:ai_plan_actor
+				exists = global_var:ai_plan_other
+				NOT = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			}
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_other = {
+				if = {
+					limit = { any_scope_state = { NOT = { is_capital = yes } any_neighbouring_state = { owner = scope:ai_actor } } }
+					random_scope_state = { limit = { NOT = { is_capital = yes } any_neighbouring_state = { owner = scope:ai_actor } } save_scope_as = ai_tstate }
+				}
+				else_if = {
+					limit = { any_scope_state = { NOT = { is_capital = yes } } }
+					random_scope_state = { limit = { NOT = { is_capital = yes } } save_scope_as = ai_tstate }
+				}
+			}
+			scope:ai_actor = {
+				if = {
+					limit = {
+						exists = scope:ai_tstate
+						NOT = { has_war_with = scope:ai_other }
+						NOT = { is_subject_of = scope:ai_other }
+						scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } }
+						NOT = { is_diplomatic_play_committed_participant = yes }
+					}
+					create_diplomatic_play = {
+						type = dp_conquer_state
+						target_state = scope:ai_tstate
+					}
+					debug_log = "AI_PLAN_OK|act=conquest_play|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+				}
+				else = { debug_log = "AI_PLAN_FAIL|act=conquest_play|actor=[THIS.GetCountry.GetTagName]" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}

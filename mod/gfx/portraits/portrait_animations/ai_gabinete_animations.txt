@@ -1,0 +1,286 @@
+﻿# Gabinete IA: expressoes faciais 3D vivas (piscadas, saccades, estados autonomos multi-variacao + crossfade nativo!)
+
+# Poses de repouso VIVAS (alternam micro-acoes sozinhas via chance + next_state + animation_blend_time):
+
+ai_happy = {
+	male = { default = { head = "idle_head_ai_happy_rest" torso = "idle_body_ai_happy_live" } }
+	female = { default = { head = "idle_head_ai_happy_rest" torso = "idle_body_ai_happy_live" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_scheming = {
+	male = { default = { head = "idle_head_ai_scheming_rest" torso = "idle_body_ai_body_scheming_hold" } }
+	female = { default = { head = "idle_head_ai_scheming_rest" torso = "idle_body_ai_body_scheming_hold" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_boastful = {
+	male = { default = { head = "idle_head_ai_happy_rest" torso = "idle_body_ai_happy_live" } }
+	female = { default = { head = "idle_head_ai_happy_rest" torso = "idle_body_ai_happy_live" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_proud = {
+	male = { default = { head = "idle_head_ai_live_neutral" torso = "idle_body_ai_live_neutral" } }
+	female = { default = { head = "idle_head_ai_live_neutral" torso = "idle_body_ai_live_neutral" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_listening = {
+	male = { default = { head = "idle_head_ai_listening" torso = "idle_body_ai_body_listening" } }
+	female = { default = { head = "idle_head_ai_listening" torso = "idle_body_ai_body_listening" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_angry = {
+	male = { default = { head = "idle_head_ai_angry_rest" torso = "idle_body_ai_angry_live" } }
+	female = { default = { head = "idle_head_ai_angry_rest" torso = "idle_body_ai_angry_live" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_threat = {
+	male = { default = { head = "idle_head_ai_angry_rest" torso = "idle_body_ai_angry_live" } }
+	female = { default = { head = "idle_head_ai_angry_rest" torso = "idle_body_ai_angry_live" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_cold = {
+	male = { default = { head = "idle_head_ai_scheming_rest" torso = "idle_body_ai_body_scheming_hold" } }
+	female = { default = { head = "idle_head_ai_scheming_rest" torso = "idle_body_ai_body_scheming_hold" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_sad = {
+	male = { default = { head = "idle_head_ai_sad_rest" torso = "idle_body_ai_sad_live" } }
+	female = { default = { head = "idle_head_ai_sad_rest" torso = "idle_body_ai_sad_live" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+# [FRENTE:expressoes_3d] Falas e caretas com gestos 3D sincronizados (transicao nativa animation_blend_time + next_state!)
+
+ai_talk = {
+	male = { default = { head = "idle_head_ai_talk" torso = "idle_body_ai_body_talk" } }
+	female = { default = { head = "idle_head_ai_talk" torso = "idle_body_ai_body_talk" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_talk_angry = {
+	male = { default = { head = "idle_head_ai_talk_angry" torso = "idle_body_ai_body_talk_angry" } }
+	female = { default = { head = "idle_head_ai_talk_angry" torso = "idle_body_ai_body_talk_angry" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_talk_happy = {
+	male = { default = { head = "idle_head_ai_talk_happy" torso = "idle_body_ai_body_talk_happy" } }
+	female = { default = { head = "idle_head_ai_talk_happy" torso = "idle_body_ai_body_talk_happy" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_talk_scheming = {
+	male = { default = { head = "idle_head_ai_talk_scheming" torso = "idle_body_ai_body_talk_scheming" } }
+	female = { default = { head = "idle_head_ai_talk_scheming" torso = "idle_body_ai_body_talk_scheming" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_shock = {
+	male = { default = { head = "idle_head_ai_shock" torso = "idle_body_ai_body_shock" } }
+	female = { default = { head = "idle_head_ai_shock" torso = "idle_body_ai_body_shock" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_laugh = {
+	male = { default = { head = "idle_head_ai_laugh" torso = "idle_body_ai_body_laugh" } }
+	female = { default = { head = "idle_head_ai_laugh" torso = "idle_body_ai_body_laugh" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_smirk = {
+	male = { default = { head = "idle_head_ai_smirk" torso = "idle_body_ai_body_smirk" } }
+	female = { default = { head = "idle_head_ai_smirk" torso = "idle_body_ai_body_smirk" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_thinking = {
+	male = { default = { head = "idle_head_ai_thinking" torso = "idle_body_ai_body_thinking" } }
+	female = { default = { head = "idle_head_ai_thinking" torso = "idle_body_ai_body_thinking" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_facepalm = {
+	male = { default = { head = "idle_head_ai_facepalm" torso = "idle_body_ai_body_facepalm" } }
+	female = { default = { head = "idle_head_ai_facepalm" torso = "idle_body_ai_body_facepalm" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_sideeye = {
+	male = { default = { head = "idle_head_ai_sideeye" torso = "idle_body_ai_body_sideeye" } }
+	female = { default = { head = "idle_head_ai_sideeye" torso = "idle_body_ai_body_sideeye" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_whisper_look = {
+	male = { default = { head = "idle_head_ai_whisper_look" torso = "idle_body_ai_body_whisper_look" } }
+	female = { default = { head = "idle_head_ai_whisper_look" torso = "idle_body_ai_body_whisper_look" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_greedy = {
+	male = { default = { head = "idle_head_ai_greedy" torso = "idle_body_ai_body_greedy" } }
+	female = { default = { head = "idle_head_ai_greedy" torso = "idle_body_ai_body_greedy" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_cry_laugh = {
+	male = { default = { head = "idle_head_ai_cry_laugh" torso = "idle_body_ai_body_cry_laugh" } }
+	female = { default = { head = "idle_head_ai_cry_laugh" torso = "idle_body_ai_body_cry_laugh" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_eyes_pop = {
+	male = { default = { head = "idle_head_ai_eyes_pop" torso = "idle_body_ai_body_eyes_pop" } }
+	female = { default = { head = "idle_head_ai_eyes_pop" torso = "idle_body_ai_body_eyes_pop" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_deep_sigh = {
+	male = { default = { head = "idle_head_ai_deep_sigh" torso = "idle_body_ai_body_deep_sigh" } }
+	female = { default = { head = "idle_head_ai_deep_sigh" torso = "idle_body_ai_body_deep_sigh" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_patronize = {
+	male = { default = { head = "idle_head_ai_patronize" torso = "idle_body_ai_body_patronize" } }
+	female = { default = { head = "idle_head_ai_patronize" torso = "idle_body_ai_body_patronize" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+# [PROMO_DANCE] Animacoes de danca 120 BPM para divulgacao (loop suave!)
+ai_dance = {
+	male = { default = { head = "idle_head_ai_dance" torso = "idle_body_ai_body_dance" } }
+	female = { default = { head = "idle_head_ai_dance" torso = "idle_body_ai_body_dance" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_dance_party = {
+	male = { default = { head = "idle_head_ai_dance_party" torso = "idle_body_ai_body_dance_party" } }
+	female = { default = { head = "idle_head_ai_dance_party" torso = "idle_body_ai_body_dance_party" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}
+
+ai_dance_neon = {
+	male = { default = { head = "idle_head_ai_dance_neon" torso = "idle_body_ai_body_dance_neon" } }
+	female = { default = { head = "idle_head_ai_dance_neon" torso = "idle_body_ai_body_dance_neon" } }
+	boy = male
+	girl = female
+	adolescent_boy = male
+	adolescent_girl = female
+	infant = female
+}

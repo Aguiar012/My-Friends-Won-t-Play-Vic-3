@@ -1,0 +1,243 @@
+﻿namespace = ai_play
+
+ai_play.1 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_diplomatic_play_committed_participant = yes } NOT = { is_country_type = decentralized } scope:ai_other = { NOT = { is_country_type = decentralized } } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } scope:ai_other = { is_subject = no } }
+					create_diplomatic_play = { type = dp_annex_war target_country = scope:ai_other }
+					debug_log = "AI_GOV_OK|act=annex_war_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=annex_war_play|actor=[THIS.GetCountry.GetTagName]|reason=subject_or_war" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_play.2 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_diplomatic_play_committed_participant = yes } NOT = { is_country_type = decentralized } scope:ai_other = { NOT = { is_country_type = decentralized } } scope:ai_other = { is_direct_subject_of = scope:ai_actor } }
+					create_diplomatic_play = { type = dp_annex_subject target_country = scope:ai_other }
+					debug_log = "AI_GOV_OK|act=annex_subject_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=annex_subject_play|actor=[THIS.GetCountry.GetTagName]|reason=not_my_subject" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_play.3 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_diplomatic_play_committed_participant = yes } NOT = { is_country_type = decentralized } scope:ai_other = { NOT = { is_country_type = decentralized } } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } scope:ai_other = { is_subject = no } }
+					create_diplomatic_play = { type = dp_make_dominion target_country = scope:ai_other }
+					debug_log = "AI_GOV_OK|act=dominion_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=dominion_play|actor=[THIS.GetCountry.GetTagName]|reason=subject_or_war" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_play.4 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_diplomatic_play_committed_participant = yes } NOT = { is_country_type = decentralized } scope:ai_other = { NOT = { is_country_type = decentralized } } is_subject_of = scope:ai_other }
+					create_diplomatic_play = { type = dp_increase_autonomy target_country = scope:ai_other }
+					debug_log = "AI_GOV_OK|act=increase_autonomy_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=increase_autonomy_play|actor=[THIS.GetCountry.GetTagName]|reason=not_subject_of_target" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_play.5 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_diplomatic_play_committed_participant = yes } NOT = { is_country_type = decentralized } scope:ai_other = { NOT = { is_country_type = decentralized } } scope:ai_other = { is_direct_subject_of = scope:ai_actor } }
+					create_diplomatic_play = { type = dp_reduce_autonomy target_country = scope:ai_other }
+					debug_log = "AI_GOV_OK|act=reduce_autonomy_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=reduce_autonomy_play|actor=[THIS.GetCountry.GetTagName]|reason=not_my_subject" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_play.6 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_diplomatic_play_committed_participant = yes } NOT = { is_country_type = decentralized } scope:ai_other = { NOT = { is_country_type = decentralized } } is_subject_of = scope:ai_other }
+					create_diplomatic_play = { type = dp_independence target_country = scope:ai_other }
+					debug_log = "AI_GOV_OK|act=independence_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=independence_play|actor=[THIS.GetCountry.GetTagName]|reason=not_subject_of_target" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_play.7 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_diplomatic_play_committed_participant = yes } NOT = { is_country_type = decentralized } scope:ai_other = { NOT = { is_country_type = decentralized } } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } scope:ai_other = { is_subject = yes } }
+					create_diplomatic_play = { type = dp_liberate_subject target_country = scope:ai_other }
+					debug_log = "AI_GOV_OK|act=liberate_subject_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=liberate_subject_play|actor=[THIS.GetCountry.GetTagName]|reason=target_not_subject" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_play.8 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_diplomatic_play_committed_participant = yes } NOT = { is_country_type = decentralized } scope:ai_other = { NOT = { is_country_type = decentralized } } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } scope:ai_other = { is_subject = yes } }
+					create_diplomatic_play = { type = dp_transfer_subject target_country = scope:ai_other }
+					debug_log = "AI_GOV_OK|act=transfer_subject_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=transfer_subject_play|actor=[THIS.GetCountry.GetTagName]|reason=target_not_subject" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_play.9 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_diplomatic_play_committed_participant = yes } NOT = { is_country_type = decentralized } scope:ai_other = { NOT = { is_country_type = decentralized } } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } is_power_bloc_leader = yes scope:ai_other = { NOT = { is_in_same_power_bloc = scope:ai_actor } } }
+					create_diplomatic_play = { type = dp_join_power_bloc target_country = scope:ai_other }
+					debug_log = "AI_GOV_OK|act=join_bloc_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=join_bloc_play|actor=[THIS.GetCountry.GetTagName]|reason=not_bloc_leader" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_play.10 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_diplomatic_play_committed_participant = yes } NOT = { is_country_type = decentralized } scope:ai_other = { NOT = { is_country_type = decentralized } } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } scope:ai_other = { is_in_power_bloc = yes is_power_bloc_leader = no NOT = { is_in_same_power_bloc = scope:ai_actor } } }
+					create_diplomatic_play = { type = dp_leave_power_bloc target_country = scope:ai_other }
+					debug_log = "AI_GOV_OK|act=leave_bloc_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=leave_bloc_play|actor=[THIS.GetCountry.GetTagName]|reason=target_not_in_bloc" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_play.11 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_diplomatic_play_committed_participant = yes } NOT = { is_country_type = decentralized } scope:ai_other = { NOT = { is_country_type = decentralized } } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } }
+					create_diplomatic_play = { type = dp_give_foreign_investment_rights target_country = scope:ai_other }
+					debug_log = "AI_GOV_OK|act=investment_rights_play|actor=[THIS.GetCountry.GetTagName]"
+				}
+				else = { debug_log = "AI_GOV_FAIL|act=investment_rights_play|actor=[THIS.GetCountry.GetTagName]|reason=conditions" }
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}

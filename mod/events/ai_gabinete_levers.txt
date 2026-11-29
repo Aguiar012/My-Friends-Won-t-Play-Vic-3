@@ -1,0 +1,2506 @@
+﻿namespace = ai_strat
+
+ai_strat.1 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_agricultural_expansion
+				debug_log = "AI_LEVER_OK|strategy_agricultural_expansion|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_strat.2 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_plantation_economy
+				debug_log = "AI_LEVER_OK|strategy_plantation_economy|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_strat.3 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_resource_expansion
+				debug_log = "AI_LEVER_OK|strategy_resource_expansion|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_strat.4 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_industrial_expansion
+				debug_log = "AI_LEVER_OK|strategy_industrial_expansion|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_strat.5 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_placate_population
+				debug_log = "AI_LEVER_OK|strategy_placate_population|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_strat.6 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_colonial_extraction
+				debug_log = "AI_LEVER_OK|strategy_colonial_extraction|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_strat.7 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_maintain_power_balance
+				debug_log = "AI_LEVER_OK|strategy_maintain_power_balance|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_strat.8 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_territorial_expansion
+				debug_log = "AI_LEVER_OK|strategy_territorial_expansion|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_strat.9 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_colonial_expansion
+				debug_log = "AI_LEVER_OK|strategy_colonial_expansion|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_strat.10 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_armed_isolationism
+				debug_log = "AI_LEVER_OK|strategy_armed_isolationism|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_strat.11 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_economic_imperialism
+				debug_log = "AI_LEVER_OK|strategy_economic_imperialism|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_strat.12 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_anti_imperialism
+				debug_log = "AI_LEVER_OK|strategy_anti_imperialism|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_strat.13 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_restore_natural_borders
+				debug_log = "AI_LEVER_OK|strategy_restore_natural_borders|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_strat.14 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_conservative_agenda
+				debug_log = "AI_LEVER_OK|strategy_conservative_agenda|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_strat.15 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_reactionary_agenda
+				debug_log = "AI_LEVER_OK|strategy_reactionary_agenda|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_strat.16 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_progressive_agenda
+				debug_log = "AI_LEVER_OK|strategy_progressive_agenda|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_strat.17 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_egalitarian_agenda
+				debug_log = "AI_LEVER_OK|strategy_egalitarian_agenda|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_strat.18 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_strategy = ai_strategy_nationalist_agenda
+				debug_log = "AI_LEVER_OK|strategy_nationalist_agenda|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+namespace = ai_goal
+
+ai_goal.1 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = global_var:ai_plan_actor
+				exists = global_var:ai_plan_other
+				NOT = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			}
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			global_var:ai_plan_actor = {
+				set_secret_goal = { country = scope:ai_other secret_goal = conquer }
+				debug_log = "AI_LEVER_OK|goal_conquer|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_goal.2 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = global_var:ai_plan_actor
+				exists = global_var:ai_plan_other
+				NOT = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			}
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			global_var:ai_plan_actor = {
+				set_secret_goal = { country = scope:ai_other secret_goal = dominate }
+				debug_log = "AI_LEVER_OK|goal_dominate|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_goal.3 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = global_var:ai_plan_actor
+				exists = global_var:ai_plan_other
+				NOT = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			}
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			global_var:ai_plan_actor = {
+				set_secret_goal = { country = scope:ai_other secret_goal = antagonize }
+				debug_log = "AI_LEVER_OK|goal_antagonize|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_goal.4 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = global_var:ai_plan_actor
+				exists = global_var:ai_plan_other
+				NOT = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			}
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			global_var:ai_plan_actor = {
+				set_secret_goal = { country = scope:ai_other secret_goal = befriend }
+				debug_log = "AI_LEVER_OK|goal_befriend|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_goal.5 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = global_var:ai_plan_actor
+				exists = global_var:ai_plan_other
+				NOT = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			}
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			global_var:ai_plan_actor = {
+				set_secret_goal = { country = scope:ai_other secret_goal = protect }
+				debug_log = "AI_LEVER_OK|goal_protect|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_goal.6 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = global_var:ai_plan_actor
+				exists = global_var:ai_plan_other
+				NOT = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			}
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			global_var:ai_plan_actor = {
+				set_secret_goal = { country = scope:ai_other secret_goal = reconcile }
+				debug_log = "AI_LEVER_OK|goal_reconcile|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_goal.7 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = {
+				exists = global_var:ai_plan_actor
+				exists = global_var:ai_plan_other
+				NOT = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			}
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			global_var:ai_plan_actor = {
+				set_secret_goal = { country = scope:ai_other secret_goal = none }
+				debug_log = "AI_LEVER_OK|goal_none|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+namespace = ai_tax
+
+ai_tax.1 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_tax_level = very_low
+				debug_log = "AI_LEVER_OK|tax_very_low|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_tax.2 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_tax_level = low
+				debug_log = "AI_LEVER_OK|tax_low|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_tax.3 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_tax_level = medium
+				debug_log = "AI_LEVER_OK|tax_medium|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_tax.4 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_tax_level = high
+				debug_log = "AI_LEVER_OK|tax_high|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_tax.5 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				set_tax_level = very_high
+				debug_log = "AI_LEVER_OK|tax_very_high|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+namespace = ai_lawa
+
+ai_lawa.1 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_affirmative_action
+				debug_log = "AI_LEVER_OK|law_affirmative_action|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.2 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_agrarianism
+				debug_log = "AI_LEVER_OK|law_agrarianism|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.3 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_anarchy
+				debug_log = "AI_LEVER_OK|law_anarchy|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.4 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_anti_strike_laws
+				debug_log = "AI_LEVER_OK|law_anti_strike_laws|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.5 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_appointed_bureaucrats
+				debug_log = "AI_LEVER_OK|law_appointed_bureaucrats|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.6 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_autocracy
+				debug_log = "AI_LEVER_OK|law_autocracy|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.7 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_bakufu
+				debug_log = "AI_LEVER_OK|law_bakufu|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.8 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_caesaropapism
+				debug_log = "AI_LEVER_OK|law_caesaropapism|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.9 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_canton_system
+				debug_log = "AI_LEVER_OK|law_canton_system|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.10 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_censorship
+				debug_log = "AI_LEVER_OK|law_censorship|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.11 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_census_voting
+				debug_log = "AI_LEVER_OK|law_census_voting|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.12 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_charitable_health_system
+				debug_log = "AI_LEVER_OK|law_charitable_health_system|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.13 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_chiefdom
+				debug_log = "AI_LEVER_OK|law_chiefdom|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.14 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_chiefs_distribute_aid
+				debug_log = "AI_LEVER_OK|law_chiefs_distribute_aid|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.15 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_child_labor_allowed
+				debug_log = "AI_LEVER_OK|law_child_labor_allowed|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.16 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_closed_borders
+				debug_log = "AI_LEVER_OK|law_closed_borders|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.17 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_collectivized_agriculture
+				debug_log = "AI_LEVER_OK|law_collectivized_agriculture|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.18 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_colonial_administration
+				debug_log = "AI_LEVER_OK|law_colonial_administration|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.19 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_colonial_exploitation
+				debug_log = "AI_LEVER_OK|law_colonial_exploitation|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.20 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_colonial_resettlement
+				debug_log = "AI_LEVER_OK|law_colonial_resettlement|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.21 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_colonial_slavery
+				debug_log = "AI_LEVER_OK|law_colonial_slavery|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.22 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_combination_acts
+				debug_log = "AI_LEVER_OK|law_combination_acts|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.23 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_command_economy
+				debug_log = "AI_LEVER_OK|law_command_economy|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.24 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_commercialized_agriculture
+				debug_log = "AI_LEVER_OK|law_commercialized_agriculture|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.25 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_communal_administration
+				debug_log = "AI_LEVER_OK|law_communal_administration|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.26 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_compulsory_primary_school
+				debug_log = "AI_LEVER_OK|law_compulsory_primary_school|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.27 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_consumption_based_taxation
+				debug_log = "AI_LEVER_OK|law_consumption_based_taxation|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.28 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_cooperative_ownership
+				debug_log = "AI_LEVER_OK|law_cooperative_ownership|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.29 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_corporate_state
+				debug_log = "AI_LEVER_OK|law_corporate_state|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.30 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_corporatized_unions
+				debug_log = "AI_LEVER_OK|law_corporatized_unions|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.31 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_council_republic
+				debug_log = "AI_LEVER_OK|law_council_republic|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.32 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_crownland_diets
+				debug_log = "AI_LEVER_OK|law_crownland_diets|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.33 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_cultural_exclusion
+				debug_log = "AI_LEVER_OK|law_cultural_exclusion|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.34 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_debt_slavery
+				debug_log = "AI_LEVER_OK|law_debt_slavery|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.35 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_dedicated_police
+				debug_log = "AI_LEVER_OK|law_dedicated_police|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.36 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_diplomatic_navy
+				debug_log = "AI_LEVER_OK|law_diplomatic_navy|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.37 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_elder_council
+				debug_log = "AI_LEVER_OK|law_elder_council|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.38 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_elected_bureaucrats
+				debug_log = "AI_LEVER_OK|law_elected_bureaucrats|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.39 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_ethnostate
+				debug_log = "AI_LEVER_OK|law_ethnostate|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.40 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_expanded_latifundias
+				debug_log = "AI_LEVER_OK|law_expanded_latifundias|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.41 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_extraction_economy
+				debug_log = "AI_LEVER_OK|law_extraction_economy|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.42 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_extraordinary_commission
+				debug_log = "AI_LEVER_OK|law_extraordinary_commission|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.43 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_factory_councils
+				debug_log = "AI_LEVER_OK|law_factory_councils|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.44 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_free_trade
+				debug_log = "AI_LEVER_OK|law_free_trade|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.45 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_freedom_of_conscience
+				debug_log = "AI_LEVER_OK|law_freedom_of_conscience|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.46 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_frontier_colonization
+				debug_log = "AI_LEVER_OK|law_frontier_colonization|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.47 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_graduated_taxation
+				debug_log = "AI_LEVER_OK|law_graduated_taxation|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.48 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_guaranteed_liberties
+				debug_log = "AI_LEVER_OK|law_guaranteed_liberties|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.49 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_guild_system
+				debug_log = "AI_LEVER_OK|law_guild_system|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.50 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_hereditary_bureaucrats
+				debug_log = "AI_LEVER_OK|law_hereditary_bureaucrats|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.51 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_homesteading
+				debug_log = "AI_LEVER_OK|law_homesteading|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.52 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_industry_banned
+				debug_log = "AI_LEVER_OK|law_industry_banned|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.53 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_interventionism
+				debug_log = "AI_LEVER_OK|law_interventionism|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.54 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_isolationism
+				debug_log = "AI_LEVER_OK|law_isolationism|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.55 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_laissez_faire
+				debug_log = "AI_LEVER_OK|law_laissez_faire|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.56 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_land_based_taxation
+				debug_log = "AI_LEVER_OK|law_land_based_taxation|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.57 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_landed_voting
+				debug_log = "AI_LEVER_OK|law_landed_voting|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.58 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_latifundias
+				debug_log = "AI_LEVER_OK|law_latifundias|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.59 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_legacy_slavery
+				debug_log = "AI_LEVER_OK|law_legacy_slavery|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.60 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_local_police
+				debug_log = "AI_LEVER_OK|law_local_police|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.61 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_manorialism
+				debug_log = "AI_LEVER_OK|law_manorialism|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.62 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_mass_conscription
+				debug_log = "AI_LEVER_OK|law_mass_conscription|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.63 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_mercantilism
+				debug_log = "AI_LEVER_OK|law_mercantilism|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.64 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_migration_controls
+				debug_log = "AI_LEVER_OK|law_migration_controls|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.65 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_militarized_police
+				debug_log = "AI_LEVER_OK|law_militarized_police|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.66 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_military_bureaucrats
+				debug_log = "AI_LEVER_OK|law_military_bureaucrats|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.67 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_monarchy
+				debug_log = "AI_LEVER_OK|law_monarchy|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.68 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_multicultural
+				debug_log = "AI_LEVER_OK|law_multicultural|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.69 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_national_guard
+				debug_log = "AI_LEVER_OK|law_national_guard|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.70 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_national_militia
+				debug_log = "AI_LEVER_OK|law_national_militia|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.71 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_national_supremacy
+				debug_log = "AI_LEVER_OK|law_national_supremacy|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.72 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_neo_absolutism
+				debug_log = "AI_LEVER_OK|law_neo_absolutism|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.73 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_no_colonial_affairs
+				debug_log = "AI_LEVER_OK|law_no_colonial_affairs|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.74 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_no_health_system
+				debug_log = "AI_LEVER_OK|law_no_health_system|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.75 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_no_home_affairs
+				debug_log = "AI_LEVER_OK|law_no_home_affairs|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.76 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_no_migration_controls
+				debug_log = "AI_LEVER_OK|law_no_migration_controls|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.77 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_no_police
+				debug_log = "AI_LEVER_OK|law_no_police|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.78 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_no_schools
+				debug_log = "AI_LEVER_OK|law_no_schools|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.79 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_no_social_security
+				debug_log = "AI_LEVER_OK|law_no_social_security|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.80 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_no_womens_rights
+				debug_log = "AI_LEVER_OK|law_no_womens_rights|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.81 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_no_workers_rights
+				debug_log = "AI_LEVER_OK|law_no_workers_rights|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.82 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_old_age_pension
+				debug_log = "AI_LEVER_OK|law_old_age_pension|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.83 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_oligarchy
+				debug_log = "AI_LEVER_OK|law_oligarchy|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.84 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_outlawed_dissent
+				debug_log = "AI_LEVER_OK|law_outlawed_dissent|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.85 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_parliamentary_republic
+				debug_log = "AI_LEVER_OK|law_parliamentary_republic|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.86 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_peasant_levies
+				debug_log = "AI_LEVER_OK|law_peasant_levies|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.87 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_peasant_proprietorship
+				debug_log = "AI_LEVER_OK|law_peasant_proprietorship|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.88 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_per_capita_based_taxation
+				debug_log = "AI_LEVER_OK|law_per_capita_based_taxation|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.89 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_poor_laws
+				debug_log = "AI_LEVER_OK|law_poor_laws|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.90 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_presidential_republic
+				debug_log = "AI_LEVER_OK|law_presidential_republic|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.91 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_private_health_insurance
+				debug_log = "AI_LEVER_OK|law_private_health_insurance|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.92 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_private_schools
+				debug_log = "AI_LEVER_OK|law_private_schools|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.93 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_professional_army
+				debug_log = "AI_LEVER_OK|law_professional_army|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.94 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_proportional_taxation
+				debug_log = "AI_LEVER_OK|law_proportional_taxation|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.95 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_protected_speech
+				debug_log = "AI_LEVER_OK|law_protected_speech|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.96 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_protectionism
+				debug_log = "AI_LEVER_OK|law_protectionism|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.97 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_public_health_insurance
+				debug_log = "AI_LEVER_OK|law_public_health_insurance|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.98 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_public_schools
+				debug_log = "AI_LEVER_OK|law_public_schools|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.99 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_racial_segregation
+				debug_log = "AI_LEVER_OK|law_racial_segregation|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.100 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_regulatory_bodies
+				debug_log = "AI_LEVER_OK|law_regulatory_bodies|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.101 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_religious_schools
+				debug_log = "AI_LEVER_OK|law_religious_schools|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.102 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_restricted_child_labor
+				debug_log = "AI_LEVER_OK|law_restricted_child_labor|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.103 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_right_of_assembly
+				debug_log = "AI_LEVER_OK|law_right_of_assembly|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.104 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_secret_police
+				debug_log = "AI_LEVER_OK|law_secret_police|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.105 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_serfdom
+				debug_log = "AI_LEVER_OK|law_serfdom|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.106 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_single_party_state
+				debug_log = "AI_LEVER_OK|law_single_party_state|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.107 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_slave_trade
+				debug_log = "AI_LEVER_OK|law_slave_trade|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.108 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_slavery_banned
+				debug_log = "AI_LEVER_OK|law_slavery_banned|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.109 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_state_atheism
+				debug_log = "AI_LEVER_OK|law_state_atheism|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.110 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_state_religion
+				debug_log = "AI_LEVER_OK|law_state_religion|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.111 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_subjecthood
+				debug_log = "AI_LEVER_OK|law_subjecthood|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.112 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_technocracy
+				debug_log = "AI_LEVER_OK|law_technocracy|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.113 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_tenant_farmers
+				debug_log = "AI_LEVER_OK|law_tenant_farmers|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.114 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_theocracy
+				debug_log = "AI_LEVER_OK|law_theocracy|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.115 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_total_separation
+				debug_log = "AI_LEVER_OK|law_total_separation|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.116 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_traditionalism
+				debug_log = "AI_LEVER_OK|law_traditionalism|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.117 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_universal_suffrage
+				debug_log = "AI_LEVER_OK|law_universal_suffrage|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.118 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_wage_subsidies
+				debug_log = "AI_LEVER_OK|law_wage_subsidies|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.119 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_wealth_voting
+				debug_log = "AI_LEVER_OK|law_wealth_voting|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.120 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_women_in_the_fields
+				debug_log = "AI_LEVER_OK|law_women_in_the_fields|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.121 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_women_in_the_workplace
+				debug_log = "AI_LEVER_OK|law_women_in_the_workplace|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.122 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_women_own_property
+				debug_log = "AI_LEVER_OK|law_women_own_property|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.123 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_womens_suffrage
+				debug_log = "AI_LEVER_OK|law_womens_suffrage|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_lawa.124 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor }
+			global_var:ai_plan_actor = {
+				activate_law = law_type:law_worker_protections
+				debug_log = "AI_LEVER_OK|law_worker_protections|actor=[THIS.GetCountry.GetTagName]"
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}

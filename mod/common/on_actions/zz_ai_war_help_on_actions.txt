@@ -1,0 +1,37 @@
+﻿# [FRENTE:aliados_tropas 27/11] Aliado de verdade ajuda. No pulso mensal do JOGADOR:
+# 1) chegada: quem embarcou um exército para ele há 30+ dias tem um exército livre posto no front dele;
+# 2) envio automático: em guerra, cada aliado na mesma guerra (país de verdade: não descentralizado, não súdito de outro)
+#    com exército parado embarca um para ele, no máximo 1 a cada 120 dias.
+on_monthly_pulse_country = {
+	on_actions = { ai_war_help_monthly }
+}
+
+ai_war_help_monthly = {
+	trigger = { is_player = yes }
+	effect = {
+		every_country = {
+			limit = { has_variable = ai_help_target NOT = { has_variable = ai_help_ship } }
+			ai_war_help_arrive = yes
+		}
+		if = {
+			limit = { is_at_war = yes any_military_formation = { is_army = yes is_on_front = yes } }
+			save_scope_as = ai_help_to
+			set_global_variable = { name = ai_help_auto value = 1 }
+			every_country = {
+				limit = {
+					NOT = { this = scope:ai_help_to }
+					is_player = no
+					is_in_war_together = scope:ai_help_to
+					NOT = { is_country_type = decentralized }
+					OR = { is_subject = no is_subject_of = scope:ai_help_to }
+					NOT = { has_variable = ai_help_cd }
+					NOT = { has_variable = ai_help_target }
+					any_military_formation = { is_army = yes is_on_front = no any_combat_unit = { count >= 2 } }
+				}
+				set_variable = { name = ai_help_cd days = 120 }
+				ai_war_send_army = yes
+			}
+			remove_global_variable ?= ai_help_auto
+		}
+	}
+}

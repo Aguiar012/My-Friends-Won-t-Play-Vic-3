@@ -1,0 +1,1893 @@
+﻿# 18/11: quando a IA do jogo faz um pedido diplomatico ENVOLVENDO O JOGADOR, avisa a ponte (so codigos e nomes, caminho
+# de saida seguro como o pulso mensal). A ponte da voz ao pais na hora, mesmo que ele nao seja grande potencia.
+# Escopos confirmados (pesquisa do Neon): sway/demand = scope:actor/scope:recipient(/scope:target); play = scope:initiator/
+# scope:target; treaty = root.first_country (propoe) / root.second_country (recebe). O mod so ACRESCENTA on_actions.
+# Item 18/17 (18/11): tambem avisa guerras, anexacoes, vitorias, paz, recuos e tratados firmados, com vizinhos e GPs interessadas.
+on_sway_offer = { on_actions = { ai_gab_diplo_sway } }
+on_diplomatic_play_started = { on_actions = { ai_gab_diplo_play } }
+on_diplo_play_join_side = { on_actions = { ai_gab_play_join_side } }
+on_country_swayed = { on_actions = { ai_gab_play_swayed } }
+on_diplomatic_demand = { on_actions = { ai_gab_diplo_demand } }
+on_treaty_proposed = { on_actions = { ai_gab_diplo_treaty } }
+on_diplo_play_war_start = { on_actions = { ai_gab_world_war_start } }
+on_wargoal_enforced = { on_actions = { ai_gab_world_wargoal } }
+on_won_war = { on_actions = { ai_gab_world_won_war } }
+on_war_end = { on_actions = { ai_gab_world_war_end } }
+on_diplo_play_back_down = { on_actions = { ai_gab_world_back_down } }
+on_treaty_entered_into_force = { on_actions = { ai_gab_world_treaty } }
+# [FRENTE:player_act_bus] Barramento unificado de consciencia de acoes do jogador (AI_PLAYER_ACT_*)
+on_diplo_play_abandon_side = { on_actions = { ai_gab_pa_abandon_side } }
+on_diplo_play_switch_sides = { on_actions = { ai_gab_pa_switch_sides } }
+on_diplo_play_declare_neutrality = { on_actions = { ai_gab_pa_declare_neutrality } }
+on_diplo_play_subject_backstab_overlord = { on_actions = { ai_gab_pa_subject_backstab } }
+on_country_broke_treaty = { on_actions = { ai_gab_pa_broke_treaty } }
+on_country_withdrawn_from_treaty = { on_actions = { ai_gab_pa_withdrawn_treaty } }
+on_treaty_proposal_declined = { on_actions = { ai_gab_pa_treaty_declined } }
+on_treaty_enforced = { on_actions = { ai_gab_pa_treaty_enforced } }
+on_repudiate_obligation = { on_actions = { ai_gab_pa_repudiate_obligation } }
+on_diplomatic_proposal_call_in_obligation = { on_actions = { ai_gab_pa_call_in_obligation } }
+on_diplomatic_action = { on_actions = { ai_gab_pa_diplo_action } }
+on_diplomatic_proposal_accepted = { on_actions = { ai_gab_pa_diplo_prop_accepted } }
+on_diplomatic_action_break = { on_actions = { ai_gab_pa_diplo_action_break } }
+on_diplomats_expelled = { on_actions = { ai_gab_pa_expel_diplomats } }
+on_diplomatic_action_overlord_decrease_autonomy = { on_actions = { ai_gab_pa_decrease_autonomy } }
+on_diplomatic_action_overlord_increase_autonomy = { on_actions = { ai_gab_pa_increase_autonomy } }
+on_country_released_as_independent = { on_actions = { ai_gab_pa_release_independent } }
+on_country_released_as_own_subject = { on_actions = { ai_gab_pa_release_subject } }
+on_become_subject = { on_actions = { ai_gab_pa_become_subject } }
+on_sway_offer_rejected = { on_actions = { ai_gab_pa_sway_rejected } }
+on_diplomatic_demand_accepted = { on_actions = { ai_gab_pa_demand_accepted } }
+on_diplomatic_demand_rejected = { on_actions = { ai_gab_pa_demand_rejected } }
+on_wargoal_added = { on_actions = { ai_gab_pa_wargoal_added } }
+on_lost_war = { on_actions = { ai_gab_pa_lost_war } }
+on_civil_war_won = { on_actions = { ai_gab_pa_civil_war_won } }
+on_power_bloc_formed = { on_actions = { ai_gab_pa_bloc_formed } }
+on_power_bloc_struggle_started = { on_actions = { ai_gab_pa_bloc_struggle_started } }
+on_power_bloc_struggle_ended = { on_actions = { ai_gab_pa_bloc_struggle_ended } }
+
+ai_gab_diplo_sway = {
+	effect = {
+		if = {
+			limit = { scope:recipient ?= { is_player = yes } scope:actor ?= { is_player = no } }
+			debug_log = "AI_DIPLO_START|kind=sway"
+			scope:actor = { debug_log = "AI_DIPLO_FROM|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target ?= { debug_log = "AI_DIPLO_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_DIPLO_END|kind=sway"
+		}
+	}
+}
+ai_gab_diplo_play = {
+	effect = {
+		# alguem abriu uma jogada CONTRA o jogador: quem abriu fala
+		if = {
+			limit = { scope:target ?= { is_player = yes } scope:initiator ?= { is_player = no } }
+			debug_log = "AI_DIPLO_START|kind=play_vs_player"
+			scope:initiator = { debug_log = "AI_DIPLO_FROM|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_DIPLO_END|kind=play_vs_player"
+		}
+		# o jogador abriu uma jogada contra alguem: o alvo reage
+		else_if = {
+			limit = { scope:initiator ?= { is_player = yes } scope:target ?= { is_player = no } }
+			debug_log = "AI_DIPLO_START|kind=play_by_player"
+			scope:target = { debug_log = "AI_DIPLO_FROM|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_DIPLO_END|kind=play_by_player"
+		}
+		# jogada entre IAs envolvendo vizinhos do jogador ou regiao estrategica / interesse do jogador (so tags/nomes)
+		else_if = {
+			limit = {
+				scope:initiator ?= { is_country_alive = yes is_player = no }
+				scope:target ?= { is_country_alive = yes is_player = no }
+			}
+			scope:initiator = { save_scope_as = ai_wa }
+			scope:target = { save_scope_as = ai_wt }
+			root.region ?= { save_scope_as = ai_wr }
+			random_country = {
+				limit = { is_player = yes }
+				save_scope_as = ai_p
+			}
+			if = {
+				limit = {
+					exists = scope:ai_p
+					OR = {
+						scope:ai_wa = { is_adjacent_to_country = scope:ai_p }
+						scope:ai_wt = { is_adjacent_to_country = scope:ai_p }
+						any_scope_play_involved = {
+							is_country_alive = yes
+							is_player = no
+							OR = {
+								is_diplomatic_play_ally_of = scope:ai_wa
+								is_diplomatic_play_ally_of = scope:ai_wt
+							}
+							is_adjacent_to_country = scope:ai_p
+						}
+						AND = {
+							exists = scope:ai_wr
+							scope:ai_p = {
+								OR = {
+									has_interest_marker_in_region = scope:ai_wr
+									any_country_strategic_region = { this = scope:ai_wr }
+								}
+							}
+						}
+					}
+				}
+				debug_log = "AI_WORLD_START|kind=diplo_play|near=yes"
+				scope:ai_wa = { debug_log = "AI_WORLD_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				scope:ai_wt = { debug_log = "AI_WORLD_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				every_scope_play_involved = {
+					limit = {
+						is_country_alive = yes
+						is_player = no
+						NOT = { this = scope:ai_wa }
+						NOT = { this = scope:ai_wt }
+						OR = {
+							is_diplomatic_play_ally_of = scope:ai_wa
+							is_diplomatic_play_ally_of = scope:ai_wt
+						}
+					}
+					if = {
+						limit = { is_diplomatic_play_ally_of = scope:ai_wa }
+						debug_log = "AI_WORLD_BACKER|side=initiator|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+					}
+					else = {
+						debug_log = "AI_WORLD_BACKER|side=target|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+					}
+				}
+				scope:ai_p = { debug_log = "AI_WORLD_WITNESS|wrole=player|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				debug_log = "AI_WORLD_END|kind=diplo_play"
+			}
+		}
+	}
+}
+ai_gab_play_join_side = {
+	effect = {
+		# "compactou com X" (on_diplo_play_join_side: scope:actor entrou do lado de scope:target contra scope:recipient)
+		if = {
+			limit = {
+				scope:actor ?= {
+					is_country_alive = yes
+					is_player = no
+					NOT = { has_variable = ai_sway_logged }
+				}
+				root.initiator ?= { is_country_alive = yes is_player = no }
+				root.target ?= { is_country_alive = yes is_player = no }
+			}
+			scope:actor = { save_scope_as = ai_wj }
+			scope:target ?= { save_scope_as = ai_ws }
+			root.initiator = { save_scope_as = ai_wa }
+			root.target = { save_scope_as = ai_wt }
+			root.region ?= { save_scope_as = ai_wr }
+			random_country = {
+				limit = { is_player = yes }
+				save_scope_as = ai_p
+			}
+			if = {
+				limit = {
+					exists = scope:ai_p
+					OR = {
+						scope:ai_wj = { is_adjacent_to_country = scope:ai_p }
+						scope:ai_wa = { is_adjacent_to_country = scope:ai_p }
+						scope:ai_wt = { is_adjacent_to_country = scope:ai_p }
+						any_scope_play_involved = {
+							is_country_alive = yes
+							is_player = no
+							OR = {
+								is_diplomatic_play_ally_of = scope:ai_wa
+								is_diplomatic_play_ally_of = scope:ai_wt
+							}
+							is_adjacent_to_country = scope:ai_p
+						}
+						AND = {
+							exists = scope:ai_wr
+							scope:ai_p = {
+								OR = {
+									has_interest_marker_in_region = scope:ai_wr
+									any_country_strategic_region = { this = scope:ai_wr }
+								}
+							}
+						}
+					}
+				}
+				scope:ai_wj = { set_variable = { name = ai_sway_logged days = 2 } }
+				debug_log = "AI_WORLD_START|kind=play_sway|near=yes"
+				scope:ai_wa = { debug_log = "AI_WORLD_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				scope:ai_wt = { debug_log = "AI_WORLD_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				if = {
+					limit = { scope:ai_ws ?= { this = scope:ai_wa } }
+					scope:ai_wj = { debug_log = "AI_WORLD_BACKER|side=initiator|joined=yes|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					scope:ai_wa = { debug_log = "AI_WORLD_SWAY_SIDE|side=initiator|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				}
+				else = {
+					scope:ai_wj = { debug_log = "AI_WORLD_BACKER|side=target|joined=yes|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					scope:ai_wt = { debug_log = "AI_WORLD_SWAY_SIDE|side=target|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				}
+				every_scope_play_involved = {
+					limit = {
+						is_country_alive = yes
+						is_player = no
+						NOT = { this = scope:ai_wa }
+						NOT = { this = scope:ai_wt }
+						NOT = { this = scope:ai_wj }
+						OR = {
+							is_diplomatic_play_ally_of = scope:ai_wa
+							is_diplomatic_play_ally_of = scope:ai_wt
+						}
+					}
+					if = {
+						limit = { is_diplomatic_play_ally_of = scope:ai_wa }
+						debug_log = "AI_WORLD_BACKER|side=initiator|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+					}
+					else = {
+						debug_log = "AI_WORLD_BACKER|side=target|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+					}
+				}
+				scope:ai_p = { debug_log = "AI_WORLD_WITNESS|wrole=player|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				debug_log = "AI_WORLD_END|kind=play_sway"
+			}
+		}
+		# [FRENTE:war_aid] jogador entrou espontaneamente em um lado da jogada diplomatica (incondicional)
+		else_if = {
+			limit = {
+				scope:actor ?= {
+					is_country_alive = yes
+					is_player = yes
+					NOT = { has_variable = ai_pl_aid_logged }
+				}
+				root.initiator ?= { is_country_alive = yes is_player = no }
+				root.target ?= { is_country_alive = yes is_player = no }
+			}
+			scope:actor = { set_variable = { name = ai_pl_aid_logged days = 2 } }
+			scope:target ?= { save_scope_as = ai_ws }
+			root.initiator = { save_scope_as = ai_wa }
+			root.target = { save_scope_as = ai_wt }
+			debug_log = "AI_PLAYER_WAR_AID_START|kind=play_join_side|unconditional=yes"
+			scope:ai_wa = { debug_log = "AI_PLAYER_WAR_AID_INIT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:ai_wt = { debug_log = "AI_PLAYER_WAR_AID_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			if = {
+				limit = {
+					OR = {
+						scope:ai_ws ?= { this = scope:ai_wa }
+						scope:actor = { is_diplomatic_play_ally_of = scope:ai_wa }
+					}
+				}
+				scope:ai_wa = {
+					set_variable = { name = ai_pl_helped_war days = 1825 }
+					debug_log = "AI_PLAYER_WAR_AID_ALLY|side=initiator|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+				}
+			}
+			else = {
+				scope:ai_wt = {
+					set_variable = { name = ai_pl_helped_war days = 1825 }
+					debug_log = "AI_PLAYER_WAR_AID_ALLY|side=target|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+				}
+			}
+			debug_log = "AI_PLAYER_WAR_AID_END|kind=play_join_side"
+			ai_flush_log = yes
+		}
+	}
+}
+ai_gab_play_swayed = {
+	effect = {
+		# sway aceito (on_country_swayed: scope:recipient foi persuadido a compactuar com scope:actor contra scope:target)
+		if = {
+			limit = {
+				scope:recipient ?= {
+					is_country_alive = yes
+					is_player = no
+					NOT = { has_variable = ai_sway_logged }
+				}
+				root.initiator ?= { is_country_alive = yes is_player = no }
+				root.target ?= { is_country_alive = yes is_player = no }
+			}
+			scope:recipient = { save_scope_as = ai_wj }
+			scope:actor ?= { save_scope_as = ai_ws }
+			root.initiator = { save_scope_as = ai_wa }
+			root.target = { save_scope_as = ai_wt }
+			root.region ?= { save_scope_as = ai_wr }
+			random_country = {
+				limit = { is_player = yes }
+				save_scope_as = ai_p
+			}
+			if = {
+				limit = {
+					exists = scope:ai_p
+					OR = {
+						scope:ai_wj = { is_adjacent_to_country = scope:ai_p }
+						scope:ai_wa = { is_adjacent_to_country = scope:ai_p }
+						scope:ai_wt = { is_adjacent_to_country = scope:ai_p }
+						any_scope_play_involved = {
+							is_country_alive = yes
+							is_player = no
+							OR = {
+								is_diplomatic_play_ally_of = scope:ai_wa
+								is_diplomatic_play_ally_of = scope:ai_wt
+							}
+							is_adjacent_to_country = scope:ai_p
+						}
+						AND = {
+							exists = scope:ai_wr
+							scope:ai_p = {
+								OR = {
+									has_interest_marker_in_region = scope:ai_wr
+									any_country_strategic_region = { this = scope:ai_wr }
+								}
+							}
+						}
+					}
+				}
+				scope:ai_wj = { set_variable = { name = ai_sway_logged days = 2 } }
+				debug_log = "AI_WORLD_START|kind=play_sway|near=yes"
+				scope:ai_wa = { debug_log = "AI_WORLD_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				scope:ai_wt = { debug_log = "AI_WORLD_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				if = {
+					limit = { scope:ai_ws ?= { this = scope:ai_wa } }
+					scope:ai_wj = { debug_log = "AI_WORLD_BACKER|side=initiator|joined=yes|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					scope:ai_wa = { debug_log = "AI_WORLD_SWAY_SIDE|side=initiator|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				}
+				else = {
+					scope:ai_wj = { debug_log = "AI_WORLD_BACKER|side=target|joined=yes|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					scope:ai_wt = { debug_log = "AI_WORLD_SWAY_SIDE|side=target|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				}
+				every_scope_play_involved = {
+					limit = {
+						is_country_alive = yes
+						is_player = no
+						NOT = { this = scope:ai_wa }
+						NOT = { this = scope:ai_wt }
+						NOT = { this = scope:ai_wj }
+						OR = {
+							is_diplomatic_play_ally_of = scope:ai_wa
+							is_diplomatic_play_ally_of = scope:ai_wt
+						}
+					}
+					if = {
+						limit = { is_diplomatic_play_ally_of = scope:ai_wa }
+						debug_log = "AI_WORLD_BACKER|side=initiator|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+					}
+					else = {
+						debug_log = "AI_WORLD_BACKER|side=target|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+					}
+				}
+				scope:ai_p = { debug_log = "AI_WORLD_WITNESS|wrole=player|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				debug_log = "AI_WORLD_END|kind=play_sway"
+			}
+		}
+		# [FRENTE:war_aid] jogador aceitou sway para entrar do lado de uma IA
+		else_if = {
+			limit = {
+				scope:recipient ?= {
+					is_country_alive = yes
+					is_player = yes
+					NOT = { has_variable = ai_pl_aid_logged }
+				}
+				root.initiator ?= { is_country_alive = yes is_player = no }
+				root.target ?= { is_country_alive = yes is_player = no }
+			}
+			scope:recipient = { set_variable = { name = ai_pl_aid_logged days = 2 } }
+			scope:actor ?= { save_scope_as = ai_ws }
+			root.initiator = { save_scope_as = ai_wa }
+			root.target = { save_scope_as = ai_wt }
+			debug_log = "AI_PLAYER_WAR_AID_START|kind=play_swayed|unconditional=no"
+			scope:ai_wa = { debug_log = "AI_PLAYER_WAR_AID_INIT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:ai_wt = { debug_log = "AI_PLAYER_WAR_AID_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			if = {
+				limit = {
+					OR = {
+						scope:ai_ws ?= { this = scope:ai_wa }
+						scope:recipient = { is_diplomatic_play_ally_of = scope:ai_wa }
+					}
+				}
+				scope:ai_wa = {
+					set_variable = { name = ai_pl_helped_war days = 1825 }
+					debug_log = "AI_PLAYER_WAR_AID_ALLY|side=initiator|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+				}
+			}
+			else = {
+				scope:ai_wt = {
+					set_variable = { name = ai_pl_helped_war days = 1825 }
+					debug_log = "AI_PLAYER_WAR_AID_ALLY|side=target|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+				}
+			}
+			debug_log = "AI_PLAYER_WAR_AID_END|kind=play_swayed"
+			ai_flush_log = yes
+		}
+	}
+}
+ai_gab_diplo_demand = {
+	effect = {
+		if = {
+			limit = { scope:recipient ?= { is_player = yes } scope:actor ?= { is_player = no } }
+			debug_log = "AI_DIPLO_START|kind=demand"
+			scope:actor = { debug_log = "AI_DIPLO_FROM|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_DIPLO_END|kind=demand"
+		}
+	}
+}
+ai_gab_diplo_treaty = {
+	effect = {
+		if = {
+			limit = { root.second_country ?= { is_player = yes } root.first_country ?= { is_player = no } }
+			debug_log = "AI_DIPLO_START|kind=treaty"
+			root.first_country = { debug_log = "AI_DIPLO_FROM|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_DIPLO_END|kind=treaty"
+		}
+	}
+}
+
+# --- Item 18 / 17: guerras, anexacoes, paz, recuos e tratados firmados ---
+ai_gab_world_war_start = {
+	effect = {
+		root.initiator ?= { save_scope_as = ai_wa }
+		root.target ?= { save_scope_as = ai_wt }
+		root.region ?= { save_scope_as = ai_wr }
+		random_country = {
+			limit = { is_player = yes }
+			save_scope_as = ai_p
+		}
+		if = {
+			limit = {
+				OR = {
+					scope:ai_wa ?= { is_player = yes }
+					scope:ai_wt ?= { is_player = yes }
+					any_scope_play_involved = { is_player = yes }
+					AND = {
+						scope:ai_wa ?= { country_rank >= rank_value:great_power }
+						scope:ai_wt ?= { country_rank >= rank_value:great_power }
+					}
+					AND = {
+						exists = scope:ai_p
+						OR = {
+							scope:ai_wa ?= { is_country_alive = yes is_adjacent_to_country = scope:ai_p }
+							scope:ai_wt ?= { is_country_alive = yes is_adjacent_to_country = scope:ai_p }
+							any_scope_play_involved = {
+								is_country_alive = yes
+								is_player = no
+								OR = {
+									AND = { exists = scope:ai_wa is_diplomatic_play_ally_of = scope:ai_wa }
+									AND = { exists = scope:ai_wt is_diplomatic_play_ally_of = scope:ai_wt }
+								}
+								is_adjacent_to_country = scope:ai_p
+							}
+							AND = {
+								exists = scope:ai_wr
+								scope:ai_p = {
+									OR = {
+										has_interest_marker_in_region = scope:ai_wr
+										any_country_strategic_region = { this = scope:ai_wr }
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					exists = scope:ai_p
+					NOT = { scope:ai_wa ?= { is_player = yes } }
+					NOT = { scope:ai_wt ?= { is_player = yes } }
+					OR = {
+						scope:ai_wa ?= { is_country_alive = yes is_adjacent_to_country = scope:ai_p }
+						scope:ai_wt ?= { is_country_alive = yes is_adjacent_to_country = scope:ai_p }
+						any_scope_play_involved = {
+							is_country_alive = yes
+							is_player = no
+							OR = {
+								AND = { exists = scope:ai_wa is_diplomatic_play_ally_of = scope:ai_wa }
+								AND = { exists = scope:ai_wt is_diplomatic_play_ally_of = scope:ai_wt }
+							}
+							is_adjacent_to_country = scope:ai_p
+						}
+						AND = {
+							exists = scope:ai_wr
+							scope:ai_p = {
+								OR = {
+									has_interest_marker_in_region = scope:ai_wr
+									any_country_strategic_region = { this = scope:ai_wr }
+								}
+							}
+						}
+					}
+				}
+				debug_log = "AI_WORLD_START|kind=war_start|near=yes"
+			}
+			else = {
+				debug_log = "AI_WORLD_START|kind=war_start"
+			}
+			scope:ai_wa ?= { debug_log = "AI_WORLD_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:ai_wt ?= { debug_log = "AI_WORLD_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			every_scope_play_involved = {
+				limit = {
+					is_country_alive = yes
+					NOT = { scope:ai_wa ?= this }
+					NOT = { scope:ai_wt ?= this }
+					OR = {
+						AND = { exists = scope:ai_wa is_diplomatic_play_ally_of = scope:ai_wa }
+						AND = { exists = scope:ai_wt is_diplomatic_play_ally_of = scope:ai_wt }
+					}
+				}
+				if = {
+					limit = { exists = scope:ai_wa is_diplomatic_play_ally_of = scope:ai_wa }
+					debug_log = "AI_WORLD_BACKER|side=initiator|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+				}
+				else = {
+					debug_log = "AI_WORLD_BACKER|side=target|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						scope:ai_wa ?= { is_player = yes }
+						scope:ai_wt ?= { is_player = yes }
+					}
+				}
+				ordered_country = {
+					limit = {
+						is_country_alive = yes
+						is_player = no
+						NOT = { scope:ai_wa ?= this }
+						NOT = { scope:ai_wt ?= this }
+						OR = {
+							AND = { scope:ai_wa ?= { is_country_alive = yes } is_adjacent_to_country = scope:ai_wa }
+							AND = { scope:ai_wt ?= { is_country_alive = yes } is_adjacent_to_country = scope:ai_wt }
+						}
+					}
+					order_by = prestige
+					max = 3
+					check_range_bounds = no
+					debug_log = "AI_WORLD_WITNESS|wrole=neighbor|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+				}
+				if = {
+					limit = { exists = scope:ai_wr }
+					ordered_country = {
+						limit = {
+							is_country_alive = yes
+							is_player = no
+							country_rank >= rank_value:great_power
+							has_interest_marker_in_region = scope:ai_wr
+							NOT = { scope:ai_wa ?= this }
+							NOT = { scope:ai_wt ?= this }
+						}
+						order_by = prestige
+						max = 2
+						check_range_bounds = no
+						debug_log = "AI_WORLD_WITNESS|wrole=gp|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+					}
+				}
+			}
+			else_if = {
+				limit = { exists = scope:ai_p }
+				scope:ai_p = { debug_log = "AI_WORLD_WITNESS|wrole=player|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			}
+			debug_log = "AI_WORLD_END|kind=war_start"
+		}
+	}
+}
+
+ai_gab_world_wargoal = {
+	effect = {
+		if = {
+			limit = { scope:target ?= { is_country_alive = no } }
+			scope:target = { debug_log = "AI_DEAD|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+		}
+		# Item 35: suditos e companhias nao geram linha propria de wargoal/anexacao
+		if = {
+			limit = {
+				scope:actor ?= {
+					OR = {
+						is_player = yes
+						is_subject = no
+					}
+				}
+				OR = {
+					scope:actor ?= { is_player = yes }
+					scope:target ?= { is_player = yes }
+					scope:actor ?= { country_rank >= rank_value:great_power }
+					scope:target ?= { country_rank >= rank_value:great_power }
+				}
+			}
+			scope:actor ?= { save_scope_as = ai_wa }
+			scope:target ?= { save_scope_as = ai_wt }
+			scope:diplomatic_play ?= { region ?= { save_scope_as = ai_wr } }
+			if = {
+				limit = { scope:target ?= { is_country_alive = no } }
+				debug_log = "AI_WORLD_START|kind=annex"
+			}
+			else = {
+				debug_log = "AI_WORLD_START|kind=wargoal"
+			}
+			scope:ai_wa ?= { debug_log = "AI_WORLD_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:ai_wt ?= { debug_log = "AI_WORLD_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			if = {
+				limit = {
+					OR = {
+						scope:ai_wa ?= { is_player = yes }
+						scope:ai_wt ?= { is_player = yes }
+					}
+				}
+				ordered_country = {
+					limit = {
+						is_country_alive = yes
+						is_player = no
+						NOT = { scope:ai_wa ?= this }
+						OR = {
+							AND = { scope:ai_wa ?= { is_country_alive = yes } is_adjacent_to_country = scope:ai_wa }
+							AND = { scope:ai_wt ?= { is_country_alive = yes } is_adjacent_to_country = scope:ai_wt }
+						}
+					}
+					order_by = prestige
+					max = 3
+					check_range_bounds = no
+					debug_log = "AI_WORLD_WITNESS|wrole=neighbor|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+				}
+				if = {
+					limit = { exists = scope:ai_wr }
+					ordered_country = {
+						limit = {
+							is_country_alive = yes
+							is_player = no
+							country_rank >= rank_value:great_power
+							has_interest_marker_in_region = scope:ai_wr
+							NOT = { scope:ai_wa ?= this }
+						}
+						order_by = prestige
+						max = 2
+						check_range_bounds = no
+						debug_log = "AI_WORLD_WITNESS|wrole=gp|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+					}
+				}
+			}
+			if = {
+				limit = { scope:target ?= { is_country_alive = no } }
+				debug_log = "AI_WORLD_END|kind=annex"
+			}
+			else = {
+				debug_log = "AI_WORLD_END|kind=wargoal"
+			}
+		}
+	}
+}
+
+ai_gab_world_won_war = {
+	effect = {
+		# Item 35: on_won_war dispara para CADA participante vencedor (incl. suditos/companhias).
+		# So registra para o lider da guerra independente (is_subject = no + is_warleader) ou jogador.
+		if = {
+			limit = {
+				scope:enemy_country ?= { is_country_alive = no }
+				OR = {
+					is_player = yes
+					AND = {
+						is_subject = no
+						OR = {
+							scope:war ?= { is_warleader = root }
+							NOT = { exists = scope:war }
+						}
+					}
+				}
+			}
+			scope:enemy_country = { debug_log = "AI_DEAD|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+		}
+		if = {
+			limit = {
+				OR = {
+					is_player = yes
+					AND = {
+						is_subject = no
+						OR = {
+							scope:war ?= { is_warleader = root }
+							NOT = { exists = scope:war }
+						}
+					}
+				}
+				OR = {
+					is_player = yes
+					scope:enemy_country ?= { is_player = yes }
+					country_rank >= rank_value:great_power
+					scope:enemy_country ?= { country_rank >= rank_value:great_power }
+				}
+			}
+			save_scope_as = ai_wa
+			scope:enemy_country ?= { save_scope_as = ai_wt }
+			scope:diplomatic_play ?= { region ?= { save_scope_as = ai_wr } }
+			if = {
+				limit = { scope:enemy_country ?= { is_country_alive = no } }
+				debug_log = "AI_WORLD_START|kind=annex"
+			}
+			else = {
+				debug_log = "AI_WORLD_START|kind=war_won"
+			}
+			scope:ai_wa = { debug_log = "AI_WORLD_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:ai_wt ?= { debug_log = "AI_WORLD_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			if = {
+				limit = {
+					OR = {
+						is_player = yes
+						scope:ai_wt ?= { is_player = yes }
+					}
+				}
+				ordered_country = {
+					limit = {
+						is_country_alive = yes
+						is_player = no
+						NOT = { scope:ai_wa ?= this }
+						OR = {
+							is_adjacent_to_country = scope:ai_wa
+							AND = { scope:ai_wt ?= { is_country_alive = yes } is_adjacent_to_country = scope:ai_wt }
+						}
+					}
+					order_by = prestige
+					max = 3
+					check_range_bounds = no
+					debug_log = "AI_WORLD_WITNESS|wrole=neighbor|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+				}
+				if = {
+					limit = { exists = scope:ai_wr }
+					ordered_country = {
+						limit = {
+							is_country_alive = yes
+							is_player = no
+							country_rank >= rank_value:great_power
+							has_interest_marker_in_region = scope:ai_wr
+							NOT = { scope:ai_wa ?= this }
+						}
+						order_by = prestige
+						max = 2
+						check_range_bounds = no
+						debug_log = "AI_WORLD_WITNESS|wrole=gp|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+					}
+				}
+			}
+			if = {
+				limit = { scope:enemy_country ?= { is_country_alive = no } }
+				debug_log = "AI_WORLD_END|kind=annex"
+			}
+			else = {
+				debug_log = "AI_WORLD_END|kind=war_won"
+			}
+		}
+	}
+}
+
+ai_gab_world_war_end = {
+	effect = {
+		if = {
+			limit = { scope:target ?= { is_country_alive = no } }
+			scope:target = { debug_log = "AI_DEAD|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+		}
+		if = {
+			limit = { scope:actor ?= { is_country_alive = no } }
+			scope:actor = { debug_log = "AI_DEAD|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+		}
+		scope:actor ?= { save_scope_as = ai_wa }
+		scope:target ?= { save_scope_as = ai_wt }
+		root.region ?= { save_scope_as = ai_wr }
+		random_country = {
+			limit = { is_player = yes }
+			save_scope_as = ai_p
+		}
+		if = {
+			limit = {
+				OR = {
+					scope:ai_wa ?= { is_player = yes }
+					scope:ai_wt ?= { is_player = yes }
+					any_scope_play_involved = { is_player = yes }
+					AND = {
+						scope:ai_wa ?= { country_rank >= rank_value:great_power }
+						scope:ai_wt ?= { country_rank >= rank_value:great_power }
+					}
+					AND = {
+						exists = scope:ai_p
+						OR = {
+							scope:ai_wa ?= { is_country_alive = yes is_adjacent_to_country = scope:ai_p }
+							scope:ai_wt ?= { is_country_alive = yes is_adjacent_to_country = scope:ai_p }
+							AND = {
+								exists = scope:ai_wr
+								scope:ai_p = {
+									OR = {
+										has_interest_marker_in_region = scope:ai_wr
+										any_country_strategic_region = { this = scope:ai_wr }
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+			debug_log = "AI_WORLD_START|kind=war_end"
+			scope:ai_wa ?= { debug_log = "AI_WORLD_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:ai_wt ?= { debug_log = "AI_WORLD_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			if = {
+				limit = {
+					OR = {
+						scope:ai_wa ?= { is_player = yes }
+						scope:ai_wt ?= { is_player = yes }
+					}
+				}
+				ordered_country = {
+					limit = {
+						is_country_alive = yes
+						is_player = no
+						NOT = { scope:ai_wa ?= this }
+						OR = {
+							AND = { scope:ai_wa ?= { is_country_alive = yes } is_adjacent_to_country = scope:ai_wa }
+							AND = { scope:ai_wt ?= { is_country_alive = yes } is_adjacent_to_country = scope:ai_wt }
+						}
+					}
+					order_by = prestige
+					max = 3
+					check_range_bounds = no
+					debug_log = "AI_WORLD_WITNESS|wrole=neighbor|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+				}
+				if = {
+					limit = { exists = scope:ai_wr }
+					ordered_country = {
+						limit = {
+							is_country_alive = yes
+							is_player = no
+							country_rank >= rank_value:great_power
+							has_interest_marker_in_region = scope:ai_wr
+							NOT = { scope:ai_wa ?= this }
+						}
+						order_by = prestige
+						max = 2
+						check_range_bounds = no
+						debug_log = "AI_WORLD_WITNESS|wrole=gp|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+					}
+				}
+			}
+			debug_log = "AI_WORLD_END|kind=war_end"
+		}
+	}
+}
+
+ai_gab_world_back_down = {
+	effect = {
+		root.region ?= { save_scope_as = ai_wr }
+		random_country = {
+			limit = { is_player = yes }
+			save_scope_as = ai_p
+		}
+		if = {
+			limit = {
+				OR = {
+					root.initiator ?= { is_player = yes }
+					root.target ?= { is_player = yes }
+					AND = {
+						root.initiator ?= { country_rank >= rank_value:great_power }
+						root.target ?= { country_rank >= rank_value:great_power }
+					}
+					AND = {
+						exists = scope:ai_p
+						OR = {
+							root.initiator ?= { is_country_alive = yes is_adjacent_to_country = scope:ai_p }
+							root.target ?= { is_country_alive = yes is_adjacent_to_country = scope:ai_p }
+							AND = {
+								exists = scope:ai_wr
+								scope:ai_p = {
+									OR = {
+										has_interest_marker_in_region = scope:ai_wr
+										any_country_strategic_region = { this = scope:ai_wr }
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+			scope:actor ?= { save_scope_as = ai_wt }
+			if = {
+				limit = { root.initiator ?= { this = scope:actor } }
+				root.target ?= { save_scope_as = ai_wa }
+			}
+			else = {
+				root.initiator ?= { save_scope_as = ai_wa }
+			}
+			debug_log = "AI_WORLD_START|kind=back_down"
+			scope:ai_wa ?= { debug_log = "AI_WORLD_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:ai_wt ?= { debug_log = "AI_WORLD_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			if = {
+				limit = {
+					OR = {
+						scope:ai_wa ?= { is_player = yes }
+						scope:ai_wt ?= { is_player = yes }
+					}
+				}
+				ordered_country = {
+					limit = {
+						is_country_alive = yes
+						is_player = no
+						NOT = { scope:ai_wa ?= this }
+						NOT = { scope:ai_wt ?= this }
+						OR = {
+							AND = { scope:ai_wa ?= { is_country_alive = yes } is_adjacent_to_country = scope:ai_wa }
+							AND = { scope:ai_wt ?= { is_country_alive = yes } is_adjacent_to_country = scope:ai_wt }
+						}
+					}
+					order_by = prestige
+					max = 2
+					check_range_bounds = no
+					debug_log = "AI_WORLD_WITNESS|wrole=neighbor|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+				}
+			}
+			debug_log = "AI_WORLD_END|kind=back_down"
+		}
+	}
+}
+
+ai_gab_world_treaty = {
+	effect = {
+		if = {
+			limit = {
+				root.first_country ?= { is_country_alive = yes }
+				root.second_country ?= { is_country_alive = yes }
+				OR = {
+					root.first_country = { is_player = yes }
+					root.second_country = { is_player = yes }
+					AND = {
+						root.first_country = { country_rank >= rank_value:great_power }
+						root.second_country = { country_rank >= rank_value:great_power }
+					}
+				}
+			}
+			if = { limit = { any_scope_article = { has_type = take_on_debt } } debug_log = "AI_WORLD_START|kind=treaty_signed|detail=take_on_debt" }
+			else_if = { limit = { any_scope_article = { has_type = alliance } } debug_log = "AI_WORLD_START|kind=treaty_signed|detail=alliance" }
+			else_if = { limit = { any_scope_article = { has_type = defensive_pact } } debug_log = "AI_WORLD_START|kind=treaty_signed|detail=defensive_pact" }
+			else_if = { limit = { any_scope_article = { has_type = guarantee_independence } } debug_log = "AI_WORLD_START|kind=treaty_signed|detail=guarantee_independence" }
+			else_if = { limit = { any_scope_article = { has_type = support_independence } } debug_log = "AI_WORLD_START|kind=treaty_signed|detail=support_independence" }
+			else_if = { limit = { any_scope_article = { has_type = money_transfer } } debug_log = "AI_WORLD_START|kind=treaty_signed|detail=money_transfer" }
+			else_if = { limit = { any_scope_article = { has_type = state_transfer } } debug_log = "AI_WORLD_START|kind=treaty_signed|detail=state_transfer" }
+			else_if = { limit = { any_scope_article = { has_type = treaty_port } } debug_log = "AI_WORLD_START|kind=treaty_signed|detail=treaty_port" }
+			else_if = { limit = { any_scope_article = { has_type = transfer_subject } } debug_log = "AI_WORLD_START|kind=treaty_signed|detail=transfer_subject" }
+			else_if = { limit = { any_scope_article = { has_type = military_assistance } } debug_log = "AI_WORLD_START|kind=treaty_signed|detail=military_assistance" }
+			else_if = { limit = { any_scope_article = { has_type = foreign_investment_rights } } debug_log = "AI_WORLD_START|kind=treaty_signed|detail=foreign_investment_rights" }
+			else_if = { limit = { any_scope_article = { has_type = recognize_independence } } debug_log = "AI_WORLD_START|kind=treaty_signed|detail=recognize_independence" }
+			else_if = { limit = { any_scope_article = { has_type = trade_privilege } } debug_log = "AI_WORLD_START|kind=treaty_signed|detail=trade_privilege" }
+			else_if = { limit = { any_scope_article = { has_type = goods_transfer } } debug_log = "AI_WORLD_START|kind=treaty_signed|detail=goods_transfer" }
+			else_if = { limit = { any_scope_article = { has_type = law_commitment } } debug_log = "AI_WORLD_START|kind=treaty_signed|detail=law_commitment" }
+			else = { debug_log = "AI_WORLD_START|kind=treaty_signed" }
+			root.first_country = { debug_log = "AI_WORLD_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			root.second_country = { debug_log = "AI_WORLD_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_WORLD_END|kind=treaty_signed"
+		}
+		# [FRENTE:player_act_bus] artigos de alto peso em tratados voluntarios envolvendo o jogador (Vic3 1.9+: take_on_debt, money_transfer/bankroll, alliance, defensive_pact, guarantee_independence, etc. sao artigos de tratado)
+		if = {
+			limit = {
+				is_enforced = no
+				root.first_country ?= { is_country_alive = yes }
+				root.second_country ?= { is_country_alive = yes }
+				OR = {
+					AND = { root.first_country = { is_player = yes } root.second_country = { is_player = no } }
+					AND = { root.second_country = { is_player = yes } root.first_country = { is_player = no } }
+				}
+			}
+			if = {
+				limit = { root.first_country = { is_player = yes } }
+				root.first_country = { save_scope_as = ai_pa_pl }
+				root.second_country = { save_scope_as = ai_pa_ai }
+			}
+			else = {
+				root.second_country = { save_scope_as = ai_pa_pl }
+				root.first_country = { save_scope_as = ai_pa_ai }
+			}
+			if = {
+				limit = { any_scope_article = { has_type = alliance } }
+				debug_log = "AI_PLAYER_ACT_START|kind=alliance|role=actor|detail=treaty"
+				scope:ai_pa_pl = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				scope:ai_pa_ai = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				debug_log = "AI_PLAYER_ACT_END|kind=alliance"
+			}
+			if = {
+				limit = { any_scope_article = { has_type = defensive_pact } }
+				debug_log = "AI_PLAYER_ACT_START|kind=defensive_pact|role=actor|detail=treaty"
+				scope:ai_pa_pl = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				scope:ai_pa_ai = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				debug_log = "AI_PLAYER_ACT_END|kind=defensive_pact"
+			}
+			every_scope_article = {
+				limit = { is_directed = yes }
+				if = {
+					limit = { has_type = take_on_debt source_country ?= { is_player = yes } target_country ?= { is_country_alive = yes is_player = no } }
+					debug_log = "AI_PLAYER_ACT_START|kind=take_on_debt|role=actor|detail=treaty_article"
+					source_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					target_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					debug_log = "AI_PLAYER_ACT_END|kind=take_on_debt"
+				}
+				else_if = {
+					limit = { has_type = take_on_debt target_country ?= { is_player = yes } source_country ?= { is_country_alive = yes is_player = no } }
+					debug_log = "AI_PLAYER_ACT_START|kind=take_on_debt|role=target|detail=treaty_article"
+					source_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					target_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					debug_log = "AI_PLAYER_ACT_END|kind=take_on_debt"
+				}
+				else_if = {
+					limit = { has_type = money_transfer source_country ?= { is_player = yes } target_country ?= { is_country_alive = yes is_player = no } }
+					debug_log = "AI_PLAYER_ACT_START|kind=bankroll|role=actor|detail=money_transfer"
+					source_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					target_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					debug_log = "AI_PLAYER_ACT_END|kind=bankroll"
+				}
+				else_if = {
+					limit = { has_type = money_transfer target_country ?= { is_player = yes } source_country ?= { is_country_alive = yes is_player = no } }
+					debug_log = "AI_PLAYER_ACT_START|kind=bankroll|role=target|detail=money_transfer"
+					source_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					target_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					debug_log = "AI_PLAYER_ACT_END|kind=bankroll"
+				}
+				else_if = {
+					limit = { has_type = guarantee_independence source_country ?= { is_player = yes } target_country ?= { is_country_alive = yes is_player = no } }
+					debug_log = "AI_PLAYER_ACT_START|kind=guarantee_independence|role=actor|detail=treaty_article"
+					source_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					target_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					debug_log = "AI_PLAYER_ACT_END|kind=guarantee_independence"
+				}
+				else_if = {
+					limit = { has_type = guarantee_independence target_country ?= { is_player = yes } source_country ?= { is_country_alive = yes is_player = no } }
+					debug_log = "AI_PLAYER_ACT_START|kind=guarantee_independence|role=target|detail=treaty_article"
+					source_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					target_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					debug_log = "AI_PLAYER_ACT_END|kind=guarantee_independence"
+				}
+				else_if = {
+					limit = { has_type = support_independence source_country ?= { is_player = yes } target_country ?= { is_country_alive = yes is_player = no } }
+					debug_log = "AI_PLAYER_ACT_START|kind=support_independence|role=actor|detail=treaty_article"
+					source_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					target_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					debug_log = "AI_PLAYER_ACT_END|kind=support_independence"
+				}
+				else_if = {
+					limit = { has_type = military_assistance source_country ?= { is_player = yes } target_country ?= { is_country_alive = yes is_player = no } }
+					debug_log = "AI_PLAYER_ACT_START|kind=military_assistance|role=actor|detail=treaty_article"
+					source_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					target_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					debug_log = "AI_PLAYER_ACT_END|kind=military_assistance"
+				}
+				else_if = {
+					limit = { has_type = state_transfer source_country ?= { is_player = yes } target_country ?= { is_country_alive = yes is_player = no } }
+					debug_log = "AI_PLAYER_ACT_START|kind=state_transfer|role=actor|detail=treaty_article"
+					source_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					target_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					debug_log = "AI_PLAYER_ACT_END|kind=state_transfer"
+				}
+				else_if = {
+					limit = { has_type = recognize_independence source_country ?= { is_player = yes } target_country ?= { is_country_alive = yes is_player = no } }
+					debug_log = "AI_PLAYER_ACT_START|kind=recognize_independence|role=actor|detail=treaty_article"
+					source_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					target_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					debug_log = "AI_PLAYER_ACT_END|kind=recognize_independence"
+				}
+				else_if = {
+					limit = { has_type = foreign_investment_rights source_country ?= { is_player = yes } target_country ?= { is_country_alive = yes is_player = no } }
+					debug_log = "AI_PLAYER_ACT_START|kind=foreign_investment_rights|role=actor|detail=treaty_article"
+					source_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					target_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					debug_log = "AI_PLAYER_ACT_END|kind=foreign_investment_rights"
+				}
+				else_if = {
+					limit = { has_type = treaty_port source_country ?= { is_player = yes } target_country ?= { is_country_alive = yes is_player = no } }
+					debug_log = "AI_PLAYER_ACT_START|kind=treaty_port|role=actor|detail=treaty_article"
+					source_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					target_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					debug_log = "AI_PLAYER_ACT_END|kind=treaty_port"
+				}
+				else_if = {
+					limit = { has_type = transfer_subject source_country ?= { is_player = yes } target_country ?= { is_country_alive = yes is_player = no } }
+					debug_log = "AI_PLAYER_ACT_START|kind=transfer_subject|role=actor|detail=treaty_article"
+					source_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					target_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+					debug_log = "AI_PLAYER_ACT_END|kind=transfer_subject"
+				}
+			}
+			ai_flush_log = yes
+		}
+	}
+}
+
+# =====================================================================
+# [FRENTE:player_act_bus] Barramento unificado AI_PLAYER_ACT_*
+# Escopos auditados em game/common/on_actions/00_code_on_actions.txt + docs_1.15.1
+# =====================================================================
+
+# 1. Traicao / abandono / troca de lado / neutralidade em jogadas diplomaticas
+ai_gab_pa_abandon_side = {
+	effect = {
+		if = {
+			limit = {
+				scope:actor ?= { is_country_alive = yes is_player = yes }
+				scope:target ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=abandon_side|role=actor"
+			scope:actor = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=abandon_side"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				scope:target ?= { is_country_alive = yes is_player = yes }
+				scope:actor ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=abandon_side|role=target"
+			scope:actor = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=abandon_side"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_switch_sides = {
+	effect = {
+		if = {
+			limit = {
+				scope:country ?= { is_country_alive = yes is_player = yes }
+				scope:previous ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=switch_sides|role=actor|detail=revolution_switch"
+			scope:country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:previous = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=switch_sides"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				scope:actor ?= { is_country_alive = yes is_player = yes }
+				scope:target ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=switch_sides|role=actor|detail=play_switch"
+			scope:actor = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=switch_sides"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_declare_neutrality = {
+	effect = {
+		if = {
+			limit = {
+				scope:actor ?= { is_country_alive = yes is_player = yes }
+				root.target ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=declare_neutrality|role=actor"
+			scope:actor = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			root.target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=declare_neutrality"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_subject_backstab = {
+	effect = {
+		if = {
+			limit = {
+				scope:actor ?= { is_country_alive = yes is_player = yes }
+				scope:overlord ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=subject_backstab|role=actor"
+			scope:actor = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:overlord = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=subject_backstab"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				scope:overlord ?= { is_country_alive = yes is_player = yes }
+				scope:actor ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=subject_backstab|role=target"
+			scope:actor = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:overlord = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=subject_backstab"
+			ai_flush_log = yes
+		}
+	}
+}
+
+# 2. Tratados e obrigacoes
+ai_gab_pa_broke_treaty = {
+	effect = {
+		if = {
+			limit = {
+				scope:withdrawing_country ?= { is_country_alive = yes is_player = yes }
+				scope:non_withdrawing_country ?= { is_country_alive = yes is_player = no }
+			}
+			if = { limit = { any_scope_article = { has_type = alliance } } debug_log = "AI_PLAYER_ACT_START|kind=broke_treaty|role=actor|detail=alliance" }
+			else_if = { limit = { any_scope_article = { has_type = defensive_pact } } debug_log = "AI_PLAYER_ACT_START|kind=broke_treaty|role=actor|detail=defensive_pact" }
+			else_if = { limit = { any_scope_article = { has_type = guarantee_independence } } debug_log = "AI_PLAYER_ACT_START|kind=broke_treaty|role=actor|detail=guarantee_independence" }
+			else_if = { limit = { any_scope_article = { has_type = money_transfer } } debug_log = "AI_PLAYER_ACT_START|kind=broke_treaty|role=actor|detail=money_transfer" }
+			else_if = { limit = { any_scope_article = { has_type = military_assistance } } debug_log = "AI_PLAYER_ACT_START|kind=broke_treaty|role=actor|detail=military_assistance" }
+			else_if = { limit = { scope:partial_withdrawal = yes } debug_log = "AI_PLAYER_ACT_START|kind=broke_treaty|role=actor|detail=partial" }
+			else = { debug_log = "AI_PLAYER_ACT_START|kind=broke_treaty|role=actor|detail=treaty" }
+			scope:withdrawing_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:non_withdrawing_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=broke_treaty"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				scope:non_withdrawing_country ?= { is_country_alive = yes is_player = yes }
+				scope:withdrawing_country ?= { is_country_alive = yes is_player = no }
+			}
+			if = { limit = { any_scope_article = { has_type = alliance } } debug_log = "AI_PLAYER_ACT_START|kind=broke_treaty|role=target|detail=alliance" }
+			else_if = { limit = { any_scope_article = { has_type = defensive_pact } } debug_log = "AI_PLAYER_ACT_START|kind=broke_treaty|role=target|detail=defensive_pact" }
+			else = { debug_log = "AI_PLAYER_ACT_START|kind=broke_treaty|role=target|detail=treaty" }
+			scope:withdrawing_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:non_withdrawing_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=broke_treaty"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_withdrawn_treaty = {
+	effect = {
+		if = {
+			limit = {
+				scope:withdrawing_country ?= { is_country_alive = yes is_player = yes }
+				scope:non_withdrawing_country ?= { is_country_alive = yes is_player = no }
+			}
+			if = { limit = { any_scope_article = { has_type = alliance } } debug_log = "AI_PLAYER_ACT_START|kind=withdrawn_treaty|role=actor|detail=alliance" }
+			else_if = { limit = { any_scope_article = { has_type = defensive_pact } } debug_log = "AI_PLAYER_ACT_START|kind=withdrawn_treaty|role=actor|detail=defensive_pact" }
+			else_if = { limit = { scope:partial_withdrawal = yes } debug_log = "AI_PLAYER_ACT_START|kind=withdrawn_treaty|role=actor|detail=partial" }
+			else = { debug_log = "AI_PLAYER_ACT_START|kind=withdrawn_treaty|role=actor|detail=treaty" }
+			scope:withdrawing_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:non_withdrawing_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=withdrawn_treaty"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				scope:non_withdrawing_country ?= { is_country_alive = yes is_player = yes }
+				scope:withdrawing_country ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=withdrawn_treaty|role=target|detail=treaty"
+			scope:withdrawing_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:non_withdrawing_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=withdrawn_treaty"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_treaty_declined = {
+	effect = {
+		if = {
+			limit = {
+				scope:declining_country ?= { is_country_alive = yes is_player = yes }
+				root.first_country ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=treaty_declined|role=actor"
+			scope:declining_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			root.first_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=treaty_declined"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				root.first_country ?= { is_country_alive = yes is_player = yes }
+				scope:declining_country ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=treaty_declined|role=target"
+			scope:declining_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			root.first_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=treaty_declined"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_treaty_enforced = {
+	effect = {
+		if = {
+			limit = {
+				root.enforcer_country ?= { is_country_alive = yes is_player = yes }
+				root.enforced_on_country ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=treaty_enforced|role=actor"
+			root.enforcer_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			root.enforced_on_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=treaty_enforced"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				root.enforced_on_country ?= { is_country_alive = yes is_player = yes }
+				root.enforcer_country ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=treaty_enforced|role=target"
+			root.enforcer_country = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			root.enforced_on_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=treaty_enforced"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_repudiate_obligation = {
+	effect = {
+		if = {
+			limit = {
+				is_country_alive = yes
+				is_player = yes
+				scope:target_country ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=repudiate_obligation|role=actor"
+			debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+			scope:target_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=repudiate_obligation"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				is_country_alive = yes
+				is_player = no
+				scope:target_country ?= { is_country_alive = yes is_player = yes }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=repudiate_obligation|role=target"
+			debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+			scope:target_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=repudiate_obligation"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_call_in_obligation = {
+	effect = {
+		if = {
+			limit = {
+				scope:initiator ?= { is_country_alive = yes is_player = yes }
+				scope:target ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=call_in_obligation|role=actor"
+			scope:initiator = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=call_in_obligation"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				scope:target ?= { is_country_alive = yes is_player = yes }
+				scope:initiator ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=call_in_obligation|role=target"
+			scope:initiator = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=call_in_obligation"
+			ai_flush_log = yes
+		}
+	}
+}
+
+# 3. Acoes diplomaticas diretas (expulsar diplomatas, rivalidade, embargo, violar soberania, etc.)
+ai_gab_pa_expel_diplomats = {
+	effect = {
+		if = {
+			limit = {
+				scope:initiator ?= { is_country_alive = yes is_player = yes }
+				scope:target ?= { is_country_alive = yes is_player = no }
+			}
+			scope:initiator = { set_variable = { name = ai_pact_expel_logged days = 2 } }
+			debug_log = "AI_PLAYER_ACT_START|kind=expel_diplomats|role=actor"
+			scope:initiator = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=expel_diplomats"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				scope:target ?= { is_country_alive = yes is_player = yes }
+				scope:initiator ?= { is_country_alive = yes is_player = no }
+			}
+			scope:initiator = { set_variable = { name = ai_pact_expel_logged days = 2 } }
+			debug_log = "AI_PLAYER_ACT_START|kind=expel_diplomats|role=target"
+			scope:initiator = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=expel_diplomats"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_diplo_action = {
+	effect = {
+		if = {
+			limit = {
+				scope:initiator ?= {
+					is_country_alive = yes
+					is_player = yes
+					NOT = { has_variable = ai_pact_expel_logged }
+					NOT = { has_variable = ai_pact_auto_logged }
+				}
+				scope:target ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=diplo_action|role=actor|detail=[THIS.GetDiplomaticAction.GetType.GetKey]"
+			scope:initiator = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=diplo_action"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				scope:target ?= { is_country_alive = yes is_player = yes }
+				scope:initiator ?= {
+					is_country_alive = yes
+					is_player = no
+					NOT = { has_variable = ai_pact_expel_logged }
+					NOT = { has_variable = ai_pact_auto_logged }
+				}
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=diplo_action|role=target|detail=[THIS.GetDiplomaticAction.GetType.GetKey]"
+			scope:initiator = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=diplo_action"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_diplo_prop_accepted = {
+	effect = {
+		if = {
+			limit = {
+				scope:initiator ?= { is_country_alive = yes is_player = yes }
+				scope:target ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=diplo_proposal_accepted|role=actor|detail=[THIS.GetDiplomaticAction.GetType.GetKey]"
+			scope:initiator = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=diplo_proposal_accepted"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				scope:target ?= { is_country_alive = yes is_player = yes }
+				scope:initiator ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=diplo_proposal_accepted|role=target|detail=[THIS.GetDiplomaticAction.GetType.GetKey]"
+			scope:initiator = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=diplo_proposal_accepted"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_diplo_action_break = {
+	effect = {
+		if = {
+			limit = {
+				scope:initiator ?= { is_country_alive = yes is_player = yes }
+				scope:target ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=diplo_action_break|role=actor|detail=[THIS.GetDiplomaticAction.GetType.GetKey]"
+			scope:initiator = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=diplo_action_break"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				scope:target ?= { is_country_alive = yes is_player = yes }
+				scope:initiator ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=diplo_action_break|role=target|detail=[THIS.GetDiplomaticAction.GetType.GetKey]"
+			scope:initiator = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=diplo_action_break"
+			ai_flush_log = yes
+		}
+	}
+}
+
+# 4. Suditos, autonomia e libertacao
+ai_gab_pa_decrease_autonomy = {
+	effect = {
+		if = {
+			limit = {
+				scope:initiator ?= { is_country_alive = yes is_player = yes }
+				scope:target ?= { is_country_alive = yes is_player = no }
+			}
+			scope:initiator = { set_variable = { name = ai_pact_auto_logged days = 2 } }
+			debug_log = "AI_PLAYER_ACT_START|kind=decrease_autonomy|role=actor"
+			scope:initiator = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=decrease_autonomy"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				scope:target ?= { is_country_alive = yes is_player = yes }
+				scope:initiator ?= { is_country_alive = yes is_player = no }
+			}
+			scope:initiator = { set_variable = { name = ai_pact_auto_logged days = 2 } }
+			debug_log = "AI_PLAYER_ACT_START|kind=decrease_autonomy|role=target"
+			scope:initiator = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=decrease_autonomy"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_increase_autonomy = {
+	effect = {
+		if = {
+			limit = {
+				scope:initiator ?= { is_country_alive = yes is_player = yes }
+				scope:target ?= { is_country_alive = yes is_player = no }
+			}
+			scope:initiator = { set_variable = { name = ai_pact_auto_logged days = 2 } }
+			debug_log = "AI_PLAYER_ACT_START|kind=increase_autonomy|role=actor"
+			scope:initiator = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=increase_autonomy"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				scope:target ?= { is_country_alive = yes is_player = yes }
+				scope:initiator ?= { is_country_alive = yes is_player = no }
+			}
+			scope:initiator = { set_variable = { name = ai_pact_auto_logged days = 2 } }
+			debug_log = "AI_PLAYER_ACT_START|kind=increase_autonomy|role=target"
+			scope:initiator = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=increase_autonomy"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_release_independent = {
+	effect = {
+		if = {
+			limit = {
+				is_country_alive = yes
+				is_player = yes
+				scope:target ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=release_independent|role=actor"
+			debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=release_independent"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_release_subject = {
+	effect = {
+		if = {
+			limit = {
+				is_country_alive = yes
+				is_player = yes
+				scope:target ?= { is_country_alive = yes is_player = no }
+			}
+			scope:target = { set_variable = { name = ai_pact_relsub_logged days = 2 } }
+			debug_log = "AI_PLAYER_ACT_START|kind=release_subject|role=actor"
+			debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+			scope:target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=release_subject"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_become_subject = {
+	effect = {
+		if = {
+			limit = {
+				is_country_alive = yes
+				is_player = no
+				NOT = { has_variable = ai_pact_relsub_logged }
+				overlord ?= { is_country_alive = yes is_player = yes }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=become_subject|role=actor"
+			overlord = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+			debug_log = "AI_PLAYER_ACT_END|kind=become_subject"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				is_country_alive = yes
+				is_player = yes
+				overlord ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=become_subject|role=target"
+			overlord = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+			debug_log = "AI_PLAYER_ACT_END|kind=become_subject"
+			ai_flush_log = yes
+		}
+	}
+}
+
+# 5. Sways e demandas respondidas
+ai_gab_pa_sway_rejected = {
+	effect = {
+		if = {
+			limit = {
+				scope:recipient ?= { is_country_alive = yes is_player = yes }
+				scope:actor ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=sway_rejected|role=actor"
+			scope:recipient = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:actor = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=sway_rejected"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				scope:actor ?= { is_country_alive = yes is_player = yes }
+				scope:recipient ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=sway_rejected|role=target"
+			scope:recipient = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:actor = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=sway_rejected"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_demand_accepted = {
+	effect = {
+		if = {
+			limit = {
+				scope:recipient ?= { is_country_alive = yes is_player = yes }
+				scope:actor ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=demand_accepted|role=actor"
+			scope:recipient = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:actor = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=demand_accepted"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				scope:actor ?= { is_country_alive = yes is_player = yes }
+				scope:recipient ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=demand_accepted|role=target"
+			scope:actor = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:recipient = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=demand_accepted"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_demand_rejected = {
+	effect = {
+		if = {
+			limit = {
+				scope:recipient ?= { is_country_alive = yes is_player = yes }
+				scope:actor ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=demand_rejected|role=actor"
+			scope:recipient = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:actor = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=demand_rejected"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				scope:actor ?= { is_country_alive = yes is_player = yes }
+				scope:recipient ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=demand_rejected|role=target"
+			scope:actor = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:recipient = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=demand_rejected"
+			ai_flush_log = yes
+		}
+	}
+}
+
+# 6. Guerra / escalada / derrota / guerra civil
+ai_gab_pa_wargoal_added = {
+	effect = {
+		if = {
+			limit = { scope:actor ?= { is_country_alive = yes is_player = yes } }
+			if = {
+				limit = {
+					root.target ?= {
+						is_country_alive = yes
+						is_player = no
+						NOT = { is_diplomatic_play_ally_of = scope:actor }
+						NOT = { has_variable = ai_pact_wg_logged }
+					}
+				}
+				root.target = { set_variable = { name = ai_pact_wg_logged days = 2 } }
+				debug_log = "AI_PLAYER_ACT_START|kind=wargoal_added|role=actor"
+				scope:actor = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				root.target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				debug_log = "AI_PLAYER_ACT_END|kind=wargoal_added"
+				ai_flush_log = yes
+			}
+			else_if = {
+				limit = {
+					root.initiator ?= {
+						is_country_alive = yes
+						is_player = no
+						NOT = { is_diplomatic_play_ally_of = scope:actor }
+						NOT = { has_variable = ai_pact_wg_logged }
+					}
+				}
+				root.initiator = { set_variable = { name = ai_pact_wg_logged days = 2 } }
+				debug_log = "AI_PLAYER_ACT_START|kind=wargoal_added|role=actor"
+				scope:actor = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				root.initiator = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				debug_log = "AI_PLAYER_ACT_END|kind=wargoal_added"
+				ai_flush_log = yes
+			}
+		}
+		else_if = {
+			limit = { scope:actor ?= { is_country_alive = yes is_player = no NOT = { has_variable = ai_pact_wg_logged } } }
+			if = {
+				limit = { root.target ?= { is_player = yes NOT = { is_diplomatic_play_ally_of = scope:actor } } }
+				scope:actor = { set_variable = { name = ai_pact_wg_logged days = 2 } }
+				debug_log = "AI_PLAYER_ACT_START|kind=wargoal_added|role=target"
+				scope:actor = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				root.target = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				debug_log = "AI_PLAYER_ACT_END|kind=wargoal_added"
+				ai_flush_log = yes
+			}
+			else_if = {
+				limit = { root.initiator ?= { is_player = yes NOT = { is_diplomatic_play_ally_of = scope:actor } } }
+				scope:actor = { set_variable = { name = ai_pact_wg_logged days = 2 } }
+				debug_log = "AI_PLAYER_ACT_START|kind=wargoal_added|role=target"
+				scope:actor = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				root.initiator = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				debug_log = "AI_PLAYER_ACT_END|kind=wargoal_added"
+				ai_flush_log = yes
+			}
+		}
+	}
+}
+
+ai_gab_pa_lost_war = {
+	effect = {
+		if = {
+			limit = {
+				is_country_alive = yes
+				is_player = yes
+				scope:enemy_country ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=lost_war|role=actor"
+			debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+			scope:enemy_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=lost_war"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				is_country_alive = yes
+				is_player = no
+				scope:enemy_country ?= { is_country_alive = yes is_player = yes }
+				OR = {
+					scope:war ?= { is_warleader = root }
+					NOT = { exists = scope:war }
+				}
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=lost_war|role=target"
+			debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+			scope:enemy_country = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=lost_war"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_civil_war_won = {
+	effect = {
+		if = {
+			limit = { is_country_alive = yes is_player = yes }
+			debug_log = "AI_PLAYER_ACT_START|kind=civil_war_won|role=actor|detail=player_self"
+			debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+			debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+			debug_log = "AI_PLAYER_ACT_END|kind=civil_war_won"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = { is_country_alive = yes is_player = no }
+			random_country = {
+				limit = { is_player = yes }
+				save_scope_as = ai_pa_p
+			}
+			if = {
+				limit = {
+					exists = scope:ai_pa_p
+					OR = {
+						has_variable = ai_pl_helped_war
+						is_in_war_together = scope:ai_pa_p
+					}
+				}
+				if = {
+					limit = { has_variable = ai_pl_helped_war }
+					remove_variable = ai_pl_helped_war
+				}
+				debug_log = "AI_PLAYER_ACT_START|kind=civil_war_won|role=actor|detail=saved_ally"
+				scope:ai_pa_p = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+				debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+				debug_log = "AI_PLAYER_ACT_END|kind=civil_war_won"
+				ai_flush_log = yes
+			}
+		}
+	}
+}
+
+# 7. Blocos de poder
+ai_gab_pa_bloc_formed = {
+	effect = {
+		if = {
+			limit = { is_country_alive = yes is_player = yes }
+			debug_log = "AI_PLAYER_ACT_START|kind=power_bloc_formed|role=actor"
+			debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+			debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+			debug_log = "AI_PLAYER_ACT_END|kind=power_bloc_formed"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_bloc_struggle_started = {
+	effect = {
+		if = {
+			limit = {
+				is_country_alive = yes
+				is_player = yes
+				power_bloc ?= { power_bloc_leader ?= { is_country_alive = yes is_player = no } }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=power_bloc_struggle_started|role=actor"
+			debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+			power_bloc = { power_bloc_leader = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" } }
+			debug_log = "AI_PLAYER_ACT_END|kind=power_bloc_struggle_started"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				is_country_alive = yes
+				is_player = no
+				power_bloc ?= { power_bloc_leader ?= { is_country_alive = yes is_player = yes } }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=power_bloc_struggle_started|role=target"
+			debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+			power_bloc = { power_bloc_leader = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" } }
+			debug_log = "AI_PLAYER_ACT_END|kind=power_bloc_struggle_started"
+			ai_flush_log = yes
+		}
+	}
+}
+
+ai_gab_pa_bloc_struggle_ended = {
+	effect = {
+		if = {
+			limit = {
+				scope:successful_contender ?= { is_country_alive = yes is_player = yes }
+				scope:failed_contender ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=power_bloc_struggle_ended|role=actor|detail=player_won"
+			scope:successful_contender = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:failed_contender = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=power_bloc_struggle_ended"
+			ai_flush_log = yes
+		}
+		else_if = {
+			limit = {
+				scope:failed_contender ?= { is_country_alive = yes is_player = yes }
+				scope:successful_contender ?= { is_country_alive = yes is_player = no }
+			}
+			debug_log = "AI_PLAYER_ACT_START|kind=power_bloc_struggle_ended|role=target|detail=player_lost"
+			scope:successful_contender = { debug_log = "AI_PLAYER_ACT_ACTOR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			scope:failed_contender = { debug_log = "AI_PLAYER_ACT_TGT|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+			debug_log = "AI_PLAYER_ACT_END|kind=power_bloc_struggle_ended"
+			ai_flush_log = yes
+		}
+	}
+}

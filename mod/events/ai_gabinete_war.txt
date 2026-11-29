@@ -1,0 +1,407 @@
+﻿# GERADO por tools/gen_f7_guerra.py (Frente F7 - Neon-1). Nao edite a mao.
+namespace = ai_war
+
+# ai_war.1: seek_peace — baixa o apoio a guerra do ator (-25) na guerra contra o alvo
+# para o proprio motor do Victoria 3 enviar proposta de paz ou forcar capitulacao.
+ai_war.1 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { exists = global_var:ai_plan_actor } }
+			debug_log = "AI_GOV_FAIL|act=seek_peace|actor=NONE|reason=no_actor"
+		}
+		else_if = {
+			limit = { NOT = { exists = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { debug_log = "AI_GOV_FAIL|act=seek_peace|actor=[THIS.GetCountry.GetTagName]|reason=no_other" }
+		}
+		else_if = {
+			limit = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			global_var:ai_plan_actor = { debug_log = "AI_GOV_FAIL|act=seek_peace|actor=[THIS.GetCountry.GetTagName]|reason=same" }
+		}
+		else = {
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { OR = { is_country_alive = no scope:ai_other = { is_country_alive = no } } }
+					debug_log = "AI_GOV_FAIL|act=seek_peace|actor=[THIS.GetCountry.GetTagName]|reason=dead"
+				}
+				else_if = {
+					limit = { NOT = { has_war_with = scope:ai_other } }
+					debug_log = "AI_GOV_FAIL|act=seek_peace|actor=[THIS.GetCountry.GetTagName]|reason=not_at_war"
+				}
+				else_if = {
+					limit = { NOT = { any_scope_war = { is_war_participant = scope:ai_other } } }
+					debug_log = "AI_GOV_FAIL|act=seek_peace|actor=[THIS.GetCountry.GetTagName]|reason=no_war"
+				}
+				else_if = {
+					limit = { NOT = { any_scope_war = { is_war_participant = scope:ai_other has_war_support = { target = scope:ai_actor value > -95 } } } }
+					debug_log = "AI_GOV_FAIL|act=seek_peace|actor=[THIS.GetCountry.GetTagName]|reason=min_support"
+				}
+				else = {
+					random_scope_war = {
+						limit = {
+							is_war_participant = scope:ai_other
+							has_war_support = { target = scope:ai_actor value > -95 }
+						}
+						add_war_war_support = {
+							target = scope:ai_actor
+							value = -25
+						}
+					}
+					debug_log = "AI_GOV_OK|act=seek_peace|actor=[THIS.GetCountry.GetTagName]"
+				}
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+# ai_war.2: press_war — sobe o apoio a guerra do ator (+20) na guerra contra o alvo.
+ai_war.2 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { exists = global_var:ai_plan_actor } }
+			debug_log = "AI_GOV_FAIL|act=press_war|actor=NONE|reason=no_actor"
+		}
+		else_if = {
+			limit = { NOT = { exists = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { debug_log = "AI_GOV_FAIL|act=press_war|actor=[THIS.GetCountry.GetTagName]|reason=no_other" }
+		}
+		else_if = {
+			limit = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			global_var:ai_plan_actor = { debug_log = "AI_GOV_FAIL|act=press_war|actor=[THIS.GetCountry.GetTagName]|reason=same" }
+		}
+		else = {
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { OR = { is_country_alive = no scope:ai_other = { is_country_alive = no } } }
+					debug_log = "AI_GOV_FAIL|act=press_war|actor=[THIS.GetCountry.GetTagName]|reason=dead"
+				}
+				else_if = {
+					limit = { NOT = { has_war_with = scope:ai_other } }
+					debug_log = "AI_GOV_FAIL|act=press_war|actor=[THIS.GetCountry.GetTagName]|reason=not_at_war"
+				}
+				else_if = {
+					limit = { NOT = { any_scope_war = { is_war_participant = scope:ai_other } } }
+					debug_log = "AI_GOV_FAIL|act=press_war|actor=[THIS.GetCountry.GetTagName]|reason=no_war"
+				}
+				else_if = {
+					limit = { NOT = { any_scope_war = { is_war_participant = scope:ai_other has_war_support = { target = scope:ai_actor value < 95 } } } }
+					debug_log = "AI_GOV_FAIL|act=press_war|actor=[THIS.GetCountry.GetTagName]|reason=max_support"
+				}
+				else = {
+					random_scope_war = {
+						limit = {
+							is_war_participant = scope:ai_other
+							has_war_support = { target = scope:ai_actor value < 95 }
+						}
+						add_war_war_support = {
+							target = scope:ai_actor
+							value = 20
+						}
+					}
+					debug_log = "AI_GOV_OK|act=press_war|actor=[THIS.GetCountry.GetTagName]"
+				}
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+# ai_war.3: official_truce — tregua bilateral oficial (36 meses), SOMENTE quando nao ha guerra entre os dois.
+ai_war.3 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { exists = global_var:ai_plan_actor } }
+			debug_log = "AI_GOV_FAIL|act=official_truce|actor=NONE|reason=no_actor"
+		}
+		else_if = {
+			limit = { NOT = { exists = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { debug_log = "AI_GOV_FAIL|act=official_truce|actor=[THIS.GetCountry.GetTagName]|reason=no_other" }
+		}
+		else_if = {
+			limit = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			global_var:ai_plan_actor = { debug_log = "AI_GOV_FAIL|act=official_truce|actor=[THIS.GetCountry.GetTagName]|reason=same" }
+		}
+		else = {
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { OR = { is_country_alive = no scope:ai_other = { is_country_alive = no } } }
+					debug_log = "AI_GOV_FAIL|act=official_truce|actor=[THIS.GetCountry.GetTagName]|reason=dead"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized scope:ai_other = { is_country_type = decentralized } } }
+					debug_log = "AI_GOV_FAIL|act=official_truce|actor=[THIS.GetCountry.GetTagName]|reason=decentralized"
+				}
+				else_if = {
+					limit = { has_war_with = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=official_truce|actor=[THIS.GetCountry.GetTagName]|reason=at_war"
+				}
+				else_if = {
+					limit = { has_truce_with = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=official_truce|actor=[THIS.GetCountry.GetTagName]|reason=has_truce"
+				}
+				else_if = {
+					limit = { OR = { is_subject_of = scope:ai_other scope:ai_other = { is_subject_of = scope:ai_actor } } }
+					debug_log = "AI_GOV_FAIL|act=official_truce|actor=[THIS.GetCountry.GetTagName]|reason=subject"
+				}
+				else = {
+					create_bidirectional_truce = {
+						country = scope:ai_other
+						months = 36
+					}
+					debug_log = "AI_GOV_OK|act=official_truce|actor=[THIS.GetCountry.GetTagName]"
+				}
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+# ai_war.4: join_war — o ator entra numa guerra JA EM CURSO do alvo, do lado do alvo.
+# Sintaxe vanilla (44_enforce_military_access.txt): no escopo war, join_war = { target = <quem entra> side = <lado apoiado> }.
+ai_war.4 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { exists = global_var:ai_plan_actor } }
+			debug_log = "AI_GOV_FAIL|act=join_war|actor=NONE|reason=no_actor"
+		}
+		else_if = {
+			limit = { NOT = { exists = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { debug_log = "AI_GOV_FAIL|act=join_war|actor=[THIS.GetCountry.GetTagName]|reason=no_other" }
+		}
+		else_if = {
+			limit = { global_var:ai_plan_actor = global_var:ai_plan_other }
+			global_var:ai_plan_actor = { debug_log = "AI_GOV_FAIL|act=join_war|actor=[THIS.GetCountry.GetTagName]|reason=same" }
+		}
+		else = {
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { OR = { is_country_alive = no scope:ai_other = { is_country_alive = no } } }
+					debug_log = "AI_GOV_FAIL|act=join_war|actor=[THIS.GetCountry.GetTagName]|reason=dead"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized scope:ai_other = { is_country_type = decentralized } } }
+					debug_log = "AI_GOV_FAIL|act=join_war|actor=[THIS.GetCountry.GetTagName]|reason=decentralized"
+				}
+				else_if = {
+					limit = { is_subject = yes NOT = { is_subject_of = scope:ai_other } }
+					debug_log = "AI_GOV_FAIL|act=join_war|actor=[THIS.GetCountry.GetTagName]|reason=subject"
+				}
+				else_if = {
+					limit = { OR = { has_war_with = scope:ai_other is_diplomatic_play_enemy_of = scope:ai_other } }
+					debug_log = "AI_GOV_FAIL|act=join_war|actor=[THIS.GetCountry.GetTagName]|reason=enemy"
+				}
+				else_if = {
+					limit = { scope:ai_other = { is_at_war = no } }
+					debug_log = "AI_GOV_FAIL|act=join_war|actor=[THIS.GetCountry.GetTagName]|reason=not_at_war"
+				}
+				else_if = {
+					limit = { scope:ai_other = { NOT = { any_scope_war = { NOT = { is_war_participant = scope:ai_actor } } } } }
+					debug_log = "AI_GOV_FAIL|act=join_war|actor=[THIS.GetCountry.GetTagName]|reason=already_in_war"
+				}
+				else_if = {
+					limit = {
+						scope:ai_other = {
+							NOT = {
+								any_scope_war = {
+									NOT = { is_war_participant = scope:ai_actor }
+									NOT = {
+										any_war_participant = {
+											has_war_with = scope:ai_other
+											OR = {
+												this = scope:ai_actor
+												is_subject_of = scope:ai_actor
+												scope:ai_actor = { is_subject_of = prev }
+												scope:ai_actor = { has_truce_with = prev }
+											}
+										}
+									}
+									NOT = {
+										any_war_participant = {
+											is_in_war_together = scope:ai_other
+											has_war_with = scope:ai_actor
+										}
+									}
+								}
+							}
+						}
+					}
+					debug_log = "AI_GOV_FAIL|act=join_war|actor=[THIS.GetCountry.GetTagName]|reason=blocked_enemy"
+				}
+				else = {
+					scope:ai_other = {
+						random_scope_war = {
+							limit = {
+								NOT = { is_war_participant = scope:ai_actor }
+								NOT = {
+									any_war_participant = {
+										has_war_with = scope:ai_other
+										OR = {
+											this = scope:ai_actor
+											is_subject_of = scope:ai_actor
+											scope:ai_actor = { is_subject_of = prev }
+											scope:ai_actor = { has_truce_with = prev }
+										}
+									}
+								}
+								NOT = {
+									any_war_participant = {
+										is_in_war_together = scope:ai_other
+										has_war_with = scope:ai_actor
+									}
+								}
+							}
+							join_war = {
+								target = scope:ai_actor
+								side = scope:ai_other
+							}
+						}
+					}
+					debug_log = "AI_GOV_OK|act=join_war|actor=[THIS.GetCountry.GetTagName]"
+				}
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+# ai_war.10: decree_greener_grass_campaign — decreto oficial faltante no turno interno (national).
+ai_war.10 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { exists = global_var:ai_plan_actor } }
+			debug_log = "AI_GOV_FAIL|act=decree_greener_grass_campaign|actor=NONE|reason=no_actor"
+		}
+		else = {
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			scope:ai_actor = {
+				if = {
+					limit = { is_country_alive = no }
+					debug_log = "AI_GOV_FAIL|act=decree_greener_grass_campaign|actor=[THIS.GetCountry.GetTagName]|reason=dead"
+				}
+				else_if = {
+					limit = { NOT = { has_technology_researched = romanticism } }
+					debug_log = "AI_GOV_FAIL|act=decree_greener_grass_campaign|actor=[THIS.GetCountry.GetTagName]|reason=no_tech"
+				}
+				else_if = {
+					limit = { has_variable = tsarpoints_upgraded_greener_grass_campaign }
+					debug_log = "AI_GOV_FAIL|act=decree_greener_grass_campaign|actor=[THIS.GetCountry.GetTagName]|reason=upgraded"
+				}
+				else_if = {
+					limit = { NOT = { any_scope_state = { is_isolated_from_market = no NOT = { has_decree = decree_greener_grass_campaign } } } }
+					debug_log = "AI_GOV_FAIL|act=decree_greener_grass_campaign|actor=[THIS.GetCountry.GetTagName]|reason=no_state"
+				}
+				else = {
+					if = {
+						limit = { any_scope_state = { is_incorporated = yes is_isolated_from_market = no NOT = { has_decree = decree_greener_grass_campaign } } }
+						random_scope_state = {
+							limit = { is_incorporated = yes is_isolated_from_market = no NOT = { has_decree = decree_greener_grass_campaign } }
+							add_decree = decree_greener_grass_campaign
+						}
+					}
+					else = {
+						random_scope_state = {
+							limit = { is_isolated_from_market = no NOT = { has_decree = decree_greener_grass_campaign } }
+							add_decree = decree_greener_grass_campaign
+						}
+					}
+					debug_log = "AI_GOV_OK|act=decree_greener_grass_campaign|actor=[THIS.GetCountry.GetTagName]"
+				}
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+# ai_war.11: decree_establish_missions — decreto oficial faltante no turno interno (national).
+ai_war.11 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { NOT = { exists = global_var:ai_plan_actor } }
+			debug_log = "AI_GOV_FAIL|act=decree_establish_missions|actor=NONE|reason=no_actor"
+		}
+		else = {
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			scope:ai_actor = {
+				if = {
+					limit = { is_country_alive = no }
+					debug_log = "AI_GOV_FAIL|act=decree_establish_missions|actor=[THIS.GetCountry.GetTagName]|reason=dead"
+				}
+				else_if = {
+					limit = { NOT = { has_technology_researched = civilizing_mission } }
+					debug_log = "AI_GOV_FAIL|act=decree_establish_missions|actor=[THIS.GetCountry.GetTagName]|reason=no_tech"
+				}
+				else_if = {
+					limit = {
+						NOR = {
+							has_law_or_variant = law_type:law_frontier_colonization
+							has_law_or_variant = law_type:law_colonial_exploitation
+							has_law_or_variant = law_type:law_colonial_resettlement
+						}
+					}
+					debug_log = "AI_GOV_FAIL|act=decree_establish_missions|actor=[THIS.GetCountry.GetTagName]|reason=no_law"
+				}
+				else_if = {
+					limit = {
+						OR = {
+							country_has_state_religion = rel:atheist
+							country_has_state_religion = rel:animist
+						}
+					}
+					debug_log = "AI_GOV_FAIL|act=decree_establish_missions|actor=[THIS.GetCountry.GetTagName]|reason=religion"
+				}
+				else_if = {
+					limit = {
+						NOT = {
+							any_scope_state = {
+								is_incorporated = no
+								NOT = { is_homeland_of_country_cultures = scope:ai_actor }
+								religion_percent_state = { target = owner.religion value < 0.8 }
+								NOT = { has_decree = decree_establish_missions }
+							}
+						}
+					}
+					debug_log = "AI_GOV_FAIL|act=decree_establish_missions|actor=[THIS.GetCountry.GetTagName]|reason=no_state"
+				}
+				else = {
+					random_scope_state = {
+						limit = {
+							is_incorporated = no
+							NOT = { is_homeland_of_country_cultures = scope:ai_actor }
+							religion_percent_state = { target = owner.religion value < 0.8 }
+							NOT = { has_decree = decree_establish_missions }
+						}
+						add_decree = decree_establish_missions
+					}
+					debug_log = "AI_GOV_OK|act=decree_establish_missions|actor=[THIS.GetCountry.GetTagName]"
+				}
+			}
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}

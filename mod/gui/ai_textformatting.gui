@@ -1,0 +1,10 @@
+﻿textformatting = {
+	format = {
+		name = ai_sm
+		format = "size:15"
+	}
+	format = {
+		name = ai_xs
+		format = "size:14"
+	}
+}

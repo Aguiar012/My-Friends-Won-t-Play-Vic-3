@@ -1,0 +1,543 @@
+﻿namespace = ai_apv
+
+ai_apv.1 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_armed_forces_m15 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_armed_forces_m15"
+	}
+}
+
+ai_apv.2 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_armed_forces_m10 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_armed_forces_m10"
+	}
+}
+
+ai_apv.3 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_armed_forces_m5 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_armed_forces_m5"
+	}
+}
+
+ai_apv.4 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_armed_forces_p5 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_armed_forces_p5"
+	}
+}
+
+ai_apv.5 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_armed_forces_p10 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_armed_forces_p10"
+	}
+}
+
+ai_apv.6 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_armed_forces_p15 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_armed_forces_p15"
+	}
+}
+
+ai_apv.7 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_devout_m15 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_devout_m15"
+	}
+}
+
+ai_apv.8 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_devout_m10 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_devout_m10"
+	}
+}
+
+ai_apv.9 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_devout_m5 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_devout_m5"
+	}
+}
+
+ai_apv.10 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_devout_p5 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_devout_p5"
+	}
+}
+
+ai_apv.11 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_devout_p10 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_devout_p10"
+	}
+}
+
+ai_apv.12 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_devout_p15 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_devout_p15"
+	}
+}
+
+ai_apv.13 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_industrialists_m15 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_industrialists_m15"
+	}
+}
+
+ai_apv.14 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_industrialists_m10 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_industrialists_m10"
+	}
+}
+
+ai_apv.15 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_industrialists_m5 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_industrialists_m5"
+	}
+}
+
+ai_apv.16 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_industrialists_p5 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_industrialists_p5"
+	}
+}
+
+ai_apv.17 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_industrialists_p10 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_industrialists_p10"
+	}
+}
+
+ai_apv.18 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_industrialists_p15 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_industrialists_p15"
+	}
+}
+
+ai_apv.19 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_intelligentsia_m15 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_intelligentsia_m15"
+	}
+}
+
+ai_apv.20 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_intelligentsia_m10 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_intelligentsia_m10"
+	}
+}
+
+ai_apv.21 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_intelligentsia_m5 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_intelligentsia_m5"
+	}
+}
+
+ai_apv.22 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_intelligentsia_p5 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_intelligentsia_p5"
+	}
+}
+
+ai_apv.23 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_intelligentsia_p10 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_intelligentsia_p10"
+	}
+}
+
+ai_apv.24 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_intelligentsia_p15 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_intelligentsia_p15"
+	}
+}
+
+ai_apv.25 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_landowners_m15 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_landowners_m15"
+	}
+}
+
+ai_apv.26 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_landowners_m10 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_landowners_m10"
+	}
+}
+
+ai_apv.27 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_landowners_m5 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_landowners_m5"
+	}
+}
+
+ai_apv.28 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_landowners_p5 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_landowners_p5"
+	}
+}
+
+ai_apv.29 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_landowners_p10 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_landowners_p10"
+	}
+}
+
+ai_apv.30 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_landowners_p15 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_landowners_p15"
+	}
+}
+
+ai_apv.31 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_petty_bourgeoisie_m15 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_petty_bourgeoisie_m15"
+	}
+}
+
+ai_apv.32 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_petty_bourgeoisie_m10 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_petty_bourgeoisie_m10"
+	}
+}
+
+ai_apv.33 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_petty_bourgeoisie_m5 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_petty_bourgeoisie_m5"
+	}
+}
+
+ai_apv.34 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_petty_bourgeoisie_p5 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_petty_bourgeoisie_p5"
+	}
+}
+
+ai_apv.35 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_petty_bourgeoisie_p10 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_petty_bourgeoisie_p10"
+	}
+}
+
+ai_apv.36 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_petty_bourgeoisie_p15 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_petty_bourgeoisie_p15"
+	}
+}
+
+ai_apv.37 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_rural_folk_m15 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_rural_folk_m15"
+	}
+}
+
+ai_apv.38 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_rural_folk_m10 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_rural_folk_m10"
+	}
+}
+
+ai_apv.39 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_rural_folk_m5 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_rural_folk_m5"
+	}
+}
+
+ai_apv.40 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_rural_folk_p5 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_rural_folk_p5"
+	}
+}
+
+ai_apv.41 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_rural_folk_p10 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_rural_folk_p10"
+	}
+}
+
+ai_apv.42 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_rural_folk_p15 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_rural_folk_p15"
+	}
+}
+
+ai_apv.43 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_trade_unions_m15 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_trade_unions_m15"
+	}
+}
+
+ai_apv.44 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_trade_unions_m10 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_trade_unions_m10"
+	}
+}
+
+ai_apv.45 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_trade_unions_m5 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_trade_unions_m5"
+	}
+}
+
+ai_apv.46 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_trade_unions_p5 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_trade_unions_p5"
+	}
+}
+
+ai_apv.47 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_trade_unions_p10 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_trade_unions_p10"
+	}
+}
+
+ai_apv.48 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_modifier = { name = ai_decree_trade_unions_p15 months = 36 }
+		debug_log = "AI_APV_OK|ai_decree_trade_unions_p15"
+	}
+}
+
+namespace = ai_money
+
+ai_money.1 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_treasury = -500000
+		debug_log = "AI_MONEY_OK|-500000"
+	}
+}
+
+ai_money.2 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_treasury = -250000
+		debug_log = "AI_MONEY_OK|-250000"
+	}
+}
+
+ai_money.3 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_treasury = -100000
+		debug_log = "AI_MONEY_OK|-100000"
+	}
+}
+
+ai_money.4 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_treasury = -50000
+		debug_log = "AI_MONEY_OK|-50000"
+	}
+}
+
+ai_money.5 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_treasury = -25000
+		debug_log = "AI_MONEY_OK|-25000"
+	}
+}
+
+ai_money.6 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_treasury = -10000
+		debug_log = "AI_MONEY_OK|-10000"
+	}
+}
+
+ai_money.7 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_treasury = 10000
+		debug_log = "AI_MONEY_OK|10000"
+	}
+}
+
+ai_money.8 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_treasury = 25000
+		debug_log = "AI_MONEY_OK|25000"
+	}
+}
+
+ai_money.9 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_treasury = 50000
+		debug_log = "AI_MONEY_OK|50000"
+	}
+}
+
+ai_money.10 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_treasury = 100000
+		debug_log = "AI_MONEY_OK|100000"
+	}
+}
+
+ai_money.11 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_treasury = 250000
+		debug_log = "AI_MONEY_OK|250000"
+	}
+}
+
+ai_money.12 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		add_treasury = 500000
+		debug_log = "AI_MONEY_OK|500000"
+	}
+}

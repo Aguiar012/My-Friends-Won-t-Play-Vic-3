@@ -1,0 +1,49 @@
+﻿# GERADO por tools/gen_contract_je.py [FRENTE:contrato_rico] barra de etapas dos contratos
+
+ai_ct_bar_1 = {
+	name = "ai_ct_bar_1"
+	desc = "ai_ct_bar_1_desc"
+	default_green = yes
+	start_value = 0
+	min_value = 0
+	max_value = {
+		value = 1
+		if = { limit = { owner = { has_variable = ai_ct1_cond2 } } add = 1 }
+	}
+}
+
+ai_ct_bar_2 = {
+	name = "ai_ct_bar_2"
+	desc = "ai_ct_bar_2_desc"
+	default_green = yes
+	start_value = 0
+	min_value = 0
+	max_value = {
+		value = 1
+		if = { limit = { owner = { has_variable = ai_ct2_cond2 } } add = 1 }
+	}
+}
+
+ai_ct_bar_3 = {
+	name = "ai_ct_bar_3"
+	desc = "ai_ct_bar_3_desc"
+	default_green = yes
+	start_value = 0
+	min_value = 0
+	max_value = {
+		value = 1
+		if = { limit = { owner = { has_variable = ai_ct3_cond2 } } add = 1 }
+	}
+}
+
+ai_ct_bar_4 = {
+	name = "ai_ct_bar_4"
+	desc = "ai_ct_bar_4_desc"
+	default_green = yes
+	start_value = 0
+	min_value = 0
+	max_value = {
+		value = 1
+		if = { limit = { owner = { has_variable = ai_ct4_cond2 } } add = 1 }
+	}
+}

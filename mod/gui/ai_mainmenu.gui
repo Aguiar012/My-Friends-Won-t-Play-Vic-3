@@ -1,0 +1,463 @@
+﻿# Gabinete IA no menu principal, no padrao visual do proprio menu:
+#  - ai_mainmenu_corner: entra na fileira do canto inferior direito (Wiki/YouTube/Discord/versao), com uma plaquinha
+#    igual a do numero de versao (entry_bg_simple_solid) e um botao redondo button_icon_round_big_action com icone
+#    chapado creme (ai_menu_flat.dds) e a bolinha de status no canto.
+#  - ai_mainmenu_welcome: janela modal com 3 estados reais:
+#      1) UNCONFIGURED: nunca configurada neste PC (fluxo de primeira vez)
+#      2) CONFIGURADA, NAVEGADOR DESCONECTADO: arquivos existem no disco, mas AI_BRIDGE_BEAT nao mudou nesta sessao
+#      3) CONECTADA AO VIVO: navegador respondeu nesta sessao (AI_BRIDGE_BEAT != ai_menu_boot_beat) -> bolinha verde
+# O frontend_main.gui do mod so tem 2 linhas marcadas com '### v3' que chamam estes tipos.
+types ai_mainmenu_types
+{
+	type ai_mainmenu_corner = flowcontainer {
+		parentanchor = vcenter
+		spacing = 5
+
+		# Vigia do menu principal: detecta se a aba do navegador esta realmente aberta NESTA sessao
+		# usando gui/ai_live_hb.gui (ai_menu_hb_seq) via reload gui + GUI.CreateWidget — NUNCA chama switchlanguage no boot (0 crash 0x3DBEE76).
+		widget = {
+			name = "ai_menu_watch"
+			size = { 1 1 }
+			alwaystransparent = yes
+
+			# 0.5s iniciais: monta a copia atual de ai_live_hb_feeder (que estava no disco no boot) via GUI.CreateWidget
+			# para registrar ai_menu_boot_hb; depois pede MENU_PING| para o navegador gravar um seq novo.
+			state = {
+				name = "ai_menu_boot"
+				trigger_on_create = yes
+				duration = 0.5
+				alpha = 1.0
+				on_start = "[GetVariableSystem.Clear('ai_menu_live')]"
+				on_start = "[GetVariableSystem.Clear('ai_menu_offline')]"
+				on_start = "[GetVariableSystem.Clear('ai_menu_checked')]"
+				on_start = "[GetVariableSystem.Clear('ai_menu_dismissed')]"
+				on_start = "[GetVariableSystem.Set('ai_menu_checking', Select_CString(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), 'no', 'yes'))]"
+				on_start = "[ExecuteConsoleCommandsForced(Select_CString(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), 'Log.ResetErrorCount AI_SKIP', 'GUI.CreateWidget gui/ai_live_hb.gui ai_live_hb_feeder'))]"
+				on_finish = "[GetVariableSystem.Set('ai_menu_boot_hb', GetVariableSystem.Get('ai_menu_hb_seq'))]"
+				on_finish = "[ExecuteConsoleCommandsForced(Select_CString(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), 'Log.ResetErrorCount AI_SKIP', 'Log.ResetErrorCount AI_REQ|MENU_PING|'))]"
+				next = "ai_menu_boot_wait"
+			}
+			state = {
+				name = "ai_menu_boot_wait"
+				duration = 2.5
+				alpha = 0.99
+				on_finish = "[ExecuteConsoleCommandsForced(Select_CString(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), 'Log.ResetErrorCount AI_SKIP', Select_CString(InDebugMode, 'GUI.ClearWidgets; reload gui ai_live_hb; GUI.CreateWidget gui/ai_live_hb.gui ai_live_hb_feeder', 'debug_mode; GUI.ClearWidgets; reload gui ai_live_hb; GUI.CreateWidget gui/ai_live_hb.gui ai_live_hb_feeder; debug_mode')))]"
+				next = "ai_menu_boot_eval1"
+			}
+			state = {
+				name = "ai_menu_boot_eval1"
+				duration = 0.5
+				alpha = 1.0
+				on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), 'ai_menu_idle', Select_CString(And(GetVariableSystem.Exists('ai_menu_hb_seq'), Not(EqualTo_string(GetVariableSystem.Get('ai_menu_hb_seq'), GetVariableSystem.Get('ai_menu_boot_hb')))), 'ai_menu_mark_live', 'ai_menu_boot_wait2')))]"
+			}
+			state = {
+				name = "ai_menu_boot_wait2"
+				duration = 3.5
+				alpha = 0.99
+				on_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|MENU_PING|')]"
+				on_finish = "[ExecuteConsoleCommandsForced(Select_CString(InDebugMode, 'GUI.ClearWidgets; reload gui ai_live_hb; GUI.CreateWidget gui/ai_live_hb.gui ai_live_hb_feeder', 'debug_mode; GUI.ClearWidgets; reload gui ai_live_hb; GUI.CreateWidget gui/ai_live_hb.gui ai_live_hb_feeder; debug_mode'))]"
+				next = "ai_menu_boot_eval2"
+			}
+			state = {
+				name = "ai_menu_boot_eval2"
+				duration = 0.5
+				alpha = 1.0
+				on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), 'ai_menu_idle', Select_CString(And(GetVariableSystem.Exists('ai_menu_hb_seq'), Not(EqualTo_string(GetVariableSystem.Get('ai_menu_hb_seq'), GetVariableSystem.Get('ai_menu_boot_hb')))), 'ai_menu_mark_live', 'ai_menu_mark_offline')))]"
+			}
+			state = {
+				name = "ai_menu_mark_live"
+				duration = 0.05
+				alpha = 1.0
+				on_start = "[GetVariableSystem.Set('ai_menu_live', 'yes')]"
+				on_start = "[GetVariableSystem.Set('ai_menu_checking', 'no')]"
+				on_start = "[GetVariableSystem.Clear('ai_menu_offline')]"
+				on_start = "[GetVariableSystem.Clear('ai_menu_checked')]"
+			}
+			state = {
+				name = "ai_menu_mark_offline"
+				duration = 0.05
+				alpha = 0.99
+				on_start = "[GetVariableSystem.Clear('ai_menu_live')]"
+				on_start = "[GetVariableSystem.Set('ai_menu_checking', 'no')]"
+				on_start = "[GetVariableSystem.Set('ai_menu_offline', 'yes')]"
+			}
+			state = {
+				name = "ai_menu_idle"
+				duration = 0.05
+				alpha = 1.0
+				on_start = "[GetVariableSystem.Set('ai_menu_checking', 'no')]"
+			}
+
+			# Botao "Verificar conexao" do Estado 2 (usa reload gui + GUI.CreateWidget — NUNCA switchlanguage!)
+			state = {
+				name = "ai_menu_recheck_hb_ping"
+				trigger_when = "[GetVariableSystem.Exists('ai_menu_recheck_hb')]"
+				duration = 1.0
+				alpha = 0.99
+				on_start = "[GetVariableSystem.Clear('ai_menu_recheck_hb')]"
+				on_start = "[GetVariableSystem.Set('ai_menu_checking', 'yes')]"
+				on_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|MENU_PING|')]"
+				on_finish = "[ExecuteConsoleCommandsForced(Select_CString(InDebugMode, 'GUI.ClearWidgets; reload gui ai_live_hb; GUI.CreateWidget gui/ai_live_hb.gui ai_live_hb_feeder', 'debug_mode; GUI.ClearWidgets; reload gui ai_live_hb; GUI.CreateWidget gui/ai_live_hb.gui ai_live_hb_feeder; debug_mode'))]"
+				next = "ai_menu_recheck_hb_eval"
+			}
+			state = {
+				name = "ai_menu_recheck_hb_eval"
+				duration = 0.5
+				alpha = 1.0
+				on_start = "[GetVariableSystem.Set('ai_menu_checked', 'yes')]"
+				on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And(GetVariableSystem.Exists('ai_menu_hb_seq'), Not(EqualTo_string(GetVariableSystem.Get('ai_menu_hb_seq'), GetVariableSystem.Get('ai_menu_boot_hb')))), 'ai_menu_mark_live', 'ai_menu_mark_offline'))]"
+			}
+		}
+
+		button_group = {
+			parentanchor = vcenter
+			onclick = "[GetVariableSystem.Set('ai_menu_modal_open', 'yes')]"
+			tooltip = "AI_MENU_CORNER_TT"
+			using = tooltip_above
+			using = select_button_sound
+
+			background = {
+				using = entry_bg_simple_solid
+			}
+
+			flowcontainer = {
+				direction = vertical
+				margin = { 12 7 }
+				spacing = 1
+
+				textbox = {
+					autoresize = yes
+					align = right|nobaseline
+					parentanchor = right
+					text = "AI_MENU_CORNER_TITLE"
+					default_format = "#medium;glow_color:{0,0,0,1}"
+				}
+				textbox = {
+					autoresize = yes
+					align = right|nobaseline
+					parentanchor = right
+					text = "[Select_CString(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), Localize('AI_MENU_CORNER_SETUP'), Select_CString(GetVariableSystem.Exists('ai_menu_live'), Localize('AI_MENU_CORNER_OK'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_menu_checking'), 'yes'), Localize('AI_MENU_CORNER_CHECKING'), Localize('AI_MENU_CORNER_OFFLINE'))))]"
+					using = fontsize_small
+					default_format = "#medium;glow_color:{0,0,0,1}"
+				}
+			}
+		}
+
+		button_icon_round_big_action = {
+			parentanchor = vcenter
+			size = { 60 60 }
+			tooltip = "AI_MENU_CORNER_TT"
+			using = tooltip_above
+			onclick = "[GetVariableSystem.Set('ai_menu_modal_open', 'yes')]"
+
+			blockoverride "icon" {
+				texture = "gfx/interface/icons/ai_gabinete/ai_menu_flat.dds"
+			}
+			blockoverride "icon_size" {
+				size = { 58% 58% }
+			}
+
+			# Estado 3: navegador conectado ao vivo nesta sessao
+			icon = {
+				parentanchor = right|bottom
+				position = { 1 1 }
+				size = { 20 20 }
+				alwaystransparent = yes
+				visible = "[And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), GetVariableSystem.Exists('ai_menu_live'))]"
+				texture = "gfx/interface/icons/ai_gabinete/ai_dot_green.dds"
+			}
+			# Verificando conexao ao vivo (~2-4s no boot ou ao clicar Verificar)
+			icon = {
+				parentanchor = right|bottom
+				position = { 1 1 }
+				size = { 20 20 }
+				alwaystransparent = yes
+				visible = "[And3(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(GetVariableSystem.Exists('ai_menu_live')), EqualTo_string(GetVariableSystem.Get('ai_menu_checking'), 'yes'))]"
+				texture = "gfx/interface/icons/ai_gabinete/ai_dot_yellow.dds"
+			}
+			# Estado 2: sessao ja existe, mas navegador nao respondeu nesta sessao
+			icon = {
+				parentanchor = right|bottom
+				position = { 1 1 }
+				size = { 20 20 }
+				alwaystransparent = yes
+				visible = "[And3(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(GetVariableSystem.Exists('ai_menu_live')), Not(EqualTo_string(GetVariableSystem.Get('ai_menu_checking'), 'yes')))]"
+				texture = "gfx/interface/icons/ai_gabinete/ai_dot_red.dds"
+			}
+			# "!" de atencao quando nao configurada (Estado 1) OU navegador desconectado (Estado 2)
+			icon = {
+				parentanchor = right|top
+				position = { 4 -4 }
+				size = { 25 25 }
+				framesize = { 150 150 }
+				alwaystransparent = yes
+				visible = "[Or(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), And3(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(GetVariableSystem.Exists('ai_menu_live')), Not(EqualTo_string(GetVariableSystem.Get('ai_menu_checking'), 'yes'))))]"
+				texture = "gfx/interface/current_situations/icon_situation_unread.dds"
+			}
+		}
+	}
+
+	type ai_mainmenu_welcome = widget {
+		name = "ai_mainmenu_welcome_overlay"
+		size = { 100% 100% }
+		alwaystransparent = no
+		visible = "[Or(GetVariableSystem.Exists('ai_menu_modal_open'), And(Not(GetVariableSystem.Exists('ai_menu_dismissed')), Or(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), GetVariableSystem.Exists('ai_menu_offline'))))]"
+
+		using = Animation_ShowHide_Quick
+		using = Background_Full_Dim
+
+		# Quando ja conectado, clicar fora fecha o modal
+		button = {
+			size = { 100% 100% }
+			visible = "[GetVariableSystem.Exists('ai_menu_live')]"
+			onclick = "[GetVariableSystem.Clear('ai_menu_modal_open')]"
+			onclick = "[GetVariableSystem.Set('ai_menu_dismissed', 'yes')]"
+		}
+		# Quando desconectado (Estado 1 ou Estado 2), absorve cliques fora para impedir de jogar por engano
+		button = {
+			size = { 100% 100% }
+			visible = "[Not(GetVariableSystem.Exists('ai_menu_live'))]"
+		}
+
+		widget = {
+			parentanchor = center
+			using = Window_Background_Popup
+			alwaystransparent = no
+
+			vbox = {
+				set_parent_size_to_minimum = yes
+				margin = { 20 20 }
+				spacing = 10
+
+				header_pattern = {
+					layoutpolicy_horizontal = expanding
+					blockoverride "header_text" {
+						text = "AI_MENU_WELCOME_HEADER"
+					}
+					blockoverride "button_close" {
+						onclick = "[GetVariableSystem.Clear('ai_menu_modal_open')]"
+						onclick = "[GetVariableSystem.Set('ai_menu_dismissed', 'yes')]"
+					}
+				}
+
+				# ---------- ESTADO 1: ANTES da primeira conexao ----------
+				vbox = {
+					visible = "[EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')]"
+					layoutpolicy_horizontal = expanding
+					spacing = 10
+
+					vbox = {
+						layoutpolicy_horizontal = expanding
+						margin = { 0 16 }
+						spacing = 12
+						background = { using = Background_Area }
+
+						text_multi = {
+							autoresize = yes
+							min_width = 470
+							max_width = 470
+							margin = { 20 0 }
+							using = Font_Size_Small
+							text = "AI_MENU_WELCOME_INTRO"
+						}
+
+						text_multi = {
+							autoresize = yes
+							min_width = 470
+							max_width = 470
+							margin = { 20 0 }
+							using = Font_Size_Small
+							text = "AI_MENU_WELCOME_STEP1"
+						}
+
+						editbox = {
+							name = "ai_menu_url_copybox"
+							size = { 450 36 }
+							margin_left = 10
+							margin_right = 10
+							maxcharacters = 300
+							alwaystransparent = no
+							focuspolicy = all
+							align = left|nobaseline
+							background = { using = text_edit_bg }
+							raw_text = "[Localize('AI_BRIDGE_URL')]"
+						}
+
+						text_multi = {
+							autoresize = yes
+							min_width = 470
+							max_width = 470
+							margin = { 20 0 }
+							using = Font_Size_Small
+							text = "AI_MENU_WELCOME_STEP2"
+						}
+
+						# depois de um "verificar" que nao achou a ponte
+						text_multi = {
+							visible = "[And(GetVariableSystem.Exists('ai_menu_checked'), Not(EqualTo_string(GetVariableSystem.Get('ai_menu_checking'), 'yes')))]"
+							autoresize = yes
+							min_width = 470
+							max_width = 470
+							margin = { 20 0 }
+							using = Font_Size_Small
+							text = "AI_MENU_WELCOME_NOTYET"
+						}
+					}
+
+					hbox = {
+						spacing = 10
+						button = {
+							using = default_button_primary_action
+							using = confirm_button_sound
+							size = { 245 42 }
+							text = "AI_MENU_WELCOME_CHECK"
+							tooltip = "AI_MENU_WELCOME_CHECK_TT"
+							onclick = "[ExecuteConsoleCommandsForced(Concatenate('switchlanguage ', Localize('AI_LANG_CODE')))]"
+							onclick = "[GetVariableSystem.Set('ai_menu_checked', 'yes')]"
+						}
+						button = {
+							using = default_button_action
+							using = close_button_sound
+							size = { 215 42 }
+							text = "AI_MENU_WELCOME_LATER"
+							onclick = "[GetVariableSystem.Clear('ai_menu_modal_open')]"
+							onclick = "[GetVariableSystem.Set('ai_menu_dismissed', 'yes')]"
+						}
+					}
+				}
+
+				# ---------- ESTADO 2: Sessao ja configurada, mas navegador ainda NAO conectado ----------
+				vbox = {
+					visible = "[And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(GetVariableSystem.Exists('ai_menu_live')))]"
+					layoutpolicy_horizontal = expanding
+					spacing = 10
+
+					vbox = {
+						layoutpolicy_horizontal = expanding
+						margin = { 0 16 }
+						spacing = 12
+						background = { using = Background_Area }
+
+						hbox = {
+							spacing = 8
+							icon = {
+								size = { 22 22 }
+								visible = "[EqualTo_string(GetVariableSystem.Get('ai_menu_checking'), 'yes')]"
+								texture = "gfx/interface/icons/ai_gabinete/ai_dot_yellow.dds"
+							}
+							icon = {
+								size = { 22 22 }
+								visible = "[Not(EqualTo_string(GetVariableSystem.Get('ai_menu_checking'), 'yes'))]"
+								texture = "gfx/interface/icons/ai_gabinete/ai_dot_red.dds"
+							}
+							textbox = {
+								autoresize = yes
+								align = left|nobaseline
+								using = fontsize_large
+								text = "[Select_CString(EqualTo_string(GetVariableSystem.Get('ai_menu_checking'), 'yes'), Localize('AI_MENU_CHECKING_TITLE'), Localize('AI_MENU_OFFLINE_TITLE'))]"
+							}
+						}
+
+						text_multi = {
+							autoresize = yes
+							min_width = 470
+							max_width = 470
+							margin = { 20 0 }
+							using = Font_Size_Small
+							text = "AI_MENU_OFFLINE_TEXT"
+						}
+
+						editbox = {
+							name = "ai_menu_offline_url_copybox"
+							size = { 450 36 }
+							margin_left = 10
+							margin_right = 10
+							maxcharacters = 300
+							alwaystransparent = no
+							focuspolicy = all
+							align = left|nobaseline
+							background = { using = text_edit_bg }
+							raw_text = "[Localize('AI_BRIDGE_URL')]"
+						}
+
+						text_multi = {
+							visible = "[And(GetVariableSystem.Exists('ai_menu_checked'), Not(EqualTo_string(GetVariableSystem.Get('ai_menu_checking'), 'yes')))]"
+							autoresize = yes
+							min_width = 470
+							max_width = 470
+							margin = { 20 0 }
+							using = Font_Size_Small
+							text = "AI_MENU_OFFLINE_NOTYET"
+						}
+					}
+
+					hbox = {
+						spacing = 10
+						button = {
+							using = default_button_primary_action
+							using = confirm_button_sound
+							size = { 245 42 }
+							text = "AI_MENU_OFFLINE_CHECK"
+							tooltip = "AI_MENU_OFFLINE_CHECK_TT"
+							onclick = "[GetVariableSystem.Set('ai_menu_recheck_hb', 'yes')]"
+						}
+						button = {
+							using = default_button_action
+							using = close_button_sound
+							size = { 215 42 }
+							text = "AI_MENU_WELCOME_LATER"
+							onclick = "[GetVariableSystem.Clear('ai_menu_modal_open')]"
+							onclick = "[GetVariableSystem.Set('ai_menu_dismissed', 'yes')]"
+						}
+					}
+				}
+
+				# ---------- ESTADO 3: Navegador conectado ao vivo nesta sessao ----------
+				vbox = {
+					visible = "[And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), GetVariableSystem.Exists('ai_menu_live'))]"
+					layoutpolicy_horizontal = expanding
+					spacing = 10
+
+					vbox = {
+						layoutpolicy_horizontal = expanding
+						margin = { 0 16 }
+						spacing = 10
+						background = { using = Background_Area }
+
+						hbox = {
+							spacing = 8
+							icon = {
+								size = { 22 22 }
+								texture = "gfx/interface/icons/ai_gabinete/ai_dot_green.dds"
+							}
+							textbox = {
+								autoresize = yes
+								align = left|nobaseline
+								using = fontsize_large
+								text = "AI_MENU_OK_TITLE"
+							}
+						}
+
+						text_multi = {
+							autoresize = yes
+							min_width = 470
+							max_width = 470
+							margin = { 20 0 }
+							using = Font_Size_Small
+							text = "AI_MENU_OK_TEXT"
+						}
+					}
+
+					button = {
+						using = default_button_primary_action
+						using = confirm_button_sound
+						size = { 260 42 }
+						text = "AI_MENU_OK_CLOSE"
+						onclick = "[GetVariableSystem.Clear('ai_menu_modal_open')]"
+						onclick = "[GetVariableSystem.Set('ai_menu_dismissed', 'yes')]"
+					}
+				}
+			}
+		}
+	}
+}

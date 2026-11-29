@@ -1,0 +1,77 @@
+﻿# Monthly market summary emitter for Gabinete Imperial IA (simulation-thread safe).
+# Uses only simulation script_values + Goods.GetKey (zero UI getters, zero translated names).
+# [FRENTE:perf] 23/11: deduplica mercados compartilhados via ai_mkt_done (emite 1 linha same=<owner> em vez de repetir 4x ordered_market_goods).
+# Scope: country
+ai_emit_country_market = {
+	save_scope_as = ai_mkt_c
+	if = {
+		limit = {
+			exists = market
+			exists = market.owner
+			market.owner = { is_target_in_global_variable_list = { name = ai_mkt_done target = this } }
+		}
+		market.owner = { save_scope_as = ai_mkt_own }
+		debug_log = "AI_MKT|tag=[THIS.GetCountry.GetTagName]|same=[SCOPE.sCountry('ai_mkt_own').GetTagName]"
+	}
+	else = {
+		if = {
+			limit = { exists = market exists = market.owner }
+			market.owner = {
+				save_scope_as = ai_mkt_own
+				add_to_global_variable_list = { name = ai_mkt_done target = this }
+			}
+			debug_log = "AI_MKT|tag=[THIS.GetCountry.GetTagName]|own=[SCOPE.sCountry('ai_mkt_own').GetTagName]"
+		}
+		else = {
+			# 20/11: dentro de market o SCOPE.sCountry vinha vazio (tag=); o cabecalho sai no escopo do pais
+			debug_log = "AI_MKT|tag=[THIS.GetCountry.GetTagName]"
+		}
+		market ?= {
+			debug_log = "AI_MKTG|k=n|g=nshort|v=[THIS.ScriptValue('ai_mkt_nshort')|0]"
+			ordered_market_goods = {
+				limit = {
+					is_tradeable = yes
+					OR = {
+						market_goods_has_goods_shortage = yes
+						market_goods_delta < -5
+						market_goods_pricier >= 0.15
+					}
+				}
+				order_by = ai_mkt_short_order
+				max = 3
+				check_range_bounds = no
+				debug_log = "AI_MKTG|k=s|g=[THIS.GetMarketGoods.GetGoods.GetKey]|d=[THIS.ScriptValue('ai_mkt_delta')|0]|p=[THIS.ScriptValue('ai_mkt_pricier_pct')|0]|sh=[THIS.ScriptValue('ai_mkt_shortage_pct')|0]"
+			}
+			ordered_market_goods = {
+				limit = {
+					is_tradeable = yes
+					market_goods_delta > 5
+				}
+				order_by = ai_mkt_surplus_order
+				max = 3
+				check_range_bounds = no
+				debug_log = "AI_MKTG|k=p|g=[THIS.GetMarketGoods.GetGoods.GetKey]|d=[THIS.ScriptValue('ai_mkt_delta')|0]|c=[THIS.ScriptValue('ai_mkt_cheaper_pct')|0]"
+			}
+			ordered_market_goods = {
+				limit = {
+					is_tradeable = yes
+					market_goods_imports >= 5
+				}
+				order_by = ai_mkt_imports
+				max = 2
+				check_range_bounds = no
+				debug_log = "AI_MKTG|k=i|g=[THIS.GetMarketGoods.GetGoods.GetKey]|v=[THIS.ScriptValue('ai_mkt_imports')|0]"
+			}
+			ordered_market_goods = {
+				limit = {
+					is_tradeable = yes
+					market_goods_exports >= 5
+				}
+				order_by = ai_mkt_exports
+				max = 2
+				check_range_bounds = no
+				debug_log = "AI_MKTG|k=e|g=[THIS.GetMarketGoods.GetGoods.GetKey]|v=[THIS.ScriptValue('ai_mkt_exports')|0]"
+			}
+		}
+	}
+}

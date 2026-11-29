@@ -1,0 +1,9 @@
+﻿# GERADO por tools/gen_contract_je.py - evita aviso de evento orfao
+ai_gabinete_contracts_event_registry = {
+	events = {
+		ai_ctr.1
+		ai_ctr.2
+		ai_ctr.3
+		ai_ctr.4
+	}
+}

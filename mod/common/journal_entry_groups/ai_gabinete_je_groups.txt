@@ -1,0 +1,7 @@
+﻿# GERADO por tools/gen_contract_je.py
+je_group_ai_contracts = {
+	context = country
+	updates_strategic_region_stances = yes
+	illustration = "gfx/interface/illustrations/journal/je_group_illu_foreign_affairs.dds"
+	themed = yes
+}

@@ -1,0 +1,1117 @@
+﻿namespace = ai_law
+
+ai_law.1 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_affirmative_action
+		debug_log = "AI_LAW_OK|law_affirmative_action"
+	}
+}
+
+ai_law.2 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_agrarianism
+		debug_log = "AI_LAW_OK|law_agrarianism"
+	}
+}
+
+ai_law.3 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_anarchy
+		debug_log = "AI_LAW_OK|law_anarchy"
+	}
+}
+
+ai_law.4 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_anti_strike_laws
+		debug_log = "AI_LAW_OK|law_anti_strike_laws"
+	}
+}
+
+ai_law.5 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_appointed_bureaucrats
+		debug_log = "AI_LAW_OK|law_appointed_bureaucrats"
+	}
+}
+
+ai_law.6 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_autocracy
+		debug_log = "AI_LAW_OK|law_autocracy"
+	}
+}
+
+ai_law.7 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_bakufu
+		debug_log = "AI_LAW_OK|law_bakufu"
+	}
+}
+
+ai_law.8 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_caesaropapism
+		debug_log = "AI_LAW_OK|law_caesaropapism"
+	}
+}
+
+ai_law.9 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_canton_system
+		debug_log = "AI_LAW_OK|law_canton_system"
+	}
+}
+
+ai_law.10 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_censorship
+		debug_log = "AI_LAW_OK|law_censorship"
+	}
+}
+
+ai_law.11 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_census_voting
+		debug_log = "AI_LAW_OK|law_census_voting"
+	}
+}
+
+ai_law.12 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_charitable_health_system
+		debug_log = "AI_LAW_OK|law_charitable_health_system"
+	}
+}
+
+ai_law.13 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_chiefdom
+		debug_log = "AI_LAW_OK|law_chiefdom"
+	}
+}
+
+ai_law.14 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_chiefs_distribute_aid
+		debug_log = "AI_LAW_OK|law_chiefs_distribute_aid"
+	}
+}
+
+ai_law.15 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_child_labor_allowed
+		debug_log = "AI_LAW_OK|law_child_labor_allowed"
+	}
+}
+
+ai_law.16 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_closed_borders
+		debug_log = "AI_LAW_OK|law_closed_borders"
+	}
+}
+
+ai_law.17 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_collectivized_agriculture
+		debug_log = "AI_LAW_OK|law_collectivized_agriculture"
+	}
+}
+
+ai_law.18 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_colonial_administration
+		debug_log = "AI_LAW_OK|law_colonial_administration"
+	}
+}
+
+ai_law.19 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_colonial_exploitation
+		debug_log = "AI_LAW_OK|law_colonial_exploitation"
+	}
+}
+
+ai_law.20 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_colonial_resettlement
+		debug_log = "AI_LAW_OK|law_colonial_resettlement"
+	}
+}
+
+ai_law.21 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_colonial_slavery
+		debug_log = "AI_LAW_OK|law_colonial_slavery"
+	}
+}
+
+ai_law.22 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_combination_acts
+		debug_log = "AI_LAW_OK|law_combination_acts"
+	}
+}
+
+ai_law.23 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_command_economy
+		debug_log = "AI_LAW_OK|law_command_economy"
+	}
+}
+
+ai_law.24 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_commercialized_agriculture
+		debug_log = "AI_LAW_OK|law_commercialized_agriculture"
+	}
+}
+
+ai_law.25 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_communal_administration
+		debug_log = "AI_LAW_OK|law_communal_administration"
+	}
+}
+
+ai_law.26 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_compulsory_primary_school
+		debug_log = "AI_LAW_OK|law_compulsory_primary_school"
+	}
+}
+
+ai_law.27 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_consumption_based_taxation
+		debug_log = "AI_LAW_OK|law_consumption_based_taxation"
+	}
+}
+
+ai_law.28 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_cooperative_ownership
+		debug_log = "AI_LAW_OK|law_cooperative_ownership"
+	}
+}
+
+ai_law.29 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_corporate_state
+		debug_log = "AI_LAW_OK|law_corporate_state"
+	}
+}
+
+ai_law.30 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_corporatized_unions
+		debug_log = "AI_LAW_OK|law_corporatized_unions"
+	}
+}
+
+ai_law.31 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_council_republic
+		debug_log = "AI_LAW_OK|law_council_republic"
+	}
+}
+
+ai_law.32 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_crownland_diets
+		debug_log = "AI_LAW_OK|law_crownland_diets"
+	}
+}
+
+ai_law.33 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_cultural_exclusion
+		debug_log = "AI_LAW_OK|law_cultural_exclusion"
+	}
+}
+
+ai_law.34 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_debt_slavery
+		debug_log = "AI_LAW_OK|law_debt_slavery"
+	}
+}
+
+ai_law.35 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_dedicated_police
+		debug_log = "AI_LAW_OK|law_dedicated_police"
+	}
+}
+
+ai_law.36 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_diplomatic_navy
+		debug_log = "AI_LAW_OK|law_diplomatic_navy"
+	}
+}
+
+ai_law.37 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_elder_council
+		debug_log = "AI_LAW_OK|law_elder_council"
+	}
+}
+
+ai_law.38 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_elected_bureaucrats
+		debug_log = "AI_LAW_OK|law_elected_bureaucrats"
+	}
+}
+
+ai_law.39 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_ethnostate
+		debug_log = "AI_LAW_OK|law_ethnostate"
+	}
+}
+
+ai_law.40 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_expanded_latifundias
+		debug_log = "AI_LAW_OK|law_expanded_latifundias"
+	}
+}
+
+ai_law.41 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_extraction_economy
+		debug_log = "AI_LAW_OK|law_extraction_economy"
+	}
+}
+
+ai_law.42 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_extraordinary_commission
+		debug_log = "AI_LAW_OK|law_extraordinary_commission"
+	}
+}
+
+ai_law.43 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_factory_councils
+		debug_log = "AI_LAW_OK|law_factory_councils"
+	}
+}
+
+ai_law.44 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_free_trade
+		debug_log = "AI_LAW_OK|law_free_trade"
+	}
+}
+
+ai_law.45 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_freedom_of_conscience
+		debug_log = "AI_LAW_OK|law_freedom_of_conscience"
+	}
+}
+
+ai_law.46 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_frontier_colonization
+		debug_log = "AI_LAW_OK|law_frontier_colonization"
+	}
+}
+
+ai_law.47 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_graduated_taxation
+		debug_log = "AI_LAW_OK|law_graduated_taxation"
+	}
+}
+
+ai_law.48 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_guaranteed_liberties
+		debug_log = "AI_LAW_OK|law_guaranteed_liberties"
+	}
+}
+
+ai_law.49 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_guild_system
+		debug_log = "AI_LAW_OK|law_guild_system"
+	}
+}
+
+ai_law.50 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_hereditary_bureaucrats
+		debug_log = "AI_LAW_OK|law_hereditary_bureaucrats"
+	}
+}
+
+ai_law.51 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_homesteading
+		debug_log = "AI_LAW_OK|law_homesteading"
+	}
+}
+
+ai_law.52 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_industry_banned
+		debug_log = "AI_LAW_OK|law_industry_banned"
+	}
+}
+
+ai_law.53 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_interventionism
+		debug_log = "AI_LAW_OK|law_interventionism"
+	}
+}
+
+ai_law.54 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_isolationism
+		debug_log = "AI_LAW_OK|law_isolationism"
+	}
+}
+
+ai_law.55 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_laissez_faire
+		debug_log = "AI_LAW_OK|law_laissez_faire"
+	}
+}
+
+ai_law.56 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_land_based_taxation
+		debug_log = "AI_LAW_OK|law_land_based_taxation"
+	}
+}
+
+ai_law.57 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_landed_voting
+		debug_log = "AI_LAW_OK|law_landed_voting"
+	}
+}
+
+ai_law.58 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_latifundias
+		debug_log = "AI_LAW_OK|law_latifundias"
+	}
+}
+
+ai_law.59 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_legacy_slavery
+		debug_log = "AI_LAW_OK|law_legacy_slavery"
+	}
+}
+
+ai_law.60 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_local_police
+		debug_log = "AI_LAW_OK|law_local_police"
+	}
+}
+
+ai_law.61 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_manorialism
+		debug_log = "AI_LAW_OK|law_manorialism"
+	}
+}
+
+ai_law.62 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_mass_conscription
+		debug_log = "AI_LAW_OK|law_mass_conscription"
+	}
+}
+
+ai_law.63 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_mercantilism
+		debug_log = "AI_LAW_OK|law_mercantilism"
+	}
+}
+
+ai_law.64 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_migration_controls
+		debug_log = "AI_LAW_OK|law_migration_controls"
+	}
+}
+
+ai_law.65 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_militarized_police
+		debug_log = "AI_LAW_OK|law_militarized_police"
+	}
+}
+
+ai_law.66 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_military_bureaucrats
+		debug_log = "AI_LAW_OK|law_military_bureaucrats"
+	}
+}
+
+ai_law.67 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_monarchy
+		debug_log = "AI_LAW_OK|law_monarchy"
+	}
+}
+
+ai_law.68 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_multicultural
+		debug_log = "AI_LAW_OK|law_multicultural"
+	}
+}
+
+ai_law.69 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_national_guard
+		debug_log = "AI_LAW_OK|law_national_guard"
+	}
+}
+
+ai_law.70 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_national_militia
+		debug_log = "AI_LAW_OK|law_national_militia"
+	}
+}
+
+ai_law.71 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_national_supremacy
+		debug_log = "AI_LAW_OK|law_national_supremacy"
+	}
+}
+
+ai_law.72 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_neo_absolutism
+		debug_log = "AI_LAW_OK|law_neo_absolutism"
+	}
+}
+
+ai_law.73 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_no_colonial_affairs
+		debug_log = "AI_LAW_OK|law_no_colonial_affairs"
+	}
+}
+
+ai_law.74 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_no_health_system
+		debug_log = "AI_LAW_OK|law_no_health_system"
+	}
+}
+
+ai_law.75 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_no_home_affairs
+		debug_log = "AI_LAW_OK|law_no_home_affairs"
+	}
+}
+
+ai_law.76 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_no_migration_controls
+		debug_log = "AI_LAW_OK|law_no_migration_controls"
+	}
+}
+
+ai_law.77 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_no_police
+		debug_log = "AI_LAW_OK|law_no_police"
+	}
+}
+
+ai_law.78 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_no_schools
+		debug_log = "AI_LAW_OK|law_no_schools"
+	}
+}
+
+ai_law.79 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_no_social_security
+		debug_log = "AI_LAW_OK|law_no_social_security"
+	}
+}
+
+ai_law.80 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_no_womens_rights
+		debug_log = "AI_LAW_OK|law_no_womens_rights"
+	}
+}
+
+ai_law.81 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_no_workers_rights
+		debug_log = "AI_LAW_OK|law_no_workers_rights"
+	}
+}
+
+ai_law.82 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_old_age_pension
+		debug_log = "AI_LAW_OK|law_old_age_pension"
+	}
+}
+
+ai_law.83 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_oligarchy
+		debug_log = "AI_LAW_OK|law_oligarchy"
+	}
+}
+
+ai_law.84 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_outlawed_dissent
+		debug_log = "AI_LAW_OK|law_outlawed_dissent"
+	}
+}
+
+ai_law.85 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_parliamentary_republic
+		debug_log = "AI_LAW_OK|law_parliamentary_republic"
+	}
+}
+
+ai_law.86 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_peasant_levies
+		debug_log = "AI_LAW_OK|law_peasant_levies"
+	}
+}
+
+ai_law.87 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_peasant_proprietorship
+		debug_log = "AI_LAW_OK|law_peasant_proprietorship"
+	}
+}
+
+ai_law.88 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_per_capita_based_taxation
+		debug_log = "AI_LAW_OK|law_per_capita_based_taxation"
+	}
+}
+
+ai_law.89 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_poor_laws
+		debug_log = "AI_LAW_OK|law_poor_laws"
+	}
+}
+
+ai_law.90 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_presidential_republic
+		debug_log = "AI_LAW_OK|law_presidential_republic"
+	}
+}
+
+ai_law.91 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_private_health_insurance
+		debug_log = "AI_LAW_OK|law_private_health_insurance"
+	}
+}
+
+ai_law.92 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_private_schools
+		debug_log = "AI_LAW_OK|law_private_schools"
+	}
+}
+
+ai_law.93 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_professional_army
+		debug_log = "AI_LAW_OK|law_professional_army"
+	}
+}
+
+ai_law.94 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_proportional_taxation
+		debug_log = "AI_LAW_OK|law_proportional_taxation"
+	}
+}
+
+ai_law.95 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_protected_speech
+		debug_log = "AI_LAW_OK|law_protected_speech"
+	}
+}
+
+ai_law.96 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_protectionism
+		debug_log = "AI_LAW_OK|law_protectionism"
+	}
+}
+
+ai_law.97 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_public_health_insurance
+		debug_log = "AI_LAW_OK|law_public_health_insurance"
+	}
+}
+
+ai_law.98 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_public_schools
+		debug_log = "AI_LAW_OK|law_public_schools"
+	}
+}
+
+ai_law.99 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_racial_segregation
+		debug_log = "AI_LAW_OK|law_racial_segregation"
+	}
+}
+
+ai_law.100 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_regulatory_bodies
+		debug_log = "AI_LAW_OK|law_regulatory_bodies"
+	}
+}
+
+ai_law.101 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_religious_schools
+		debug_log = "AI_LAW_OK|law_religious_schools"
+	}
+}
+
+ai_law.102 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_restricted_child_labor
+		debug_log = "AI_LAW_OK|law_restricted_child_labor"
+	}
+}
+
+ai_law.103 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_right_of_assembly
+		debug_log = "AI_LAW_OK|law_right_of_assembly"
+	}
+}
+
+ai_law.104 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_secret_police
+		debug_log = "AI_LAW_OK|law_secret_police"
+	}
+}
+
+ai_law.105 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_serfdom
+		debug_log = "AI_LAW_OK|law_serfdom"
+	}
+}
+
+ai_law.106 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_single_party_state
+		debug_log = "AI_LAW_OK|law_single_party_state"
+	}
+}
+
+ai_law.107 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_slave_trade
+		debug_log = "AI_LAW_OK|law_slave_trade"
+	}
+}
+
+ai_law.108 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_slavery_banned
+		debug_log = "AI_LAW_OK|law_slavery_banned"
+	}
+}
+
+ai_law.109 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_state_atheism
+		debug_log = "AI_LAW_OK|law_state_atheism"
+	}
+}
+
+ai_law.110 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_state_religion
+		debug_log = "AI_LAW_OK|law_state_religion"
+	}
+}
+
+ai_law.111 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_subjecthood
+		debug_log = "AI_LAW_OK|law_subjecthood"
+	}
+}
+
+ai_law.112 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_technocracy
+		debug_log = "AI_LAW_OK|law_technocracy"
+	}
+}
+
+ai_law.113 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_tenant_farmers
+		debug_log = "AI_LAW_OK|law_tenant_farmers"
+	}
+}
+
+ai_law.114 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_theocracy
+		debug_log = "AI_LAW_OK|law_theocracy"
+	}
+}
+
+ai_law.115 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_total_separation
+		debug_log = "AI_LAW_OK|law_total_separation"
+	}
+}
+
+ai_law.116 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_traditionalism
+		debug_log = "AI_LAW_OK|law_traditionalism"
+	}
+}
+
+ai_law.117 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_universal_suffrage
+		debug_log = "AI_LAW_OK|law_universal_suffrage"
+	}
+}
+
+ai_law.118 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_wage_subsidies
+		debug_log = "AI_LAW_OK|law_wage_subsidies"
+	}
+}
+
+ai_law.119 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_wealth_voting
+		debug_log = "AI_LAW_OK|law_wealth_voting"
+	}
+}
+
+ai_law.120 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_women_in_the_fields
+		debug_log = "AI_LAW_OK|law_women_in_the_fields"
+	}
+}
+
+ai_law.121 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_women_in_the_workplace
+		debug_log = "AI_LAW_OK|law_women_in_the_workplace"
+	}
+}
+
+ai_law.122 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_women_own_property
+		debug_log = "AI_LAW_OK|law_women_own_property"
+	}
+}
+
+ai_law.123 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_womens_suffrage
+		debug_log = "AI_LAW_OK|law_womens_suffrage"
+	}
+}
+
+ai_law.124 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		activate_law = law_type:law_worker_protections
+		debug_log = "AI_LAW_OK|law_worker_protections"
+	}
+}

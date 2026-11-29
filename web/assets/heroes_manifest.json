@@ -1,0 +1,62 @@
+{
+  "load_0": {
+    "file": "assets/hero/load_0.jpg",
+    "source": "victoria3_load_0.dds",
+    "size": 391379,
+    "quality": 80
+  },
+  "load_1": {
+    "file": "assets/hero/load_1.jpg",
+    "source": "victoria3_load_1.dds",
+    "size": 406451,
+    "quality": 84
+  },
+  "load_2": {
+    "file": "assets/hero/load_2.jpg",
+    "source": "victoria3_load_2.dds",
+    "size": 374771,
+    "quality": 84
+  },
+  "load_3": {
+    "file": "assets/hero/load_3.jpg",
+    "source": "victoria3_load_3.dds",
+    "size": 392921,
+    "quality": 80
+  },
+  "load_4": {
+    "file": "assets/hero/load_4.jpg",
+    "source": "victoria3_load_4.dds",
+    "size": 398431,
+    "quality": 84
+  },
+  "load_5": {
+    "file": "assets/hero/load_5.jpg",
+    "source": "victoria3_load_5.dds",
+    "size": 387113,
+    "quality": 84
+  },
+  "load_6": {
+    "file": "assets/hero/load_6.jpg",
+    "source": "victoria3_load_6.dds",
+    "size": 384165,
+    "quality": 84
+  },
+  "load_7": {
+    "file": "assets/hero/load_7.jpg",
+    "source": "victoria3_load_7.dds",
+    "size": 384531,
+    "quality": 80
+  },
+  "load_8": {
+    "file": "assets/hero/load_8.jpg",
+    "source": "victoria3_load_8.dds",
+    "size": 396829,
+    "quality": 88
+  },
+  "load_9": {
+    "file": "assets/hero/load_9.jpg",
+    "source": "victoria3_load_9.dds",
+    "size": 377632,
+    "quality": 80
+  }
+}

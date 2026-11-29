@@ -1,0 +1,64 @@
+﻿# GERADO por tools/gen_f7_guerra.py (Frente F7 - Neon-1 + Frente 8e - Gaps Telemetria).
+# Telemetria mensal segura de guerras ativas (somente tags e faixa de apoio a guerra via global_var; zero getters de UI).
+# Scope: country
+ai_emit_country_wars = {
+	if = {
+		limit = {
+			is_country_alive = yes
+			is_revolutionary = no
+			is_secessionist = no
+		}
+		debug_log = "AI_WAR_SCAN|tag=[THIS.GetCountry.GetTagName]"
+		if = {
+			limit = { is_at_war = yes }
+			save_scope_as = ai_w_me
+			every_scope_war = {
+				if = { limit = { has_war_support = { target = scope:ai_w_me value >= 75 } } set_global_variable = { name = ai_ws_tmp value = 75 } }
+				else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= 50 } } set_global_variable = { name = ai_ws_tmp value = 50 } }
+				else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= 25 } } set_global_variable = { name = ai_ws_tmp value = 25 } }
+				else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= 0 } } set_global_variable = { name = ai_ws_tmp value = 0 } }
+				else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= -25 } } set_global_variable = { name = ai_ws_tmp value = -25 } }
+				else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= -50 } } set_global_variable = { name = ai_ws_tmp value = -50 } }
+				else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= -75 } } set_global_variable = { name = ai_ws_tmp value = -75 } }
+				else = { set_global_variable = { name = ai_ws_tmp value = -90 } }
+				scope:ai_w_me = {
+					debug_log = "AI_WAR_ME|tag=[THIS.GetCountry.GetTagName]|ws=[GetGlobalVariable('ai_ws_tmp').GetValue|0]"
+				}
+				every_war_participant = {
+					limit = { is_country_alive = yes NOT = { this = scope:ai_w_me } }
+					save_scope_as = ai_w_part
+					prev = {
+						if = { limit = { has_war_support = { target = scope:ai_w_part value >= 75 } } set_global_variable = { name = ai_ws_tmp value = 75 } }
+						else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= 50 } } set_global_variable = { name = ai_ws_tmp value = 50 } }
+						else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= 25 } } set_global_variable = { name = ai_ws_tmp value = 25 } }
+						else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= 0 } } set_global_variable = { name = ai_ws_tmp value = 0 } }
+						else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= -25 } } set_global_variable = { name = ai_ws_tmp value = -25 } }
+						else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= -50 } } set_global_variable = { name = ai_ws_tmp value = -50 } }
+						else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= -75 } } set_global_variable = { name = ai_ws_tmp value = -75 } }
+						else = { set_global_variable = { name = ai_ws_tmp value = -90 } }
+					}
+					if = {
+						limit = { OR = { is_revolutionary = yes is_secessionist = yes } }
+						if = {
+							limit = { has_war_with = scope:ai_w_me }
+							debug_log = "AI_WAR_VS|tag=REV_[THIS.GetCountry.GetTagName]|ws=[GetGlobalVariable('ai_ws_tmp').GetValue|0]"
+						}
+						else = {
+							debug_log = "AI_WAR_ALLY|tag=REV_[THIS.GetCountry.GetTagName]|ws=[GetGlobalVariable('ai_ws_tmp').GetValue|0]"
+						}
+					}
+					else = {
+						if = {
+							limit = { has_war_with = scope:ai_w_me }
+							debug_log = "AI_WAR_VS|tag=[THIS.GetCountry.GetTagName]|ws=[GetGlobalVariable('ai_ws_tmp').GetValue|0]"
+						}
+						else = {
+							debug_log = "AI_WAR_ALLY|tag=[THIS.GetCountry.GetTagName]|ws=[GetGlobalVariable('ai_ws_tmp').GetValue|0]"
+						}
+					}
+				}
+				remove_global_variable ?= ai_ws_tmp
+			}
+		}
+	}
+}

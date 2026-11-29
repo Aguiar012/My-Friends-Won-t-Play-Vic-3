@@ -1,0 +1,36 @@
+﻿# [FRENTE:personalidade_forte] Exporta tracos reais de personalidade do governante (has_trait e 100% simulation-safe dentro de ruler ?= { ... })
+ai_emit_ruler_traits = {
+	if = { limit = { has_trait = direct } debug_log = "AI_GPRT|t=direct" }
+	if = { limit = { has_trait = persistent } debug_log = "AI_GPRT|t=persistent" }
+	if = { limit = { has_trait = cautious } debug_log = "AI_GPRT|t=cautious" }
+	if = { limit = { has_trait = arrogant } debug_log = "AI_GPRT|t=arrogant" }
+	if = { limit = { has_trait = bigoted } debug_log = "AI_GPRT|t=bigoted" }
+	if = { limit = { has_trait = tolerant } debug_log = "AI_GPRT|t=tolerant" }
+	if = { limit = { has_trait = reckless } debug_log = "AI_GPRT|t=reckless" }
+	if = { limit = { has_trait = tactful } debug_log = "AI_GPRT|t=tactful" }
+	if = { limit = { has_trait = ambitious } debug_log = "AI_GPRT|t=ambitious" }
+	if = { limit = { has_trait = imperious } debug_log = "AI_GPRT|t=imperious" }
+	if = { limit = { has_trait = wrathful } debug_log = "AI_GPRT|t=wrathful" }
+	if = { limit = { has_trait = reserved } debug_log = "AI_GPRT|t=reserved" }
+	if = { limit = { has_trait = cruel } debug_log = "AI_GPRT|t=cruel" }
+	if = { limit = { has_trait = meticulous } debug_log = "AI_GPRT|t=meticulous" }
+	if = { limit = { has_trait = charismatic } debug_log = "AI_GPRT|t=charismatic" }
+	if = { limit = { has_trait = romantic } debug_log = "AI_GPRT|t=romantic" }
+	if = { limit = { has_trait = brave } debug_log = "AI_GPRT|t=brave" }
+	if = { limit = { has_trait = innovative } debug_log = "AI_GPRT|t=innovative" }
+	if = { limit = { has_trait = hedonist } debug_log = "AI_GPRT|t=hedonist" }
+	if = { limit = { has_trait = pious } debug_log = "AI_GPRT|t=pious" }
+	if = { limit = { has_trait = imposing } debug_log = "AI_GPRT|t=imposing" }
+	if = { limit = { has_trait = honorable } debug_log = "AI_GPRT|t=honorable" }
+	if = { limit = { has_trait = ruthless } debug_log = "AI_GPRT|t=ruthless" }
+	if = { limit = { has_trait = compliant } debug_log = "AI_GPRT|t=compliant" }
+	if = { limit = { has_trait = aesthete } debug_log = "AI_GPRT|t=aesthete" }
+	if = { limit = { has_trait = scandalous } debug_log = "AI_GPRT|t=scandalous" }
+	if = { limit = { has_trait = trait_child } debug_log = "AI_GPRT|t=trait_child" }
+	if = { limit = { has_trait = special_character_great_reformer } debug_log = "AI_GPRT|t=special_character_great_reformer" }
+	if = { limit = { has_trait = special_character_german_unifier_ruler } debug_log = "AI_GPRT|t=special_character_german_unifier_ruler" }
+	if = { limit = { has_trait = special_character_napoleon_of_the_americas } debug_log = "AI_GPRT|t=special_character_napoleon_of_the_americas" }
+	if = { limit = { has_trait = special_character_el_excelentisimo } debug_log = "AI_GPRT|t=special_character_el_excelentisimo" }
+	if = { limit = { has_trait = special_character_restitutor_orbis } debug_log = "AI_GPRT|t=special_character_restitutor_orbis" }
+	if = { limit = { has_trait = special_character_pedro_legitimacy } debug_log = "AI_GPRT|t=special_character_pedro_legitimacy" }
+}

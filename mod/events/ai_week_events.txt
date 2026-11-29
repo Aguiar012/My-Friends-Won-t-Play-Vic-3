@@ -1,0 +1,25 @@
+﻿namespace = ai_week
+
+# Pulso semanal oculto para a Cadencia Hibrida (v55).
+# Agendado pelo on_monthly_pulse em +7, +14 e +21 dias.
+# Regra do CLAUDE.md: somente dados puros de simulacao (data, tags, nomes sem formatacao, guerras).
+ai_week.1 = {
+	type = country_event
+	hidden = yes
+
+	immediate = {
+		if = {
+			limit = { is_player = yes }
+			save_scope_as = ai_player
+			debug_log = "AI_WEEK_PULSE|campaign=[GetGlobalVariable('ai_campaign_id').GetValue|0]|date=[GetCurrentGameDate.GetString]|tag=[THIS.GetCountry.GetTagName]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]"
+			every_country = {
+				limit = {
+					is_country_alive = yes
+					NOT = { this = scope:ai_player }
+					has_war_with = scope:ai_player
+				}
+				debug_log = "AI_WEEK_WAR|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]"
+			}
+		}
+	}
+}

@@ -1,0 +1,96 @@
+﻿ai_je_btn_pay_tribute = {
+	name = "ai_je_btn_pay_tribute"
+	desc = "ai_je_btn_pay_tribute_desc"
+
+	ai_chance = {
+		value = 0
+	}
+
+	visible = {
+		has_journal_entry = je_ai_ultimatum
+	}
+
+	possible = {
+		NOT = { has_variable = ai_je_ult_paid }
+		NOT = { has_variable = ai_je_ult_defied }
+	}
+
+	effect = {
+		set_variable = ai_je_ult_paid
+		if = {
+			limit = { has_variable = ai_je_ult_cost_high }
+			add_treasury = -250000
+			var:ai_je_ult_target ?= {
+				add_treasury = 250000
+				change_relations = { country = root value = 25 }
+			}
+		}
+		else_if = {
+			limit = { has_variable = ai_je_ult_cost_low }
+			add_treasury = -50000
+			var:ai_je_ult_target ?= {
+				add_treasury = 50000
+				change_relations = { country = root value = 20 }
+			}
+		}
+		else = {
+			add_treasury = -100000
+			var:ai_je_ult_target ?= {
+				add_treasury = 100000
+				change_relations = { country = root value = 20 }
+			}
+		}
+		debug_log = "AI_JE_DONE|kind=ultimatum|result=paid"
+	}
+}
+
+ai_je_btn_defy_ultimatum = {
+	name = "ai_je_btn_defy_ultimatum"
+	desc = "ai_je_btn_defy_ultimatum_desc"
+
+	ai_chance = {
+		value = 0
+	}
+
+	visible = {
+		has_journal_entry = je_ai_ultimatum
+	}
+
+	possible = {
+		NOT = { has_variable = ai_je_ult_paid }
+		NOT = { has_variable = ai_je_ult_defied }
+	}
+
+	effect = {
+		set_variable = ai_je_ult_defied
+		add_loyalists = { value = 0.03 }
+		var:ai_je_ult_target ?= {
+			change_relations = { country = root value = -40 }
+		}
+		debug_log = "AI_JE_DONE|kind=ultimatum|result=defied"
+	}
+}
+
+ai_je_btn_fulfill_crisis = {
+	name = "ai_je_btn_fulfill_crisis"
+	desc = "ai_je_btn_fulfill_crisis_desc"
+
+	ai_chance = {
+		value = 0
+	}
+
+	visible = {
+		has_journal_entry = je_ai_crisis
+	}
+
+	possible = {
+		NOT = { has_variable = ai_je_crisis_resolved }
+	}
+
+	effect = {
+		set_variable = ai_je_crisis_resolved
+		add_treasury = -75000
+		add_loyalists = { value = 0.04 }
+		debug_log = "AI_JE_DONE|kind=crisis|result=resolved"
+	}
+}

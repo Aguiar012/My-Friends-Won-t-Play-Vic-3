@@ -1,0 +1,239 @@
+﻿ai_decree_armed_forces_m15 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_armed_forces_approval_add = -15
+}
+
+ai_decree_armed_forces_m10 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_armed_forces_approval_add = -10
+}
+
+ai_decree_armed_forces_m5 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_armed_forces_approval_add = -5
+}
+
+ai_decree_armed_forces_p5 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_armed_forces_approval_add = 5
+}
+
+ai_decree_armed_forces_p10 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_armed_forces_approval_add = 10
+}
+
+ai_decree_armed_forces_p15 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_armed_forces_approval_add = 15
+}
+
+ai_decree_devout_m15 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_devout_approval_add = -15
+}
+
+ai_decree_devout_m10 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_devout_approval_add = -10
+}
+
+ai_decree_devout_m5 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_devout_approval_add = -5
+}
+
+ai_decree_devout_p5 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_devout_approval_add = 5
+}
+
+ai_decree_devout_p10 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_devout_approval_add = 10
+}
+
+ai_decree_devout_p15 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_devout_approval_add = 15
+}
+
+ai_decree_industrialists_m15 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_industrialists_approval_add = -15
+}
+
+ai_decree_industrialists_m10 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_industrialists_approval_add = -10
+}
+
+ai_decree_industrialists_m5 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_industrialists_approval_add = -5
+}
+
+ai_decree_industrialists_p5 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_industrialists_approval_add = 5
+}
+
+ai_decree_industrialists_p10 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_industrialists_approval_add = 10
+}
+
+ai_decree_industrialists_p15 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_industrialists_approval_add = 15
+}
+
+ai_decree_intelligentsia_m15 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_intelligentsia_approval_add = -15
+}
+
+ai_decree_intelligentsia_m10 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_intelligentsia_approval_add = -10
+}
+
+ai_decree_intelligentsia_m5 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_intelligentsia_approval_add = -5
+}
+
+ai_decree_intelligentsia_p5 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_intelligentsia_approval_add = 5
+}
+
+ai_decree_intelligentsia_p10 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_intelligentsia_approval_add = 10
+}
+
+ai_decree_intelligentsia_p15 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_intelligentsia_approval_add = 15
+}
+
+ai_decree_landowners_m15 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_landowners_approval_add = -15
+}
+
+ai_decree_landowners_m10 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_landowners_approval_add = -10
+}
+
+ai_decree_landowners_m5 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_landowners_approval_add = -5
+}
+
+ai_decree_landowners_p5 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_landowners_approval_add = 5
+}
+
+ai_decree_landowners_p10 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_landowners_approval_add = 10
+}
+
+ai_decree_landowners_p15 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_landowners_approval_add = 15
+}
+
+ai_decree_petty_bourgeoisie_m15 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_petty_bourgeoisie_approval_add = -15
+}
+
+ai_decree_petty_bourgeoisie_m10 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_petty_bourgeoisie_approval_add = -10
+}
+
+ai_decree_petty_bourgeoisie_m5 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_petty_bourgeoisie_approval_add = -5
+}
+
+ai_decree_petty_bourgeoisie_p5 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_petty_bourgeoisie_approval_add = 5
+}
+
+ai_decree_petty_bourgeoisie_p10 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_petty_bourgeoisie_approval_add = 10
+}
+
+ai_decree_petty_bourgeoisie_p15 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_petty_bourgeoisie_approval_add = 15
+}
+
+ai_decree_rural_folk_m15 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_rural_folk_approval_add = -15
+}
+
+ai_decree_rural_folk_m10 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_rural_folk_approval_add = -10
+}
+
+ai_decree_rural_folk_m5 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_rural_folk_approval_add = -5
+}
+
+ai_decree_rural_folk_p5 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_rural_folk_approval_add = 5
+}
+
+ai_decree_rural_folk_p10 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_rural_folk_approval_add = 10
+}
+
+ai_decree_rural_folk_p15 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_rural_folk_approval_add = 15
+}
+
+ai_decree_trade_unions_m15 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_trade_unions_approval_add = -15
+}
+
+ai_decree_trade_unions_m10 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_trade_unions_approval_add = -10
+}
+
+ai_decree_trade_unions_m5 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_negative.dds
+	interest_group_ig_trade_unions_approval_add = -5
+}
+
+ai_decree_trade_unions_p5 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_trade_unions_approval_add = 5
+}
+
+ai_decree_trade_unions_p10 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_trade_unions_approval_add = 10
+}
+
+ai_decree_trade_unions_p15 = {
+	icon = gfx/interface/icons/timed_modifier_icons/modifier_documents_positive.dds
+	interest_group_ig_trade_unions_approval_add = 15
+}

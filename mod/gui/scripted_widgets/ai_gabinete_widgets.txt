@@ -1,0 +1,2 @@
+﻿gui/ai_portraits.gui = ai_dm_portraits
+gui/ai_portraits.gui = ai_dance_stage_win

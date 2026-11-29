@@ -1,0 +1,9 @@
+﻿# [FRENTE:aliados_tropas 27/11] Caminho do jogo andando para a ação send_troops (mesmo formato de ai_gabinete_actions_sgui.txt).
+ai_sg_ai_whelp_1 = {
+	scope = country
+	effect = {
+		if = { limit = { NOT = { has_global_variable = ai_skip } }
+			trigger_event = { id = ai_whelp.1 }
+		}
+	}
+}

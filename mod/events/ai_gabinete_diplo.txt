@@ -1,0 +1,1001 @@
+﻿# GERADO por tools/gen_f9_diplo.py (Frente F9 - acoes diplomaticas oficiais). Nao edite a mao.
+namespace = ai_dipl
+
+ai_dipl.1 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_technology_researched = nationalism } }
+					debug_log = "AI_GOV_FAIL|act=support_separatism|actor=[THIS.GetCountry.GetTagName]|reason=tech"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes scope:ai_other = { is_country_type = decentralized } } }
+					debug_log = "AI_GOV_FAIL|act=support_separatism|actor=[THIS.GetCountry.GetTagName]|reason=country_type"
+				}
+				else_if = {
+					limit = { has_war_with = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=support_separatism|actor=[THIS.GetCountry.GetTagName]|reason=war"
+				}
+				else_if = {
+					limit = { has_diplomatic_pact = { who = scope:ai_other type = support_separatism } }
+					debug_log = "AI_GOV_FAIL|act=support_separatism|actor=[THIS.GetCountry.GetTagName]|reason=already"
+				}
+				else_if = {
+					limit = { NOT = { has_diplomatic_relevance = scope:ai_other } }
+					debug_log = "AI_GOV_FAIL|act=support_separatism|actor=[THIS.GetCountry.GetTagName]|reason=no_rel"
+				}
+				else_if = {
+					limit = { scope:ai_other = { has_diplomats_expelled = scope:ai_actor } }
+					debug_log = "AI_GOV_FAIL|act=support_separatism|actor=[THIS.GetCountry.GetTagName]|reason=expelled"
+				}
+				else_if = {
+					limit = { "relations(scope:ai_other)" >= relations_threshold:amicable }
+					debug_log = "AI_GOV_FAIL|act=support_separatism|actor=[THIS.GetCountry.GetTagName]|reason=rel_high"
+				}
+				else_if = {
+					limit = { NOR = { is_subject = no aggressive_diplomatic_plays_permitted = yes } }
+					debug_log = "AI_GOV_FAIL|act=support_separatism|actor=[THIS.GetCountry.GetTagName]|reason=subject"
+				}
+				else_if = {
+					limit = { any_primary_culture = { is_primary_culture_of = scope:ai_other } }
+					debug_log = "AI_GOV_FAIL|act=support_separatism|actor=[THIS.GetCountry.GetTagName]|reason=same_culture"
+				}
+				else_if = {
+					limit = {
+						NOT = {
+							any_primary_culture = {
+								save_temporary_scope_as = actor_primary_culture
+								scope:ai_other = {
+									any_scope_state = {
+										is_homeland_of_country_cultures = scope:ai_actor
+										"culture_percent_state(scope:actor_primary_culture)" >= 0.1
+									}
+								}
+							}
+						}
+					}
+					debug_log = "AI_GOV_FAIL|act=support_separatism|actor=[THIS.GetCountry.GetTagName]|reason=no_homeland"
+				}
+				else = {
+					create_diplomatic_pact = { country = scope:ai_other type = support_separatism }
+					debug_log = "AI_GOV_OK|act=support_separatism|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+				}
+			}
+		}
+		else = {
+			debug_log = "AI_GOV_FAIL|act=support_separatism|actor=NONE|reason=no_scope"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_dipl.2 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes scope:ai_other = { OR = { is_country_type = decentralized is_revolutionary = yes } } } }
+					debug_log = "AI_GOV_FAIL|act=expel_diplomats|actor=[THIS.GetCountry.GetTagName]|reason=country_type"
+				}
+				else_if = {
+					limit = { has_war_with = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=expel_diplomats|actor=[THIS.GetCountry.GetTagName]|reason=war"
+				}
+				else_if = {
+					limit = { NOT = { has_diplomatic_relevance = scope:ai_other } }
+					debug_log = "AI_GOV_FAIL|act=expel_diplomats|actor=[THIS.GetCountry.GetTagName]|reason=no_rel"
+				}
+				else_if = {
+					limit = { has_diplomats_expelled = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=expel_diplomats|actor=[THIS.GetCountry.GetTagName]|reason=already"
+				}
+				else_if = {
+					limit = { has_diplomatic_pact = { who = scope:ai_other type = increase_relations } }
+					debug_log = "AI_GOV_FAIL|act=expel_diplomats|actor=[THIS.GetCountry.GetTagName]|reason=improving"
+				}
+				else_if = {
+					limit = { is_subject_of = scope:ai_other liberty_desire < 75 }
+					debug_log = "AI_GOV_FAIL|act=expel_diplomats|actor=[THIS.GetCountry.GetTagName]|reason=loyal_subject"
+				}
+				else = {
+					change_relations = { country = scope:ai_other value = -30 }
+					set_diplomats_expelled = scope:ai_other
+					if = {
+						limit = { scope:ai_other = { has_diplomatic_pact = { who = scope:ai_actor type = support_separatism } } }
+						scope:ai_other = { remove_diplomatic_pact = { country = scope:ai_actor type = support_separatism } }
+					}
+					if = {
+						limit = { scope:ai_other = { OR = { country_rank = rank_value:great_power country_rank = rank_value:major_power } } }
+						change_infamy = 10
+					}
+					else_if = {
+						limit = { scope:ai_other = { OR = { country_rank = rank_value:minor_power country_rank = rank_value:unrecognized_major_power } } }
+						change_infamy = 7.5
+					}
+					else_if = {
+						limit = { scope:ai_other = { OR = { country_rank = rank_value:insignificant_power country_rank = rank_value:unrecognized_regional_power } } }
+						change_infamy = 5
+					}
+					else_if = {
+						limit = { scope:ai_other = { country_rank = rank_value:unrecognized_power } }
+						change_infamy = 2.5
+					}
+					debug_log = "AI_GOV_OK|act=expel_diplomats|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+				}
+			}
+		}
+		else = {
+			debug_log = "AI_GOV_FAIL|act=expel_diplomats|actor=NONE|reason=no_scope"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_dipl.3 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes scope:ai_other = { OR = { is_country_type = decentralized is_revolutionary = yes } } } }
+					debug_log = "AI_GOV_FAIL|act=redeem_obligation|actor=[THIS.GetCountry.GetTagName]|reason=country_type"
+				}
+				else_if = {
+					limit = { NOT = { scope:ai_other = { owes_obligation_to = scope:ai_actor } } }
+					debug_log = "AI_GOV_FAIL|act=redeem_obligation|actor=[THIS.GetCountry.GetTagName]|reason=no_obligation"
+				}
+				else = {
+					change_relations = { country = scope:ai_other value = 30 }
+					scope:ai_other = { set_owes_obligation_to = { country = scope:ai_actor setting = no } }
+					debug_log = "AI_GOV_OK|act=redeem_obligation|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+				}
+			}
+		}
+		else = {
+			debug_log = "AI_GOV_FAIL|act=redeem_obligation|actor=NONE|reason=no_scope"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_dipl.4 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes scope:ai_other = { OR = { is_country_type = decentralized is_revolutionary = yes } } } }
+					debug_log = "AI_GOV_FAIL|act=violate_sovereignty|actor=[THIS.GetCountry.GetTagName]|reason=country_type"
+				}
+				else_if = {
+					limit = { is_at_war = no }
+					debug_log = "AI_GOV_FAIL|act=violate_sovereignty|actor=[THIS.GetCountry.GetTagName]|reason=not_at_war"
+				}
+				else_if = {
+					limit = { scope:ai_other = { is_subject_of = scope:ai_actor } }
+					debug_log = "AI_GOV_FAIL|act=violate_sovereignty|actor=[THIS.GetCountry.GetTagName]|reason=subject"
+				}
+				else_if = {
+					limit = { OR = { has_war_with = scope:ai_other is_in_war_together = scope:ai_other } }
+					debug_log = "AI_GOV_FAIL|act=violate_sovereignty|actor=[THIS.GetCountry.GetTagName]|reason=already_in_war"
+				}
+				else_if = {
+					limit = { "relations(scope:ai_other)" >= relations_threshold:amicable }
+					debug_log = "AI_GOV_FAIL|act=violate_sovereignty|actor=[THIS.GetCountry.GetTagName]|reason=rel_high"
+				}
+				else_if = {
+					limit = { NOT = { any_scope_war = { is_warleader = scope:ai_actor connects_important_war_theaters = scope:ai_other } } }
+					debug_log = "AI_GOV_FAIL|act=violate_sovereignty|actor=[THIS.GetCountry.GetTagName]|reason=no_theater"
+				}
+				else = {
+					save_scope_as = initiator
+					scope:ai_other = { save_scope_as = target_country }
+					if = {
+						limit = {
+							scope:ai_other = { is_player = no country_rank < scope:ai_actor.country_rank }
+							"relations(scope:ai_other)" >= relations_threshold:neutral
+							NOT = { has_diplomatic_pact = { who = scope:ai_other type = rivalry } }
+						}
+						create_incident = { value = 15 country = scope:ai_other }
+						scope:ai_other = {
+							violate_sovereignty_join = { violator = scope:ai_actor target = scope:ai_other join_violator = yes }
+						}
+					}
+					else = {
+						create_incident = { value = 10 country = scope:ai_other }
+						scope:ai_other = {
+							violate_sovereignty_join = { violator = scope:ai_actor target = scope:ai_other join_violator = no }
+						}
+						random_scope_violate_sovereignty_wars = { save_scope_as = war }
+						every_scope_violate_sovereignty_interested_parties = {
+							trigger_event = { id = diplomatic_events.1 days = 0 }
+						}
+					}
+					debug_log = "AI_GOV_OK|act=violate_sovereignty|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+				}
+			}
+		}
+		else = {
+			debug_log = "AI_GOV_FAIL|act=violate_sovereignty|actor=NONE|reason=no_scope"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_dipl.5 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { scope:ai_other = { is_player = yes } }
+					debug_log = "AI_GOV_FAIL|act=trade_states|actor=[THIS.GetCountry.GetTagName]|reason=player_consent"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes is_subject = yes in_default = yes scope:ai_other = { OR = { is_country_type = decentralized is_revolutionary = yes } } } }
+					debug_log = "AI_GOV_FAIL|act=trade_states|actor=[THIS.GetCountry.GetTagName]|reason=country_type"
+				}
+				else_if = {
+					limit = { OR = { is_diplomatic_play_committed_participant = yes scope:ai_other = { is_diplomatic_play_committed_participant = yes } } }
+					debug_log = "AI_GOV_FAIL|act=trade_states|actor=[THIS.GetCountry.GetTagName]|reason=in_play"
+				}
+				else_if = {
+					limit = { NOT = { has_diplomatic_relevance = scope:ai_other } }
+					debug_log = "AI_GOV_FAIL|act=trade_states|actor=[THIS.GetCountry.GetTagName]|reason=no_rel"
+				}
+				else_if = {
+					limit = { "relations(scope:ai_other)" <= relations_threshold:poor }
+					debug_log = "AI_GOV_FAIL|act=trade_states|actor=[THIS.GetCountry.GetTagName]|reason=rel_low"
+				}
+				else = {
+					random_scope_state = {
+						limit = {
+							is_split_state = yes
+							is_capital = no
+							is_under_colonization = no
+							is_incorporated = no
+							NOT = { is_homeland_of_country_cultures = scope:ai_actor }
+							state_region = { any_scope_state = { owner = scope:ai_other } }
+							OR = {
+								scope:ai_other = { is_adjacent_to_state = prev }
+								AND = { is_coastal = yes scope:ai_other = { has_port_country = yes } }
+							}
+						}
+						save_scope_as = first_state
+					}
+					if = {
+						limit = { exists = scope:first_state }
+						scope:ai_other = {
+							random_scope_state = {
+								limit = {
+									is_split_state = yes
+									is_capital = no
+									is_under_colonization = no
+									is_incorporated = no
+									NOT = { is_homeland_of_country_cultures = scope:ai_other }
+									NOT = { state_region = scope:first_state.state_region }
+									state_region = { any_scope_state = { owner = scope:ai_actor } }
+									OR = {
+										scope:ai_actor = { is_adjacent_to_state = prev }
+										AND = { is_coastal = yes scope:ai_actor = { has_port_country = yes } }
+									}
+								}
+								save_scope_as = second_state
+							}
+						}
+					}
+					if = {
+						limit = { exists = scope:first_state exists = scope:second_state }
+						scope:first_state = { set_state_owner = scope:ai_other }
+						scope:second_state = { set_state_owner = scope:ai_actor }
+						debug_log = "AI_GOV_OK|act=trade_states|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+					}
+					else = {
+						debug_log = "AI_GOV_FAIL|act=trade_states|actor=[THIS.GetCountry.GetTagName]|reason=no_pair"
+					}
+				}
+			}
+		}
+		else = {
+			debug_log = "AI_GOV_FAIL|act=trade_states|actor=NONE|reason=no_scope"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_dipl.6 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_dlc_feature = ep2_content } }
+					debug_log = "AI_GOV_FAIL|act=orchestrate_coup|actor=[THIS.GetCountry.GetTagName]|reason=dlc"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes in_default = yes scope:ai_other = { is_country_type = decentralized } } }
+					debug_log = "AI_GOV_FAIL|act=orchestrate_coup|actor=[THIS.GetCountry.GetTagName]|reason=country_type"
+				}
+				else_if = {
+					limit = { has_war_with = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=orchestrate_coup|actor=[THIS.GetCountry.GetTagName]|reason=war"
+				}
+				else_if = {
+					limit = { NOT = { has_diplomatic_relevance = scope:ai_other } }
+					debug_log = "AI_GOV_FAIL|act=orchestrate_coup|actor=[THIS.GetCountry.GetTagName]|reason=no_rel"
+				}
+				else_if = {
+					limit = { NOT = { country_rank > scope:ai_other.country_rank } }
+					debug_log = "AI_GOV_FAIL|act=orchestrate_coup|actor=[THIS.GetCountry.GetTagName]|reason=rank"
+				}
+				else_if = {
+					limit = { has_diplomatic_pact = { who = scope:ai_other type = orchestrate_coup } }
+					debug_log = "AI_GOV_FAIL|act=orchestrate_coup|actor=[THIS.GetCountry.GetTagName]|reason=already"
+				}
+				else_if = {
+					limit = { scope:ai_other = { OR = { has_variable = coup_event_active has_journal_entry = je_ip4_coup } } }
+					debug_log = "AI_GOV_FAIL|act=orchestrate_coup|actor=[THIS.GetCountry.GetTagName]|reason=coup_active"
+				}
+				else = {
+					scope:ai_other = {
+						random_political_lobby = {
+							limit = {
+								OR = { is_political_lobby_type = lobby_pro_country is_political_lobby_type = lobby_pro_overlord }
+								target = scope:ai_actor
+							}
+							save_scope_as = relevant_lobby
+						}
+					}
+					if = {
+						limit = { NOT = { exists = scope:relevant_lobby } }
+						debug_log = "AI_GOV_FAIL|act=orchestrate_coup|actor=[THIS.GetCountry.GetTagName]|reason=no_lobby"
+					}
+					else = {
+						scope:ai_other = {
+							ordered_scope_character = {
+								limit = {
+									OR = { has_role_of_type = general has_role_of_type = admiral }
+									has_variable = monthly_cached_commander_coup_strength
+									interest_group ?= {
+										is_member_of_any_lobby = yes
+										any_political_lobby = { scope:relevant_lobby ?= this }
+									}
+									is_busy = no
+									loyalty < define:NCharacters|LOYALTY_UNCERTAIN_THRESHOLD
+									var:monthly_cached_commander_coup_strength >= { value = scope:ai_other.country_coup_resistance }
+								}
+								order_by = popularity
+								position = 0
+								save_scope_as = orchestrated_coupist
+							}
+						}
+						if = {
+							limit = { NOT = { exists = scope:orchestrated_coupist } }
+							debug_log = "AI_GOV_FAIL|act=orchestrate_coup|actor=[THIS.GetCountry.GetTagName]|reason=no_commander"
+						}
+						else = {
+							add_lobby_appeasement_from_diplomacy_unidirectional = {
+								FIRST = scope:ai_actor
+								SECOND = scope:ai_other
+								PRO_AMOUNT = -4
+								ANTI_AMOUNT = 4
+								FACTOR = appeasement_orchestrate_coup_started
+							}
+							save_scope_as = coupist_lobby_country
+							scope:ai_other = {
+								set_variable = { name = coup_sponsor value = scope:ai_actor }
+								create_coup_event_from_character = { CHARACTER = scope:orchestrated_coupist }
+							}
+							create_diplomatic_pact = { country = scope:ai_other type = orchestrate_coup }
+							if = {
+								limit = { scope:ai_other = { OR = { country_rank = rank_value:great_power country_rank = rank_value:major_power } } }
+								change_infamy = 15
+							}
+							else_if = {
+								limit = { scope:ai_other = { OR = { country_rank = rank_value:minor_power country_rank = rank_value:unrecognized_major_power } } }
+								change_infamy = 10
+							}
+							else_if = {
+								limit = { scope:ai_other = { OR = { country_rank = rank_value:insignificant_power country_rank = rank_value:unrecognized_regional_power } } }
+								change_infamy = 7.5
+							}
+							else_if = {
+								limit = { scope:ai_other = { country_rank = rank_value:unrecognized_power } }
+								change_infamy = 5
+							}
+							debug_log = "AI_GOV_OK|act=orchestrate_coup|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+						}
+					}
+				}
+			}
+		}
+		else = {
+			debug_log = "AI_GOV_FAIL|act=orchestrate_coup|actor=NONE|reason=no_scope"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_dipl.7 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_dlc_feature = lobbies } }
+					debug_log = "AI_GOV_FAIL|act=fund_lobbies|actor=[THIS.GetCountry.GetTagName]|reason=dlc"
+				}
+				else_if = {
+					limit = { NOT = { has_technology_researched = central_banking } }
+					debug_log = "AI_GOV_FAIL|act=fund_lobbies|actor=[THIS.GetCountry.GetTagName]|reason=tech"
+				}
+				else_if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes in_default = yes scope:ai_other = { OR = { is_country_type = decentralized is_revolutionary = yes } } } }
+					debug_log = "AI_GOV_FAIL|act=fund_lobbies|actor=[THIS.GetCountry.GetTagName]|reason=country_type"
+				}
+				else_if = {
+					limit = { has_war_with = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=fund_lobbies|actor=[THIS.GetCountry.GetTagName]|reason=war"
+				}
+				else_if = {
+					limit = { NOT = { has_diplomatic_relevance = scope:ai_other } }
+					debug_log = "AI_GOV_FAIL|act=fund_lobbies|actor=[THIS.GetCountry.GetTagName]|reason=no_rel"
+				}
+				else_if = {
+					limit = { country_rank < scope:ai_other.country_rank }
+					debug_log = "AI_GOV_FAIL|act=fund_lobbies|actor=[THIS.GetCountry.GetTagName]|reason=rank"
+				}
+				else_if = {
+					limit = { "relations(scope:ai_other)" <= relations_threshold:poor }
+					debug_log = "AI_GOV_FAIL|act=fund_lobbies|actor=[THIS.GetCountry.GetTagName]|reason=rel_low"
+				}
+				else_if = {
+					limit = { has_diplomatic_pact = { who = scope:ai_other type = fund_lobbies } }
+					debug_log = "AI_GOV_FAIL|act=fund_lobbies|actor=[THIS.GetCountry.GetTagName]|reason=already"
+				}
+				else = {
+					create_diplomatic_pact = { country = scope:ai_other type = fund_lobbies }
+					debug_log = "AI_GOV_OK|act=fund_lobbies|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+				}
+			}
+		}
+		else = {
+			debug_log = "AI_GOV_FAIL|act=fund_lobbies|actor=NONE|reason=no_scope"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_dipl.8 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { scope:ai_other = { is_subject_of = scope:ai_actor } } }
+					debug_log = "AI_GOV_FAIL|act=da_support_regime|actor=[THIS.GetCountry.GetTagName]|reason=not_subject"
+				}
+				else_if = {
+					limit = { scope:ai_other = { is_diplomatic_play_enemy_of = scope:ai_actor } }
+					debug_log = "AI_GOV_FAIL|act=da_support_regime|actor=[THIS.GetCountry.GetTagName]|reason=enemy"
+				}
+				else_if = {
+					limit = { scope:ai_other = { government_legitimacy >= 75 } }
+					debug_log = "AI_GOV_FAIL|act=da_support_regime|actor=[THIS.GetCountry.GetTagName]|reason=legitimacy"
+				}
+				else_if = {
+					limit = { has_diplomatic_pact = { who = scope:ai_other type = da_support_regime } }
+					debug_log = "AI_GOV_FAIL|act=da_support_regime|actor=[THIS.GetCountry.GetTagName]|reason=already"
+				}
+				else = {
+					create_diplomatic_pact = { country = scope:ai_other type = da_support_regime }
+					add_overlord_lobby_appeasement_from_diplomacy = {
+						FIRST = scope:ai_other
+						SECOND = scope:ai_actor
+						PRO_AMOUNT = 4
+						ANTI_AMOUNT = -4
+						FACTOR = appeasement_support_regime_started
+					}
+					debug_log = "AI_GOV_OK|act=da_support_regime|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+				}
+			}
+		}
+		else = {
+			debug_log = "AI_GOV_FAIL|act=da_support_regime|actor=NONE|reason=no_scope"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_dipl.9 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_dlc_feature = subject_and_bloc_actions } }
+					debug_log = "AI_GOV_FAIL|act=da_knowledge_sharing|actor=[THIS.GetCountry.GetTagName]|reason=dlc"
+				}
+				else_if = {
+					limit = {
+						NOT = {
+							scope:ai_other = {
+								OR = {
+									is_subject_of = scope:ai_actor
+									power_bloc.power_bloc_leader ?= scope:ai_actor
+								}
+							}
+						}
+					}
+					debug_log = "AI_GOV_FAIL|act=da_knowledge_sharing|actor=[THIS.GetCountry.GetTagName]|reason=not_sub_or_bloc"
+				}
+				else_if = {
+					limit = { scope:ai_other = { is_diplomatic_play_enemy_of = scope:ai_actor } }
+					debug_log = "AI_GOV_FAIL|act=da_knowledge_sharing|actor=[THIS.GetCountry.GetTagName]|reason=enemy"
+				}
+				else_if = {
+					limit = { NOT = { techs_researched > scope:ai_other.techs_researched } }
+					debug_log = "AI_GOV_FAIL|act=da_knowledge_sharing|actor=[THIS.GetCountry.GetTagName]|reason=tech_behind"
+				}
+				else_if = {
+					limit = { has_diplomatic_pact = { who = scope:ai_other type = da_knowledge_sharing } }
+					debug_log = "AI_GOV_FAIL|act=da_knowledge_sharing|actor=[THIS.GetCountry.GetTagName]|reason=already"
+				}
+				else = {
+					create_diplomatic_pact = { country = scope:ai_other type = da_knowledge_sharing }
+					add_overlord_lobby_appeasement_from_diplomacy = {
+						FIRST = scope:ai_other
+						SECOND = scope:ai_actor
+						PRO_AMOUNT = 2
+						ANTI_AMOUNT = -2
+						FACTOR = appeasement_knowledge_sharing_started
+					}
+					debug_log = "AI_GOV_OK|act=da_knowledge_sharing|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+				}
+			}
+		}
+		else = {
+			debug_log = "AI_GOV_FAIL|act=da_knowledge_sharing|actor=NONE|reason=no_scope"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_dipl.10 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { scope:ai_other = { is_subject_of = scope:ai_actor } } }
+					debug_log = "AI_GOV_FAIL|act=enforce_military_access|actor=[THIS.GetCountry.GetTagName]|reason=not_subject"
+				}
+				else_if = {
+					limit = { is_at_war = no }
+					debug_log = "AI_GOV_FAIL|act=enforce_military_access|actor=[THIS.GetCountry.GetTagName]|reason=not_at_war"
+				}
+				else_if = {
+					limit = { OR = { is_diplomatic_play_enemy_of = scope:ai_other has_war_with = scope:ai_other } }
+					debug_log = "AI_GOV_FAIL|act=enforce_military_access|actor=[THIS.GetCountry.GetTagName]|reason=enemy"
+				}
+				else_if = {
+					limit = { NOT = { any_scope_war = { NOT = { is_war_participant = scope:ai_other } } } }
+					debug_log = "AI_GOV_FAIL|act=enforce_military_access|actor=[THIS.GetCountry.GetTagName]|reason=already_in_war"
+				}
+				else = {
+					every_scope_war = {
+						limit = { NOT = { is_war_participant = scope:ai_other } }
+						join_war = { target = scope:ai_other side = scope:ai_actor }
+					}
+					if = {
+						limit = {
+							scope:ai_other = {
+								OR = {
+									is_subject_type = subject_type_chartered_company
+									is_subject_type = subject_type_colony
+									is_subject_type = subject_type_puppet
+									is_subject_type = subject_type_vassal
+									is_subject_type = subject_type_dominion
+									is_subject_type = subject_type_personal_union
+								}
+							}
+						}
+						scope:ai_other = { add_liberty_desire = 10 }
+					}
+					else = {
+						scope:ai_other = { add_liberty_desire = 20 }
+					}
+					debug_log = "AI_GOV_OK|act=enforce_military_access|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+				}
+			}
+		}
+		else = {
+			debug_log = "AI_GOV_FAIL|act=enforce_military_access|actor=NONE|reason=no_scope"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_dipl.11 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { OR = { is_country_type = decentralized is_revolutionary = yes scope:ai_other = { OR = { is_country_type = decentralized is_revolutionary = yes } } } }
+					debug_log = "AI_GOV_FAIL|act=seek_royal_marriage|actor=[THIS.GetCountry.GetTagName]|reason=country_type"
+				}
+				else_if = {
+					limit = { has_war_with = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=seek_royal_marriage|actor=[THIS.GetCountry.GetTagName]|reason=war"
+				}
+				else_if = {
+					limit = { NOT = { has_diplomatic_relevance = scope:ai_other } }
+					debug_log = "AI_GOV_FAIL|act=seek_royal_marriage|actor=[THIS.GetCountry.GetTagName]|reason=no_rel"
+				}
+				else_if = {
+					limit = { "relations(scope:ai_other)" < relations_threshold:cordial }
+					debug_log = "AI_GOV_FAIL|act=seek_royal_marriage|actor=[THIS.GetCountry.GetTagName]|reason=rel_low"
+				}
+				else_if = {
+					limit = {
+						OR = {
+							country_has_monarchy_law = no
+							has_law = law_type:law_bakufu
+							has_gov_regency = yes
+							NOT = { religion = { has_discrimination_trait = heritage_christian } }
+							scope:ai_other = {
+								OR = {
+									country_has_monarchy_law = no
+									has_gov_regency = yes
+									is_subject_type = subject_type_personal_union
+									NOT = { religion = { has_discrimination_trait = heritage_christian } }
+									AND = { c:POL ?= this has_journal_entry = je_congress_poland }
+								}
+							}
+						}
+					}
+					debug_log = "AI_GOV_FAIL|act=seek_royal_marriage|actor=[THIS.GetCountry.GetTagName]|reason=not_monarchy"
+				}
+				else_if = {
+					limit = {
+						OR = {
+							NOT = {
+								any_scope_character = {
+									OR = { is_ruler_of_own_country = yes is_heir_of_own_country = yes }
+									is_adult = yes
+									NOT = { has_variable = is_married }
+								}
+							}
+							scope:ai_other = {
+								NOR = {
+									ruler = { is_adult = yes NOT = { has_variable = is_married } NOT = { has_variable = marriage_target } }
+									heir ?= { is_adult = yes NOT = { has_variable = is_married } NOT = { has_variable = marriage_target } }
+								}
+							}
+						}
+					}
+					debug_log = "AI_GOV_FAIL|act=seek_royal_marriage|actor=[THIS.GetCountry.GetTagName]|reason=already_married"
+				}
+				else = {
+					ordered_scope_character = {
+						limit = {
+							OR = { is_ruler_of_own_country = yes is_heir_of_own_country = yes }
+							is_adult = yes
+							NOT = { has_variable = is_married }
+						}
+						position = 0
+						order_by = prominence
+						save_scope_as = royal_marriage_character
+					}
+					scope:ai_other = {
+						ruler = {
+							set_variable = marriage_target
+							save_scope_as = foreign_ruler
+						}
+						save_scope_as = marriage_country
+						change_relations = { country = scope:ai_actor value = 20 }
+					}
+					trigger_event = { id = wedding.1 popup = yes }
+					debug_log = "AI_GOV_OK|act=seek_royal_marriage|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+				}
+			}
+		}
+		else = {
+			debug_log = "AI_GOV_FAIL|act=seek_royal_marriage|actor=NONE|reason=no_scope"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_dipl.12 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { NOT = { has_dlc_feature = subject_and_bloc_actions } }
+					debug_log = "AI_GOV_FAIL|act=decrease_payments|actor=[THIS.GetCountry.GetTagName]|reason=dlc"
+				}
+				else_if = {
+					limit = { has_war_with = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=decrease_payments|actor=[THIS.GetCountry.GetTagName]|reason=war"
+				}
+				else_if = {
+					limit = { NOT = { scope:ai_other = { is_subject_of = scope:ai_actor } } }
+					debug_log = "AI_GOV_FAIL|act=decrease_payments|actor=[THIS.GetCountry.GetTagName]|reason=not_subject"
+				}
+				else_if = {
+					limit = { scope:ai_other = { OR = { is_subject_type = subject_type_protectorate is_subject_type = subject_type_personal_union } } }
+					debug_log = "AI_GOV_FAIL|act=decrease_payments|actor=[THIS.GetCountry.GetTagName]|reason=subject"
+				}
+				else_if = {
+					limit = { has_diplomatic_pact = { who = scope:ai_other type = decrease_payments } }
+					debug_log = "AI_GOV_FAIL|act=decrease_payments|actor=[THIS.GetCountry.GetTagName]|reason=already"
+				}
+				else_if = {
+					limit = { NOT = { any_scope_diplomatic_pact = { "diplomatic_pact_other_country(root)" = scope:ai_other income_transfer > 0 } } }
+					debug_log = "AI_GOV_FAIL|act=decrease_payments|actor=[THIS.GetCountry.GetTagName]|reason=subject"
+				}
+				else = {
+					if = { limit = { has_diplomatic_pact = { who = scope:ai_other type = raise_payments } } remove_diplomatic_pact = { country = scope:ai_other type = raise_payments } }
+					create_diplomatic_pact = { country = scope:ai_other type = decrease_payments }
+					debug_log = "AI_GOV_OK|act=decrease_payments|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+				}
+			}
+		}
+		else = {
+			debug_log = "AI_GOV_FAIL|act=decrease_payments|actor=NONE|reason=no_scope"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_dipl.13 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { has_war_with = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=exempt_from_service|actor=[THIS.GetCountry.GetTagName]|reason=war"
+				}
+				else_if = {
+					limit = { has_diplomatic_pact = { who = scope:ai_other type = exempt_from_service } }
+					debug_log = "AI_GOV_FAIL|act=exempt_from_service|actor=[THIS.GetCountry.GetTagName]|reason=already"
+				}
+				else_if = {
+					limit = { NOT = { scope:ai_other = { is_forced_to_join_plays = scope:ai_actor NOT = { is_diplomatic_play_enemy_of = scope:ai_actor } } } }
+					debug_log = "AI_GOV_FAIL|act=exempt_from_service|actor=[THIS.GetCountry.GetTagName]|reason=not_sub_or_bloc"
+				}
+				else = {
+					create_diplomatic_pact = { country = scope:ai_other type = exempt_from_service }
+					debug_log = "AI_GOV_OK|act=exempt_from_service|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+				}
+			}
+		}
+		else = {
+			debug_log = "AI_GOV_FAIL|act=exempt_from_service|actor=NONE|reason=no_scope"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_dipl.14 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { has_war_with = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=grant_own_market|actor=[THIS.GetCountry.GetTagName]|reason=war"
+				}
+				else_if = {
+					limit = { has_diplomatic_pact = { who = scope:ai_other type = grant_own_market } }
+					debug_log = "AI_GOV_FAIL|act=grant_own_market|actor=[THIS.GetCountry.GetTagName]|reason=already"
+				}
+				else_if = {
+					limit = { NOT = { scope:ai_other = { is_direct_subject_of = scope:ai_actor market = prev.market } } }
+					debug_log = "AI_GOV_FAIL|act=grant_own_market|actor=[THIS.GetCountry.GetTagName]|reason=not_subject"
+				}
+				else = {
+					create_diplomatic_pact = { country = scope:ai_other type = grant_own_market }
+					debug_log = "AI_GOV_OK|act=grant_own_market|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+				}
+			}
+		}
+		else = {
+			debug_log = "AI_GOV_FAIL|act=grant_own_market|actor=NONE|reason=no_scope"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_dipl.15 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { has_war_with = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=grant_autonomy|actor=[THIS.GetCountry.GetTagName]|reason=war"
+				}
+				else_if = {
+					limit = { NOT = { scope:ai_other = { is_direct_subject_of = scope:ai_actor can_increase_autonomy = yes } } }
+					debug_log = "AI_GOV_FAIL|act=grant_autonomy|actor=[THIS.GetCountry.GetTagName]|reason=subject"
+				}
+				else = {
+					scope:ai_other = { increase_autonomy = yes }
+					debug_log = "AI_GOV_OK|act=grant_autonomy|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+				}
+			}
+		}
+		else = {
+			debug_log = "AI_GOV_FAIL|act=grant_autonomy|actor=NONE|reason=no_scope"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_dipl.16 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = { has_war_with = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=give_obligation|actor=[THIS.GetCountry.GetTagName]|reason=war"
+				}
+				else_if = {
+					limit = { owes_obligation_to = scope:ai_other }
+					debug_log = "AI_GOV_FAIL|act=give_obligation|actor=[THIS.GetCountry.GetTagName]|reason=already"
+				}
+				else = {
+					set_owes_obligation_to = { country = scope:ai_other setting = yes }
+					debug_log = "AI_GOV_OK|act=give_obligation|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+				}
+			}
+		}
+		else = {
+			debug_log = "AI_GOV_FAIL|act=give_obligation|actor=NONE|reason=no_scope"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}
+
+ai_dipl.17 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		if = {
+			limit = { exists = global_var:ai_plan_actor exists = global_var:ai_plan_other NOT = { global_var:ai_plan_actor = global_var:ai_plan_other } }
+			global_var:ai_plan_actor = { save_scope_as = ai_actor }
+			global_var:ai_plan_other = { save_scope_as = ai_other }
+			scope:ai_actor = {
+				if = {
+					limit = {
+						NOT = {
+							any_scope_treaty = {
+								binds = scope:ai_other
+								any_scope_article = {
+									OR = {
+										has_type = guarantee_independence
+										has_type = defensive_pact
+										has_type = alliance
+									}
+								}
+							}
+						}
+					}
+					debug_log = "AI_GOV_FAIL|act=withdraw_protection|actor=[THIS.GetCountry.GetTagName]|reason=no_pact"
+				}
+				else = {
+					every_scope_treaty = {
+						limit = {
+							binds = scope:ai_other
+							any_scope_article = {
+								OR = {
+									has_type = guarantee_independence
+									has_type = defensive_pact
+									has_type = alliance
+								}
+							}
+						}
+						withdraw = {
+							country = scope:ai_actor
+						}
+					}
+					debug_log = "AI_GOV_OK|act=withdraw_protection|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+				}
+			}
+		}
+		else = {
+			debug_log = "AI_GOV_FAIL|act=withdraw_protection|actor=NONE|reason=no_scope"
+		}
+		remove_global_variable ?= ai_plan_actor
+		remove_global_variable ?= ai_plan_other
+	}
+}

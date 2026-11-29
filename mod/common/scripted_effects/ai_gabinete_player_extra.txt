@@ -1,0 +1,53 @@
+﻿# [FRENTE:eventos_vivos] etapa 2 (25/11/2026): dados concretos do país do jogador para o escritor de eventos.
+# Só leituras simples do próprio escopo (nada de GetX.Y de outro país: isso já derrubou o jogo, ver CLAUDE.md).
+ai_emit_char_traits = {
+	if = { limit = { has_trait = alcoholic } debug_log = "AI_CHT|t=alcoholic" }
+	if = { limit = { has_trait = opium_addiction } debug_log = "AI_CHT|t=opium_addiction" }
+	if = { limit = { has_trait = cocaine_addiction } debug_log = "AI_CHT|t=cocaine_addiction" }
+	if = { limit = { has_trait = syphilis } debug_log = "AI_CHT|t=syphilis" }
+	if = { limit = { has_trait = honorable } debug_log = "AI_CHT|t=honorable" }
+	if = { limit = { has_trait = charismatic } debug_log = "AI_CHT|t=charismatic" }
+	if = { limit = { has_trait = ambitious } debug_log = "AI_CHT|t=ambitious" }
+	if = { limit = { has_trait = reckless } debug_log = "AI_CHT|t=reckless" }
+	if = { limit = { has_trait = cruel } debug_log = "AI_CHT|t=cruel" }
+	if = { limit = { has_trait = wrathful } debug_log = "AI_CHT|t=wrathful" }
+	if = { limit = { has_trait = bigoted } debug_log = "AI_CHT|t=bigoted" }
+	if = { limit = { has_trait = tolerant } debug_log = "AI_CHT|t=tolerant" }
+	if = { limit = { has_trait = cautious } debug_log = "AI_CHT|t=cautious" }
+	if = { limit = { has_trait = direct } debug_log = "AI_CHT|t=direct" }
+	if = { limit = { has_trait = imperious } debug_log = "AI_CHT|t=imperious" }
+	if = { limit = { has_trait = meticulous } debug_log = "AI_CHT|t=meticulous" }
+	if = { limit = { has_trait = tactful } debug_log = "AI_CHT|t=tactful" }
+	if = { limit = { has_trait = reserved } debug_log = "AI_CHT|t=reserved" }
+	if = { limit = { has_trait = arrogant } debug_log = "AI_CHT|t=arrogant" }
+	if = { limit = { has_trait = persistent } debug_log = "AI_CHT|t=persistent" }
+	if = { limit = { has_trait = innovative } debug_log = "AI_CHT|t=innovative" }
+}
+
+ai_emit_player_extra = {
+	# estados mais populosos: cidade principal, radicais e fome
+	ordered_scope_state = {
+		order_by = state_population
+		max = 8
+		check_range_bounds = no
+		debug_log = "AI_SX|state=[THIS.GetState.GetNameNoFormatting]|city=[THIS.GetState.GetCityHubName]|rad=[THIS.GetState.GetNumRadicals|0]"
+		if = { limit = { has_famine = yes } debug_log = "AI_SXF|state=[THIS.GetState.GetNameNoFormatting]" }
+	}
+	# generais, almirantes e agitadores: nome, cargo, grupo e traços
+	every_scope_character = {
+		limit = { OR = { has_role_of_type = general has_role_of_type = admiral has_role_of_type = agitator } }
+		debug_log = "AI_CHR|name=[THIS.GetCharacter.GetFullNameNoFormatting]|role=[THIS.GetCharacter.GetPrimaryRoleTitle]"
+		interest_group ?= { debug_log = "AI_CHRIG|ig=[THIS.GetInterestGroup.GetNameNoFormatting]" }
+		ai_emit_char_traits = yes
+	}
+	every_political_movement = {
+		debug_log = "AI_MOV|name=[THIS.GetPoliticalMovement.GetNameNoFormatting]|support=[THIS.GetPoliticalMovement.GetSupport|%0]"
+	}
+	every_political_lobby = {
+		debug_log = "AI_PLOB|name=[THIS.GetPoliticalLobby.GetNameNoFormatting]|app=[THIS.GetPoliticalLobby.GetAppeasement|0]"
+	}
+	every_active_party = {
+		debug_log = "AI_PTY|name=[THIS.GetParty.GetNameNoFormatting]|mom=[THIS.GetParty.GetMomentum|%0]"
+	}
+	if = { limit = { in_election_campaign = yes } debug_log = "AI_ELEC|on=1" }
+}

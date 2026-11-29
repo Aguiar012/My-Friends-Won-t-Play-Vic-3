@@ -1,0 +1,11 @@
+﻿# GERADO por tools/gen_f7_guerra.py (Frente F7). Evita avisos de orphaned event no error.log.
+ai_gabinete_war_event_registry = {
+	events = {
+		ai_war.1
+		ai_war.2
+		ai_war.3
+		ai_war.4
+		ai_war.10
+		ai_war.11
+	}
+}

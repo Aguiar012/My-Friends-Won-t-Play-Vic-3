@@ -1,0 +1,19 @@
+﻿# [FRENTE:tactical_readiness] Ajustes taticos e sanidade de jogadas da IA C++ (sem forcar escolhas diplomaticas).
+# 1) Prontidao militar: mobiliza cedo durante jogadas diplomaticas e faz invasoes navais mesmo com colonia fronteirica.
+# 2) Sanidade de jogadas do C++ vanilla: respeita 100% da forca do suserano/padrinhos antes de abrir jogada e reduz humilhacoes/ataques aleatorios que atropelam o plano da IA Agente.
+NAI = {
+	# Prontidao militar e invasoes navais
+	MOBILIZATION_MIN_ESCALATION_START = 15
+	MOBILIZATION_BASE_DESIRED_RATIO_TO_ENEMY = 0.85
+	NAVAL_INVASION_MAX_LOCAL_FRONT_SCORE = 350
+	NAVAL_INVASION_MIN_SCORE = 65
+	NAVAL_INVASION_MAX_AVAILABLE_ARMY_FRACTION = 0.65
+
+	# Sanidade do C++ vanilla ao abrir jogadas diplomaticas (unificacoes e contencao seguem ativas; nossa IA Agente continua livre)
+	BASE_AGGRESSION = 0.12
+	START_DIPLO_PLAY_RANDOM_FACTOR = 1.1
+	START_DIPLO_PLAY_MIN_WARGOAL_SCORE = 40
+	START_DIPLO_PLAY_ALLY_STRENGTH_WEIGHT = 1.05
+	START_DIPLO_PLAY_LIKELY_ALLY_STRENGTH_WEIGHT = 0.80
+	DIPLO_PLAY_BOLDNESS_WEAK_ARMY_FACTOR = -45
+}

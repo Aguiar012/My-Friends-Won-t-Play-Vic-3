@@ -1,0 +1,14 @@
+﻿# Pure-simulation script values for monthly power bloc telemetry (zero UI getters).
+# Used by ai_emit_country_bloc in common/scripted_effects/ai_gabinete_bloc_effects.txt.
+
+ai_bloc_rank = {
+	value = power_bloc_rank
+}
+
+ai_bloc_members = {
+	value = num_power_bloc_members
+}
+
+ai_bloc_cohesion = {
+	value = current_cohesion_number
+}

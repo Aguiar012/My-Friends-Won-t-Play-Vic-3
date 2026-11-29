@@ -1,0 +1,50 @@
+﻿namespace = ai_notif
+
+ai_notif.1 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		post_notification = ai_gab_diplo_feed
+		debug_log = "AI_NOTIF_OK|kind=diplo_feed"
+	}
+}
+
+ai_notif.2 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		post_notification = ai_gab_rumor_feed
+		debug_log = "AI_NOTIF_OK|kind=rumor_feed"
+	}
+}
+
+ai_notif.3 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		post_notification = ai_gab_alert_toast
+		debug_log = "AI_NOTIF_OK|kind=alert_toast"
+	}
+}
+
+ai_notif.4 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		post_notification = ai_gab_treaty_toast
+		debug_log = "AI_NOTIF_OK|kind=treaty_toast"
+	}
+}
+
+ai_notif.5 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		send_interface_message = {
+			title = ai_imsg_title
+			desc = ai_imsg_desc
+			icon = "gfx/interface/icons/notification_icons/influence.dds"
+		}
+		debug_log = "AI_NOTIF_OK|kind=interface_message"
+	}
+}

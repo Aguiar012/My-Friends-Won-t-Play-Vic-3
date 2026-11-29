@@ -1,0 +1,86 @@
+﻿ai_export_state_sgui = {
+	scope = country
+
+	is_shown = {
+		always = yes
+	}
+
+	is_valid = {
+		always = yes
+	}
+
+	effect = {
+		debug_log = "AI_SNAPSHOT_START|date=[GetCurrentGameDate.GetString]|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|gdp=[THIS.GetCountry.GetGDP|0]|prestige=[THIS.GetCountry.GetPrestige|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|loyalists=[THIS.GetCountry.GetNumLoyalists|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]"
+		ruler ?= {
+			debug_log = "AI_SNAPSHOT_RULER|name=[THIS.GetCharacter.GetFullNameWithTitleNoFormatting]|age=[THIS.GetCharacter.GetAge]|ideology=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]"
+		}
+		every_interest_group = {
+			debug_log = "AI_SNAPSHOT_IG|name=[THIS.GetInterestGroup.GetNameNoFormatting]|clout=[THIS.GetInterestGroup.GetClout|%1]|approval=[THIS.GetInterestGroup.GetApprovalValue|0]|ingov=[THIS.GetInterestGroup.IsInGovernment]|leader=[THIS.GetInterestGroup.GetLeader.GetFullNameNoFormatting]|ideology=[THIS.GetInterestGroup.GetLeader.GetIdeology.GetNameNoFormatting]"
+		}
+		every_active_law = {
+			debug_log = "AI_SNAPSHOT_LAW|name=[THIS.GetLaw.GetNameNoFormatting]"
+		}
+		ordered_scope_state = {
+			order_by = state_population
+			max = 8
+			check_range_bounds = no
+			debug_log = "AI_SNAPSHOT_STATE|name=[THIS.GetState.GetNameNoFormatting]|pop=[THIS.GetState.GetPopulationSize|0]|gdp=[THIS.GetState.GetGDPContribution|0]"
+		}
+		every_scope_war = {
+			debug_log = "AI_SNAPSHOT_WAR|name=[THIS.GetWar.GetNameNoFormatting]"
+		}
+		debug_log = "AI_SNAPSHOT_END|tag=[THIS.GetCountry.GetTagName]"
+	}
+}
+
+# Filtro GUI vivo: garante que faccoes revolucionarias/secessionistas (que compartilham a mesma TAG do pais-mae, ex.: ARG) nunca dupliquem retrato, cabecalho ou balao
+ai_sg_is_normal_country = {
+	scope = country
+
+	is_shown = {
+		is_country_alive = yes
+		is_revolutionary = no
+		is_secessionist = no
+	}
+
+	is_valid = {
+		always = yes
+	}
+
+	effect = {
+	}
+}
+
+# Registra instantaneamente qualquer pais clicado em "Conversar" na lista de retratos 3D (ai_chat_countries + ai_chat_extra_countries)
+ai_sg_register_chat_country = {
+	scope = country
+
+	is_shown = {
+		always = yes
+	}
+
+	is_valid = {
+		always = yes
+	}
+
+	effect = {
+		if = {
+			limit = {
+				is_country_alive = yes
+				is_revolutionary = no
+				is_secessionist = no
+				NOT = { is_target_in_global_variable_list = { name = ai_chat_countries target = this } }
+			}
+			add_to_global_variable_list = { name = ai_chat_countries target = this }
+		}
+		if = {
+			limit = {
+				is_country_alive = yes
+				is_revolutionary = no
+				is_secessionist = no
+				NOT = { is_target_in_global_variable_list = { name = ai_chat_extra_countries target = this } }
+			}
+			add_to_global_variable_list = { name = ai_chat_extra_countries target = this }
+		}
+	}
+}

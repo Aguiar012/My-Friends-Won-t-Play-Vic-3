@@ -1,0 +1,46 @@
+﻿# Pure-simulation script values for monthly market telemetry (zero UI getters).
+# Used by ai_emit_country_market in common/scripted_effects/ai_gabinete_market_effects.txt.
+
+ai_mkt_nshort = {
+	value = market_number_goods_shortages
+}
+
+ai_mkt_delta = {
+	value = market_goods_delta
+}
+
+ai_mkt_short_order = {
+	value = 0
+	subtract = market_goods_delta
+	if = {
+		limit = { market_goods_has_goods_shortage = yes }
+		add = 10000
+	}
+}
+
+ai_mkt_surplus_order = {
+	value = market_goods_delta
+}
+
+ai_mkt_pricier_pct = {
+	value = market_goods_pricier
+	multiply = 100
+}
+
+ai_mkt_cheaper_pct = {
+	value = market_goods_cheaper
+	multiply = 100
+}
+
+ai_mkt_shortage_pct = {
+	value = market_goods_shortage_ratio
+	multiply = 100
+}
+
+ai_mkt_imports = {
+	value = market_goods_imports
+}
+
+ai_mkt_exports = {
+	value = market_goods_exports
+}

@@ -1,0 +1,1 @@
+﻿gui/ai_bubbles.gui = ai_bubble_dm_opener

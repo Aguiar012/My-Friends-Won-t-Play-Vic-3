@@ -1,0 +1,46 @@
+﻿# [cola7 26/11] ai_lr_quiet = 'yes' só depois de 6 s seguidos com o jogo ANDANDO; pausar zera na hora.
+# Dois widgets separados (estado com trigger_when não entra se o widget estiver preso numa cadeia).
+widget = {
+	name = "ai_lr_quiet_reset"
+	layer = windows_layer
+	size = { 1 1 }
+	visible = "[IsInGame]"
+	alwaystransparent = yes
+	state = {
+		name = "ai_lrq_paused"
+		trigger_when = "[And(IsGamePaused, Not(EqualTo_string(GetVariableSystem.Get('ai_lr_quiet'), '0')))]"
+		duration = 0.05
+		alpha = 1.0
+		on_start = "[GetVariableSystem.Set('ai_lr_quiet', '0')]"
+	}
+}
+widget = {
+	name = "ai_lr_quiet_arm"
+	layer = windows_layer
+	size = { 1 1 }
+	visible = "[IsInGame]"
+	alwaystransparent = yes
+	state = {
+		name = "ai_lrq_arm"
+		trigger_when = "[And(Not(IsGamePaused), Or(Not(GetVariableSystem.Exists('ai_lr_quiet')), EqualTo_string(GetVariableSystem.Get('ai_lr_quiet'), '0')))]"
+		duration = 6.0
+		alpha = 1.0
+		on_start = "[GetVariableSystem.Set('ai_lr_quiet', 'arming')]"
+		on_finish = "[GetVariableSystem.Set('ai_lr_quiet', Select_CString(And(Not(IsGamePaused), EqualTo_string(GetVariableSystem.Get('ai_lr_quiet'), 'arming')), 'yes', '0'))]"
+	}
+}
+# [respostas_rapidas 27/11] na pausa vale o .yml (mais novo que o canal ao vivo): apaga as respostas sugeridas ao vivo
+widget = {
+	name = "ai_qr_pause_clear"
+	layer = windows_layer
+	size = { 1 1 }
+	visible = "[IsInGame]"
+	alwaystransparent = yes
+	state = {
+		name = "ai_qrpc"
+		trigger_when = "[And(IsGamePaused, GetVariableSystem.Exists('ai_qr_tag'))]"
+		duration = 0.05
+		alpha = 1.0
+		on_start = "[GetVariableSystem.Clear('ai_qr_tag')]"
+	}
+}
