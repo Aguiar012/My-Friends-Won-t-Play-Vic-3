@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://api.inceptionlabs.ai https://api.groq.com https://openrouter.ai https://api.deepseek.com https://api.mistral.ai https://api.together.xyz https://api.together.ai http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'none';" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://api.inceptionlabs.ai https://api.groq.com https://openrouter.ai https://api.deepseek.com https://api.mistral.ai https://api.together.xyz https://api.together.ai https://api.openai.com http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'none';" />
 <meta name="description" content="Local browser bridge for the My Friends Won't Play Vic 3 mod: AI-powered Great Powers with real-time diplomacy, events, treaties, and a living campaign chronicle." />
 <title>My Friends Won't Play Vic 3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -5471,9 +5471,19 @@ function startPollLoop() {
   if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   if (pollWorker) { pollWorker.terminate(); pollWorker = null; }
   try {
-    const src = "setInterval(function(){ postMessage(0); }, 120);";
-    pollWorker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+    // Prefer same-origin worker file (works under strict CSP on https/http); fall back to Blob worker for file://
+    const useFileWorker = (typeof location !== "undefined" && (location.protocol === "https:" || location.protocol === "http:"));
+    if (useFileWorker) {
+      pollWorker = new Worker("poll-worker.js");
+    } else {
+      const src = "setInterval(function(){ postMessage(0); }, 120);";
+      pollWorker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+    }
     pollWorker.onmessage = tick;
+    pollWorker.onerror = () => {
+      try { if (pollWorker) { pollWorker.terminate(); pollWorker = null; } } catch {}
+      if (!pollTimer) pollTimer = setInterval(tick, 120);
+    };
   } catch (e) {
     pollTimer = setInterval(tick, 120);
   }
