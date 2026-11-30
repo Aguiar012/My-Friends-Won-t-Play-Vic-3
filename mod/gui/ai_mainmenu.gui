@@ -20,21 +20,28 @@ types ai_mainmenu_types
 			size = { 1 1 }
 			alwaystransparent = yes
 
-			# 0.5s iniciais: monta a copia atual de ai_live_hb_feeder (que estava no disco no boot) via GUI.CreateWidget
-			# para registrar ai_menu_boot_hb; depois pede MENU_PING| para o navegador gravar um seq novo.
+			# 2 passos iniciais: ai_menu_boot absorve o dt de abertura do menu e cria ai_live_hb_feeder;
+			# ai_menu_boot_capture espera 0.5s limpos para capturar ai_menu_hb_seq do disco em ai_menu_boot_hb (ou '__STUB__' se nao existir).
 			state = {
 				name = "ai_menu_boot"
 				trigger_on_create = yes
-				duration = 0.5
+				duration = 0.25
 				alpha = 1.0
 				on_start = "[GetVariableSystem.Clear('ai_menu_live')]"
 				on_start = "[GetVariableSystem.Clear('ai_menu_offline')]"
 				on_start = "[GetVariableSystem.Clear('ai_menu_checked')]"
 				on_start = "[GetVariableSystem.Clear('ai_menu_dismissed')]"
 				on_start = "[GetVariableSystem.Clear('ai_menu_boot_hb')]"
+				on_start = "[GetVariableSystem.Clear('ai_menu_hb_seq')]"
 				on_start = "[GetVariableSystem.Set('ai_menu_checking', Select_CString(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), 'no', 'yes'))]"
 				on_start = "[ExecuteConsoleCommandsForced(Select_CString(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), 'Log.ResetErrorCount AI_SKIP', 'GUI.CreateWidget gui/ai_live_hb.gui ai_live_hb_feeder'))]"
-				on_finish = "[GetVariableSystem.Set('ai_menu_boot_hb', GetVariableSystem.Get('ai_menu_hb_seq'))]"
+				next = "ai_menu_boot_capture"
+			}
+			state = {
+				name = "ai_menu_boot_capture"
+				duration = 0.5
+				alpha = 1.0
+				on_finish = "[GetVariableSystem.Set('ai_menu_boot_hb', Select_CString(GetVariableSystem.Exists('ai_menu_hb_seq'), GetVariableSystem.Get('ai_menu_hb_seq'), '__STUB__'))]"
 				on_finish = "[ExecuteConsoleCommandsForced(Select_CString(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), 'Log.ResetErrorCount AI_SKIP', 'Log.ResetErrorCount AI_REQ|MENU_PING|'))]"
 				next = "ai_menu_boot_wait"
 			}
@@ -136,7 +143,7 @@ types ai_mainmenu_types
 
 			state = {
 				name = "ai_menu_auto_live"
-				trigger_when = "[And4(Not(GetVariableSystem.Exists('ai_menu_live')), GetVariableSystem.Exists('ai_menu_boot_hb'), GetVariableSystem.Exists('ai_menu_hb_seq'), Not(EqualTo_string(GetVariableSystem.Get('ai_menu_hb_seq'), GetVariableSystem.Get('ai_menu_boot_hb'))))]"
+				trigger_when = "[And5(Not(GetVariableSystem.Exists('ai_menu_live')), GetVariableSystem.Exists('ai_menu_boot_hb'), Not(EqualTo_string(GetVariableSystem.Get('ai_menu_boot_hb'), '')), GetVariableSystem.Exists('ai_menu_hb_seq'), Not(EqualTo_string(GetVariableSystem.Get('ai_menu_hb_seq'), GetVariableSystem.Get('ai_menu_boot_hb'))))]"
 				duration = 0.05
 				alpha = 1.0
 				on_start = "[GetVariableSystem.Set('ai_menu_live', 'yes')]"
