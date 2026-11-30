@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://api.inceptionlabs.ai https://api.groq.com https://openrouter.ai https://api.deepseek.com https://api.mistral.ai https://api.together.xyz https://api.together.ai http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'none';" />
 <meta name="description" content="Local browser bridge for the My Friends Won't Play Vic 3 mod: AI-powered Great Powers with real-time diplomacy, events, treaties, and a living campaign chronicle." />
 <title>My Friends Won't Play Vic 3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -3151,7 +3152,7 @@
         <button type="button" class="lang-btn" data-lang="en" onclick="setUiLang('en')">EN</button>
         <button type="button" class="lang-btn active" data-lang="pt" onclick="setUiLang('pt')">PT</button>
       </div>
-      <button class="iconbtn" type="button" id="btnTopVoice" onclick="onTopVoiceButtonClick(event)" title="Clique para testar/ativar vozes dos governantes (Shift+clique para silenciar)">Vozes</button>
+      <button class="iconbtn" type="button" id="btnTopVoice" onclick="onTopVoiceButtonClick(event)" title="Clique para ativar/silenciar vozes dos governantes (Shift+clique para testar)">Vozes: ON</button>
       <button class="iconbtn" type="button" id="btnTopFolder" onclick="goToStep(1)">Pasta do jogo</button>
       <button class="iconbtn" type="button" id="btnTopKeys" onclick="goToStep(2)">Configurar IA</button>
     </header>
@@ -5545,19 +5546,22 @@ function updateTopVoiceBtn() {
     if (!btn) return;
     const en = isUiEn();
     btn.title = en
-      ? "Click to test/enable ruler voices (Shift+click to mute/unmute)"
-      : "Clique para testar/ativar vozes dos governantes (Shift+clique para silenciar/ativar)";
+      ? "Click to mute/unmute ruler voices (Shift+click to play a sample)"
+      : "Clique para ativar/silenciar vozes dos governantes (Shift+clique para testar)";
+    btn.setAttribute("aria-pressed", funnyVoiceEnabled ? "true" : "false");
     if (!funnyVoiceEnabled) {
       btn.textContent = en ? "Voices: OFF" : "Vozes: OFF";
       btn.style.borderColor = "";
+      btn.style.opacity = "0.65";
       return;
     }
+    btn.style.opacity = "";
     const susp = !keepAliveCtx || keepAliveCtx.state !== "running";
     if (susp) {
-      btn.textContent = en ? "Enable voice" : "Ativar voz";
+      btn.textContent = en ? "Voices: ON" : "Vozes: ON";
       btn.style.borderColor = "var(--gold)";
     } else {
-      btn.textContent = en ? "Voices" : "Vozes";
+      btn.textContent = en ? "Voices: ON" : "Vozes: ON";
       btn.style.borderColor = "";
     }
   } catch {}
@@ -5587,7 +5591,8 @@ function startKeepAlive() {
 // [FRENTE:voz_nativa_vtb] Vozes humanas reais extraidas do Events.bank do proprio Victoria 3 (7 atores + 3 atrizes, ZERO sintese robotica)
 // Cada governante fica fixo em 1 ator/atriz real (respeitando genero) + timbre variado natural (playbackRate 0.86..1.16 + EQ leve de corpo/brilho)
 // e dispara a gravacao da emocao exata sincronizada com a animacao 3D do retrato no chat.
-let funnyVoiceEnabled = true;
+const RULER_VOICE_PREF_KEY = "vic3_ruler_voice_enabled";
+let funnyVoiceEnabled = (() => { try { return localStorage.getItem(RULER_VOICE_PREF_KEY) !== "0"; } catch { return true; } })();
 let pendingVoiceUtterance = null;
 let pendingVoiceFallbackTimer = null;
 let funnyVoiceActiveNodes = [];
@@ -5604,23 +5609,27 @@ let _vtbPlayToken = 0;
 function onTopVoiceButtonClick(ev) {
   startKeepAlive();
   if (ev && ev.shiftKey) {
-    funnyVoiceEnabled = !funnyVoiceEnabled;
-    if (!funnyVoiceEnabled) stopFunnyRulerVoice();
+    if (!funnyVoiceEnabled) {
+      funnyVoiceEnabled = true;
+      try { localStorage.setItem(RULER_VOICE_PREF_KEY, "1"); } catch {}
+    }
     updateTopVoiceBtn();
+    const sampleTags = [
+      { tag: "GBR", ruler: "Queen Victoria", mood: "ai_formal" },
+      { tag: "RUS", ruler: "Nicholas Romanov", mood: "ai_angry" },
+      { tag: "FRA", ruler: "Louis-Philippe", mood: "ai_laugh" },
+      { tag: "BOL", ruler: "Andrés de Santa Cruz", mood: "ai_cry_laugh" },
+      { tag: "PRU", ruler: "Otto von Bismarck", mood: "ai_thinking" }
+    ];
+    const s = sampleTags[Math.floor(Math.random() * sampleTags.length)];
+    playNativeRulerVoice(s.tag, "Ruler voice sample.", s.mood, s.ruler, { force: true })
+      .catch(e => console.warn("native_vtb_voice_test", e));
     return;
   }
-  if (!funnyVoiceEnabled) funnyVoiceEnabled = true;
+  funnyVoiceEnabled = !funnyVoiceEnabled;
+  try { localStorage.setItem(RULER_VOICE_PREF_KEY, funnyVoiceEnabled ? "1" : "0"); } catch {}
+  if (!funnyVoiceEnabled) stopFunnyRulerVoice();
   updateTopVoiceBtn();
-  const sampleTags = [
-    { tag: "GBR", ruler: "Rainha Vitória", mood: "ai_formal" },
-    { tag: "RUS", ruler: "Nicolau Romanov", mood: "ai_angry" },
-    { tag: "FRA", ruler: "Luís Filipe", mood: "ai_laugh" },
-    { tag: "BOL", ruler: "Andrés de Santa Cruz", mood: "ai_cry_laugh" },
-    { tag: "PRU", ruler: "Otto von Bismarck", mood: "ai_thinking" }
-  ];
-  const s = sampleTags[Math.floor(Math.random() * sampleTags.length)];
-  playNativeRulerVoice(s.tag, "Teste de voz real do governante durante a fala no chat.", s.mood, s.ruler, { force: true })
-    .catch(e => console.warn("native_vtb_voice_test", e));
 }
 
 const _VTB_EMOTION_FALLBACKS = {
@@ -6708,9 +6717,25 @@ function selectProvider(prov, preferredModel = null) {
 }
 
 function setActivity(msg, busy = false) {
-  document.getElementById("liveActivity").innerHTML = msg;
+  const el = document.getElementById("liveActivity");
+  if (el) {
+    el.textContent = "";
+    if (msg && typeof msg === "object") {
+      if (msg.prefix) el.appendChild(document.createTextNode(String(msg.prefix)));
+      if (msg.highlight) {
+        const node = document.createElement(msg.tone === "danger" ? "span" : "strong");
+        if (msg.tone === "gold") node.style.color = "var(--gold-bright)";
+        else if (msg.tone === "danger") node.style.color = "var(--danger)";
+        node.textContent = String(msg.highlight);
+        el.appendChild(node);
+      }
+      if (msg.suffix) el.appendChild(document.createTextNode(String(msg.suffix)));
+    } else {
+      el.textContent = String(msg == null ? "" : msg);
+    }
+  }
   const dot = document.getElementById("liveDot");
-  dot.className = busy ? "pulse-dot busy" : "pulse-dot";
+  if (dot) dot.className = busy ? "pulse-dot busy" : "pulse-dot";
   const img = document.getElementById("liveDotImg");
   if (img) img.src = busy ? "assets/dot_yellow.png" : (dynamicFields.aiPaused ? "assets/dot_red.png" : "assets/dot_green.png");
 }
@@ -6891,12 +6916,23 @@ function renderLiveDashboard() {
       const pTag = String(g.tag).toUpperCase();
       const flagUrl = (window.VIC3_ASSETS && window.VIC3_ASSETS.flags && window.VIC3_ASSETS.flags[pTag]) || "";
       if (flagUrl) {
-        shieldBox.innerHTML = `<img id="heroShieldFlag" src="${flagUrl}" alt="${pTag}" />`;
+        const im = document.createElement("img");
+        im.id = "heroShieldFlag";
+        im.src = flagUrl;
+        im.alt = pTag;
+        shieldBox.replaceChildren(im);
       } else if (typeof countryFlagSvg === "function") {
         shieldBox.innerHTML = countryFlagSvg(pTag, 88);
       }
     } else if (shieldBox) {
-      shieldBox.innerHTML = `<img id="heroShieldFlag" src="assets/crest_eagle.png" alt="" style="object-fit:contain;padding:12px;opacity:.9" />`;
+      const im = document.createElement("img");
+      im.id = "heroShieldFlag";
+      im.src = "assets/crest_eagle.png";
+      im.alt = "";
+      im.style.objectFit = "contain";
+      im.style.padding = "12px";
+      im.style.opacity = ".9";
+      shieldBox.replaceChildren(im);
     }
     const lc = document.getElementById("liveCountry");
     if (lc) {
@@ -7264,6 +7300,8 @@ const UI_I18N_MAP = [
   ["#btnTopKeys", "text", "Configurar IA", "AI Setup"],
   ["#liveCountry", "text", "Aguardando partida...", "Waiting for game..."],
   ["#heroSub", "text", "Abra ou carregue uma campanha no Victoria 3 para começar", "Start or load a Victoria 3 campaign to begin"],
+  ["#readyBadgeText", "text", "Aguardando Victoria 3...", "Waiting for Victoria 3..."],
+  ["#kpiInfamySub", "text", "Respeitado", "Reputable"],
   ["#liveActivity", "text", "Aguardando o jogo...", "Waiting for game..."],
   ["#kpiGoldSub", "text", "saldo semanal", "weekly balance"],
   ["#kpiGdpSub", "text", "economia nacional", "national economy"],
@@ -11585,7 +11623,7 @@ async function flushGazette() {
 
     await writeDynamicYml();
     if (!isBusy) {
-      setActivity(`Gazeta (${dynamicFields.gazDate}): <strong style="color:var(--gold-bright)">${dynamicFields.gazHead}</strong>`, false);
+      setActivity({ prefix: `${isUiEn() ? "Gazette" : "Gazeta"} (${dynamicFields.gazDate}): `, highlight: dynamicFields.gazHead, tone: "gold" }, false);
     }
     renderLiveDashboard();
   } catch (e) {
@@ -13299,7 +13337,7 @@ async function pollDebugLog(initialScan) {
         filewatcherDetected = false;
         debugModeDetected = false;
       } else if (!initialScan && line.includes("AI_APPLIED_OK|")) {
-        setActivity(`Efeitos aplicados em <strong>${gameState.name || "sua campanha"}</strong>.`, false);
+        setActivity({ prefix: isUiEn() ? "Effects applied in " : "Efeitos aplicados em ", highlight: gameState.name || (isUiEn() ? "your campaign" : "sua campanha"), suffix: "." }, false);
       } else if (line.includes("switchlanguage ")) {   // [FRENTE:chat_idioma] idioma real carregado pelo motor do jogo
         const mSw = line.match(/switchlanguage\s+(l_[a-z_]+)/i);
         if (mSw) {
@@ -14291,7 +14329,7 @@ Responda ESTRITAMENTE em JSON:
 async function processInGameDecree(decreeText) {
   if (!decreeText || isBusy) return;
   isBusy = true;
-  setActivity(`Montando decreto: "${decreeText}"...`, true);
+  setActivity(isUiEn() ? `Drafting decree: "${decreeText}"...` : `Montando decreto: "${decreeText}"...`, true);
 
   try {
     const scale = document.getElementById("scaleSelect").value;
@@ -14316,13 +14354,13 @@ DECRETO PROMULGADO PELO JOGADOR:
     dynamicFields.summary = `#bold ${dynamicFields.title}#!\n${dynamicFields.desc}\n\n#gold Impactos:#! ${badges.join(" • ")}`;
 
     await writeDynamicYml();
-    setActivity(`Decreto pronto: <strong style="color:var(--gold-bright)">${dynamicFields.title}</strong>`, false);
+    setActivity({ prefix: isUiEn() ? "Decree ready: " : "Decreto pronto: ", highlight: dynamicFields.title, tone: "gold" }, false);
   } catch (e) {
     dynamicFields.seq = `err_${Date.now()}`;
     dynamicFields.cmd = "event ai_gabinete.3";
     dynamicFields.summary = `#N Erro ao consultar IA: ${e.message}# !`;
     await writeDynamicYml();
-    setActivity(`<span style="color:var(--danger)">Erro: ${e.message}</span>`, false);
+    setActivity({ highlight: `${isUiEn() ? "Error: " : "Erro: "}${e && e.message ? e.message : e}`, tone: "danger" }, false);
   } finally {
     isBusy = false;
   }
@@ -14331,7 +14369,7 @@ DECRETO PROMULGADO PELO JOGADOR:
 async function processInGameChat(speaker, userMsg) {
   if (!userMsg || isBusy) return;
   isBusy = true;
-  setActivity(`Audiência com <strong>${speaker}</strong>...`, true);
+  setActivity({ prefix: isUiEn() ? "Audience with " : "Audiência com ", highlight: speaker, suffix: "..." }, true);
   chatHistory.push({ role: "Jogador", speaker: "Vossa Majestade", text: userMsg });
 
   try {
@@ -14377,9 +14415,9 @@ RESPONDA AGORA COMO "${speaker}".${TYPED_TEXT_NOTE}`;
     dynamicFields.cmd = "event ai_gabinete.3";
     await writeDynamicYml();
     if (typeof writeLiveHeartbeatGui === "function") writeLiveHeartbeatGui();
-    setActivity(`Resposta de <strong style="color:var(--gold-bright)">${spk}</strong> enviada.`, false);
+    setActivity({ prefix: isUiEn() ? "Reply from " : "Resposta de ", highlight: spk, suffix: isUiEn() ? " sent." : " enviada.", tone: "gold" }, false);
   } catch (e) {
-    setActivity(`<span style="color:var(--danger)">Erro na audiência: ${e.message}</span>`, false);
+    setActivity({ highlight: `${isUiEn() ? "Audience error: " : "Erro na audiência: "}${e && e.message ? e.message : e}`, tone: "danger" }, false);
   } finally {
     isBusy = false;
   }
@@ -15933,7 +15971,8 @@ COUNTRY_FLAG_SVG_MAP.TUS = COUNTRY_FLAG_SVG_MAP.AUS;
 
 function countryFlagSvg(tag, w = 22) {
   const t = String(tag || "").trim().toUpperCase();
-  const h = Math.round((w * 2) / 3);
+  const safeW = Math.max(8, Math.min(256, Math.round(Number(w) || 22)));
+  const h = Math.round((safeW * 2) / 3);
   let inner = COUNTRY_FLAG_SVG_MAP[t];
   if (!inner) {
     // Fallback heráldico determinístico para tags menores (tricolor/bicolor/cruz)
@@ -15948,7 +15987,7 @@ function countryFlagSvg(tag, w = 22) {
     else if (pat === 1) inner = `<rect width="8" height="16" fill="${c1}"/><rect x="8" width="8" height="16" fill="${c2}"/><rect x="16" width="8" height="16" fill="${c3}"/>`;
     else inner = `<rect width="24" height="16" fill="${c1}"/><rect x="9.5" width="4" height="16" fill="${c2}"/><rect y="6" width="24" height="4" fill="${c2}"/>`;
   }
-  return `<svg width="${w}" height="${h}" viewBox="0 0 24 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}<rect width="24" height="16" fill="url(#flgSheen)" opacity="0.16"/><defs><linearGradient id="flgSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient></defs></svg>`;
+  return `<svg width="${safeW}" height="${h}" viewBox="0 0 24 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}<rect width="24" height="16" fill="url(#flgSheen)" opacity="0.16"/><defs><linearGradient id="flgSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient></defs></svg>`;
 }
 function countryFlagUrl(tag) {
   const t = String(tag || "").trim().toUpperCase();
@@ -16522,10 +16561,22 @@ function renderPlaybackTimeline() {
         if (pt.acts) partsTip.push(en ? `Actions: ${pt.acts}` : `Ações: ${pt.acts}`);
         if (pt.turnsMsgs) partsTip.push(en ? `Turns: ${pt.turnsMsgs}` : `Turnos: ${pt.turnsMsgs}`);
         tip.style.display = "block";
-        tip.innerHTML = `<strong>${pt.label}</strong>`
-          + (partsTip.length ? `<br>${partsTip.join(" · ")}` : `<br>${en ? "Quiet month" : "Mês tranquilo"}`)
-          + (pt.tags.length ? `<br>${en ? "Powers" : "Potências"}: ${pt.tags.slice(0, 6).join(", ")}` : "")
-          + (pt.highlights.length ? `<br><em>${pt.highlights[0]}</em>` : "");
+        tip.textContent = "";
+        const st = document.createElement("strong");
+        st.textContent = String(pt.label || "");
+        tip.appendChild(st);
+        tip.appendChild(document.createElement("br"));
+        tip.appendChild(document.createTextNode(partsTip.length ? partsTip.join(" · ") : (en ? "Quiet month" : "Mês tranquilo")));
+        if (pt.tags && pt.tags.length) {
+          tip.appendChild(document.createElement("br"));
+          tip.appendChild(document.createTextNode(`${en ? "Powers" : "Potências"}: ${pt.tags.slice(0, 6).join(", ")}`));
+        }
+        if (pt.highlights && pt.highlights.length) {
+          tip.appendChild(document.createElement("br"));
+          const em = document.createElement("em");
+          em.textContent = String(pt.highlights[0] || "");
+          tip.appendChild(em);
+        }
       };
       wrap.addEventListener("pointerdown", (ev) => {
         pbState.dragging = true;
@@ -23088,26 +23139,28 @@ function deriveProactiveBubbleHook(rawHook, dmText) {
 // [FRENTE:paradox_map_bubbles] bloqueia DM espontânea / balão cujo único assunto seja venda/troca rasa de mercadoria comum (tecido, roupas, grão, açúcar, café, madeira)
 function isShallowTradeProactiveDm(text, hook = "") {
   const norm = String(`${hook || ""} ${text || ""}`).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const hasMundaneGoods = /\b(sobra\s+de|excedente\w*\s+de|fluxo\s+de|vend\w*\s+|compr\w*\s+|troca\s+de|trocar\s+|manda\s+|precisa\s+de|falta\s+de|mercados?\s+de|tecelagens?\s+necessitam)\s*(?:uns?\s+|umas?\s+|muit\w+\s+)?(tecido|tecidos|roupa|roupas|grao|graos|acucar|cafe|madeira|tabaco|vinho|carne|peixe|fruta|moveis|papel|vidro|porcelana|ferro|carvao|ferramenta|ferramentas)?\b/.test(norm)
-    && /\b(tecido|tecidos|roupas?|graos?|acucar|cafe|madeira|tabaco|vinho|carne|peixe|fruta|moveis|papel|vidro|porcelana|ferro|carvao|ferramentas?|tecelagens?)\b/.test(norm)
-    || /\b(tecido|tecidos|roupas?|graos?|acucar|cafe|madeira|tabaco|carne|ferro|carvao|ferramentas?)\b.*\b(troca|trocar|manda|me\s+manda|te\s+mando|privilegio\s+comercial|acesso\s+privilegiado|tarifa|sobra|excedente|fluxo\s+comercial)\b/.test(norm);
+  const goodsRe = /\b(tecido|tecidos|roupas?|graos?|acucar|cafe|madeira|tabaco|vinho|carne|peixe|fruta|moveis|papel|vidro|porcelana|ferro|carvao|ferramentas?|tecelagens?|cloth|clothes|fabric|textiles?|grain|wheat|sugar|coffee|wood|timber|hardwood|tobacco|wine|liquor|meat|fish|fruit|furniture|paper|glass|porcelain|iron|coal|tools?|dye|silk|tea|opium|lead|sulfur|rubber)\b/;
+  const tradeActionRe = /\b(sobra\s+de|excedente\w*\s+de|fluxo\s+de|vend\w*\s+|compr\w*\s+|troca\s+de|trocar\s+|manda\s+|precisa\s+de|falta\s+de|mercados?\s+de|tecelagens?\s+necessitam|surplus\s+of|excess\s+of|flow\s+of|sell(?:ing)?\s+|buy(?:ing)?\s+|purchas(?:e|ing)\s+|trad(?:e|ing)\s+|swap(?:ping)?\s+|send(?:ing)?\s+|ship(?:ping|ments?)?\s+|need(?:s|ing)?\s+|shortage\s+of|want(?:s|ing)?\s+to\s+(?:buy|sell|trade)|looking\s+(?:to\s+buy|to\s+sell|for)|spare\s+|extra\s+|export(?:ing)?\s+|import(?:ing)?\s+|units?\s+of|textile\s+mills?\s+need)\b/;
+  const tradeHookRe = /\b(troca|trocar|manda|me\s+manda|te\s+mando|privilegio\s+comercial|acesso\s+privilegiado|tarifa|sobra|excedente|fluxo\s+comercial|buy|buying|sell|selling|trade|trading|swap|send\s+me|ship|trade\s+privilege|privileged\s+access|tariff|surplus|excess|goods\s+transfer|shortage)\b/;
+  const hasMundaneGoods = (tradeActionRe.test(norm) && goodsRe.test(norm))
+    || (goodsRe.test(norm) && tradeHookRe.test(norm));
   if (!hasMundaneGoods) return false;
   // Permite APENAS se houver pauta estratégica/urgente real (guerra, invasão, bloqueio, território, súdito, rebelião, ameaça militar ou coalizão)
-  const hasStrategicMatter = /\b(guerra|invasa|ataque|atacar|jogada\s+diplomatica|conquist|subjug|fronteira|territori|estado|guiana|uruguai|argentina|paraguai|chile|peru|bolivia|colombia|venezuela|alian[cç]a\s+militar|pacto\s+defensivo|garantia\s+de\s+independencia|bloco\s+de\s+poder|s[uú]dito|independencia|rebeli|guerra\s+civil|bloqueio\s+naval|armas|fuzis|artilharia|muni[cç][aã]o|navio)\b/.test(norm);
+  const hasStrategicMatter = /\b(guerra|invasa|ataque|atacar|jogada\s+diplomatica|conquist|subjug|fronteira|territori|estado|guiana|uruguai|argentina|paraguai|chile|peru|bolivia|colombia|venezuela|alian[cç]a\s+militar|pacto\s+defensivo|garantia\s+de\s+independencia|bloco\s+de\s+poder|s[uú]dito|independencia|rebeli|guerra\s+civil|bloqueio\s+naval|armas|fuzis|artilharia|muni[cç][aã]o|navio|war|invasion|invad|attack|diplomatic\s+play|conquer|conquest|border|frontier|territory|military\s+alliance|defensive\s+pact|guarantee\s+independence|power\s+bloc|subject|protectorate|dominion|independence|rebellion|revolution|civil\s+war|naval\s+blockade|blockade|weapons|small\s+arms|rifles|artillery|ammunition|munitions|warships?|ironclad|coalition)\b/.test(norm);
   return !hasStrategicMatter;
 }
 // [NOITE27:espontaneas] início — DM espontânea que é só sermão ou repete assunto do mesmo país/outro país é descartada
-const PROACTIVE_LECTURE_RE = /\b(d[ií]vida|d[eé]ficit|radica|revolt|rebeli|rebeld|levante|insurg|escassez|instabilid|cofres?|tesouro|sangr|desordem|agita[cç][aã]o|insolv|estagna|fragilid|fr[aá]geis|fr[aá]gil|volatilid|colheitas?|finan[cç]as?|reformas?|caos|situa[cç][aã]o interna|interna|interno|ordem social|abismo|frangalhos|faminta|carente|car[eê]ncia|defici[eê]ncia)/i;
-const PROACTIVE_SUBSTANCE_RE = /negoci|suprimen|parceri|propo|ofere[cç]|troc|acordo|neg[oó]cio|topa\b|aceit|vamos|juntos|alian|pacto|garant|ajud|apoi|cuidado com|armas?\b|tropas?\b|frota|soube|dizem|ouvi|boato|segredo|planej|guerra|invad|empr[eé]st|cr[eé]dito|investi|bloco|tratado|convite|plano contra|rival/i;
+const PROACTIVE_LECTURE_RE = /\b(d[ií]vida|d[eé]ficit|radica|revolt|rebeli|rebeld|levante|insurg|escassez|instabilid|cofres?|tesouro|sangr|desordem|agita[cç][aã]o|insolv|estagna|fragilid|fr[aá]geis|fr[aá]gil|volatilid|colheitas?|finan[cç]as?|reformas?|caos|situa[cç][aã]o interna|interna|interno|ordem social|abismo|frangalhos|faminta|carente|car[eê]ncia|defici[eê]ncia|debt|deficit|radicals?|unrest|turmoil|instability|coffers?|treasury|bleeding|disorder|insolven|stagnat|fragil|volatil|harvests?|finances?|reforms?|chaos|internal\s+affairs|social\s+order|starving)/i;
+const PROACTIVE_SUBSTANCE_RE = /negoci|suprimen|parceri|propo|ofere[cç]|troc|acordo|neg[oó]cio|topa\b|aceit|vamos|juntos|alian|pacto|garant|ajud|apoi|cuidado com|armas?\b|tropas?\b|frota|soube|dizem|ouvi|boato|segredo|planej|guerra|invad|empr[eé]st|cr[eé]dito|investi|bloco|tratado|convite|plano contra|rival|negotiat|suppl|partner|propos|offer|deal|agree|together|allian|pact|guarant|help|support|watch\s+out|weapons?\b|troops?\b|fleet|heard|rumor|rumour|secret|plan(?:ning)?|war|invad|loan|credit|invest|bloc|treaty|invit|plot\s+against|rival/i;
 function proactiveDmNormHead(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean).slice(0, 4).join(" "); }
 function classifyProactiveDmTopic(t) {
   const n = String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  if (/\b(fundic\w*|armamento\w*|equipamento\w*\s+belic|fuzis|artilharia|estado-maior.*reservas|pleno\s+vapor)\b/.test(n)) return "arms_foundry_pitch";
-  if (/\b(lealdade|fraternidade\s+de\s+armas|irmandade\s+de\s+armas|irmaos\s+de\s+armas|altivez\s+nas|bastiao\s+contra|sangue\s+\w+\s+vertido|apoio\s+incondicional|entrada\s+incondicional)\b/.test(n)) return "war_loyalty_praise";
-  if (/\b(excedente\w*|sobra\w*|tecelagen\w*|fluxo\s+de\s+tabaco|privilegio\w*\s+comercia\w*|acesso\s+privilegiado)\b/.test(n)) return "market_goods_offer";
-  if (/\b(fronteira\w*|guarnic\w*|rotas\s+comerciais\s+na\s+bacia|movimentacao\s+economica\s+na\s+fronteira|aceleracao\s+economica)\b/.test(n)) return "border_watch";
-  if (/\b(infamia|aventura\s+expansionista|agressoes\s+oportunistas|ambicoes\s+nao\s+perturbem|expansao\s+no\s+caribe)\b/.test(n)) return "infamy_expansion_warn";
-  if (/\b(retirada\s+do\s+tratado|rompimento\s+do\s+ultimo\s+tratado|quebra\s+do\s+tratado)\b/.test(n)) return "treaty_break_reproach";
+  if (/\b(fundic\w*|armamento\w*|equipamento\w*\s+belic|fuzis|artilharia|estado-maior.*reservas|pleno\s+vapor|arms\s+foundr|munitions?\s+factor|small\s+arms|artillery|war\s+materiel)\b/.test(n)) return "arms_foundry_pitch";
+  if (/\b(lealdade|fraternidade\s+de\s+armas|irmandade\s+de\s+armas|irmaos\s+de\s+armas|altivez\s+nas|bastiao\s+contra|sangue\s+\w+\s+vertido|apoio\s+incondicional|entrada\s+incondicional|brotherhood\s+in\s+arms|brothers\s+in\s+arms|unconditional\s+support|unwavering\s+loyalty)\b/.test(n)) return "war_loyalty_praise";
+  if (/\b(excedente\w*|sobra\w*|tecelagen\w*|fluxo\s+de\s+tabaco|privilegio\w*\s+comercia\w*|acesso\s+privilegiado|surplus|excess\s+of|textile\s+mills?|trade\s+privileges?|privileged\s+access|buying\s+\d+\s+cloth|selling\s+\d+\s+cloth)\b/.test(n)) return "market_goods_offer";
+  if (/\b(fronteira\w*|guarnic\w*|rotas\s+comerciais\s+na\s+bacia|movimentacao\s+economica\s+na\s+fronteira|aceleracao\s+economica|border\s+garrison|frontier\s+troops|border\s+activity)\b/.test(n)) return "border_watch";
+  if (/\b(infamia|aventura\s+expansionista|agressoes\s+oportunistas|ambicoes\s+nao\s+perturbem|expansao\s+no\s+caribe|infamy|expansionist\s+adventur|opportunistic\s+aggress)\b/.test(n)) return "infamy_expansion_warn";
+  if (/\b(retirada\s+do\s+tratado|rompimento\s+do\s+ultimo\s+tratado|quebra\s+do\s+tratado|withdrew\s+from\s+the\s+treaty|broke\s+the\s+treaty|treaty\s+withdrawal)\b/.test(n)) return "treaty_break_reproach";
   return "";
 }
 function proactiveDmRejectReason(text, cTag) {
@@ -46190,11 +46243,16 @@ function onInGameRequest(payload) {
     window._outdatedDismissed = false;
     checkBridgeVersion(true).then(ok => {
       if (ok) {
+        const _enOut = typeof isUiEn === "function" && isUiEn();
         showOutdatedNotice(
           "",
           isIncompat
-            ? "O jogo informou que o protocolo desta aba é incompatível com o mod instalado. Aperte Ctrl+F5 para recarregar e retomar as ações das IAs."
-            : "O jogo informou que há uma versão mais nova do mod instalada. Aperte Ctrl+F5 para atualizar esta aba."
+            ? (_enOut
+                ? "The game reported that this tab's protocol is incompatible with the installed mod. Press Ctrl+F5 to reload and resume AI actions."
+                : "O jogo informou que o protocolo desta aba é incompatível com o mod instalado. Aperte Ctrl+F5 para recarregar e retomar as ações das IAs.")
+            : (_enOut
+                ? "The game reported a newer version of the mod is installed. Press Ctrl+F5 to refresh this tab."
+                : "O jogo informou que há uma versão mais nova do mod instalada. Aperte Ctrl+F5 para atualizar esta aba.")
         );
       }
     });
