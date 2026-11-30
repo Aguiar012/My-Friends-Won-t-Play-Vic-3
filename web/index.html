@@ -7690,6 +7690,25 @@ async function bindModLocalizationDir(gabDir) {
   const enDir = await locDir.getDirectoryHandle("english", { create: true });
   modLocPtHandle = await ptDir.getFileHandle("ai_dynamic_l_braz_por.yml", { create: true });
   modLocEnHandle = await enDir.getFileHandle("ai_dynamic_l_english.yml", { create: true });
+  modLocExtraHandles = [];
+  {
+    const extraLangs = new Set();
+    const activeExtra = typeof getActiveExtraVic3Lang === "function" ? getActiveExtraVic3Lang() : null;
+    if (activeExtra) extraLangs.add(activeExtra[0]);
+    for (const xl of VIC3_EXTRA_LANGS) {
+      try {
+        await locDir.getDirectoryHandle(xl, { create: false });
+        extraLangs.add(xl);
+      } catch {}
+    }
+    for (const xl of extraLangs) {
+      try {
+        const xd = await locDir.getDirectoryHandle(xl, { create: true });
+        const xh = await xd.getFileHandle(`ai_dynamic_l_${xl}.yml`, { create: true });
+        modLocExtraHandles.push({ lang: xl, header: `l_${xl}`, handle: xh });
+      } catch {}
+    }
+  }
   modWebDirHandle = null; // [steam_check 27/11] nao herdar o web/ de outra pasta escolhida antes
   try {
     const webDir = await gabDir.getDirectoryHandle("web", { create: false });
@@ -8148,6 +8167,17 @@ const USERDIR_BRIDGE_DIR = "ai_bridge";               // fora do checksum: tempo
 const USERDIR_CREATED_KEY = "mfwpv3_userdir_created_at";
 const USERDIR_LIVE_GUI = ["ai_live_plan.gui", "ai_live_dm.gui", "ai_live_bubbles.gui", "ai_live_hb.gui"];
 const USERDIR_YML = [["braz_por", "ai_dynamic_l_braz_por.yml", "l_braz_por"], ["english", "ai_dynamic_l_english.yml", "l_english"]];
+const VIC3_EXTRA_LANGS = new Set(["french", "german", "spanish", "russian", "polish", "japanese", "korean", "simp_chinese", "turkish"]);
+let modLocExtraHandles = [];
+function getActiveExtraVic3Lang() {
+  const raw = String(typeof detectedGameLangCode !== "undefined" ? detectedGameLangCode : "").trim().toLowerCase();
+  const lang = raw.startsWith("l_") ? raw.slice(2) : raw;
+  if (!lang || !VIC3_EXTRA_LANGS.has(lang)) return null;
+  return [lang, `ai_dynamic_l_${lang}.yml`, `l_${lang}`];
+}
+function getAllKnownUserdirYmlEntries() {
+  return USERDIR_YML.concat(Array.from(VIC3_EXTRA_LANGS, l => [l, `ai_dynamic_l_${l}.yml`, `l_${l}`]));
+}
 let usingUserdirChannel = false;
 let userdirYmlTargets = new Map();
 let userdirLeftover = false;   // [userdir2 27/11] arquivos da ponte na pasta de usuario com um mod local ativo
@@ -8155,7 +8185,7 @@ let userdirLeftover = false;   // [userdir2 27/11] arquivos da ponte na pasta de
 async function userdirHasLeftovers(root) {
   try {
     const l = await root.getDirectoryHandle("localization", { create: false });
-    for (const [lang, file] of USERDIR_YML) {
+    for (const [lang, file] of getAllKnownUserdirYmlEntries()) {
       try {
         const r = await (await l.getDirectoryHandle(lang, { create: false })).getDirectoryHandle("replace", { create: false });
         if (await userdirFileExists(r, file)) return true;
@@ -8235,7 +8265,10 @@ async function bindUserdirChannel(root) {
   const locDir = await root.getDirectoryHandle("localization", { create: true });
   const targets = new Map();
   const ymlHandles = {};
-  for (const [lang, file, header] of USERDIR_YML) {
+  const extraHandles = [];
+  const activeExtra = getActiveExtraVic3Lang();
+  const ymlSpecs = activeExtra ? USERDIR_YML.concat([activeExtra]) : USERDIR_YML;
+  for (const [lang, file, header] of ymlSpecs) {
     const rd = await (await locDir.getDirectoryHandle(lang, { create: true })).getDirectoryHandle("replace", { create: true });
     if (!(await userdirFileExists(rd, file))) {
       await userdirWriteViaTmp(tmpDir, rd, file, buildDynamicYmlContent(header));
@@ -8244,6 +8277,7 @@ async function bindUserdirChannel(root) {
     const fh = await rd.getFileHandle(file, { create: false });
     targets.set(fh, { dir: rd, name: file });
     ymlHandles[lang] = fh;
+    if (VIC3_EXTRA_LANGS.has(lang)) extraHandles.push({ lang, header, handle: fh });
   }
   const guiDir = await root.getDirectoryHandle("gui", { create: true });
   for (const name of USERDIR_LIVE_GUI) {
@@ -8255,6 +8289,7 @@ async function bindUserdirChannel(root) {
   modVoicesDirHandle = null;
   modLocPtHandle = ymlHandles.braz_por;
   modLocEnHandle = ymlHandles.english;
+  modLocExtraHandles = extraHandles;
   userdirYmlTargets = targets;
   modGuiDirHandle = guiDir;
   modLiveGuiHandle = await guiDir.getFileHandle("ai_live_plan.gui", { create: false });
@@ -8288,7 +8323,7 @@ async function removeUserdirBridgeFiles() {
   } catch {}
   try {
     const l = await root.getDirectoryHandle("localization", { create: false });
-    for (const [lang, file] of USERDIR_YML) {
+    for (const [lang, file] of getAllKnownUserdirYmlEntries()) {
       try {
         const ld = await l.getDirectoryHandle(lang, { create: false });
         const r = await ld.getDirectoryHandle("replace", { create: false });
@@ -8303,7 +8338,7 @@ async function removeUserdirBridgeFiles() {
   if (usingUserdirChannel) {   // [userdir2 27/11] no modo mod local os handles sao do mod: nao mexe
     usingUserdirChannel = false;
     userdirYmlTargets = new Map();
-    modLocPtHandle = null; modLocEnHandle = null; modGuiDirHandle = null; modWebDirHandle = null; modGabDirHandle = null;
+    modLocPtHandle = null; modLocEnHandle = null; modLocExtraHandles = []; modGuiDirHandle = null; modWebDirHandle = null; modGabDirHandle = null;
     modLiveGuiHandle = null; modLiveDmGuiHandle = null; modLiveBubblesGuiHandle = null; modLiveHbGuiHandle = null;
   }
   userdirLeftover = false;
@@ -10380,8 +10415,9 @@ function buildDynamicYmlContent(langHeader) {
   })).join("\n");
   // [FRENTE:conselho_vivo] fim
 
+  const extraLangCodeLine = (langHeader !== "l_braz_por" && langHeader !== "l_english") ? ` AI_LANG_CODE:0 "${escYml(langHeader)}"\n` : "";
   return `\uFEFF${langHeader}:
- AI_SEQ:0 "${escYml(dynamicFields.seq)}"
+${extraLangCodeLine} AI_SEQ:0 "${escYml(dynamicFields.seq)}"
  AI_CMD:0 "${escYml(dynamicFields.cmd)}"
 ${sguiList(dynamicFields.cmd, 24).concat(Array(24).fill("")).slice(0, 24).map((x, i) => ` AI_CMD_C${i + 1}:0 "${escYml(x)}"`).join("\n")}
  AI_BRIDGE_STATUS:0 "${escYml(dynamicFields.bridgeStatus)}"
@@ -10406,13 +10442,13 @@ ${[0,1,2,3,4,5].map(i => ` AI_PROP_C${i + 1}:0 "${escYml(sguiName(String(dynamic
  AI_STORY_OPT_B:0 "${escStory(((dynamicFields.story || {}).opts || [])[1] || "", (dynamicFields.story || {}).lc)}"
  AI_STORY_OPT_C:0 "${escStory(((dynamicFields.story || {}).opts || [])[2] || "", (dynamicFields.story || {}).lc)}"
  AI_STORY_OPT_D:0 "${escStory(((dynamicFields.story || {}).opts || [])[3] || "", (dynamicFields.story || {}).lc)}"
- AI_STORY_OPT_W:0 "${escYml(dynamicFields.storyOptW || (langHeader === "l_english" ? "Reply in writing..." : "Responder por escrito..."))}"
+ AI_STORY_OPT_W:0 "${escYml(dynamicFields.storyOptW || (langHeader !== "l_braz_por" ? "Reply in writing..." : "Responder por escrito..."))}"
  AI_STORY_TIP_A:0 "${escStory(((dynamicFields.story || {}).tips || [])[0] || "", (dynamicFields.story || {}).lc)}"
  AI_STORY_TIP_B:0 "${escStory(((dynamicFields.story || {}).tips || [])[1] || "", (dynamicFields.story || {}).lc)}"
  AI_STORY_TIP_C:0 "${escStory(((dynamicFields.story || {}).tips || [])[2] || "", (dynamicFields.story || {}).lc)}"
  AI_STORY_TIP_D:0 "${escStory(((dynamicFields.story || {}).tips || [])[3] || "", (dynamicFields.story || {}).lc)}"
- AI_STORY_TIP_W:0 "${escYml(dynamicFields.storyTipW || (langHeader === "l_english" ? "Opens a private chat with this ruler to reply in your own words." : "Abre a conversa privada com este governante para responder com suas próprias palavras."))}"
-${/* [FRENTE:balao_evento] + [FRENTE:anti_blank_story] início — grava canais 2..9 sem nunca emitir botão vazio quando há título */ [2, 3, 4, 5, 6, 7, 8, 9].map(ch => { const _en = langHeader === "l_english"; const st = ((dynamicFields.storyCh || {})[ch]) || {}; const K = `AI_STORY${ch}`; const o = st.opts || []; const t = st.tips || []; const isBubCh = ch >= 4; const hasT = !!String(st.title || "").trim();
+ AI_STORY_TIP_W:0 "${escYml(dynamicFields.storyTipW || (langHeader !== "l_braz_por" ? "Opens a private chat with this ruler to reply in your own words." : "Abre a conversa privada com este governante para responder com suas próprias palavras."))}"
+${/* [FRENTE:balao_evento] + [FRENTE:anti_blank_story] início — grava canais 2..9 sem nunca emitir botão vazio quando há título */ [2, 3, 4, 5, 6, 7, 8, 9].map(ch => { const _en = langHeader !== "l_braz_por"; const st = ((dynamicFields.storyCh || {})[ch]) || {}; const K = `AI_STORY${ch}`; const o = st.opts || []; const t = st.tips || []; const isBubCh = ch >= 4; const hasT = !!String(st.title || "").trim();
   return [` ${K}_SEQ:0 "${escYml(st.seq || `s${ch}_0`)}"`, ` ${K}_TITLE:0 "${escStoryTitle(st.title || "")}"`, ` ${K}_DESC:0 "${escStory(st.desc || "", st.lc)}"`, ` ${K}_FLAVOR:0 "${escStory(st.flavor || "", st.lc)}"`,
     ` ${K}_OPT_A:0 "${escStory(o[0] || (hasT ? (_en ? "Accept terms." : "Aceitar os termos.") : ""), st.lc)}"`, ` ${K}_OPT_B:0 "${escStory(o[1] || (hasT ? (_en ? "Refuse proposal." : "Recusar a proposta.") : ""), st.lc)}"`, ` ${K}_OPT_C:0 "${escStory(o[2] || "", st.lc)}"`, ` ${K}_OPT_W:0 "${escYml(isBubCh ? (_en ? "Reply in private" : "Responder em privado") : (dynamicFields.storyOptW || (_en ? "Reply in writing..." : "Responder por escrito...")))}"`,
     ` ${K}_TIP_A:0 "${escStory(t[0] || "", st.lc)}"`, ` ${K}_TIP_B:0 "${escStory(t[1] || "", st.lc)}"`, ` ${K}_TIP_C:0 "${escStory(t[2] || "", st.lc)}"`, ` ${K}_TIP_W:0 "${escYml(isBubCh ? (_en ? "Opens a private chat with this ruler to reply in your own words." : "Abre a conversa privada com este governante para responder com suas próprias palavras.") : (dynamicFields.storyTipW || (_en ? "Opens a private chat with this ruler." : "Abre a conversa privada com este governante.")))}"`].join("\n"); }).join("\n") /* [FRENTE:balao_evento] fim */}
@@ -11278,11 +11314,17 @@ function writeDynamicYml() {
         await checkBridgeVersion();
         // Em --debug_mode, escreve apenas o idioma ativo do jogo e de forma sequencial (evita 4x Reloaded localization simultaneos -> crash 0x3DBEE76)
         if (debugModeDetected) {   // [FRENTE:chat_idioma]
-          if (typeof getGameLang === "function" && getGameLang() === "en") await writeSingleYml(modLocEnHandle, "l_english");
+          const curCode = String(typeof detectedGameLangCode !== "undefined" ? detectedGameLangCode : "").trim().toLowerCase();
+          const activeExtraH = (modLocExtraHandles || []).find(x => x && x.header === curCode);
+          if (activeExtraH) await writeSingleYml(activeExtraH.handle, activeExtraH.header);
+          else if (typeof getGameLang === "function" && getGameLang() === "en") await writeSingleYml(modLocEnHandle, "l_english");
           else await writeSingleYml(modLocPtHandle, "l_braz_por");
         } else {
           await writeSingleYml(modLocPtHandle, "l_braz_por");
           await writeSingleYml(modLocEnHandle, "l_english");
+          for (const extra of (modLocExtraHandles || [])) {
+            if (extra && extra.handle) await writeSingleYml(extra.handle, extra.header);
+          }
         }
         if (typeof markPendingFunnyVoiceWritten === "function") markPendingFunnyVoiceWritten();
         // [FRENTE:baloes_mundo] início — marca balões publicados no .yml em pausa estável (base da validade em meses de jogo)
