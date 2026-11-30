@@ -31,6 +31,7 @@ types ai_mainmenu_types
 				on_start = "[GetVariableSystem.Clear('ai_menu_offline')]"
 				on_start = "[GetVariableSystem.Clear('ai_menu_checked')]"
 				on_start = "[GetVariableSystem.Clear('ai_menu_dismissed')]"
+				on_start = "[GetVariableSystem.Clear('ai_menu_boot_hb')]"
 				on_start = "[GetVariableSystem.Set('ai_menu_checking', Select_CString(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), 'no', 'yes'))]"
 				on_start = "[ExecuteConsoleCommandsForced(Select_CString(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), 'Log.ResetErrorCount AI_SKIP', 'GUI.CreateWidget gui/ai_live_hb.gui ai_live_hb_feeder'))]"
 				on_finish = "[GetVariableSystem.Set('ai_menu_boot_hb', GetVariableSystem.Get('ai_menu_hb_seq'))]"
@@ -42,6 +43,12 @@ types ai_mainmenu_types
 				duration = 2.5
 				alpha = 0.99
 				on_finish = "[ExecuteConsoleCommandsForced(Select_CString(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), 'Log.ResetErrorCount AI_SKIP', Select_CString(InDebugMode, 'GUI.ClearWidgets; reload gui ai_live_hb; GUI.CreateWidget gui/ai_live_hb.gui ai_live_hb_feeder', 'debug_mode; GUI.ClearWidgets; reload gui ai_live_hb; GUI.CreateWidget gui/ai_live_hb.gui ai_live_hb_feeder; debug_mode')))]"
+				next = "ai_menu_boot_settle1"
+			}
+			state = {
+				name = "ai_menu_boot_settle1"
+				duration = 0.25
+				alpha = 0.99
 				next = "ai_menu_boot_eval1"
 			}
 			state = {
@@ -56,6 +63,12 @@ types ai_mainmenu_types
 				alpha = 0.99
 				on_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|MENU_PING|')]"
 				on_finish = "[ExecuteConsoleCommandsForced(Select_CString(InDebugMode, 'GUI.ClearWidgets; reload gui ai_live_hb; GUI.CreateWidget gui/ai_live_hb.gui ai_live_hb_feeder', 'debug_mode; GUI.ClearWidgets; reload gui ai_live_hb; GUI.CreateWidget gui/ai_live_hb.gui ai_live_hb_feeder; debug_mode'))]"
+				next = "ai_menu_boot_settle2"
+			}
+			state = {
+				name = "ai_menu_boot_settle2"
+				duration = 0.25
+				alpha = 0.99
 				next = "ai_menu_boot_eval2"
 			}
 			state = {
@@ -98,6 +111,12 @@ types ai_mainmenu_types
 				on_start = "[GetVariableSystem.Set('ai_menu_checking', 'yes')]"
 				on_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|MENU_PING|')]"
 				on_finish = "[ExecuteConsoleCommandsForced(Select_CString(InDebugMode, 'GUI.ClearWidgets; reload gui ai_live_hb; GUI.CreateWidget gui/ai_live_hb.gui ai_live_hb_feeder', 'debug_mode; GUI.ClearWidgets; reload gui ai_live_hb; GUI.CreateWidget gui/ai_live_hb.gui ai_live_hb_feeder; debug_mode'))]"
+				next = "ai_menu_recheck_hb_settle"
+			}
+			state = {
+				name = "ai_menu_recheck_hb_settle"
+				duration = 0.25
+				alpha = 0.99
 				next = "ai_menu_recheck_hb_eval"
 			}
 			state = {
@@ -106,6 +125,24 @@ types ai_mainmenu_types
 				alpha = 1.0
 				on_start = "[GetVariableSystem.Set('ai_menu_checked', 'yes')]"
 				on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And(GetVariableSystem.Exists('ai_menu_hb_seq'), Not(EqualTo_string(GetVariableSystem.Get('ai_menu_hb_seq'), GetVariableSystem.Get('ai_menu_boot_hb')))), 'ai_menu_mark_live', 'ai_menu_mark_offline'))]"
+			}
+		}
+
+		# Vigia reativo independente: vira verde no instante em que ai_menu_hb_seq mudar apos o boot (imune a dt spike de reload gui/debug_mode)
+		widget = {
+			name = "ai_menu_live_watch"
+			size = { 1 1 }
+			alwaystransparent = yes
+
+			state = {
+				name = "ai_menu_auto_live"
+				trigger_when = "[And4(Not(GetVariableSystem.Exists('ai_menu_live')), GetVariableSystem.Exists('ai_menu_boot_hb'), GetVariableSystem.Exists('ai_menu_hb_seq'), Not(EqualTo_string(GetVariableSystem.Get('ai_menu_hb_seq'), GetVariableSystem.Get('ai_menu_boot_hb'))))]"
+				duration = 0.05
+				alpha = 1.0
+				on_start = "[GetVariableSystem.Set('ai_menu_live', 'yes')]"
+				on_start = "[GetVariableSystem.Set('ai_menu_checking', 'no')]"
+				on_start = "[GetVariableSystem.Clear('ai_menu_offline')]"
+				on_start = "[GetVariableSystem.Clear('ai_menu_checked')]"
 			}
 		}
 
