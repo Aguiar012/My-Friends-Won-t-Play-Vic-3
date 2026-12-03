@@ -2896,7 +2896,7 @@
       </div>
       <div class="setup-mini">
         <div class="k">Envia direto para o jogo</div>
-        <div class="v">Grava eventos, tratados e mensagens diretamente na pasta do mod.</div>
+        <div class="v">Grava eventos, tratados e mensagens diretamente na pasta do Victoria 3 em Documentos.</div>
       </div>
     </div>
 
@@ -7309,7 +7309,7 @@ function switchDeskTab(name) {
 
 function goToStepGame() {
   const isEn = typeof getUiLang === "function" && getUiLang() === "en";
-  if (!vic3DirHandle) {
+  if (!vic3DirHandle || (!modLocEnHandle && !modLocPtHandle)) {
     goToStep(1);
     const errEl = document.getElementById("step1Error");
     if (errEl) {
@@ -8174,15 +8174,26 @@ function aiEnglishOutputRule() {
   const r = aiOutputLangRule();
   return r ? `\n\n${r}` : "";
 }
-function renderBrowserSupportNotice() {
+function isSteamClientBrowser() {
+  try {
+    const ua = (typeof navigator !== "undefined" && navigator.userAgent) ? String(navigator.userAgent) : "";
+    return /\b(?:Valve\s+Steam|Steam)\b|steamwebhelper/i.test(ua);
+  } catch { return false; }
+}
+function renderBrowserSupportNotice(forceSteam = false) {
   const el = document.getElementById("braveNotice");
   if (!el) return;
   const isEn = getUiLang() === "en";
+  const isSteam = forceSteam || isSteamClientBrowser();
   const isBrave = typeof navigator !== "undefined" && Boolean(navigator.brave || /Brave/i.test(navigator.userAgent || ""));
-  if (isBrave) {
+  if (isSteam) {
     el.innerHTML = isEn
-      ? "<strong>Brave blocked local folder access.</strong><br>Open this page in <b>Google Chrome</b> or <b>Microsoft Edge</b>, or enable <code>brave://flags/#file-system-access-api</code> in a new tab and restart Brave.<div style=\"margin-top:9px\"><button class=\"btn\" style=\"padding:6px 12px;font-size:13px\" onclick=\"navigator.clipboard.writeText('brave://flags/#file-system-access-api');this.textContent='Copied'\">Copy Brave flag</button></div>"
-      : "<strong>O Brave bloqueou o acesso a pastas locais.</strong><br>Abra esta página no <b>Google Chrome</b> ou <b>Microsoft Edge</b>, ou ative <code>brave://flags/#file-system-access-api</code> numa aba nova e reinicie o Brave.<div style=\"margin-top:9px\"><button class=\"btn\" style=\"padding:6px 12px;font-size:13px\" onclick=\"navigator.clipboard.writeText('brave://flags/#file-system-access-api');this.textContent='Copiado'\">Copiar flag do Brave</button></div>";
+      ? "<strong>Steam's built-in browser blocks local folder access.</strong><br>Open <code>https://myfriendswontplayvic3.pages.dev</code> in <b>Google Chrome</b> or <b>Microsoft Edge</b> outside Steam.<div style=\"margin-top:9px\"><button type=\"button\" class=\"btn\" style=\"padding:6px 12px;font-size:13px\" onclick=\"navigator.clipboard&&navigator.clipboard.writeText('https://myfriendswontplayvic3.pages.dev').catch(()=>{});this.textContent='Copied'\">Copy site URL</button></div>"
+      : "<strong>O navegador interno da Steam bloqueia o acesso a pastas locais.</strong><br>Abra <code>https://myfriendswontplayvic3.pages.dev</code> no <b>Google Chrome</b> ou <b>Microsoft Edge</b> fora da Steam.<div style=\"margin-top:9px\"><button type=\"button\" class=\"btn\" style=\"padding:6px 12px;font-size:13px\" onclick=\"navigator.clipboard&&navigator.clipboard.writeText('https://myfriendswontplayvic3.pages.dev').catch(()=>{});this.textContent='Copiado'\">Copiar endereço do site</button></div>";
+  } else if (isBrave) {
+    el.innerHTML = isEn
+      ? "<strong>Brave blocked local folder access.</strong><br>Open this page in <b>Google Chrome</b> or <b>Microsoft Edge</b>, or enable <code>brave://flags/#file-system-access-api</code> in a new tab and restart Brave.<div style=\"margin-top:9px\"><button type=\"button\" class=\"btn\" style=\"padding:6px 12px;font-size:13px\" onclick=\"navigator.clipboard&&navigator.clipboard.writeText('brave://flags/#file-system-access-api').catch(()=>{});this.textContent='Copied'\">Copy Brave flag</button></div>"
+      : "<strong>O Brave bloqueou o acesso a pastas locais.</strong><br>Abra esta página no <b>Google Chrome</b> ou <b>Microsoft Edge</b>, ou ative <code>brave://flags/#file-system-access-api</code> numa aba nova e reinicie o Brave.<div style=\"margin-top:9px\"><button type=\"button\" class=\"btn\" style=\"padding:6px 12px;font-size:13px\" onclick=\"navigator.clipboard&&navigator.clipboard.writeText('brave://flags/#file-system-access-api').catch(()=>{});this.textContent='Copiado'\">Copiar flag do Brave</button></div>";
   } else {
     el.innerHTML = isEn
       ? "<strong>Your browser does not support local folder access.</strong><br>Firefox and Safari block direct folder access. Please open this page in <b>Google Chrome</b> or <b>Microsoft Edge</b>."
@@ -8211,7 +8222,7 @@ const UI_I18N_MAP = [
   ["#step1Card .setup-mini:nth-child(2) .k", "text", "Potências com memória", "Nations with memory"],
   ["#step1Card .setup-mini:nth-child(2) .v", "text", "Cada nação age com memória própria, planos de longo prazo e promessas.", "Each country acts with its own memory, long-term plans, and promises."],
   ["#step1Card .setup-mini:nth-child(3) .k", "text", "Envia direto para o jogo", "Direct to your game"],
-  ["#step1Card .setup-mini:nth-child(3) .v", "text", "Grava eventos, tratados e mensagens diretamente na pasta do mod.", "Writes events, treaties, and messages directly to the mod folder."],
+  ["#step1Card .setup-mini:nth-child(3) .v", "text", "Grava eventos, tratados e mensagens diretamente na pasta do Victoria 3 em Documentos.", "Writes events, treaties, and messages directly to your Victoria 3 user folder."],
   ["#workshopBox", "html", "<strong>Mod da Steam Workshop detectado.</strong><br>Selecione a pasta do mod (ou a pasta <code>529340</code> inteira, que ela é encontrada automaticamente) em <code>steamapps\\workshop\\content\\529340</code>.<div style=\"margin-top:10px\"><button class=\"btn btn-primary\" onclick=\"connectWorkshopModFolder()\"><span>Selecionar pasta do mod</span></button></div>", "<strong>Steam Workshop mod detected.</strong><br>Select the mod folder (or the whole <code>529340</code> folder, which is detected automatically) inside <code>steamapps\\workshop\\content\\529340</code>.<div style=\"margin-top:10px\"><button class=\"btn btn-primary\" onclick=\"connectWorkshopModFolder()\"><span>Select mod folder</span></button></div>"],
   ["#btnReconnectQuick span", "text", "Reconectar pasta salva", "Reconnect saved folder"],
   ["#step1Card .footer-links > span:first-child", "text", "100% local no navegador · nenhum arquivo sai da sua máquina", "100% local in your browser · no server · your files never leave your PC"],
@@ -8377,7 +8388,7 @@ function applyUiLang(lang) {
     const pickLbl = document.getElementById("btnPickFolderLabel");
     const recBtn = document.getElementById("btnReconnectQuick");
     const hasSaved = recBtn && recBtn.style && recBtn.style.display && recBtn.style.display !== "none";
-    if (pickLbl) {
+    if (pickLbl && !(typeof _folderPickBusy !== "undefined" && _folderPickBusy)) {
       pickLbl.textContent = hasSaved
         ? (isEn ? "Choose another folder..." : "Escolher outra pasta...")
         : (isEn ? "Select folder" : "Selecionar pasta");
@@ -8578,26 +8589,67 @@ function saveConfigLocal() {
 // ============================================================================
 function idbOp(mode, fn) {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open("vic3_gabinete_ia_db", 1);
-    req.onupgradeneeded = () => req.result.createObjectStore("handles");
-    req.onsuccess = () => {
-      const tx = req.result.transaction("handles", mode);
-      fn(tx.objectStore("handles"), resolve, reject);
+    if (typeof indexedDB === "undefined" || !indexedDB || typeof indexedDB.open !== "function") {
+      reject(new Error("IndexedDB unavailable"));
+      return;
+    }
+    let settled = false;
+    const done = (ok, val) => {
+      if (settled) return;
+      settled = true;
+      if (ok) resolve(val);
+      else reject(val);
     };
-    req.onerror = () => reject(req.error);
+    let req;
+    try {
+      req = indexedDB.open("vic3_gabinete_ia_db", 1);
+    } catch (e) {
+      done(false, e);
+      return;
+    }
+    req.onupgradeneeded = () => {
+      try {
+        const db = req.result;
+        if (!db.objectStoreNames || typeof db.objectStoreNames.contains !== "function" || !db.objectStoreNames.contains("handles")) {
+          db.createObjectStore("handles");
+        }
+      } catch (e) { done(false, e); }
+    };
+    req.onblocked = () => done(false, new Error("IndexedDB blocked"));
+    req.onerror = () => done(false, req.error || new Error("IndexedDB open error"));
+    req.onsuccess = () => {
+      const db = req.result;
+      try {
+        const tx = db.transaction("handles", mode);
+        tx.onerror = () => { try { if (db && typeof db.close === "function") db.close(); } catch {} done(false, tx.error || new Error("IndexedDB transaction error")); };
+        tx.onabort = () => { try { if (db && typeof db.close === "function") db.close(); } catch {} done(false, tx.error || new Error("IndexedDB transaction aborted")); };
+        tx.oncomplete = () => { try { if (db && typeof db.close === "function") db.close(); } catch {} };
+        fn(tx.objectStore("handles"), v => done(true, v), err => done(false, err));
+      } catch (e) {
+        try { if (db && typeof db.close === "function") db.close(); } catch {}
+        done(false, e);
+      }
+    };
   });
 }
 
 async function checkSavedHandle() {
-  if (typeof window.showDirectoryPicker !== "function") {
-    try { renderBrowserSupportNotice(); } catch {}
-    document.getElementById("braveNotice").style.display = "block";
-    return;
+  const isSteam = typeof isSteamClientBrowser === "function" && isSteamClientBrowser();
+  if (typeof window.showDirectoryPicker !== "function" || isSteam) {
+    try { renderBrowserSupportNotice(isSteam); } catch {}
+    const bn = document.getElementById("braveNotice");
+    if (bn) bn.style.display = "block";
+    if (typeof window.showDirectoryPicker !== "function") return;
   }
   try {
-    const saved = await idbOp("readonly", (store, res) => {
+    const saved = await idbOp("readonly", (store, res, rej) => {
       const r = store.get("vic3_dir");
-      r.onsuccess = () => res(r.result);
+      if (r && typeof r === "object") {
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error || new Error("IndexedDB get error"));
+      } else {
+        res(r);
+      }
     });
     if (saved) {
       const isEn = typeof getUiLang === "function" && getUiLang() === "en";
@@ -8842,14 +8894,59 @@ async function isOurModFolder(handle) {
   } catch { return false; }
 }
 
-// Accepts Documentos, OneDrive, Paradox Interactive or Victoria 3 (whatever the player picks) and walks down to Victoria 3.
+// Accepts Documents (localized), OneDrive, Paradox Interactive or Victoria 3 (whatever the player picks) and walks down to Victoria 3.
+const OTHER_PDX_GAMES = new Set([
+  "crusader kings iii", "crusader kings ii", "hearts of iron iv",
+  "europa universalis iv", "europa universalis v", "stellaris",
+  "imperator", "imperator rome", "victoria ii", "victoria 2",
+  "march of the eagles", "sengoku"
+]);
+const LOCALIZED_DOCS_DIRS = [
+  "Documents", "Documentos", "Dokumente", "Документы",
+  "Dokumenty", "Documenti", "Belgeler", "ドキュメント", "문서", "文档"
+];
 async function findVic3Root(picked) {
   const isEn = typeof getUiLang === "function" && getUiLang() === "en";
   const hasFile = async (h, name) => {
     try { await h.getFileHandle(name, { create: false }); return true; } catch { return false; }
   };
+  const isSteamInstallDir = async (h) => {
+    if (!h) return false;
+    if ((await tryDir(h, "binaries")) || (await tryDir(h, "game"))) return true;
+    const hn = String(h.name || "").toLowerCase();
+    if (hn === "game" && ((await hasFile(h, "checksum_manifest.txt")) || ((await tryDir(h, "common")) && (await tryDir(h, "events"))))) {
+      return true;
+    }
+    return false;
+  };
+  const steamInstallErr = () => new Error(isEn
+    ? "That is the Steam game installation folder. Click again and select your Documents folder instead: Documents › Paradox Interactive › Victoria 3 (if you use OneDrive, check OneDrive › Documents › Paradox Interactive › Victoria 3)."
+    : "Essa é a pasta de instalação da Steam. Clique de novo e selecione a pasta em Documentos: Documentos › Paradox Interactive › Victoria 3 (se usa OneDrive, confira OneDrive › Documentos › Paradox Interactive › Victoria 3).");
+
+  const n = String((picked && picked.name) || "").toLowerCase();
+
+  // 1. Reject Steam game install folder BEFORE checking logs/
+  if (await isSteamInstallDir(picked)) throw steamInstallErr();
+
+  // 2. Reject picking the Workshop / local mod folder directly
+  if (["3846996908", "529340", "my_friends_wont_play_vic3"].includes(n) || (await isOurModFolder(picked))) {
+    throw new Error(isEn
+      ? "That is the mod folder, not your Victoria 3 user folder. Click again and select Documents › Paradox Interactive › Victoria 3 (or OneDrive › Documents › Paradox Interactive › Victoria 3)."
+      : "Essa é a pasta do mod, não a pasta de usuário do Victoria 3. Clique de novo e selecione Documentos › Paradox Interactive › Victoria 3 (ou OneDrive › Documentos › Paradox Interactive › Victoria 3).");
+  }
+
+  // 3. Reject other Paradox games so we never pollute CK3/HOI4/EU4/Stellaris
+  if (OTHER_PDX_GAMES.has(n)) {
+    throw new Error(isEn
+      ? `You selected '${picked.name}', which belongs to another Paradox game. Click again and select Documents › Paradox Interactive › Victoria 3.`
+      : `Você selecionou '${picked.name}', que é de outro jogo da Paradox. Clique de novo e selecione Documentos › Paradox Interactive › Victoria 3.`);
+  }
+
   const isVic3 = async (h) => {
     if (!h) return false;
+    const hn = String(h.name || "").toLowerCase();
+    if (OTHER_PDX_GAMES.has(hn)) return false;
+    if (await isSteamInstallDir(h)) return false;
     const hasLogs = !!(await tryDir(h, "logs"));
     const hasSaves = !!(await tryDir(h, "save games"));
     const hasMod = !!(await tryDir(h, "mod"));
@@ -8857,45 +8954,74 @@ async function findVic3Root(picked) {
       (await hasFile(h, "pdx_settings.json")) ||
       (await hasFile(h, "content_load.json")) ||
       (await hasFile(h, "dlc_load.json")) ||
-      (await hasFile(h, "launcher-settings.json"))
+      (await hasFile(h, "launcher-settings.json")) ||
+      (await hasFile(h, "launcher-v2.sqlite"))
     );
-    // Steam-Workshop-only players often do NOT have a local mod/ folder inside Documents\Paradox Interactive\Victoria 3!
-    if (hasLogs && (hasMod || hasSaves || hasMeta || String(h.name || "").toLowerCase() === "victoria 3")) return true;
+    // Accept Launcher-only / Steam-Cloud Victoria 3 folder even before the player launches the game for the first time
+    if (hn === "victoria 3" && (hasLogs || hasSaves || hasMeta || hasMod)) return true;
+    // Custom/renamed userdir (e.g. --userdir=...)
+    if (hasLogs && (hasMod || hasSaves || hasMeta)) return true;
     if (hasSaves && hasMeta) return true;
     return false;
   };
+
   if (await isVic3(picked)) return picked;
+
   const v = await tryDir(picked, "Victoria 3");
-  if (v && await isVic3(v)) return v;
-  const p = await tryDir(picked, "Paradox Interactive");
-  if (p) {
-    const v2 = await tryDir(p, "Victoria 3");
-    if (v2 && await isVic3(v2)) return v2;
+  if (v) {
+    if (await isSteamInstallDir(v)) throw steamInstallErr();
+    if (await isVic3(v)) return v;
   }
-  for (const docName of ["Documents", "Documentos"]) {
+  const checkParadoxUnder = async (base) => {
+    if (!base) return null;
+    const p = await tryDir(base, "Paradox Interactive");
+    if (!p) return null;
+    const v2 = await tryDir(p, "Victoria 3");
+    if (v2 && (await isVic3(v2))) return v2;
+    return null;
+  };
+  const directPdx = await checkParadoxUnder(picked);
+  if (directPdx) return directPdx;
+
+  // Linux ~ -> ~/.local/share/Paradox Interactive/Victoria 3 and ~/.local -> ~/.local/share/Paradox Interactive/Victoria 3
+  const dotLocal = await tryDir(picked, ".local");
+  if (dotLocal) {
+    const linuxHomePdx = await checkParadoxUnder(await tryDir(dotLocal, "share"));
+    if (linuxHomePdx) return linuxHomePdx;
+  }
+  const shDir = await tryDir(picked, "share");
+  const linuxPdx = await checkParadoxUnder(shDir);
+  if (linuxPdx) return linuxPdx;
+
+  for (const docName of LOCALIZED_DOCS_DIRS) {
     const d = await tryDir(picked, docName);
-    if (!d) continue;
-    const p2 = await tryDir(d, "Paradox Interactive");
-    if (p2) {
-      const v3 = await tryDir(p2, "Victoria 3");
-      if (v3 && await isVic3(v3)) return v3;
+    const found = await checkParadoxUnder(d);
+    if (found) return found;
+  }
+  const od = await tryDir(picked, "OneDrive");
+  if (od) {
+    const odDirect = await checkParadoxUnder(od);
+    if (odDirect) return odDirect;
+    for (const docName of LOCALIZED_DOCS_DIRS) {
+      const d = await tryDir(od, docName);
+      const found = await checkParadoxUnder(d);
+      if (found) return found;
     }
   }
-  // Detect accidental selection of Steam game install folder (steamapps\common\Victoria 3)
-  if ((await tryDir(picked, "binaries")) || (await tryDir(picked, "game"))) {
-    throw new Error(isEn
-      ? "That is the Steam game installation folder. Click again and select your Documents folder instead: Documents › Paradox Interactive › Victoria 3 (if you use OneDrive, check OneDrive › Documents › Paradox Interactive › Victoria 3)."
-      : "Essa é a pasta de instalação da Steam. Clique de novo e selecione a pasta em Documentos: Documentos › Paradox Interactive › Victoria 3 (se usa OneDrive, confira OneDrive › Documentos › Paradox Interactive › Victoria 3).");
-  }
-  const n = String(picked.name || "").toLowerCase();
-  if (["mod", "gabinete_ia", "logs", "save games", "crashes", "gui", "localization", "shadercache", "ai_bridge"].includes(n)) {
+
+  if (["mod", "gabinete_ia", "logs", "save games", "crashes", "gui", "localization", "shadercache", "ai_bridge", "dumps", "exceptions", "oos", "screenshots", "playlists", "pops_filestorage"].includes(n)) {
     throw new Error(isEn
       ? "You picked a subfolder inside Victoria 3. Click again and select Documents › Paradox Interactive › Victoria 3."
       : "Você escolheu uma pasta de dentro do Victoria 3. Clique de novo e escolha Documentos › Paradox Interactive › Victoria 3.");
   }
+  if (n === "victoria 3") {
+    throw new Error(isEn
+      ? "This 'Victoria 3' folder looks empty (no logs, saves, or launcher files yet). If you use OneDrive, check OneDrive › Documents › Paradox Interactive › Victoria 3 — otherwise open Victoria 3 (or the Paradox Launcher) once so it creates the folder contents."
+      : "Essa pasta 'Victoria 3' parece vazia (ainda não tem logs, saves nem arquivos do launcher). Se você usa OneDrive, confira OneDrive › Documentos › Paradox Interactive › Victoria 3 — senão, abra o Victoria 3 (ou o Paradox Launcher) uma vez para criar os arquivos da pasta.");
+  }
   throw new Error(isEn
-    ? `Could not find Victoria 3 inside '${picked.name}'. Click again and select Documents › Paradox Interactive › Victoria 3 (or OneDrive › Documents › Paradox Interactive › Victoria 3). Make sure you launched the game at least once so it creates this folder.`
-    : `Não achei o Victoria 3 dentro de '${picked.name}'. Clique de novo e escolha Documentos › Paradox Interactive › Victoria 3 (ou OneDrive › Documentos › Paradox Interactive › Victoria 3). O jogo precisa ter sido aberto pelo menos uma vez para criar essa pasta.`);
+    ? `Could not find Victoria 3 inside '${picked.name}'. Click again and select Documents › Paradox Interactive › Victoria 3 (or OneDrive › Documents › Paradox Interactive › Victoria 3). Make sure you opened the Paradox Launcher or Victoria 3 at least once so it creates this folder.`
+    : `Não achei o Victoria 3 dentro de '${picked.name}'. Clique de novo e escolha Documentos › Paradox Interactive › Victoria 3 (ou OneDrive › Documentos › Paradox Interactive › Victoria 3). Abra o Paradox Launcher ou o Victoria 3 pelo menos uma vez para criar essa pasta.`);
 }
 
 const STEAM_BRIDGE_MOD_DIR = "my_friends_wont_play_vic3_bridge";
@@ -9245,16 +9371,20 @@ function isSafeForLegacyCreateWritableFallback() {
 }
 
 // Monta o arquivo em <ai_bridge>\live_tmp e move() para o destino: no destino o arquivo só aparece ou é trocado inteiro.
-// Quando move() existe no navegador, NUNCA cai para createWritable() dentro de localization\*\replace\ (evita .crswap no checksum).
-async function userdirWriteViaTmp(tmpDir, dir, name, text) {
+// Quando move() existe no navegador, NUNCA cai para createWritable() em jogo ativo (evita .crswap no checksum).
+// Apenas na criação inicial do Passo 1 com o jogo fechado (opts.allowDirectFallback && !vic3LikelyRunning()) permite fallback direto.
+async function userdirWriteViaTmp(tmpDir, dir, name, text, opts = {}) {
   const bytes = new TextEncoder().encode(text);
+  const allowDirectFallback = !!(opts && opts.allowDirectFallback && !vic3LikelyRunning());
+  const retryDelays = allowDirectFallback ? LIVE_MOVE_RETRY_MS.slice(0, 2) : LIVE_MOVE_RETRY_MS;
   let hasMove = false;
   let lastErr = null;
   if (tmpDir) {
     let tmpName = "";
     let th = null;
+    let tmpWritten = false;
     try {
-      for (let attempt = 0; attempt <= LIVE_MOVE_RETRY_MS.length; attempt++) {
+      for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
         try {
           if (!th) {
             tmpName = `${name}.${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.tmp`;
@@ -9265,54 +9395,68 @@ async function userdirWriteViaTmp(tmpDir, dir, name, text) {
               break;
             }
             hasMove = true;
+            tmpWritten = false;
             const tw = await th.createWritable({ keepExistingData: false });
             try { await tw.write(bytes); await tw.close(); }
             catch (we) { try { if (typeof tw.abort === "function") await tw.abort(); } catch {} throw we; }
+            tmpWritten = true;
           }
+          if (!tmpWritten) throw new Error("tmp file not written");
           await th.move(dir, name);
-          th = null; tmpName = "";
+          th = null; tmpName = ""; tmpWritten = false;
           recordBridgeWriteSuccess();
           return true;
         } catch (e) {
           lastErr = e;
-          // Se falhou antes de fechar o tmp ou o handle ficou inválido, limpa para recriar na próxima tentativa
-          if (!hasMove) {
+          // Se falhou antes de fechar o tmp (ou o handle ficou inválido), limpa SEMPRE para nunca mover arquivo 0-byte/incompleto
+          if (!tmpWritten || (e && (e.name === "NotFoundError" || e.name === "InvalidStateError"))) {
             try { if (tmpName) await tmpDir.removeEntry(tmpName); } catch {}
-            th = null; tmpName = "";
+            th = null; tmpName = ""; tmpWritten = false;
           }
-          if (attempt < LIVE_MOVE_RETRY_MS.length) {
-            await new Promise(r => setTimeout(r, LIVE_MOVE_RETRY_MS[attempt]));
+          if (e && (e.name === "NotSupportedError" || e.name === "TypeError")) {
+            hasMove = false;
+            break;
+          }
+          if (attempt < retryDelays.length) {
+            await new Promise(r => setTimeout(r, retryDelays[attempt]));
           }
         }
       }
     } finally {
       if (tmpName) { try { await tmpDir.removeEntry(tmpName); } catch {} }
     }
-    if (hasMove) {
+    if (hasMove && !allowDirectFallback) {
       // [FRENTE:ctd_crswap] move() existe mas o destino ficou travado (checksum/OneDrive/AV): adia em vez de criar .crswap!
       recordBridgeWriteDeferral("yml", name, lastErr);
       return false;
     }
   }
-  // Navegador genuinamente sem FileSystemFileHandle.move(): só permite fallback se jogo fechado ou em pausa segura
-  if (!isSafeForLegacyCreateWritableFallback()) {
+  // Fallback direto: permitido apenas na criação inicial do Passo 1 (jogo fechado) ou em navegador sem handle.move() com jogo fechado/pausa segura
+  if (!allowDirectFallback && !isSafeForLegacyCreateWritableFallback()) {
     recordBridgeWriteDeferral("yml_nomove", name, lastErr || new Error("move() indisponivel com jogo ativo"));
     return false;
   }
-  if (!_noMoveWarned) {
+  if (!hasMove && !_noMoveWarned) {
     _noMoveWarned = true;
     try { if (typeof ponteLogAppend === "function") ponteLogAppend(`[LIVE-WRITE-NOMOVE] ${name}: navegador sem handle.move(), usando fallback somente em pausa segura`).catch(() => {}); } catch {}
   }
+  const existedBefore = await userdirFileExists(dir, name);
   const fh = await dir.getFileHandle(name, { create: true });
-  const w = await fh.createWritable({ keepExistingData: false });
-  try { await w.write(bytes); await w.close(); }
-  catch (we) { try { if (typeof w.abort === "function") await w.abort(); } catch {} throw we; }
+  try {
+    const w = await fh.createWritable({ keepExistingData: false });
+    try { await w.write(bytes); await w.close(); }
+    catch (we) { try { if (typeof w.abort === "function") await w.abort(); } catch {} throw we; }
+  } catch (fe) {
+    if (!existedBefore) { try { await dir.removeEntry(name); } catch {} }
+    throw fe;
+  }
   recordBridgeWriteSuccess();
   return true;
 }
 
-async function userdirRefreshReady(force) {
-  if (!usingUserdirChannel || !vic3DirHandle) return userdirReady;
+async function userdirRefreshReady(force, rootOverride = null) {
+  const root = rootOverride || vic3DirHandle;
+  if (!usingUserdirChannel || !root) return userdirReady;
   const now = Date.now();
   if (!force && now - userdirReadyCheckTs < 3000) return userdirReady;
   userdirReadyCheckTs = now;
@@ -9321,7 +9465,7 @@ async function userdirRefreshReady(force) {
   if (!createdAt) { userdirReady = true; return true; }
   try {
     // o jogo recria logs\code_revisions.log a cada abertura: a data dele marca o inicio da sessao
-    const logsDir = await vic3DirHandle.getDirectoryHandle("logs", { create: false });
+    const logsDir = await root.getDirectoryHandle("logs", { create: false });
     const f = await (await logsDir.getFileHandle("code_revisions.log", { create: false })).getFile();
     userdirReady = !!(f && f.lastModified >= createdAt - 3000);
   } catch { userdirReady = false; }
@@ -9350,7 +9494,8 @@ async function ensureLangYmlHandle(code) {
         if (!(await userdirFileExists(rd, file))) {
           const brDir = await vic3DirHandle.getDirectoryHandle(USERDIR_BRIDGE_DIR, { create: true });
           const tmpDir = await brDir.getDirectoryHandle("live_tmp", { create: true });
-          await userdirWriteViaTmp(tmpDir, rd, file, buildDynamicYmlContent(c));
+          const ok = await userdirWriteViaTmp(tmpDir, rd, file, buildDynamicYmlContent(c));
+          if (!ok) return null;
           try { localStorage.setItem(USERDIR_CREATED_KEY, String(Date.now())); } catch {}
           await userdirRefreshReady(true);
         }
@@ -9385,18 +9530,27 @@ async function precreateAllLangYmls() {
     const locDir = await vic3DirHandle.getDirectoryHandle("localization", { create: true });
     const brDir = await vic3DirHandle.getDirectoryHandle(USERDIR_BRIDGE_DIR, { create: true });
     const tmpDir = await brDir.getDirectoryHandle("live_tmp", { create: true });
+    let allOk = true;
     for (const [lang, file, header] of getAllKnownUserdirYmlEntries()) {
       if (vic3LikelyRunning()) return false;
-      const rd = await (await locDir.getDirectoryHandle(lang, { create: true })).getDirectoryHandle("replace", { create: true });
-      if (!(await userdirFileExists(rd, file))) await userdirWriteViaTmp(tmpDir, rd, file, buildDynamicYmlContent(header));
-      if (VIC3_EXTRA_LANGS.has(lang) && !modLocExtraHandles.some(x => x && x.header === header)) {
-        const fh = await rd.getFileHandle(file, { create: false });
-        userdirYmlTargets.set(fh, { dir: rd, name: file });
-        modLocExtraHandles.push({ lang, header, handle: fh });
+      try {
+        const rd = await (await locDir.getDirectoryHandle(lang, { create: true })).getDirectoryHandle("replace", { create: true });
+        if (!(await userdirFileExists(rd, file))) {
+          const ok = await userdirWriteViaTmp(tmpDir, rd, file, buildDynamicYmlContent(header), { allowDirectFallback: true });
+          if (!ok) { allOk = false; continue; }
+        }
+        if (VIC3_EXTRA_LANGS.has(lang) && !modLocExtraHandles.some(x => x && x.header === header)) {
+          const fh = await rd.getFileHandle(file, { create: false });
+          userdirYmlTargets.set(fh, { dir: rd, name: file });
+          modLocExtraHandles.push({ lang, header, handle: fh });
+        }
+      } catch (eLang) {
+        allOk = false;
+        console.warn("[idioma] precreateAllLangYmls skipped:", lang, eLang && eLang.message || eLang);
       }
     }
-    try { ponteLogAppend("[IDIOMA] ai_dynamic_l_<idioma>.yml pronto nos 11 idiomas").catch(() => {}); } catch {}
-    return true;
+    if (allOk) try { ponteLogAppend("[IDIOMA] ai_dynamic_l_<idioma>.yml pronto nos 11 idiomas").catch(() => {}); } catch {}
+    return allOk;
   } catch (e) {
     console.warn("[idioma] precreateAllLangYmls", e && e.message);
     return false;
@@ -9404,34 +9558,62 @@ async function precreateAllLangYmls() {
 }
 
 async function bindUserdirChannel(root) {
+  const isEn = typeof getUiLang === "function" && getUiLang() === "en";
   const brDir = await root.getDirectoryHandle(USERDIR_BRIDGE_DIR, { create: true });
   const tmpDir = await brDir.getDirectoryHandle("live_tmp", { create: true });
   chatHistoryMode = "20";
   let created = false;
+  let allInactiveDone = true;
+  const allowStep1Fallback = !vic3LikelyRunning();
   const locDir = await root.getDirectoryHandle("localization", { create: true });
   const targets = new Map();
   const ymlHandles = {};
   const extraHandles = [];
-  // [FRENTE:idiomas11] pré-cria os 11 ai_dynamic_l_<idioma>.yml em <userdir>\localization\<idioma>\replace
-  // para que trocar o idioma do jogo depois (ex.: EN -> RU) já encontre o arquivo indexado pelo Vic 3 sem 2º reinício;
-  // só aciona o aviso "reinicie uma vez" (created=true) se o arquivo do idioma ATIVO ainda não existia.
+  // [FRENTE:idiomas11] pré-cria os 11 ai_dynamic_l_<idioma>.yml em <userdir>\localization\<idioma>\replace;
+  // apenas o idioma ATIVO + EN + PT são obrigatórios no Passo 1 — os 8-9 idiomas inativos são melhor-esforço
+  // para que uma trava num idioma não usado nunca impeça o jogador de conectar a pasta.
   const activeCode = (typeof getGameLangCode === "function" ? getGameLangCode() : "") || "l_english";
   const ymlSpecs = getAllKnownUserdirYmlEntries();
   for (const [lang, file, header] of ymlSpecs) {
-    const rd = await (await locDir.getDirectoryHandle(lang, { create: true })).getDirectoryHandle("replace", { create: true });
-    if (!(await userdirFileExists(rd, file))) {
-      await userdirWriteViaTmp(tmpDir, rd, file, buildDynamicYmlContent(header));
-      if (header === activeCode || header === "l_english" || header === "l_braz_por") created = true;
+    const isRequired = (header === activeCode || header === "l_english" || header === "l_braz_por");
+    try {
+      const rd = await (await locDir.getDirectoryHandle(lang, { create: true })).getDirectoryHandle("replace", { create: true });
+      if (!(await userdirFileExists(rd, file))) {
+        const ok = await userdirWriteViaTmp(tmpDir, rd, file, buildDynamicYmlContent(header), { allowDirectFallback: allowStep1Fallback });
+        if (!ok) {
+          if (isRequired) {
+            throw new Error(isEn
+              ? `Could not create '${file}' because the folder is locked or Victoria 3 is running. Close Victoria 3 (and pause OneDrive sync if enabled) and try again.`
+              : `Não foi possível criar '${file}' porque a pasta está bloqueada ou o Victoria 3 está aberto. Feche o Victoria 3 (e pause o OneDrive se estiver ativo) e tente de novo.`);
+          }
+          allInactiveDone = false;
+          console.warn("[userdir] optional language deferred:", lang, file);
+          continue;
+        }
+        if (isRequired) created = true;
+      }
+      const fh = await rd.getFileHandle(file, { create: false });
+      targets.set(fh, { dir: rd, name: file });
+      ymlHandles[lang] = fh;
+      if (VIC3_EXTRA_LANGS.has(lang)) extraHandles.push({ lang, header, handle: fh });
+    } catch (eLang) {
+      if (isRequired) throw eLang;
+      allInactiveDone = false;
+      console.warn("[userdir] optional language skipped:", lang, eLang && eLang.message || eLang);
     }
-    const fh = await rd.getFileHandle(file, { create: false });
-    targets.set(fh, { dir: rd, name: file });
-    ymlHandles[lang] = fh;
-    if (VIC3_EXTRA_LANGS.has(lang)) extraHandles.push({ lang, header, handle: fh });
   }
-  _inactiveLangYmlsDone = true;
+  _inactiveLangYmlsDone = allInactiveDone;
   const guiDir = await root.getDirectoryHandle("gui", { create: true });
   for (const name of USERDIR_LIVE_GUI) {
-    if (!(await userdirFileExists(guiDir, name))) { await userdirWriteViaTmp(tmpDir, guiDir, name, userdirStub(name)); created = true; }
+    if (!(await userdirFileExists(guiDir, name))) {
+      const ok = await userdirWriteViaTmp(tmpDir, guiDir, name, userdirStub(name), { allowDirectFallback: allowStep1Fallback });
+      if (!ok) {
+        throw new Error(isEn
+          ? `Could not create 'gui\\${name}' because the folder is locked or Victoria 3 is running. Close Victoria 3 (and pause OneDrive sync if enabled) and try again.`
+          : `Não foi possível criar 'gui\\${name}' porque a pasta está bloqueada ou o Victoria 3 está aberto. Feche o Victoria 3 (e pause o OneDrive se estiver ativo) e tente de novo.`);
+      }
+      created = true;
+    }
   }
   modGabDirHandle = brDir;          // ponte_log.txt fica em <userdir>\ai_bridge
   modWebDirHandle = brDir;          // writeLiveGuiAtomic monta em <userdir>\ai_bridge\live_tmp e faz move() para gui\
@@ -9448,7 +9630,7 @@ async function bindUserdirChannel(root) {
   modLiveHbGuiHandle = await guiDir.getFileHandle("ai_live_hb.gui", { create: false });
   usingUserdirChannel = true;
   if (created) { try { localStorage.setItem(USERDIR_CREATED_KEY, String(Date.now())); } catch {} }
-  await userdirRefreshReady(true);
+  await userdirRefreshReady(true, root);
   if (modLiveHbGuiHandle && typeof writeLiveHeartbeatGui === "function") writeLiveHeartbeatGui({ force: true });
   try { ponteLogAppend(`[USERDIR] canal direto em Documentos (arquivos novos=${created ? 1 : 0})`).catch(() => {}); } catch {}
 }
@@ -9559,6 +9741,18 @@ function renderUserdirNotice(ids, isEn) {
   }
 }
 
+async function ensureHandleReadWritePermission(handle) {
+  if (!handle) return "denied";
+  let perm = "prompt";
+  if (typeof handle.queryPermission === "function") {
+    perm = await handle.queryPermission({ mode: "readwrite" });
+  }
+  if (perm !== "granted" && typeof handle.requestPermission === "function") {
+    perm = await handle.requestPermission({ mode: "readwrite" });
+  }
+  return perm;
+}
+
 async function resolveVic3Subdirs(pickedHandle) {
   vic3BindingInProgress = true;   // [FRENTE:idiomas11]
   try { return await resolveVic3SubdirsInner(pickedHandle); }
@@ -9566,11 +9760,20 @@ async function resolveVic3Subdirs(pickedHandle) {
 }
 async function resolveVic3SubdirsInner(pickedHandle) {
   const root = await findVic3Root(pickedHandle);
-  vic3DirHandle = root;
+  // Só grava vic3DirHandle = root depois que o bind do mod/userdir concluir com sucesso (evita estado envenenado em falha parcial).
+  vic3DirHandle = null;
   usingSteamBridgeCompanion = false;
   usingUserdirChannel = false;      // [userdir 27/11]
   userdirYmlTargets = new Map();
   userdirLeftover = false;          // [userdir2 27/11]
+  modLocPtHandle = null;
+  modLocEnHandle = null;
+  modLocExtraHandles = [];
+  modGuiDirHandle = null;
+  modLiveGuiHandle = null;
+  modLiveDmGuiHandle = null;
+  modLiveBubblesGuiHandle = null;
+  modLiveHbGuiHandle = null;
   resetDetectedGameLang();   // [FRENTE:idiomas11] não herda o idioma da sessão anterior (ex.: EN -> RU)
   lastPdxLangCode = "";
   _inactiveLangYmlsDone = false;
@@ -9580,18 +9783,34 @@ async function resolveVic3SubdirsInner(pickedHandle) {
   let foundMod = false;
   try {
     const modDir = await root.getDirectoryHandle("mod", { create: false });
-    const gabDir = await modDir.getDirectoryHandle("gabinete_ia", { create: false });
-    await gabDir.getDirectoryHandle(".metadata", { create: false });
-    await bindModLocalizationDir(gabDir);
+    let localModDir = null;
+    for (const modName of ["gabinete_ia", "my_friends_wont_play_vic3"]) {
+      const cand = await tryDir(modDir, modName);
+      if (cand && (await tryDir(cand, ".metadata")) && (await isOurModFolder(cand))) {
+        localModDir = cand;
+        break;
+      }
+    }
+    if (!localModDir) {
+      const gabDir = await tryDir(modDir, "gabinete_ia");
+      if (gabDir && (await tryDir(gabDir, ".metadata"))) localModDir = gabDir;
+    }
+    if (!localModDir) throw new Error("no local mod");
+    await bindModLocalizationDir(localModDir);
     foundMod = true;
     try { userdirLeftover = await userdirHasLeftovers(root); } catch {}   // [userdir2 27/11]
   } catch {
     try {
-      const savedWs = await idbOp("readonly", (store, res) => {
+      const savedWs = await idbOp("readonly", (store, res, rej) => {
         const r = store.get("workshop_mod_dir");
-        r.onsuccess = () => res(r.result);
+        if (r && typeof r === "object") {
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => rej(r.error || new Error("IndexedDB get error"));
+        } else {
+          res(r);
+        }
       });
-      if (savedWs && (await savedWs.requestPermission({ mode: "readwrite" })) === "granted") {
+      if (savedWs && (await ensureHandleReadWritePermission(savedWs)) === "granted" && (await isOurModFolder(savedWs))) {
         await bindModLocalizationDir(savedWs);
         foundMod = true;
         try { userdirLeftover = await userdirHasLeftovers(root); } catch {}   // [userdir2 27/11]
@@ -9619,13 +9838,26 @@ async function resolveVic3SubdirsInner(pickedHandle) {
         foundMod = true;
       } catch (e) {
         console.warn("[userdir]", e);
+        vic3DirHandle = null;
+        usingUserdirChannel = false;
+        usingSteamBridgeCompanion = false;
         const isEn = typeof getUiLang === "function" && getUiLang() === "en";
+        const errMsg = String((e && e.message) || e || "");
+        const isLockOrPerm = (e && e.name === "NotAllowedError") || /NotAllowedError|permission|denied|Controlled folder/i.test(errMsg);
+        if (isLockOrPerm) {
+          const err = new Error(isEn
+            ? `Could not write bridge files into '${root.name}' (${errMsg || "permission denied"}). Click "Edit files" when asked, and on Windows check Windows Security › Ransomware protection › Controlled folder access (or pause OneDrive sync on Documents).`
+            : `Não consegui gravar os arquivos da ponte em '${root.name}' (${errMsg || "permissão negada"}). Clique em "Editar arquivos" quando o navegador pedir, e no Windows confira Segurança do Windows › Proteção contra ransomware › Acesso a pastas controlado (ou pause o OneDrive em Documentos).`);
+          err.name = "NotAllowedError";
+          throw err;
+        }
         throw new Error(isEn
-          ? `Could not write bridge files into '${root.name}' (${(e && e.message) || e}). Make sure you clicked "Edit files" when the browser asked for permission, and try Google Chrome or Microsoft Edge.`
-          : `Não consegui gravar os arquivos da ponte em '${root.name}' (${(e && e.message) || e}). Confira se você clicou em "Editar arquivos" quando o navegador pediu permissão, e use Google Chrome ou Microsoft Edge.`);
+          ? `Could not write bridge files into '${root.name}' (${errMsg}). Make sure you clicked "Edit files" when the browser asked for permission, close Victoria 3 if it is locking the folder, and use Google Chrome or Microsoft Edge.`
+          : `Não consegui gravar os arquivos da ponte em '${root.name}' (${errMsg}). Confira se você clicou em "Editar arquivos" quando o navegador pediu permissão, feche o Victoria 3 se estiver travando a pasta e use Google Chrome ou Microsoft Edge.`);
       }
     }
   }
+  vic3DirHandle = root;
   renderSteamCompanionNotice();
   return foundMod;
 }
@@ -9651,18 +9883,89 @@ async function afterFoldersReady() {
   }
 }
 
+let _folderPickBusy = false;
+function setFolderButtonsBusy(busy, mode = "pick") {
+  _folderPickBusy = !!busy;
+  const isEn = typeof getUiLang === "function" && getUiLang() === "en";
+  const pickBtn = document.getElementById("btnPickFolder");
+  const pickLbl = document.getElementById("btnPickFolderLabel");
+  const recBtn = document.getElementById("btnReconnectQuick");
+  const recLbl = recBtn ? recBtn.querySelector("span") : null;
+  if (pickBtn) pickBtn.disabled = !!busy;
+  if (recBtn) recBtn.disabled = !!busy;
+  if (busy) {
+    if (mode === "reconnect" && recLbl) recLbl.textContent = isEn ? "Connecting..." : "Conectando...";
+    else if (pickLbl) pickLbl.textContent = isEn ? "Connecting..." : "Conectando...";
+  } else {
+    const hasSaved = recBtn && recBtn.style && recBtn.style.display && recBtn.style.display !== "none";
+    if (pickLbl) {
+      pickLbl.textContent = hasSaved
+        ? (isEn ? "Choose another folder..." : "Escolher outra pasta...")
+        : (isEn ? "Select folder" : "Selecionar pasta");
+    }
+    if (recLbl) recLbl.textContent = isEn ? "Reconnect saved folder" : "Reconectar pasta salva";
+  }
+}
+
+function formatFolderPickerError(e, isEn) {
+  const name = String((e && e.name) || "");
+  const rawMsg = String((e && e.message) || "").trim();
+  const isLinux = typeof navigator !== "undefined" && /Linux|X11/i.test((navigator.platform || "") + " " + (navigator.userAgent || ""));
+  if (name === "SecurityError") {
+    if (/user\s+activation/i.test(rawMsg)) {
+      return isEn
+        ? 'The browser permission prompt expired while choosing the folder. Click "Select folder" again, go straight to Documents › Paradox Interactive › Victoria 3, and click "Edit files".'
+        : 'A permissão do navegador expirou enquanto você escolhia a pasta. Clique em "Selecionar pasta" de novo, vá direto até Documentos › Paradox Interactive › Victoria 3 e clique em "Editar arquivos".';
+    }
+    if (/cross[\s-]*origin|sub\s*frames?|iframe/i.test(rawMsg)) {
+      return isEn
+        ? "Folder access is blocked inside embedded frames. Open https://myfriendswontplayvic3.pages.dev directly in a full Google Chrome or Microsoft Edge tab."
+        : "O acesso a pastas é bloqueado dentro de quadros incorporados. Abra https://myfriendswontplayvic3.pages.dev diretamente numa aba do Google Chrome ou Microsoft Edge.";
+    }
+    return isEn
+      ? ("Chrome/Edge blocks selecting root or system folders (like Documents, OneDrive, Program Files, or ~/.local) directly. Open INTO Paradox Interactive › Victoria 3 first and click Select Folder."
+        + (isLinux ? " On Linux, Victoria 3's user folder is ~/.local/share/Paradox Interactive/Victoria 3 — if your browser blocks hidden .local paths, symlink it into a visible folder." : ""))
+      : ("O Chrome/Edge bloqueia selecionar pastas raiz/do sistema (como Documentos, OneDrive, Program Files ou ~/.local) direto. Abra DENTRO de Paradox Interactive › Victoria 3 primeiro e clique em Selecionar pasta."
+        + (isLinux ? " No Linux, a pasta de usuário do Victoria 3 fica em ~/.local/share/Paradox Interactive/Victoria 3 — se o navegador bloquear caminhos ocultos .local, crie um atalho/symlink numa pasta visível." : ""));
+  }
+  if (name === "NotAllowedError") {
+    if (rawMsg && /Controlled folder access|Acesso a pastas controlado/i.test(rawMsg)) return rawMsg;
+    return isEn
+      ? 'Folder read/write access was denied. Click "Select folder" again and choose "Edit files" when asked. On Windows, if it still fails, check Windows Security › Ransomware protection › Controlled folder access (or pause OneDrive sync on Documents).'
+      : 'O acesso de leitura/escrita à pasta foi bloqueado. Clique em "Selecionar pasta" de novo e escolha "Editar arquivos" quando o navegador pedir. No Windows, se continuar falhando, confira Segurança do Windows › Proteção contra ransomware › Acesso a pastas controlado (ou pause o OneDrive em Documentos).';
+  }
+  return rawMsg || name || String(e || (isEn ? "Unknown error selecting folder." : "Erro desconhecido ao selecionar a pasta."));
+}
+
 async function activateDirectoryHandle(handle) {
   const errEl = document.getElementById("step1Error");
   const isEn = typeof getUiLang === "function" && getUiLang() === "en";
-  errEl.style.display = "none";
+  if (errEl) { errEl.style.display = "none"; errEl.textContent = ""; }
 
-  const perm = await handle.requestPermission({ mode: "readwrite" });
+  const perm = await ensureHandleReadWritePermission(handle);
   if (perm !== "granted") {
-    throw new Error(isEn ? "Read/write permission was not granted." : "Permissão de leitura e escrita não concedida.");
+    const permErr = new Error(isEn
+      ? 'Read/write permission was not granted. Click "Select folder" again and choose "Edit files" when the browser asks.'
+      : 'Permissão de leitura e escrita não concedida. Clique em "Selecionar pasta" de novo e escolha "Editar arquivos" quando o navegador pedir.');
+    permErr.name = "NotAllowedError";
+    throw permErr;
   }
 
   const foundMod = await resolveVic3Subdirs(handle);
-  await idbOp("readwrite", (store, res) => { store.put(handle, "vic3_dir"); res(); });
+  // Caching handle in IndexedDB is convenience-only: private/incognito or strict privacy settings must NOT abort Step 1.
+  try {
+    await idbOp("readwrite", (store, res, rej) => {
+      const r = store.put(handle, "vic3_dir");
+      if (r && typeof r === "object") {
+        r.onsuccess = () => res();
+        r.onerror = () => rej(r.error || new Error("IndexedDB put error"));
+      } else {
+        res();
+      }
+    });
+  } catch (idbErr) {
+    console.warn("[idb] could not cache folder handle (non-fatal):", idbErr && idbErr.message || idbErr);
+  }
 
   if (!foundMod) {
     document.getElementById("workshopBox").style.display = "block";
@@ -9673,66 +9976,122 @@ async function activateDirectoryHandle(handle) {
 }
 
 async function connectFolder() {
+  if (_folderPickBusy) return;
   const errEl = document.getElementById("step1Error");
-  errEl.style.display = "none";
+  const isEn = typeof getUiLang === "function" && getUiLang() === "en";
+  if (errEl) { errEl.style.display = "none"; errEl.textContent = ""; }
   if (typeof window.showDirectoryPicker !== "function") {
-    try { renderBrowserSupportNotice(); } catch {}
-    document.getElementById("braveNotice").style.display = "block";
+    try { renderBrowserSupportNotice(typeof isSteamClientBrowser === "function" && isSteamClientBrowser()); } catch {}
+    const bn = document.getElementById("braveNotice");
+    if (bn) bn.style.display = "block";
     return;
   }
+  setFolderButtonsBusy(true, "pick");
+  const pickStartedAt = Date.now();
   try {
-    const handle = await window.showDirectoryPicker({ startIn: "documents", mode: "readwrite" });
+    let handle;
+    try {
+      handle = await window.showDirectoryPicker({ startIn: "documents", mode: "readwrite" });
+    } catch (pickErr) {
+      if (pickErr && pickErr.name === "TypeError") {
+        handle = await window.showDirectoryPicker({ mode: "readwrite" });
+      } else {
+        throw pickErr;
+      }
+    }
     await activateDirectoryHandle(handle);
   } catch (e) {
-    if (e.name !== "AbortError") {
-      errEl.style.display = "block";
-      errEl.textContent = e.message;
+    const elapsedMs = Date.now() - pickStartedAt;
+    const errName = (e && e.name) || "";
+    if (errName === "AbortError") {
+      if (typeof isSteamClientBrowser === "function" && isSteamClientBrowser() && elapsedMs < 150) {
+        try { renderBrowserSupportNotice(true); } catch {}
+        const bn = document.getElementById("braveNotice");
+        if (bn) bn.style.display = "block";
+        if (errEl) {
+          errEl.style.display = "block";
+          errEl.textContent = isEn
+            ? "Steam's built-in browser blocked the folder picker. Open https://myfriendswontplayvic3.pages.dev in Google Chrome or Microsoft Edge."
+            : "O navegador interno da Steam bloqueou o seletor de pastas. Abra https://myfriendswontplayvic3.pages.dev no Google Chrome ou Microsoft Edge.";
+        }
+      }
+      return;
     }
+    if (errEl) {
+      errEl.style.display = "block";
+      errEl.textContent = formatFolderPickerError(e, isEn);
+    }
+  } finally {
+    setFolderButtonsBusy(false);
   }
 }
 
 async function reconnectSavedFolder() {
   // 21/11 noite (usuario: "o botao de reconectar pasta nao funciona"): antes, qualquer erro aqui caia num catch mudo que chamava
   // connectFolder(); depois dos await o navegador ja nao considera o clique e bloqueia o seletor -> nada acontecia na tela.
+  if (_folderPickBusy) return;
   const errEl = document.getElementById("step1Error");
   const isEn = typeof getUiLang === "function" && getUiLang() === "en";
-  let saved = null;
+  if (errEl) { errEl.style.display = "none"; errEl.textContent = ""; }
+  setFolderButtonsBusy(true, "reconnect");
   try {
-    saved = await idbOp("readonly", (store, res) => {
-      const r = store.get("vic3_dir");
-      r.onsuccess = () => res(r.result);
-    });
-  } catch (e) { saved = null; }
-  if (!saved) {
-    if (errEl) {
-      errEl.style.display = "block";
-      errEl.textContent = isEn
-        ? 'No saved folder in this browser. Click "Choose another folder..." and select Documents › Paradox Interactive › Victoria 3.'
-        : 'Nenhuma pasta salva neste navegador. Clique em "Escolher outra pasta..." e selecione Documentos › Paradox Interactive › Victoria 3.';
+    let saved = null;
+    try {
+      saved = await idbOp("readonly", (store, res, rej) => {
+        const r = store.get("vic3_dir");
+        if (r && typeof r === "object") {
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => rej(r.error || new Error("IndexedDB get error"));
+        } else {
+          res(r);
+        }
+      });
+    } catch (e) { saved = null; }
+    if (!saved) {
+      if (errEl) {
+        errEl.style.display = "block";
+        errEl.textContent = isEn
+          ? 'No saved folder in this browser. Click "Choose another folder..." and select Documents › Paradox Interactive › Victoria 3.'
+          : 'Nenhuma pasta salva neste navegador. Clique em "Escolher outra pasta..." e selecione Documentos › Paradox Interactive › Victoria 3.';
+      }
+      return;
     }
-    return;
-  }
-  try {
-    await activateDirectoryHandle(saved);
-  } catch (e) {
-    console.error("[reconnectSavedFolder]", e);
-    if (errEl) {
-      errEl.style.display = "block";
-      errEl.textContent = isEn
-        ? `Could not reopen the saved folder (${(e && (e.name || "")) || "error"}: ${(e && e.message) || e}). Click "Choose another folder..." and select Documents › Paradox Interactive › Victoria 3.`
-        : `Não consegui reabrir a pasta salva (${(e && (e.name || "")) || "erro"}: ${(e && e.message) || e}). Clique em "Escolher outra pasta..." e selecione Documentos › Paradox Interactive › Victoria 3.`;
+    try {
+      await activateDirectoryHandle(saved);
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+      console.error("[reconnectSavedFolder]", e);
+      if (errEl) {
+        errEl.style.display = "block";
+        const detail = formatFolderPickerError(e, isEn);
+        errEl.textContent = isEn
+          ? `Could not reopen the saved folder (${detail}). Click "Choose another folder..." and select Documents › Paradox Interactive › Victoria 3.`
+          : `Não consegui reabrir a pasta salva (${detail}). Clique em "Escolher outra pasta..." e selecione Documentos › Paradox Interactive › Victoria 3.`;
+      }
     }
+  } finally {
+    setFolderButtonsBusy(false);
   }
 }
 
 async function connectWorkshopModFolder() {
+  if (_folderPickBusy) return;
   const errEl = document.getElementById("step1Error");
   const isEn = typeof getUiLang === "function" && getUiLang() === "en";
-  if (errEl) errEl.style.display = "none";
+  if (errEl) { errEl.style.display = "none"; errEl.textContent = ""; }
+  setFolderButtonsBusy(true, "pick");
   try {
     const picked = await window.showDirectoryPicker({ mode: "readwrite" });
-    const perm = await picked.requestPermission({ mode: "readwrite" });
-    if (perm !== "granted") return;
+    const perm = await ensureHandleReadWritePermission(picked);
+    if (perm !== "granted") {
+      if (errEl) {
+        errEl.style.display = "block";
+        errEl.textContent = isEn
+          ? 'Read/write permission was not granted for the mod folder. Try again and click "Edit files" when asked.'
+          : 'Permissão de leitura e escrita não concedida para a pasta do mod. Tente de novo e clique em "Editar arquivos" quando o navegador pedir.';
+      }
+      return;
+    }
 
     let wsHandle = null;
     if (await isOurModFolder(picked)) {
@@ -9757,17 +10116,31 @@ async function connectWorkshopModFolder() {
     }
     usingSteamBridgeCompanion = false;
     await bindModLocalizationDir(wsHandle);
-    await idbOp("readwrite", (store, res) => { store.put(wsHandle, "workshop_mod_dir"); res(); });
+    try {
+      await idbOp("readwrite", (store, res, rej) => {
+        const r = store.put(wsHandle, "workshop_mod_dir");
+        if (r && typeof r === "object") {
+          r.onsuccess = () => res();
+          r.onerror = () => rej(r.error || new Error("IndexedDB put error"));
+        } else {
+          res();
+        }
+      });
+    } catch (idbErr) {
+      console.warn("[idb] could not cache workshop_mod_dir (non-fatal):", idbErr && idbErr.message || idbErr);
+    }
     document.getElementById("workshopBox").style.display = "none";
     renderSteamCompanionNotice();
     await afterFoldersReady();
   } catch (e) {
-    if (e.name !== "AbortError") {
+    if (!e || e.name !== "AbortError") {
       if (errEl) {
         errEl.style.display = "block";
-        errEl.textContent = (isEn ? "Error linking mod folder: " : "Erro ao vincular pasta do mod: ") + e.message;
+        errEl.textContent = (isEn ? "Error linking mod folder: " : "Erro ao vincular pasta do mod: ") + formatFolderPickerError(e, isEn);
       }
     }
+  } finally {
+    setFolderButtonsBusy(false);
   }
 }
 
@@ -9889,6 +10262,18 @@ async function validateAndFinishSetup() {
   const btn = document.getElementById("btnConnectAi");
   const isEn = typeof getUiLang === "function" && getUiLang() === "en";
   errEl.style.display = "none";
+
+  if (!vic3DirHandle || (!modLocEnHandle && !modLocPtHandle)) {
+    goToStep(1);
+    const s1Err = document.getElementById("step1Error");
+    if (s1Err) {
+      s1Err.style.display = "block";
+      s1Err.textContent = isEn
+        ? "Select your Victoria 3 folder first before connecting your API key."
+        : "Selecione primeiro a pasta do Victoria 3 antes de conectar sua API Key.";
+    }
+    return;
+  }
 
   const cfg = saveConfigLocal();
   // Testar conexão sempre limpa cooldowns antigos para testar a chave atual imediatamente
@@ -11821,6 +12206,7 @@ async function _writeLiveGuiAtomicInner(fileHandle, guiText, opts = {}) {
   let hasMove = false;
   if (modWebDirHandle && dirHandle && fileName) {
     let tmpDir = null, tmpName = "", tmpHandle = null;
+    let tmpWritten = false;
     try {
       for (let attempt = 0; attempt <= LIVE_GUI_RETRY_MS.length; attempt++) {
         try {
@@ -11834,19 +12220,26 @@ async function _writeLiveGuiAtomicInner(fileHandle, guiText, opts = {}) {
               break;
             }
             hasMove = true;
+            tmpWritten = false;
             const tw = await tmpHandle.createWritable({ keepExistingData: false });
             try { await tw.write(bytes); await tw.close(); }
             catch (we) { try { if (typeof tw.abort === "function") await tw.abort(); } catch {} throw we; }
+            tmpWritten = true;
           }
+          if (!tmpWritten) throw new Error("tmp gui file not written");
           await tmpHandle.move(dirHandle, fileName);
-          tmpHandle = null; tmpName = "";
+          tmpHandle = null; tmpName = ""; tmpWritten = false;
           recordBridgeWriteSuccess();
           return true;
         } catch (e) {
           lastErr = e;
-          if (!hasMove) {
+          if (!tmpWritten || (e && (e.name === "NotFoundError" || e.name === "InvalidStateError"))) {
             try { if (tmpDir && tmpName) await tmpDir.removeEntry(tmpName); } catch {}
-            tmpHandle = null; tmpName = "";
+            tmpHandle = null; tmpName = ""; tmpWritten = false;
+          }
+          if (e && (e.name === "NotSupportedError" || e.name === "TypeError")) {
+            hasMove = false;
+            break;
           }
           if (attempt < LIVE_GUI_RETRY_MS.length) {
             await new Promise(r => setTimeout(r, LIVE_GUI_RETRY_MS[attempt]));
