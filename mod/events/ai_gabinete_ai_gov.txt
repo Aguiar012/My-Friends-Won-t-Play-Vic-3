@@ -4244,14 +4244,12 @@ ai_gov.143 = {
 			global_var:ai_plan_actor = { save_scope_as = ai_actor }
 			global_var:ai_plan_other = { save_scope_as = ai_other }
 			scope:ai_other = {
-				if = { limit = { any_scope_state = { NOT = { is_capital = yes } has_claim_by = scope:ai_actor } }
+				if = { limit = { is_country_alive = yes any_scope_state = { NOT = { is_capital = yes } has_claim_by = scope:ai_actor } }
 					random_scope_state = { limit = { NOT = { is_capital = yes } has_claim_by = scope:ai_actor } save_scope_as = ai_tstate } }
-				else_if = { limit = { any_scope_state = { NOT = { is_capital = yes } any_neighbouring_state = { owner = scope:ai_actor } } }
-					random_scope_state = { limit = { NOT = { is_capital = yes } any_neighbouring_state = { owner = scope:ai_actor } } save_scope_as = ai_tstate } }
 			}
 			scope:ai_actor = {
 				if = {
-					limit = { exists = scope:ai_tstate NOT = { has_war_with = scope:ai_other } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } NOT = { is_diplomatic_play_committed_participant = yes } scope:ai_other = { NOT = { is_country_type = decentralized } } }
+					limit = { is_country_alive = yes scope:ai_other = { is_country_alive = yes } exists = scope:ai_tstate NOT = { has_war_with = scope:ai_other } NOT = { has_truce_with = scope:ai_other } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } NOT = { is_diplomatic_play_committed_participant = yes } scope:ai_other = { NOT = { is_country_type = decentralized } } }
 					create_diplomatic_play = { type = dp_return_state target_state = scope:ai_tstate }
 					debug_log = "AI_GOV_OK|act=return_state_play|actor=[THIS.GetCountry.GetTagName]"
 				}

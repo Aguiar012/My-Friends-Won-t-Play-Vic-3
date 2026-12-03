@@ -41,9 +41,22 @@ ai_war_send_army = {
 # Chegada do exército embarcado. Escopo: quem mandou (tem var:ai_help_target e o prazo ai_help_ship já acabou).
 ai_war_help_arrive = {
 	save_scope_as = ai_help_from
-	var:ai_help_target = { save_scope_as = ai_help_to }
-	remove_variable = ai_help_target
 	if = {
+		limit = { has_variable = ai_help_target }
+		var:ai_help_target = { save_scope_as = ai_help_to }
+		remove_variable = ai_help_target
+	}
+	if = {
+		limit = {
+			OR = {
+				is_country_alive = no
+				NOT = { exists = scope:ai_help_to }
+				scope:ai_help_to = { is_country_alive = no }
+			}
+		}
+		debug_log = "AI_GOV_FAIL|act=send_troops_arrived|actor=[THIS.GetCountry.GetTagName]|reason=dead"
+	}
+	else_if = {
 		limit = { NOT = { is_in_war_together = scope:ai_help_to } }
 		debug_log = "AI_GOV_FAIL|act=send_troops_arrived|actor=[THIS.GetCountry.GetTagName]|reason=not_together"
 	}
@@ -53,14 +66,33 @@ ai_war_help_arrive = {
 				limit = {
 					is_army = yes
 					is_on_front = yes
-					front = { any_scope_state = { owner = { has_war_with = scope:ai_help_from } } }
+					front ?= {
+						save_temporary_scope_as = ai_cand_front
+						any_scope_state = { owner = { has_war_with = scope:ai_help_from } }
+					}
+					scope:ai_help_to = {
+						any_scope_war = {
+							is_war_participant = scope:ai_help_from
+							any_scope_front = { this = scope:ai_cand_front }
+						}
+					}
 				}
 				front = { save_scope_as = ai_help_front }
 			}
 			if = {
 				limit = { NOT = { exists = scope:ai_help_front } }
 				random_military_formation = {
-					limit = { is_army = yes is_on_front = yes }
+					limit = {
+						is_army = yes
+						is_on_front = yes
+						front ?= { save_temporary_scope_as = ai_cand_front }
+						scope:ai_help_to = {
+							any_scope_war = {
+								is_war_participant = scope:ai_help_from
+								any_scope_front = { this = scope:ai_cand_front }
+							}
+						}
+					}
 					front = { save_scope_as = ai_help_front }
 				}
 			}

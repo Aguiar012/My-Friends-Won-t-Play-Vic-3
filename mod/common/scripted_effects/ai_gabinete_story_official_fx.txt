@@ -2625,21 +2625,17 @@ ai_fxo_ac_humiliation_play_sender = {
 	if = {
 		limit = {
 			exists = scope:ai_fx_sender
+			is_country_alive = yes
 			NOT = { scope:ai_fx_sender = root }
 			NOT = { has_war_with = scope:ai_fx_sender }
+			NOT = { has_truce_with = scope:ai_fx_sender }
 			NOT = { is_subject_of = scope:ai_fx_sender }
-			scope:ai_fx_sender = { NOT = { is_subject_of = root } NOT = { is_diplomatic_play_committed_participant = yes } }
+			scope:ai_fx_sender = { is_country_alive = yes NOT = { is_subject_of = root } NOT = { is_diplomatic_play_committed_participant = yes } }
 		}
 		scope:ai_fx_sender = {
 			create_diplomatic_play = {
 				type = dp_humiliation
 				target_country = root
-				add_war_goal = {
-					holder = scope:ai_fx_sender
-					type = humiliation
-					target_country = root
-					primary_demand = yes
-				}
 			}
 		}
 		hidden_effect = {

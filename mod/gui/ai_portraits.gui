@@ -291,8 +291,8 @@ widget = {
 						fontsize = 14
 						raw_text = "[Country.GetFlagTextIcon] [Country.GetNameNoFormatting] #weak [Localize('AI_UI_PRIVATE_TAG')]#!"
 					}
-					icon = { position = { 12 52 } size = { 20 20 } texture = "[Country.GetAttitudeTowards(GetPlayer).GetTexture]" tooltip = "[Country.GetAttitudeTowards(GetPlayer).GetTooltip]" }
-					textbox = { position = { 36 52 } size = { 250 20 } align = left|nobaseline elide = right using = tooltip_font fontsize = 14 tooltip = "[Country.GetAttitudeTowards(GetPlayer).GetTooltip]" raw_text = "#bold [Country.GetAttitudeTowards(GetPlayer).GetName]#!  ·  [Country.GetRelationsWithDesc(GetPlayer)]" }
+					icon = { visible = "[GetPlayer.IsValid]" position = { 12 52 } size = { 20 20 } texture = "[Country.GetAttitudeTowards(GetPlayer).GetTexture]" tooltip = "[Country.GetAttitudeTowards(GetPlayer).GetTooltip]" }
+					textbox = { visible = "[GetPlayer.IsValid]" position = { 36 52 } size = { 250 20 } align = left|nobaseline elide = right using = tooltip_font fontsize = 14 tooltip = "[Country.GetAttitudeTowards(GetPlayer).GetTooltip]" raw_text = "#bold [Country.GetAttitudeTowards(GetPlayer).GetName]#!  ·  [Country.GetRelationsWithDesc(GetPlayer)]" }
 				}
 			}
 		}
@@ -322,8 +322,8 @@ widget = {
 		position = { 6 6 }
 		size = { 150 22 }
 		fontsize = 11
-		raw_text = "Caras 3D · [Select_CString(GetVariableSystem.Exists('ai_anim_shown'), GetVariableSystem.Get('ai_anim_shown'), 'ai_proud')]"
-		raw_tooltip = "Mostra ou esconde os botoes de teste das expressoes faciais 3D (somente em debug_mode)"
+		raw_text = "[Localize('AI_UI_DBG_FACES')] · [Select_CString(GetVariableSystem.Exists('ai_anim_shown'), GetVariableSystem.Get('ai_anim_shown'), 'ai_proud')]"
+		raw_tooltip = "[Localize('AI_UI_DBG_FACES_TT')]"
 		onclick = "[GetVariableSystem.Toggle('ai_hide_anim_debug')]"
 	}
 
@@ -338,39 +338,39 @@ widget = {
 		flowcontainer = {
 			direction = vertical
 			spacing = 2
-			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "fala" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_talk')]" }
-			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "grita!" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_talk_angry')]" }
-			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "alegre" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_talk_happy')]" }
-			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "sussurra" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_talk_scheming')]" }
-			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "CHOCADO" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_shock')]" }
-			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "RINDO!" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_laugh')]" }
-			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "meme!" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_cry_laugh')]" }
-			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "susto!" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_eyes_pop')]" }
-			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "deboche" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_smirk')]" }
-			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "pensa..." onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_thinking')]" }
-			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "facepalm" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_facepalm')]" }
-			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "side-eye" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_sideeye')]" }
-			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "fofoca" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_whisper_look')]" }
-			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "dinheiro" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_greedy')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_TALK')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_talk')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_SHOUT')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_talk_angry')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_CHEER')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_talk_happy')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_WHISPER')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_talk_scheming')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_SHOCK')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_shock')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_LAUGH')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_laugh')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_MEME')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_cry_laugh')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_STARTLE')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_eyes_pop')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_SMIRK')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_smirk')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_THINK')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_thinking')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_FACEPALM')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_facepalm')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_SIDEEYE')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_sideeye')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_GOSSIP')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_whisper_look')]" }
+			button = { using = default_button size = { 68 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_GREED')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_greedy')]" }
 		}
 
 		# Coluna 2: poses de repouso + auto
 		flowcontainer = {
 			direction = vertical
 			spacing = 2
-			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "auto" onclick = "[GetVariableSystem.Clear('ai_anim_key')]" }
-			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "ouvindo" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_listening')]" }
-			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "neutro" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_proud')]" }
-			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "feliz" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_happy')]" }
-			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "bravo" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_angry')]" }
-			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "trama" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_scheming')]" }
-			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "frio" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_cold')]" }
-			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "triste" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_sad')]" }
-			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "paciência" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_deep_sigh')]" }
-			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "coitado" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_patronize')]" }
-			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "dança 1" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_dance')]" }
-			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "dança 2" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_dance_party')]" }
-			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "PALCO!" onclick = "[GetVariableSystem.Set('ai_dance_stage', 'yes')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_dance_neon')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_AUTO')]" onclick = "[GetVariableSystem.Clear('ai_anim_key')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_LISTEN')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_listening')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_NEUTRAL')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_proud')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_HAPPY')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_happy')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_ANGRY')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_angry')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_SCHEME')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_scheming')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_COLD')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_cold')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_SAD')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_sad')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_SIGH')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_deep_sigh')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_PATRON')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_patronize')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_DANCE1')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_dance')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_DANCE2')]" onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]" onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_dance_party')]" }
+			button = { using = default_button size = { 58 20 } fontsize = 11 raw_text = "[Localize('AI_UI_DBG_STAGE')]" onclick = "[GetVariableSystem.Set('ai_dance_stage', 'yes')]" onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_dance_neon')]" }
 		}
 	}
 
@@ -385,8 +385,8 @@ widget = {
 			using = default_button
 			size = { 82 22 }
 			fontsize = 11
-			raw_text = "Palco NEON"
-			raw_tooltip = "Abre o palco gigante de corpo inteiro (760x880) com a coreografia NEON 130 BPM."
+			raw_text = "[Localize('AI_UI_STAGE_NEON')]"
+			raw_tooltip = "[Localize('AI_UI_STAGE_NEON_TT')]"
 			onclick = "[GetVariableSystem.Set('ai_dance_stage', 'yes')]"
 			onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]"
 			onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]"
@@ -396,8 +396,8 @@ widget = {
 			using = default_button
 			size = { 56 22 }
 			fontsize = 11
-			raw_text = "Vibe"
-			raw_tooltip = "Preview no retrato: Vibe Imperial (120 BPM)."
+			raw_text = "[Localize('AI_UI_STAGE_VIBE')]"
+			raw_tooltip = "[Localize('AI_UI_STAGE_VIBE_TT')]"
 			onclick = "[GetVariableSystem.Clear('ai_fx_shake_seen')]"
 			onclick = "[GetVariableSystem.Clear('ai_fx_zoom_seen')]"
 			onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_dance')]"
@@ -407,7 +407,7 @@ widget = {
 			using = default_button
 			size = { 46 22 }
 			fontsize = 11
-			raw_text = "Parar"
+			raw_text = "[Localize('AI_UI_STAGE_STOP')]"
 			onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_proud')]"
 		}
 	}
@@ -489,42 +489,42 @@ widget = {
 				using = default_button
 				size = { 104 26 }
 				fontsize = 12
-				raw_text = "Mocap Dança 1"
+				raw_text = "[Localize('AI_UI_STAGE_DANCE1')]"
 				onclick = "[GetVariableSystem.Set('ai_stage_anim', 'ai_dance_neon')]"
 			}
 			button = {
 				using = default_button
 				size = { 104 26 }
 				fontsize = 12
-				raw_text = "Mocap Dança 2"
+				raw_text = "[Localize('AI_UI_STAGE_DANCE2')]"
 				onclick = "[GetVariableSystem.Set('ai_stage_anim', 'ai_dance_party')]"
 			}
 			button = {
 				using = default_button
 				size = { 74 26 }
 				fontsize = 12
-				raw_text = "Vibe"
+				raw_text = "[Localize('AI_UI_STAGE_VIBE')]"
 				onclick = "[GetVariableSystem.Set('ai_stage_anim', 'ai_dance')]"
 			}
 			button = {
 				using = default_button
 				size = { 114 26 }
 				fontsize = 12
-				raw_text = "[Select_CString(GetVariableSystem.Exists('ai_stage_cam_med'), 'Cam: Meio Corpo', 'Cam: Corpo Inteiro')]"
+				raw_text = "[Select_CString(GetVariableSystem.Exists('ai_stage_cam_med'), Localize('AI_UI_STAGE_CAM_MED'), Localize('AI_UI_STAGE_CAM_FULL'))]"
 				onclick = "[GetVariableSystem.Toggle('ai_stage_cam_med')]"
 			}
 			button = {
 				using = default_button
 				size = { 56 26 }
 				fontsize = 12
-				raw_text = "Parar"
+				raw_text = "[Localize('AI_UI_STAGE_STOP')]"
 				onclick = "[GetVariableSystem.Set('ai_stage_anim', 'ai_proud')]"
 			}
 			button = {
 				using = default_button
 				size = { 64 26 }
 				fontsize = 12
-				raw_text = "Fechar"
+				raw_text = "[Localize('AI_UI_CLOSE')]"
 				onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_proud')]"
 				onclick = "[GetVariableSystem.Clear('ai_stage_anim')]"
 				onclick = "[GetVariableSystem.Clear('ai_stage_bar_hover')]"

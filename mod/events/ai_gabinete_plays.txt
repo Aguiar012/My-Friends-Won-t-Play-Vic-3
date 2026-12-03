@@ -230,7 +230,11 @@ ai_play.11 = {
 			global_var:ai_plan_other = { save_scope_as = ai_other }
 			scope:ai_actor = {
 				if = {
-					limit = { NOT = { has_war_with = scope:ai_other } NOT = { is_diplomatic_play_committed_participant = yes } NOT = { is_country_type = decentralized } scope:ai_other = { NOT = { is_country_type = decentralized } } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } }
+					limit = { NOT = { has_dlc_feature = foreign_investment } }
+					debug_log = "AI_GOV_FAIL|act=investment_rights_play|actor=[THIS.GetCountry.GetTagName]|reason=dlc"
+				}
+				else_if = {
+					limit = { is_country_alive = yes scope:ai_other = { is_country_alive = yes } NOT = { has_war_with = scope:ai_other } NOT = { has_truce_with = scope:ai_other } NOT = { is_diplomatic_play_committed_participant = yes } NOT = { is_country_type = decentralized } scope:ai_other = { NOT = { is_country_type = decentralized } } NOT = { is_subject_of = scope:ai_other } scope:ai_other = { NOT = { is_subject_of = scope:ai_actor } } }
 					create_diplomatic_play = { type = dp_give_foreign_investment_rights target_country = scope:ai_other }
 					debug_log = "AI_GOV_OK|act=investment_rights_play|actor=[THIS.GetCountry.GetTagName]"
 				}

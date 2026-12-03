@@ -153,6 +153,24 @@ types ai_mainmenu_types
 			}
 		}
 
+		# Trava de boot no menu principal (8.0s): aguarda o scanner de saves em segundo plano terminar antes de liberar switchlanguage manual
+		widget = {
+			name = "ai_menu_boot_guard"
+			size = { 1 1 }
+			alwaystransparent = yes
+
+			state = {
+				name = "ai_menu_boot_settle"
+				trigger_on_create = yes
+				duration = 8.0
+				alpha = 1.0
+				on_start = "[GetVariableSystem.Set('ai_menu_boot_busy', 'yes')]"
+				on_start = "[GetVariableSystem.Clear('ai_sw_busy')]"
+				on_start = "[GetVariableSystem.Clear('ai_menu_sw_req')]"
+				on_finish = "[GetVariableSystem.Clear('ai_menu_boot_busy')]"
+			}
+		}
+
 		button_group = {
 			parentanchor = vcenter
 			onclick = "[GetVariableSystem.Set('ai_menu_modal_open', 'yes')]"
@@ -249,6 +267,31 @@ types ai_mainmenu_types
 
 		using = Animation_ShowHide_Quick
 		using = Background_Full_Dim
+
+		# Executor seguro de switchlanguage manual no menu principal (so por clique do usuario, apos 8s de boot, fora de InDebugMode, com trava ai_sw_busy de 3.0s)
+		widget = {
+			name = "ai_menu_sw_exec"
+			size = { 1 1 }
+			alwaystransparent = yes
+
+			state = {
+				name = "ai_menu_sw_fire"
+				trigger_when = "[And5(GetVariableSystem.Exists('ai_menu_sw_req'), Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_menu_boot_busy')), Not(InDebugMode), And(Not(StringIsEmpty(Localize('AI_LANG_CODE'))), Not(EqualTo_string(Localize('AI_LANG_CODE'), 'AI_LANG_CODE'))))]"
+				duration = 3.0
+				alpha = 0.99
+				on_start = "[GetVariableSystem.Clear('ai_menu_sw_req')]"
+				on_start = "[ExecuteConsoleCommandsForced(Select_CString(And4(Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_menu_boot_busy')), Not(InDebugMode), And(Not(StringIsEmpty(Localize('AI_LANG_CODE'))), Not(EqualTo_string(Localize('AI_LANG_CODE'), 'AI_LANG_CODE')))), Concatenate('switchlanguage ', Localize('AI_LANG_CODE')), 'Log.ResetErrorCount AI_SKIP'))]"
+				on_start = "[GetVariableSystem.Set('ai_sw_busy', 'yes')]"
+				on_finish = "[GetVariableSystem.Clear('ai_sw_busy')]"
+			}
+			state = {
+				name = "ai_menu_sw_drop"
+				trigger_when = "[And(GetVariableSystem.Exists('ai_menu_sw_req'), Not(And4(Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_menu_boot_busy')), Not(InDebugMode), And(Not(StringIsEmpty(Localize('AI_LANG_CODE'))), Not(EqualTo_string(Localize('AI_LANG_CODE'), 'AI_LANG_CODE'))))))]"
+				duration = 0.05
+				alpha = 1.0
+				on_start = "[GetVariableSystem.Clear('ai_menu_sw_req')]"
+			}
+		}
 
 		# Quando ja conectado, clicar fora fecha o modal
 		button = {
@@ -356,7 +399,8 @@ types ai_mainmenu_types
 							size = { 245 42 }
 							text = "AI_MENU_WELCOME_CHECK"
 							tooltip = "AI_MENU_WELCOME_CHECK_TT"
-							onclick = "[ExecuteConsoleCommandsForced(Concatenate('switchlanguage ', Localize('AI_LANG_CODE')))]"
+							enabled = "[And3(Not(GetVariableSystem.Exists('ai_menu_boot_busy')), Not(GetVariableSystem.Exists('ai_sw_busy')), And(Not(StringIsEmpty(Localize('AI_LANG_CODE'))), Not(EqualTo_string(Localize('AI_LANG_CODE'), 'AI_LANG_CODE'))))]"
+							onclick = "[GetVariableSystem.Set('ai_menu_sw_req', 'yes')]"
 							onclick = "[GetVariableSystem.Set('ai_menu_checked', 'yes')]"
 						}
 						button = {

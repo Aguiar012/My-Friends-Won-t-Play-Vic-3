@@ -276,6 +276,10 @@ widget = {
 		tooltip_enabled = "[Not(RightClickMenuManager.IsSelectNavalMissionTypeForSeaNodeOpen)]"
 		tooltip = "SEA_NODE_MOVEMENT_MARKER_TOOLTIP"
 
+		tooltipwidget = {
+			RegularTooltip_SeaNodeMovementMarker = {}
+		}
+
 		movement_marker_hover_vfx = {
 			visible = "[And(GetVariableSystem.Exists(Concatenate('sea_node_movement_marker_highlight', SeaNodeMovementMarker.GetSeaNode.GetID)), SeaNodeMovementMarker.CanDeploySelectedFormationsToSeaNode)]"
 		}
@@ -704,7 +708,7 @@ container = {
 		parentanchor = bottom|hcenter
 		widgetanchor = bottom|hcenter
 		allow_outside = yes
-		visible = "[Or(GetVariableSystem.Exists('ai_bubbles_on'), Not(StringIsEmpty(Localize('AI_BUBBLE_1_TAG'))))]"
+		visible = "[Or(GetVariableSystem.Exists('ai_bubbles_on'), And(Not(StringIsEmpty(Localize('AI_BUBBLE_1_TAG'))), Not(EqualTo_string(Localize('AI_BUBBLE_1_TAG'), 'AI_BUBBLE_1_TAG'))))]"
 
 	# [FRENTE:paradox_map_bubbles] Balao Paradox-native ao vivo (3 slots via GetVariableSystem sem precisar pausar + fallback .yml):
 	# - Zoom medio/perto: cartao escuro vitoriano com moldura bronze, bandeira, icone diplomatico, gancho curto e small_nib
@@ -868,7 +872,7 @@ container = {
 		}
 
 		# 2) ZOOM AFASTADO (MAPA-MUNDI): Medalhao redondo compacto estilo Paradox (bandeira + badge de despacho; gancho no tooltip)
-		container = {
+		widget = {
 			name = "ai_bub_far_badge"
 			visible = "[IsZoomLevelFar]"
 			allow_outside = yes

@@ -209,6 +209,7 @@ ai_gabinete_lobby_start_pulse = {
 		# Blocos de poder (somente tags e numeros de simulacao, zero getters de UI)
 		clear_global_variable_list = ai_pact_done
 		scope:ai_player = {
+			ai_emit_dlc_fi = yes
 			ai_emit_country_bloc = yes
 			ai_emit_country_bloc_leverage = yes
 			ai_emit_country_journals = yes   # [FRENTE:diario_pais] registros do Diario do jogador (AI_JE_C / AI_JE_HAS)
@@ -451,6 +452,7 @@ ai_gabinete_monthly_country_pulse = {
 			change_global_variable = { name = ai_je_snap_tick add = 1 }
 		}
 		scope:ai_player = {
+			ai_emit_dlc_fi = yes
 			ai_emit_country_bloc = yes
 			ai_emit_country_bloc_leverage = yes
 			ai_emit_country_wars = yes       # [FRENTE:guerra] guerras ativas e faixa de apoio a guerra (AI_WAR_ME / AI_WAR_VS / AI_WAR_ALLY)
