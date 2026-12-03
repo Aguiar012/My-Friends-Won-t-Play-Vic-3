@@ -280,6 +280,7 @@ ai_gabinete.5 = {
 					debug_log = "AI_GP|role=extra|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
 					ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
 					ai_emit_country_rel_att = yes
+					ai_emit_country_treaty_cap = yes
 				}
 			}
 			remove_global_variable = ai_plan_actor

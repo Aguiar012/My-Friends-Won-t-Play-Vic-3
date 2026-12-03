@@ -7,13 +7,18 @@ ai_fxo_tr_alliance_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			NOT = { has_subject_relation_with = scope:ai_fx_sender }
-			aggressive_diplomatic_plays_permitted = yes
-			scope:ai_fx_sender = { aggressive_diplomatic_plays_permitted = yes }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = alliance } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = alliance
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_alliance_me
 		create_treaty = {
@@ -45,13 +50,18 @@ ai_fxo_tr_defensive_pact_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			NOT = { has_subject_relation_with = scope:ai_fx_sender }
-			aggressive_diplomatic_plays_permitted = yes
-			scope:ai_fx_sender = { aggressive_diplomatic_plays_permitted = yes }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { OR = { has_type = defensive_pact has_type = alliance } } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = defensive_pact
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_defensive_pact_me
 		create_treaty = {
@@ -83,13 +93,20 @@ ai_fxo_tr_guarantee_independence_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			is_subject = no
-			scope:ai_fx_sender = { is_subject = no }
-			scope:ai_fx_sender = { country_rank >= root.country_rank }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = guarantee_independence source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = guarantee_independence
+						source_country = scope:ai_fx_sender
+						target_country = root
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_guarantee_independence_me
 		create_treaty = {
@@ -123,13 +140,20 @@ ai_fxo_tr_guarantee_independence_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			is_subject = no
-			scope:ai_fx_sender = { is_subject = no }
-			root = { country_rank >= scope:ai_fx_sender.country_rank }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = guarantee_independence source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = guarantee_independence
+						source_country = root
+						target_country = scope:ai_fx_sender
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_guarantee_independence_pl
 		create_treaty = {
@@ -163,11 +187,20 @@ ai_fxo_tr_military_assistance_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { is_revolutionary = no country_rank >= root.country_rank }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = military_assistance source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = general_staff }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = military_assistance
+						source_country = scope:ai_fx_sender
+						target_country = root
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_military_assistance_me
 		create_treaty = {
@@ -201,11 +234,20 @@ ai_fxo_tr_military_assistance_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { is_revolutionary = no country_rank >= scope:ai_fx_sender.country_rank }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = military_assistance source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = general_staff }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = military_assistance
+						source_country = root
+						target_country = scope:ai_fx_sender
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_military_assistance_pl
 		create_treaty = {
@@ -239,10 +281,20 @@ ai_fxo_tr_military_access_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = military_access source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = military_access
+						source_country = scope:ai_fx_sender
+						target_country = root
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_military_access_me
 		create_treaty = {
@@ -276,10 +328,20 @@ ai_fxo_tr_military_access_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = military_access source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = military_access
+						source_country = root
+						target_country = scope:ai_fx_sender
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_military_access_pl
 		create_treaty = {
@@ -313,13 +375,20 @@ ai_fxo_tr_trade_privilege_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			is_junior_in_customs_union = no
-			country_has_isolationism = no
-			scope:ai_fx_sender = { is_junior_in_customs_union = no country_has_isolationism = no }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = trade_privilege source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = trade_privilege
+						source_country = scope:ai_fx_sender
+						target_country = root
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_trade_privilege_me
 		create_treaty = {
@@ -353,13 +422,20 @@ ai_fxo_tr_trade_privilege_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			is_junior_in_customs_union = no
-			country_has_isolationism = no
-			scope:ai_fx_sender = { is_junior_in_customs_union = no country_has_isolationism = no }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = trade_privilege source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = trade_privilege
+						source_country = root
+						target_country = scope:ai_fx_sender
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_trade_privilege_pl
 		create_treaty = {
@@ -393,14 +469,24 @@ ai_fxo_tr_no_tariffs_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
 			has_dlc_feature = mp1_treaties
-			is_junior_in_customs_union = no
-			country_has_isolationism = no
-			scope:ai_fx_sender = { is_junior_in_customs_union = no country_has_isolationism = no }
-			scope:ai_fx_sender = { NOT = { has_law = law_type:law_free_trade } }
+			scope:ai_fx_sender = { has_technology_researched = international_trade }
+			scope:ai_fx_sender = { NOT = { has_law_or_variant = law_type:law_free_trade } country_has_isolationism_or_sakoku = no market ?= { mg:grain ?= { market_goods_sell_orders >= 10 } } }
+			root = { country_has_isolationism_or_sakoku = no }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = no_tariffs
+						source_country = scope:ai_fx_sender
+						target_country = root
+						inputs = { { good = g:grain } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_no_tariffs_me
 		create_treaty = {
@@ -435,14 +521,24 @@ ai_fxo_tr_no_tariffs_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
 			has_dlc_feature = mp1_treaties
-			is_junior_in_customs_union = no
-			country_has_isolationism = no
-			scope:ai_fx_sender = { is_junior_in_customs_union = no country_has_isolationism = no }
-			root = { NOT = { has_law = law_type:law_free_trade } }
+			scope:ai_fx_sender = { has_technology_researched = international_trade }
+			root = { NOT = { has_law_or_variant = law_type:law_free_trade } country_has_isolationism_or_sakoku = no market ?= { mg:grain ?= { market_goods_sell_orders >= 10 } } }
+			scope:ai_fx_sender = { country_has_isolationism_or_sakoku = no }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = no_tariffs
+						source_country = root
+						target_country = scope:ai_fx_sender
+						inputs = { { good = g:grain } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_no_tariffs_pl
 		create_treaty = {
@@ -477,10 +573,20 @@ ai_fxo_tr_transit_rights_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = transit_rights source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = transit_rights
+						source_country = scope:ai_fx_sender
+						target_country = root
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_transit_rights_me
 		create_treaty = {
@@ -514,10 +620,20 @@ ai_fxo_tr_transit_rights_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = transit_rights source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = transit_rights
+						source_country = root
+						target_country = scope:ai_fx_sender
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_transit_rights_pl
 		create_treaty = {
@@ -551,12 +667,21 @@ ai_fxo_tr_foreign_investment_rights_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
 			OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
-			scope:ai_fx_sender = { is_revolutionary = no NOT = { is_subject_of = root } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = foreign_investment_rights source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = stock_exchange }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = foreign_investment_rights
+						source_country = scope:ai_fx_sender
+						target_country = root
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_foreign_investment_rights_me
 		create_treaty = {
@@ -590,12 +715,21 @@ ai_fxo_tr_foreign_investment_rights_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
 			OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
-			root = { is_revolutionary = no NOT = { is_subject_of = scope:ai_fx_sender } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = foreign_investment_rights source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = stock_exchange }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = foreign_investment_rights
+						source_country = root
+						target_country = scope:ai_fx_sender
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_foreign_investment_rights_pl
 		create_treaty = {
@@ -629,11 +763,20 @@ ai_fxo_tr_take_on_debt_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { NOT = { is_country_type = unrecognized } }
-			root = { scaled_debt > 0 }
+			scope:ai_fx_sender = { has_technology_researched = central_banking }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = take_on_debt
+						source_country = scope:ai_fx_sender
+						target_country = root
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_take_on_debt_me
 		create_treaty = {
@@ -667,11 +810,20 @@ ai_fxo_tr_take_on_debt_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { NOT = { is_country_type = unrecognized } }
-			scope:ai_fx_sender = { scaled_debt > 0 }
+			scope:ai_fx_sender = { has_technology_researched = central_banking }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = take_on_debt
+						source_country = root
+						target_country = scope:ai_fx_sender
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_take_on_debt_pl
 		create_treaty = {
@@ -705,9 +857,19 @@ ai_fxo_tr_offer_embassy_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = offer_embassy
+						source_country = scope:ai_fx_sender
+						target_country = root
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_offer_embassy_me
 		create_treaty = {
@@ -741,9 +903,19 @@ ai_fxo_tr_offer_embassy_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = offer_embassy
+						source_country = root
+						target_country = scope:ai_fx_sender
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_offer_embassy_pl
 		create_treaty = {
@@ -777,11 +949,20 @@ ai_fxo_tr_support_independence_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { is_subject = yes NOT = { is_subject_of = scope:ai_fx_sender } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = support_independence source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = support_independence
+						source_country = scope:ai_fx_sender
+						target_country = root
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_support_independence_me
 		create_treaty = {
@@ -815,11 +996,20 @@ ai_fxo_tr_support_independence_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { is_subject = yes NOT = { is_subject_of = root } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = support_independence source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = support_independence
+						source_country = root
+						target_country = scope:ai_fx_sender
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_support_independence_pl
 		create_treaty = {
@@ -853,11 +1043,19 @@ ai_fxo_tr_recognize_independence_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { c:SPA ?= this is_at_war = no }
-			root = { has_modifier = modifier_not_recognized_by_spain }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = recognize_independence
+						source_country = scope:ai_fx_sender
+						target_country = root
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_recognize_independence_me
 		create_treaty = {
@@ -891,11 +1089,19 @@ ai_fxo_tr_recognize_independence_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { c:SPA ?= this is_at_war = no }
-			scope:ai_fx_sender = { has_modifier = modifier_not_recognized_by_spain }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = recognize_independence
+						source_country = root
+						target_country = scope:ai_fx_sender
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_recognize_independence_pl
 		create_treaty = {
@@ -929,10 +1135,22 @@ ai_fxo_tr_money_transfer_low_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { in_default = no }
+			scope:ai_fx_sender = { has_technology_researched = central_banking }
+			scope:ai_fx_sender = { in_default = no ai_money_transfer_max >= 1000 }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = money_transfer
+						source_country = scope:ai_fx_sender
+						target_country = root
+						inputs = { { quantity = 1000 } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_money_transfer_low_me
 		create_treaty = {
@@ -967,10 +1185,22 @@ ai_fxo_tr_money_transfer_low_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { in_default = no }
+			scope:ai_fx_sender = { has_technology_researched = central_banking }
+			root = { in_default = no ai_money_transfer_max >= 1000 }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = money_transfer
+						source_country = root
+						target_country = scope:ai_fx_sender
+						inputs = { { quantity = 1000 } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_money_transfer_low_pl
 		create_treaty = {
@@ -1005,10 +1235,22 @@ ai_fxo_tr_money_transfer_med_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { in_default = no }
+			scope:ai_fx_sender = { has_technology_researched = central_banking }
+			scope:ai_fx_sender = { in_default = no ai_money_transfer_max >= 3000 }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = money_transfer
+						source_country = scope:ai_fx_sender
+						target_country = root
+						inputs = { { quantity = 3000 } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_money_transfer_med_me
 		create_treaty = {
@@ -1043,10 +1285,22 @@ ai_fxo_tr_money_transfer_med_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { in_default = no }
+			scope:ai_fx_sender = { has_technology_researched = central_banking }
+			root = { in_default = no ai_money_transfer_max >= 3000 }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = money_transfer
+						source_country = root
+						target_country = scope:ai_fx_sender
+						inputs = { { quantity = 3000 } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_money_transfer_med_pl
 		create_treaty = {
@@ -1081,10 +1335,22 @@ ai_fxo_tr_money_transfer_high_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { in_default = no }
+			scope:ai_fx_sender = { has_technology_researched = central_banking }
+			scope:ai_fx_sender = { in_default = no ai_money_transfer_max >= 7500 }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = money_transfer
+						source_country = scope:ai_fx_sender
+						target_country = root
+						inputs = { { quantity = 7500 } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_money_transfer_high_me
 		create_treaty = {
@@ -1119,10 +1385,22 @@ ai_fxo_tr_money_transfer_high_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { in_default = no }
+			scope:ai_fx_sender = { has_technology_researched = central_banking }
+			root = { in_default = no ai_money_transfer_max >= 7500 }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = money_transfer
+						source_country = root
+						target_country = scope:ai_fx_sender
+						inputs = { { quantity = 7500 } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_money_transfer_high_pl
 		create_treaty = {
@@ -1157,12 +1435,23 @@ ai_fxo_tr_law_commitment_free_trade_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { NOT = { has_law = law_type:law_free_trade } NOT = { is_subject_of = root } country_rank <= root.country_rank }
-			root = { has_technology_researched = international_relations OR = { has_law = law_type:law_free_trade any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_free_trade value > neutral } } } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = law_commitment source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			scope:ai_fx_sender = { any_law = { law_is_available = yes type = law_type:law_free_trade } NOT = { has_law = law_type:law_free_trade } }
+			root = { OR = { has_law = law_type:law_free_trade any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_free_trade value > neutral } } } }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = law_commitment
+						source_country = scope:ai_fx_sender
+						target_country = root
+						inputs = { { law = law_type:law_free_trade } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_law_commitment_free_trade_me
 		create_treaty = {
@@ -1197,12 +1486,23 @@ ai_fxo_tr_law_commitment_free_trade_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { NOT = { has_law = law_type:law_free_trade } NOT = { is_subject_of = scope:ai_fx_sender } country_rank <= scope:ai_fx_sender.country_rank }
-			scope:ai_fx_sender = { has_technology_researched = international_relations OR = { has_law = law_type:law_free_trade any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_free_trade value > neutral } } } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = law_commitment source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			root = { any_law = { law_is_available = yes type = law_type:law_free_trade } NOT = { has_law = law_type:law_free_trade } }
+			scope:ai_fx_sender = { OR = { has_law = law_type:law_free_trade any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_free_trade value > neutral } } } }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = law_commitment
+						source_country = root
+						target_country = scope:ai_fx_sender
+						inputs = { { law = law_type:law_free_trade } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_law_commitment_free_trade_pl
 		create_treaty = {
@@ -1237,12 +1537,23 @@ ai_fxo_tr_law_commitment_no_slavery_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { NOT = { has_law = law_type:law_slavery_banned } NOT = { is_subject_of = root } country_rank <= root.country_rank }
-			root = { has_technology_researched = international_relations OR = { has_law = law_type:law_slavery_banned any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_slavery_banned value > neutral } } } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = law_commitment source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			scope:ai_fx_sender = { any_law = { law_is_available = yes type = law_type:law_slavery_banned } NOT = { has_law = law_type:law_slavery_banned } }
+			root = { OR = { has_law = law_type:law_slavery_banned any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_slavery_banned value > neutral } } } }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = law_commitment
+						source_country = scope:ai_fx_sender
+						target_country = root
+						inputs = { { law = law_type:law_slavery_banned } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_law_commitment_no_slavery_me
 		create_treaty = {
@@ -1277,12 +1588,23 @@ ai_fxo_tr_law_commitment_no_slavery_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { NOT = { has_law = law_type:law_slavery_banned } NOT = { is_subject_of = scope:ai_fx_sender } country_rank <= scope:ai_fx_sender.country_rank }
-			scope:ai_fx_sender = { has_technology_researched = international_relations OR = { has_law = law_type:law_slavery_banned any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_slavery_banned value > neutral } } } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = law_commitment source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			root = { any_law = { law_is_available = yes type = law_type:law_slavery_banned } NOT = { has_law = law_type:law_slavery_banned } }
+			scope:ai_fx_sender = { OR = { has_law = law_type:law_slavery_banned any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_slavery_banned value > neutral } } } }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = law_commitment
+						source_country = root
+						target_country = scope:ai_fx_sender
+						inputs = { { law = law_type:law_slavery_banned } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_law_commitment_no_slavery_pl
 		create_treaty = {
@@ -1317,12 +1639,23 @@ ai_fxo_tr_law_commitment_legacy_slavery_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { has_law = law_type:law_slave_trade NOT = { is_subject_of = root } country_rank <= root.country_rank }
-			root = { has_technology_researched = international_relations OR = { has_law = law_type:law_legacy_slavery has_law = law_type:law_slavery_banned any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_legacy_slavery value > neutral } } } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = law_commitment source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			scope:ai_fx_sender = { any_law = { law_is_available = yes type = law_type:law_legacy_slavery } NOT = { has_law = law_type:law_legacy_slavery } }
+			root = { OR = { has_law = law_type:law_legacy_slavery any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_legacy_slavery value > neutral } } } }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = law_commitment
+						source_country = scope:ai_fx_sender
+						target_country = root
+						inputs = { { law = law_type:law_legacy_slavery } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_law_commitment_legacy_slavery_me
 		create_treaty = {
@@ -1357,12 +1690,23 @@ ai_fxo_tr_law_commitment_legacy_slavery_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { has_law = law_type:law_slave_trade NOT = { is_subject_of = scope:ai_fx_sender } country_rank <= scope:ai_fx_sender.country_rank }
-			scope:ai_fx_sender = { has_technology_researched = international_relations OR = { has_law = law_type:law_legacy_slavery has_law = law_type:law_slavery_banned any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_legacy_slavery value > neutral } } } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = law_commitment source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			root = { any_law = { law_is_available = yes type = law_type:law_legacy_slavery } NOT = { has_law = law_type:law_legacy_slavery } }
+			scope:ai_fx_sender = { OR = { has_law = law_type:law_legacy_slavery any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_legacy_slavery value > neutral } } } }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = law_commitment
+						source_country = root
+						target_country = scope:ai_fx_sender
+						inputs = { { law = law_type:law_legacy_slavery } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_law_commitment_legacy_slavery_pl
 		create_treaty = {
@@ -1410,12 +1754,23 @@ ai_fxo_tr_law_commitment_protectionism_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { NOT = { has_law = law_type:law_protectionism } NOT = { is_subject_of = root } country_rank <= root.country_rank }
-			root = { has_technology_researched = international_relations OR = { has_law = law_type:law_protectionism any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_protectionism value > neutral } } } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = law_commitment source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			scope:ai_fx_sender = { any_law = { law_is_available = yes type = law_type:law_protectionism } NOT = { has_law = law_type:law_protectionism } }
+			root = { OR = { has_law = law_type:law_protectionism any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_protectionism value > neutral } } } }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = law_commitment
+						source_country = scope:ai_fx_sender
+						target_country = root
+						inputs = { { law = law_type:law_protectionism } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_law_commitment_protectionism_me
 		create_treaty = {
@@ -1450,12 +1805,23 @@ ai_fxo_tr_law_commitment_protectionism_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { NOT = { has_law = law_type:law_protectionism } NOT = { is_subject_of = scope:ai_fx_sender } country_rank <= scope:ai_fx_sender.country_rank }
-			scope:ai_fx_sender = { has_technology_researched = international_relations OR = { has_law = law_type:law_protectionism any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_protectionism value > neutral } } } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = law_commitment source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			root = { any_law = { law_is_available = yes type = law_type:law_protectionism } NOT = { has_law = law_type:law_protectionism } }
+			scope:ai_fx_sender = { OR = { has_law = law_type:law_protectionism any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_protectionism value > neutral } } } }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = law_commitment
+						source_country = root
+						target_country = scope:ai_fx_sender
+						inputs = { { law = law_type:law_protectionism } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_law_commitment_protectionism_pl
 		create_treaty = {
@@ -1490,12 +1856,23 @@ ai_fxo_tr_law_commitment_laissez_faire_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { NOT = { has_law = law_type:law_laissez_faire } NOT = { is_subject_of = root } country_rank <= root.country_rank }
-			root = { has_technology_researched = international_relations OR = { has_law = law_type:law_laissez_faire any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_laissez_faire value > neutral } } } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = law_commitment source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			scope:ai_fx_sender = { any_law = { law_is_available = yes type = law_type:law_laissez_faire } NOT = { has_law = law_type:law_laissez_faire } }
+			root = { OR = { has_law = law_type:law_laissez_faire any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_laissez_faire value > neutral } } } }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = law_commitment
+						source_country = scope:ai_fx_sender
+						target_country = root
+						inputs = { { law = law_type:law_laissez_faire } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_law_commitment_laissez_faire_me
 		create_treaty = {
@@ -1530,12 +1907,23 @@ ai_fxo_tr_law_commitment_laissez_faire_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { NOT = { has_law = law_type:law_laissez_faire } NOT = { is_subject_of = scope:ai_fx_sender } country_rank <= scope:ai_fx_sender.country_rank }
-			scope:ai_fx_sender = { has_technology_researched = international_relations OR = { has_law = law_type:law_laissez_faire any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_laissez_faire value > neutral } } } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = law_commitment source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			root = { any_law = { law_is_available = yes type = law_type:law_laissez_faire } NOT = { has_law = law_type:law_laissez_faire } }
+			scope:ai_fx_sender = { OR = { has_law = law_type:law_laissez_faire any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_laissez_faire value > neutral } } } }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = law_commitment
+						source_country = root
+						target_country = scope:ai_fx_sender
+						inputs = { { law = law_type:law_laissez_faire } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_law_commitment_laissez_faire_pl
 		create_treaty = {
@@ -1570,12 +1958,23 @@ ai_fxo_tr_law_commitment_freedom_of_conscience_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { NOT = { has_law = law_type:law_freedom_of_conscience } NOT = { is_subject_of = root } country_rank <= root.country_rank }
-			root = { has_technology_researched = international_relations OR = { has_law = law_type:law_freedom_of_conscience any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_freedom_of_conscience value > neutral } } } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = law_commitment source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			scope:ai_fx_sender = { any_law = { law_is_available = yes type = law_type:law_freedom_of_conscience } NOT = { has_law = law_type:law_freedom_of_conscience } }
+			root = { OR = { has_law = law_type:law_freedom_of_conscience any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_freedom_of_conscience value > neutral } } } }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = law_commitment
+						source_country = scope:ai_fx_sender
+						target_country = root
+						inputs = { { law = law_type:law_freedom_of_conscience } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_law_commitment_freedom_of_conscience_me
 		create_treaty = {
@@ -1610,12 +2009,23 @@ ai_fxo_tr_law_commitment_freedom_of_conscience_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { NOT = { has_law = law_type:law_freedom_of_conscience } NOT = { is_subject_of = scope:ai_fx_sender } country_rank <= scope:ai_fx_sender.country_rank }
-			scope:ai_fx_sender = { has_technology_researched = international_relations OR = { has_law = law_type:law_freedom_of_conscience any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_freedom_of_conscience value > neutral } } } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = law_commitment source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			root = { any_law = { law_is_available = yes type = law_type:law_freedom_of_conscience } NOT = { has_law = law_type:law_freedom_of_conscience } }
+			scope:ai_fx_sender = { OR = { has_law = law_type:law_freedom_of_conscience any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_freedom_of_conscience value > neutral } } } }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = law_commitment
+						source_country = root
+						target_country = scope:ai_fx_sender
+						inputs = { { law = law_type:law_freedom_of_conscience } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_law_commitment_freedom_of_conscience_pl
 		create_treaty = {
@@ -1650,12 +2060,23 @@ ai_fxo_tr_law_commitment_total_separation_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { NOT = { has_law = law_type:law_total_separation } NOT = { is_subject_of = root } country_rank <= root.country_rank }
-			root = { has_technology_researched = international_relations OR = { has_law = law_type:law_total_separation any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_total_separation value > neutral } } } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = law_commitment source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			scope:ai_fx_sender = { any_law = { law_is_available = yes type = law_type:law_total_separation } NOT = { has_law = law_type:law_total_separation } }
+			root = { OR = { has_law = law_type:law_total_separation any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_total_separation value > neutral } } } }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = law_commitment
+						source_country = scope:ai_fx_sender
+						target_country = root
+						inputs = { { law = law_type:law_total_separation } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_law_commitment_total_separation_me
 		create_treaty = {
@@ -1690,12 +2111,23 @@ ai_fxo_tr_law_commitment_total_separation_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { NOT = { has_law = law_type:law_total_separation } NOT = { is_subject_of = scope:ai_fx_sender } country_rank <= scope:ai_fx_sender.country_rank }
-			scope:ai_fx_sender = { has_technology_researched = international_relations OR = { has_law = law_type:law_total_separation any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_total_separation value > neutral } } } }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = law_commitment source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			root = { any_law = { law_is_available = yes type = law_type:law_total_separation } NOT = { has_law = law_type:law_total_separation } }
+			scope:ai_fx_sender = { OR = { has_law = law_type:law_total_separation any_interest_group = { is_in_government = yes law_stance = { law = law_type:law_total_separation value > neutral } } } }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = law_commitment
+						source_country = root
+						target_country = scope:ai_fx_sender
+						inputs = { { law = law_type:law_total_separation } }
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_law_commitment_total_separation_pl
 		create_treaty = {
@@ -1730,11 +2162,20 @@ ai_fxo_tr_strait_access_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { has_any_strait_control = yes }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = strait_access source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = strait_access
+						source_country = scope:ai_fx_sender
+						target_country = root
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_strait_access_me
 		create_treaty = {
@@ -1768,11 +2209,20 @@ ai_fxo_tr_strait_access_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { has_any_strait_control = yes }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = strait_access source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = strait_access
+						source_country = root
+						target_country = scope:ai_fx_sender
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_strait_access_pl
 		create_treaty = {
@@ -1806,11 +2256,20 @@ ai_fxo_tr_no_strait_closure_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { has_any_strait_control = yes }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = no_strait_closure source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = no_strait_closure
+						source_country = scope:ai_fx_sender
+						target_country = root
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_no_strait_closure_me
 		create_treaty = {
@@ -1844,11 +2303,20 @@ ai_fxo_tr_no_strait_closure_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { has_any_strait_control = yes }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = no_strait_closure source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = no_strait_closure
+						source_country = root
+						target_country = scope:ai_fx_sender
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_no_strait_closure_pl
 		create_treaty = {
@@ -1882,11 +2350,20 @@ ai_fxo_tr_toll_exemption_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { has_any_strait_control = yes }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = toll_exemption source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = toll_exemption
+						source_country = scope:ai_fx_sender
+						target_country = root
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_toll_exemption_me
 		create_treaty = {
@@ -1920,11 +2397,20 @@ ai_fxo_tr_toll_exemption_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { has_any_strait_control = yes }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = toll_exemption source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = toll_exemption
+						source_country = root
+						target_country = scope:ai_fx_sender
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_toll_exemption_pl
 		create_treaty = {
@@ -1958,11 +2444,20 @@ ai_fxo_tr_no_tolls_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { has_any_strait_control = yes }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = no_tolls source_country = scope:ai_fx_sender } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = no_tolls
+						source_country = scope:ai_fx_sender
+						target_country = root
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_no_tolls_me
 		create_treaty = {
@@ -1996,11 +2491,20 @@ ai_fxo_tr_no_tolls_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { has_any_strait_control = yes }
-			NOT = { any_scope_treaty = { binds = scope:ai_fx_sender any_scope_article = { has_type = no_tolls source_country = root } } }
+			scope:ai_fx_sender = { has_technology_researched = international_relations }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = no_tolls
+						source_country = root
+						target_country = scope:ai_fx_sender
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_no_tolls_pl
 		create_treaty = {
@@ -2034,11 +2538,19 @@ ai_fxo_tr_join_power_bloc_me = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			scope:ai_fx_sender = { is_subject = no is_power_bloc_leader = no NOT = { is_in_same_power_bloc = root } OR = { prestige < root.prestige country_rank < root.country_rank } }
-			root = { is_power_bloc_leader = yes }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = join_power_bloc
+						source_country = scope:ai_fx_sender
+						target_country = root
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_join_power_bloc_me
 		create_treaty = {
@@ -2072,11 +2584,19 @@ ai_fxo_tr_join_power_bloc_pl = {
 			NOT = { scope:ai_fx_sender = root }
 			is_country_alive = yes
 			scope:ai_fx_sender = { is_country_alive = yes }
-			NOT = { has_war_with = scope:ai_fx_sender }
-			NOT = { is_country_type = decentralized }
-			scope:ai_fx_sender = { NOT = { is_country_type = decentralized } }
-			root = { is_subject = no is_power_bloc_leader = no NOT = { is_in_same_power_bloc = scope:ai_fx_sender } OR = { prestige < scope:ai_fx_sender.prestige country_rank < scope:ai_fx_sender.country_rank } }
-			scope:ai_fx_sender = { is_power_bloc_leader = yes }
+			can_create_treaty = {
+				first_country = scope:ai_fx_sender
+				second_country = root
+				is_draft = no
+				binding_period = { years = 5 }
+				articles_to_create = {
+					{
+						article = join_power_bloc
+						source_country = root
+						target_country = scope:ai_fx_sender
+					}
+				}
+			}
 		}
 		custom_tooltip = AI_FXO_TT_ai_fxo_tr_join_power_bloc_pl
 		create_treaty = {
