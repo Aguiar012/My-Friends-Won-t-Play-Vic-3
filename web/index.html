@@ -3987,6 +3987,7 @@ function parseAiMktHeader(rawKv, targetMap) {
   const ownTag = String(kv.own || "").trim().toUpperCase();
   const m = {
     tag,
+    mktOwner: ownTag || sameOwner || tag,
     ...(sameOwner ? { _sameOwner: sameOwner } : {}),
     ...(ownTag ? { _mktOwner: ownTag } : {}),
     nshort: Math.max(0, Math.round(Number(kv.nshort) || 0)),
@@ -4019,10 +4020,42 @@ function applyAiMktGood(rawKv, mkt) {
 function getCountryMarket(tag, snap = null) {
   const t = String(tag || "").trim().toUpperCase();
   if (!t) return null;
-  const s = snap || gameState;
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null);
   if (s && s.markets && s.markets[t]) return s.markets[t];
   if (councilState && councilState.markets && councilState.markets[t]) return councilState.markets[t];
   return null;
+}
+function areCountriesInSameMarket(tagA, tagB, snap = null) {
+  const a = String(tagA || "").trim().toUpperCase();
+  const b = String(tagB || "").trim().toUpperCase();
+  if (!a || !b || a === b) return false;
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null);
+  const mA = getCountryMarket(a, s);
+  const mB = getCountryMarket(b, s);
+  const ownA = String((mA && (mA.mktOwner || mA._sameOwner || mA._mktOwner)) || "").trim().toUpperCase();
+  const ownB = String((mB && (mB.mktOwner || mB._sameOwner || mB._mktOwner)) || "").trim().toUpperCase();
+  if (ownA && ownB && ownA === ownB) return true;
+  if ((ownA && ownA === b) || (ownB && ownB === a)) return true;
+  const pacts = (s && Array.isArray(s.pacts) ? s.pacts : null) || (typeof gameState !== "undefined" && gameState && Array.isArray(gameState.pacts) ? gameState.pacts : []);
+  if (pacts.some(p => {
+    if (!p || String(p.t || "").toLowerCase() !== "customs_union") return false;
+    const pa = String(p.a || "").toUpperCase(), pb = String(p.b || "").toUpperCase();
+    return (pa === a && pb === b) || (pa === b && pb === a);
+  })) return true;
+  if ((!ownA || !ownB) && typeof getCountryTcap === "function" && typeof TCAP_FL === "object") {
+    const tcA = getCountryTcap(a, s), tcB = getCountryTcap(b, s);
+    const ovOf = (tg) => {
+      if (s && String(s.tag || "").toUpperCase() === tg && s.overlord) return String(s.overlord).toUpperCase();
+      if (s && s.subjectOverlords && s.subjectOverlords[tg] && s.subjectOverlords[tg].overlord) return String(s.subjectOverlords[tg].overlord).toUpperCase();
+      const gp = (s && Array.isArray(s.gps)) ? s.gps.find(g => g && String(g.tag || "").toUpperCase() === tg) : null;
+      if (gp && gp.overlord) return String(gp.overlord).toUpperCase();
+      if (typeof gpCache === "object" && gpCache && gpCache[tg] && gpCache[tg].overlord) return String(gpCache[tg].overlord).toUpperCase();
+      return "";
+    };
+    if (tcA && (tcA.fl & TCAP_FL.JUNIOR_CU) && ovOf(a) === b) return true;
+    if (tcB && (tcB.fl & TCAP_FL.JUNIOR_CU) && ovOf(b) === a) return true;
+  }
+  return false;
 }
 function formatMarketLine(tag, mkt, compact = false) {
   if (!mkt) return "";
@@ -4152,8 +4185,9 @@ function noite27TagByName(raw, countries, snap, playerTag) {
     return "";
   } catch (e) { return ""; }
 }
-// [FRENTE:dlc_fi] Espelho da disponibilidade de DLC para foreign_investment_rights (tratado) e dp_give_foreign_investment_rights (jogada)
+// [FRENTE:dlc_fi] Espelho da disponibilidade de DLC para tratados (foreign_investment, mp1_treaties, ep2_content) e jogadas
 let lastFiDlcTelemetry = { treaty: null, play: null };
+let lastTreatyDlcTelemetry = { mp1: null, ep2: null, fi: null };
 function _parseDlcFlagVal(v) {
   if (v === undefined || v === null || v === "") return null;
   const s = String(v).trim().toLowerCase();
@@ -4175,21 +4209,564 @@ function applyAiDlcFiTelemetry(rawSegment) {
   }
   return { treaty: isFiTreatyDlcAvailable(), play: isFiPlayDlcAvailable() };
 }
+function applyAiDlcTreatyTelemetry(rawSegment) {
+  const kv = typeof parseKvPipe === "function" ? parseKvPipe(String(rawSegment || "")) : {};
+  const mp1 = _parseDlcFlagVal(kv.mp1 ?? kv.mp1_treaties);
+  const ep2 = _parseDlcFlagVal(kv.ep2 ?? kv.ep2_content);
+  const fi = _parseDlcFlagVal(kv.fi ?? kv.foreign_investment);
+  if (mp1 !== null) {
+    lastTreatyDlcTelemetry.mp1 = mp1;
+    if (typeof councilState === "object" && councilState) councilState.mp1TreatyDlcAvailable = mp1;
+  }
+  if (ep2 !== null) {
+    lastTreatyDlcTelemetry.ep2 = ep2;
+    if (typeof councilState === "object" && councilState) councilState.ep2TreatyDlcAvailable = ep2;
+  }
+  if (fi !== null) {
+    lastTreatyDlcTelemetry.fi = fi;
+    lastFiDlcTelemetry.play = fi;
+    if (typeof councilState === "object" && councilState) {
+      councilState.fiRawDlcAvailable = fi;
+      councilState.fiPlayDlcAvailable = fi;
+    }
+  }
+  if (fi === true || mp1 === true) {
+    lastFiDlcTelemetry.treaty = true;
+    if (typeof councilState === "object" && councilState) councilState.fiTreatyDlcAvailable = true;
+  } else if (fi === false && mp1 === false) {
+    lastFiDlcTelemetry.treaty = false;
+    if (typeof councilState === "object" && councilState) councilState.fiTreatyDlcAvailable = false;
+  }
+  return { mp1: isMp1TreatyDlcAvailable(), ep2: isEp2TreatyDlcAvailable(), fi: isFiPlayDlcAvailable(), fiTreaty: isFiTreatyDlcAvailable() };
+}
 function isFiTreatyDlcAvailable() {
   if (typeof councilState === "object" && councilState && typeof councilState.fiTreatyDlcAvailable === "boolean") return councilState.fiTreatyDlcAvailable;
   if (typeof lastFiDlcTelemetry.treaty === "boolean") return lastFiDlcTelemetry.treaty;
-  return true;   // padrão seguro até o primeiro AI_DLC_FI| chegar do motor
+  return true;   // padrão seguro até o primeiro AI_DLC_FI| / AI_DLC_TREATY| chegar do motor
 }
 function isFiPlayDlcAvailable() {
   if (typeof councilState === "object" && councilState && typeof councilState.fiPlayDlcAvailable === "boolean") return councilState.fiPlayDlcAvailable;
   if (typeof lastFiDlcTelemetry.play === "boolean") return lastFiDlcTelemetry.play;
   return true;
 }
+function isMp1TreatyDlcAvailable() {
+  if (typeof councilState === "object" && councilState && typeof councilState.mp1TreatyDlcAvailable === "boolean") return councilState.mp1TreatyDlcAvailable;
+  if (typeof lastTreatyDlcTelemetry.mp1 === "boolean") return lastTreatyDlcTelemetry.mp1;
+  return true;
+}
+function isEp2TreatyDlcAvailable() {
+  if (typeof councilState === "object" && councilState && typeof councilState.ep2TreatyDlcAvailable === "boolean") return councilState.ep2TreatyDlcAvailable;
+  if (typeof lastTreatyDlcTelemetry.ep2 === "boolean") return lastTreatyDlcTelemetry.ep2;
+  return true;
+}
 function isTreatyArticleDlcAvailable(articleKey) {
   const k = String(articleKey || "").trim().toLowerCase();
   if (!k) return true;
-  if (k === "foreign_investment_rights" || k.includes("foreign_investment_rights")) return isFiTreatyDlcAvailable();
+  if (k.startsWith("xch_")) {
+    const body = k.slice(4);
+    const sep = body.indexOf("__");
+    if (sep > 0) return isTreatyArticleDlcAvailable(body.slice(0, sep)) && isTreatyArticleDlcAvailable(body.slice(sep + 2));
+  }
+  if (k === "foreign_investment_rights") return isFiTreatyDlcAvailable();
+  if (k === "no_tariffs" || k === "non_colonization_agreement") return isMp1TreatyDlcAvailable();
+  if (k === "ship_transfer") return isEp2TreatyDlcAvailable();
   return true;
+}
+function getTreatyDlcMissingMessage(articleKey) {
+  const k = String(articleKey || "").trim().toLowerCase();
+  const en = typeof isGameEn === "function" && isGameEn();
+  if (k === "no_tariffs" || k === "non_colonization_agreement") {
+    return en ? `${k} requires Charters of Commerce DLC (mp1_treaties, not active)` : `${k} exige a DLC Charters of Commerce (mp1_treaties, não ativa)`;
+  }
+  if (k === "ship_transfer") {
+    return en ? "ship_transfer requires Iberian Twilight DLC (ep2_content, not active)" : "ship_transfer exige a DLC Iberian Twilight (ep2_content, não ativa)";
+  }
+  return en
+    ? "foreign_investment_rights requires Sphere of Influence / Charters of Commerce DLC (not active in this game)"
+    : "foreign_investment_rights exige DLC de investimento estrangeiro (não ativa nesta partida)";
+}
+
+// [FRENTE:treaty_valid] Telemetria de capacidades de tratado por país (AI_TCAP) e artigos ativos (AI_TREATY_ACT)
+const TCAP_TECH = {
+  INTL_REL: 1,
+  INTL_TRADE: 2,
+  CENTRAL_BANKING: 4,
+  STOCK_EXCHANGE: 8,
+  GENERAL_STAFF: 16,
+  COLONIZATION: 32,
+  CIVILIZING_MISSION: 64,
+  MULTILATERAL_ALLIANCES: 128
+};
+const TCAP_FL = {
+  ISO: 1,
+  ISO_SAKOKU: 2,
+  FREE_TRADE: 4,
+  JUNIOR_CU: 8,
+  IN_DEFAULT: 16,
+  HAS_DEBT: 32,
+  HAS_PORT: 64,
+  COLONIAL_GROWTH: 128,
+  STRAIT_CONTROL: 256,
+  AGGR_PLAYS: 512,
+  SUPPLY_NET_OK: 1024,
+  NOT_RECOG_SPA: 2048
+};
+function parseAiTcapLine(rawSegment, targetMap = null) {
+  const kv = typeof parseKvPipe === "function" ? parseKvPipe(String(rawSegment || "")) : {};
+  const tag = String(kv.tag || "").trim().toUpperCase();
+  if (!tag) return null;
+  const num = (v, def = 0) => { const n = Number(v); return Number.isFinite(n) ? Math.trunc(n) : def; };
+  const rec = {
+    tag,
+    rk: num(kv.rk, -1),
+    inc: num(kv.inc, 0),
+    mmax: num(kv.mmax, 0),
+    tech: num(kv.tech, 0),
+    fl: num(kv.fl, 0)
+  };
+  if (targetMap && typeof targetMap === "object") targetMap[tag] = rec;
+  if (typeof gpCache === "object" && gpCache) {
+    gpCache[tag] = Object.assign(gpCache[tag] || {}, { tcap: rec });
+  }
+  return rec;
+}
+function getCountryTcap(tag, snap = null) {
+  const t = String(tag || "").trim().toUpperCase();
+  if (!t) return null;
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null);
+  if (s && s.tcap && s.tcap[t]) return s.tcap[t];
+  if (typeof gameState !== "undefined" && gameState && gameState.tcap && gameState.tcap[t]) return gameState.tcap[t];
+  if (typeof councilState === "object" && councilState && councilState.tcap && councilState.tcap[t]) return councilState.tcap[t];
+  if (typeof gpCache === "object" && gpCache && gpCache[t] && gpCache[t].tcap) return gpCache[t].tcap;
+  return null;
+}
+function addActiveTreatyEntry(list, meRaw, otherRaw, dirRaw, artRaw) {
+  if (!Array.isArray(list)) return false;
+  const me = String(meRaw || "").trim().toUpperCase();
+  const o = String(otherRaw || "").trim().toUpperCase();
+  const t = String(artRaw || "").trim().toLowerCase();
+  const d = Number(dirRaw);
+  if (!me || !o || me === o || !t) return false;
+  if (d === 0) {
+    const a = me < o ? me : o, b = me < o ? o : me;
+    if (list.some(e => e && e.mutual && e.t === t && e.a === a && e.b === b)) return false;
+    list.push({ a, b, src: me, tgt: o, t, mutual: true });
+    return true;
+  }
+  const src = d === 2 ? o : me;
+  const tgt = d === 2 ? me : o;
+  if (list.some(e => e && !e.mutual && e.t === t && e.src === src && e.tgt === tgt)) return false;
+  list.push({ a: src, b: tgt, src, tgt, t, mutual: false });
+  return true;
+}
+function getActiveTreatyList(snap = null) {
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null);
+  if (s && Array.isArray(s.activeTreaties) && (s.activeTreaties.length || s.hasTreatyActTelemetry)) return s.activeTreaties;
+  if (typeof gameState !== "undefined" && gameState && Array.isArray(gameState.activeTreaties) && (gameState.activeTreaties.length || gameState.hasTreatyActTelemetry)) return gameState.activeTreaties;
+  if (typeof councilState === "object" && councilState && Array.isArray(councilState.activeTreaties)) return councilState.activeTreaties;
+  return [];
+}
+const TREATY_MONEY_TIER_QTY = {
+  money_transfer_low: 1000,
+  money_transfer_med: 3000,
+  money_transfer_high: 7500,
+  money_transfer_xl: 15000,
+  money_transfer_xxl: 30000,
+  money_transfer_max: 50000
+};
+const TREATY_MONEY_TIERS_ASC = [
+  ["money_transfer_low", 1000],
+  ["money_transfer_med", 3000],
+  ["money_transfer_high", 7500],
+  ["money_transfer_xl", 15000],
+  ["money_transfer_xxl", 30000],
+  ["money_transfer_max", 50000]
+];
+function clampMoneyTransferArticle(articleKey, sourceTag, snap = null) {
+  const k = typeof normalizeTreatyArticleKey === "function" ? normalizeTreatyArticleKey(articleKey) : String(articleKey || "").trim();
+  const curQty = TREATY_MONEY_TIER_QTY[k] || 0;
+  if (!curQty) return { ok: true, key: k, qty: 0, maxAllowed: Infinity, clamped: false, code: "" };
+  const tc = getCountryTcap(sourceTag, snap);
+  if (!tc) return { ok: true, key: k, qty: curQty, maxAllowed: Infinity, clamped: false, code: "" };
+  if (tc.fl & TCAP_FL.IN_DEFAULT) return { ok: false, key: "", qty: 0, maxAllowed: 0, clamped: false, code: "default" };
+  if (!(tc.tech & TCAP_TECH.CENTRAL_BANKING)) return { ok: false, key: "", qty: 0, maxAllowed: 0, clamped: false, code: "notech" };
+  const maxAllowed = Number.isFinite(tc.mmax) ? tc.mmax : Math.floor((Number(tc.inc) || 0) / 4);
+  if (maxAllowed < 1000) return { ok: false, key: "", qty: 0, maxAllowed, clamped: false, code: "qty" };
+  const cap = Math.min(curQty, maxAllowed);
+  let best = null;
+  for (const t of TREATY_MONEY_TIERS_ASC) {
+    if (t[1] <= cap) best = t;
+  }
+  if (!best) return { ok: false, key: "", qty: 0, maxAllowed, clamped: false, code: "qty" };
+  return { ok: true, key: best[0], qty: best[1], maxAllowed, clamped: best[0] !== k, code: "" };
+}
+function _countryHasLawMatch(tag, lawKey, snap = null) {
+  const tg = String(tag || "").trim().toUpperCase();
+  const lk = String(lawKey || "").trim().toLowerCase();
+  if (!tg || !lk) return false;
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null);
+  const tc = getCountryTcap(tg, s);
+  if (tc) {
+    if (lk === "law_free_trade" && (tc.fl & TCAP_FL.FREE_TRADE)) return true;
+    if (lk === "law_isolationism" && (tc.fl & TCAP_FL.ISO)) return true;
+  }
+  const pTag = String((s && s.tag) || (typeof councilState === "object" && councilState && councilState.playerTag) || "").toUpperCase();
+  let rawLaws = null;
+  if (s && tg === pTag && Array.isArray(s.laws) && s.laws.length) rawLaws = s.laws;
+  else {
+    const gObj = (s && Array.isArray(s.gps)) ? s.gps.find(x => x && String(x.tag || "").toUpperCase() === tg) : null;
+    if (gObj && Array.isArray(gObj.laws) && gObj.laws.length) rawLaws = gObj.laws;
+    else if (typeof gpCache === "object" && gpCache && gpCache[tg] && Array.isArray(gpCache[tg].laws) && gpCache[tg].laws.length) rawLaws = gpCache[tg].laws;
+  }
+  if (!rawLaws || !rawLaws.length) return false;
+  const nrm = x => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+  const aliases = {
+    law_free_trade: /livre (comercio|mercado)|free trade/,
+    law_isolationism: /isolacionismo|isolationism/,
+    law_sakoku: /sakoku/,
+    law_canton_system: /canton|cantao/,
+    law_slavery_banned: /escravidao (banida|proibida|abolida)|slavery banned/,
+    law_legacy_slavery: /escravidao (hereditaria|herdada)|legacy slavery/,
+    law_debt_slavery: /escravidao por divida|debt slavery/
+  };
+  const lbl = nrm(((typeof AI_LABELS_PT === "object" && AI_LABELS_PT && AI_LABELS_PT.law) || {})[lk] || "");
+  return rawLaws.some(item => {
+    const v = String((item && (item.key || item.law || item.name)) || item || "").toLowerCase().trim();
+    const nv = nrm(v);
+    return v === lk || v.endsWith(lk) || (lbl && nv === lbl) || (aliases[lk] && aliases[lk].test(nv));
+  });
+}
+function _treatyBaseType(articleKey) {
+  const k = String(articleKey || "").trim().toLowerCase();
+  if (k.startsWith("goods_transfer_")) return "goods_transfer";
+  if (k.startsWith("money_transfer_")) return "money_transfer";
+  if (k.startsWith("law_commitment_")) return "law_commitment";
+  return k;
+}
+function _areTreatyArticlesMutuallyExclusive(aKey, bKey) {
+  const a = _treatyBaseType(aKey), b = _treatyBaseType(bKey);
+  if (!a || !b) return false;
+  const milGroup = new Set(["alliance", "defensive_pact", "guarantee_independence"]);
+  if (milGroup.has(a) && milGroup.has(b)) return true;
+  if ((a === "toll_exemption" && b === "no_tolls") || (a === "no_tolls" && b === "toll_exemption")) return true;
+  if ((a === "strait_access" && b === "no_strait_closure") || (a === "no_strait_closure" && b === "strait_access")) return true;
+  if ((a === "money_transfer" && b === "take_on_debt") || (a === "take_on_debt" && b === "money_transfer")) return true;
+  return false;
+}
+function validateTreatyArticlePreconditions(articleKey, sourceTag, targetTag, opts = {}) {
+  const key = typeof normalizeTreatyArticleKey === "function" ? normalizeTreatyArticleKey(articleKey) : String(articleKey || "").trim();
+  const art = (typeof AGENT_TREATIES === "object" && AGENT_TREATIES) ? AGENT_TREATIES[key] : null;
+  if (!art) return { ok: false, code: "unknown", reason: `artigo desconhecido (${key || "?"})` };
+  const src = String(sourceTag || "").trim().toUpperCase();
+  const tgt = String(targetTag || "").trim().toUpperCase();
+  const prop = String(opts.proposerTag || src || "").trim().toUpperCase();
+  if (!src || !tgt || src === tgt) return { ok: false, code: "same_country", reason: "países inválidos ou idênticos" };
+
+  const snap = opts.snap || (typeof gameState !== "undefined" ? gameState : null);
+  const countries = Array.isArray(opts.countries) ? opts.countries : (snap && Array.isArray(snap.gps) ? snap.gps : []);
+  const pTag = String(opts.playerTag || (snap && snap.tag) || (typeof councilState === "object" && councilState && councilState.playerTag) || "").trim().toUpperCase();
+  const base = _treatyBaseType(key);
+
+  // 1) DLC
+  if (!isTreatyArticleDlcAvailable(key)) {
+    return { ok: false, code: "dlc", reason: getTreatyDlcMissingMessage(key) };
+  }
+
+  // 2) Hard vanilla structural rules
+  if (key === "recognize_independence") {
+    if (src !== "SPA") return { ok: false, code: "spain_only", reason: "recognize_independence só pode ser concedido pela Espanha (SPA)" };
+    const tcTgtSpa = getCountryTcap(tgt, snap);
+    if (tcTgtSpa && !(tcTgtSpa.fl & TCAP_FL.NOT_RECOG_SPA)) {
+      return { ok: false, code: "notarget", reason: `${tgt} não possui modificador modifier_not_recognized_by_spain` };
+    }
+  }
+  if (key === "ship_transfer") {
+    if (opts.isUnilateral) {
+      return { ok: false, code: "needs_reciprocal", reason: "ship_transfer exige artigo recíproco (troca give+get, proibido em proposta unilateral)" };
+    }
+    const recBase = _treatyBaseType(opts.reciprocalKey || "");
+    if (recBase === "alliance" || recBase === "defensive_pact") {
+      return { ok: false, code: "needs_reciprocal", reason: "ship_transfer exige artigo recíproco direcionado (não pode parear apenas com alliance/defensive_pact)" };
+    }
+  }
+
+  // 3) War
+  const atWar = (pTag && (src === pTag || tgt === pTag) && typeof playerAtWarWith === "function" && playerAtWarWith(src === pTag ? tgt : src, snap))
+    || (typeof areCountriesAtWar === "function" && areCountriesAtWar({ tag: src }, tgt, snap, countries, pTag));
+  if (atWar) return { ok: false, code: "war", reason: `guerra ativa entre ${src} e ${tgt}` };
+
+  // 4) Embargo (when player is one side)
+  if (pTag && (src === pTag || tgt === pTag)) {
+    const other = src === pTag ? tgt : src;
+    const embSet = new Set(((snap && snap.embargoes) || []).map(e => String((e && typeof e === "object" ? e.tag : e) || "").toUpperCase()).filter(Boolean));
+    if (opts.hasEmbargo || embSet.has(other)) {
+      return { ok: false, code: "embargo", reason: `embargo ativo entre ${src} e ${tgt}` };
+    }
+  }
+
+  // 5) Overlord / Subject relations
+  const getOverlord = (tg) => {
+    if (snap && pTag && tg === pTag) return String(snap.overlord || "").toUpperCase();
+    if (snap && snap.subjectOverlords && snap.subjectOverlords[tg] && snap.subjectOverlords[tg].overlord) return String(snap.subjectOverlords[tg].overlord).toUpperCase();
+    const cObj = countries.find(x => x && String(x.tag || "").toUpperCase() === tg);
+    if (cObj) {
+      if (cObj.overlord) return String(cObj.overlord).toUpperCase();
+      if (cObj.role === "subject" && pTag) return pTag;
+    }
+    if (typeof gpCache === "object" && gpCache && gpCache[tg] && gpCache[tg].overlord) return String(gpCache[tg].overlord).toUpperCase();
+    return "";
+  };
+  const srcOv = getOverlord(src), tgtOv = getOverlord(tgt);
+  const isSrcSubOfTgt = !!(srcOv && srcOv === tgt);
+  const isTgtSubOfSrc = !!(tgtOv && tgtOv === src);
+  const isSubPair = isSrcSubOfTgt || isTgtSubOfSrc;
+  const srcIsAnySub = !!srcOv;
+  const tgtIsAnySub = !!tgtOv;
+  if (isSubPair && (key === "alliance" || key === "defensive_pact" || key === "guarantee_independence" || key === "support_independence")) {
+    return { ok: false, code: "subject", reason: `${key} é proibido entre suserano e súdito` };
+  }
+  if (key === "guarantee_independence" && (srcIsAnySub || tgtIsAnySub)) {
+    return { ok: false, code: "subject", reason: "guarantee_independence exige que ambos sejam países independentes" };
+  }
+  if (key === "support_independence" && !tgtIsAnySub && (tgt === pTag || countries.some(x => x && String(x.tag || "").toUpperCase() === tgt))) {
+    return { ok: false, code: "subject", reason: `support_independence exige que ${tgt} seja súdito` };
+  }
+  if (key === "foreign_investment_rights" && isSrcSubOfTgt) {
+    return { ok: false, code: "subject", reason: "súdito não concede foreign_investment_rights ao próprio suserano" };
+  }
+  if (key === "treaty_port" && isTgtSubOfSrc) {
+    return { ok: false, code: "subject", reason: "treaty_port indisponível contra próprio súdito" };
+  }
+  if (base === "law_commitment" && isSrcSubOfTgt) {
+    return { ok: false, code: "subject", reason: "law_commitment indisponível de súdito para o próprio suserano" };
+  }
+  if (key === "join_power_bloc" && srcIsAnySub) {
+    return { ok: false, code: "subject", reason: "súdito não pode assinar join_power_bloc" };
+  }
+
+  // 6) Rivalry, Truce (AI_PACT), and Relations thresholds
+  const pacts = (snap && Array.isArray(snap.pacts) ? snap.pacts : null) || (typeof gameState !== "undefined" && gameState && Array.isArray(gameState.pacts) ? gameState.pacts : []);
+  const hasPactType = (pt) => pacts.some(p => {
+    if (!p || String(p.t || "").toLowerCase() !== pt) return false;
+    const pa = String(p.a || "").toUpperCase(), pb = String(p.b || "").toUpperCase();
+    return (pa === src && pb === tgt) || (pa === tgt && pb === src);
+  });
+  const otherObj = pTag ? countries.find(x => x && String(x.tag || "").toUpperCase() === (src === pTag ? tgt : src)) : null;
+  const relVal = opts.rel !== undefined ? Number(opts.rel) : (otherObj && otherObj.rel !== undefined && otherObj.rel !== "" ? Number(otherObj.rel) : NaN);
+  const isRival = !!opts.isRival || hasPactType("rivalry")
+    || !!(otherObj && /rival/i.test(String(otherObj.attitude || "")));
+  const COOP_RIVAL_BLOCKED = new Set(["alliance", "defensive_pact", "guarantee_independence", "support_independence", "military_assistance", "military_access", "trade_privilege", "foreign_investment_rights", "join_power_bloc", "offer_embassy", "transit_rights", "no_tariffs", "take_on_debt"]);
+  if (isRival && COOP_RIVAL_BLOCKED.has(key)) {
+    return { ok: false, code: "rival", reason: `rivalidade ativa bloqueia ${key} entre ${src} e ${tgt}` };
+  }
+  const hasTruce = !!opts.hasTruce || hasPactType("truce");
+  const TRUCE_BLOCKED = new Set(["alliance", "defensive_pact", "guarantee_independence", "support_independence", "military_access", "military_assistance", "join_power_bloc"]);
+  if (hasTruce && TRUCE_BLOCKED.has(key)) {
+    return { ok: false, code: "truce", reason: `trégua ativa entre ${src} e ${tgt} bloqueia ${key}` };
+  }
+  if (Number.isFinite(relVal)) {
+    if (key === "alliance" && relVal < 50) return { ok: false, code: "reqs", reason: `alliance exige relações >= 50 (atual ${relVal})` };
+    if (key === "defensive_pact" && relVal < 20) return { ok: false, code: "reqs", reason: `defensive_pact exige relações >= 20 (atual ${relVal})` };
+    if ((key === "guarantee_independence" || key === "offer_embassy") && relVal <= -20) return { ok: false, code: "reqs", reason: `${key} exige relações > -20 (atual ${relVal})` };
+  }
+
+  // 7) Same Market / Junior in Customs Union
+  const tcSrc = getCountryTcap(src, snap);
+  const tcTgt = getCountryTcap(tgt, snap);
+  const tcProp = getCountryTcap(prop, snap);
+  const sameMkt = areCountriesInSameMarket(src, tgt, snap);
+  const anyJuniorCu = !!((tcSrc && (tcSrc.fl & TCAP_FL.JUNIOR_CU)) || (tcTgt && (tcTgt.fl & TCAP_FL.JUNIOR_CU)));
+  if ((sameMkt || anyJuniorCu) && (base === "goods_transfer" || key === "trade_privilege" || key === "no_tariffs" || key === "transit_rights")) {
+    return { ok: false, code: "customs", reason: sameMkt ? `${src} e ${tgt} compartilham o mesmo mercado` : `membro júnior de união aduaneira bloqueia ${key}` };
+  }
+
+  // 8) Laws (isolationism, sakoku, free_trade, law_commitment already enacted)
+  const srcIso = _countryHasLawMatch(src, "law_isolationism", snap);
+  const tgtIso = _countryHasLawMatch(tgt, "law_isolationism", snap);
+  const srcIsoSak = !!(tcSrc ? (tcSrc.fl & TCAP_FL.ISO_SAKOKU) : (srcIso || _countryHasLawMatch(src, "law_sakoku", snap)));
+  const tgtIsoSak = !!(tcTgt ? (tcTgt.fl & TCAP_FL.ISO_SAKOKU) : (tgtIso || _countryHasLawMatch(tgt, "law_sakoku", snap)));
+  const srcFreeTrade = _countryHasLawMatch(src, "law_free_trade", snap);
+  if (key === "no_tariffs") {
+    if (srcFreeTrade) return { ok: false, code: "free_trade", reason: `${src} já tem Livre-Comércio (no_tariffs impossível)` };
+    if (srcIsoSak || tgtIsoSak) return { ok: false, code: "isolation", reason: "isolacionismo/sakoku impede no_tariffs" };
+  }
+  if (key === "trade_privilege" && (srcIso || tgtIso)) {
+    return { ok: false, code: "isolation", reason: "isolacionismo impede trade_privilege" };
+  }
+  if (base === "goods_transfer" && (srcIsoSak || tgtIsoSak)) {
+    return { ok: false, code: "isolation", reason: "isolacionismo/sakoku impede goods_transfer" };
+  }
+  if (key === "law_commitment_free_trade" && srcFreeTrade) {
+    return { ok: false, code: "reqs", reason: `${src} já possui Livre-Comércio` };
+  }
+  if (key === "law_commitment_no_slavery" && _countryHasLawMatch(src, "law_slavery_banned", snap)) {
+    return { ok: false, code: "reqs", reason: `${src} já possui Escravidão Banida` };
+  }
+  if (key === "law_commitment_legacy_slavery" && (_countryHasLawMatch(src, "law_slavery_banned", snap) || _countryHasLawMatch(src, "law_legacy_slavery", snap) || _countryHasLawMatch(src, "law_debt_slavery", snap))) {
+    return { ok: false, code: "reqs", reason: `${src} já possui lei de escravidão incompatível com Escravidão Herdada` };
+  }
+
+  // 9) Technologies (from AI_TCAP when available, plus canOfferLawCommitment fallback for law_commitment_*)
+  const INTL_REL_ARTS = new Set(["alliance", "defensive_pact", "guarantee_independence", "support_independence", "military_access", "law_commitment", "transit_rights", "trade_privilege", "strait_access", "no_strait_closure", "toll_exemption", "no_tolls"]);
+  if (INTL_REL_ARTS.has(base)) {
+    if (tcProp && !(tcProp.tech & TCAP_TECH.INTL_REL)) {
+      return { ok: false, code: "notech", reason: `${prop} ainda não pesquisou international_relations` };
+    }
+    if (!tcProp && base === "law_commitment" && typeof canOfferLawCommitment === "function" && !canOfferLawCommitment(snap, prop)) {
+      return { ok: false, code: "notech", reason: `${prop} ainda não pesquisou international_relations` };
+    }
+  }
+  if (base === "goods_transfer" || key === "no_tariffs") {
+    if (tcProp && !(tcProp.tech & TCAP_TECH.INTL_TRADE)) return { ok: false, code: "notech", reason: `${prop} ainda não pesquisou international_trade` };
+    if (key === "no_tariffs" && tcSrc && !(tcSrc.tech & TCAP_TECH.INTL_TRADE)) return { ok: false, code: "notech", reason: `${src} ainda não pesquisou international_trade` };
+  }
+  if (base === "money_transfer" || key === "take_on_debt") {
+    if (tcSrc && !(tcSrc.tech & TCAP_TECH.CENTRAL_BANKING)) return { ok: false, code: "notech", reason: `${src} ainda não pesquisou central_banking` };
+  }
+  if (key === "foreign_investment_rights") {
+    const hasStock = (tcProp && (tcProp.tech & TCAP_TECH.STOCK_EXCHANGE)) || (tcTgt && (tcTgt.tech & TCAP_TECH.STOCK_EXCHANGE));
+    if ((tcProp || tcTgt) && !hasStock) return { ok: false, code: "notech", reason: "falta tecnologia stock_exchange para foreign_investment_rights" };
+  }
+  if (key === "military_assistance" && tcSrc && !(tcSrc.tech & TCAP_TECH.GENERAL_STAFF)) {
+    return { ok: false, code: "notech", reason: `${src} ainda não pesquisou general_staff` };
+  }
+  if (key === "treaty_port") {
+    const hasCol = (tcProp && (tcProp.tech & TCAP_TECH.COLONIZATION)) || (tcTgt && (tcTgt.tech & TCAP_TECH.COLONIZATION));
+    if ((tcProp || tcTgt) && !hasCol) return { ok: false, code: "notech", reason: "falta tecnologia colonization para treaty_port" };
+  }
+  if (key === "non_colonization_agreement" && tcProp && !(tcProp.tech & TCAP_TECH.CIVILIZING_MISSION)) {
+    return { ok: false, code: "notech", reason: `${prop} ainda não pesquisou civilizing_mission` };
+  }
+
+  // 10) Rank, Flags, Ports, Power Projection, Power Bloc
+  if (tcSrc && tcTgt && tcSrc.rk >= 0 && tcTgt.rk >= 0) {
+    if (key === "guarantee_independence" && tcSrc.rk <= tcTgt.rk) {
+      return { ok: false, code: "rank", reason: `guarantee_independence exige rank(${src})=${tcSrc.rk} > rank(${tgt})=${tcTgt.rk}` };
+    }
+    if ((base === "law_commitment" || key === "treaty_port") && tcSrc.rk > tcTgt.rk) {
+      return { ok: false, code: "rank", reason: `${key} exige rank(${src})=${tcSrc.rk} <= rank(${tgt})=${tcTgt.rk}` };
+    }
+    if (key === "military_assistance" && tcSrc.rk < tcTgt.rk) {
+      return { ok: false, code: "rank", reason: `military_assistance exige rank(${src})=${tcSrc.rk} >= rank(${tgt})=${tcTgt.rk}` };
+    }
+  }
+  if (key === "military_assistance") {
+    const milOf = (tg) => {
+      if (snap && tg === pTag && Number(snap.mil_proj) > 0) return Number(snap.mil_proj);
+      const co = countries.find(x => x && String(x.tag || "").toUpperCase() === tg);
+      if (co && Number(co.mil_proj) > 0) return Number(co.mil_proj);
+      if (typeof gpCache === "object" && gpCache && gpCache[tg] && Number(gpCache[tg].mil_proj) > 0) return Number(gpCache[tg].mil_proj);
+      return 0;
+    };
+    const mSrc = milOf(src), mTgt = milOf(tgt);
+    if (mSrc > 0 && mTgt > 0 && mSrc <= mTgt) {
+      return { ok: false, code: "rank", reason: `military_assistance exige projeção militar de ${src} (${mSrc}) > ${tgt} (${mTgt})` };
+    }
+  }
+  if (key === "ship_transfer") {
+    if (tcSrc && !(tcSrc.fl & TCAP_FL.HAS_PORT)) return { ok: false, code: "notarget", reason: `${src} não possui porto para ship_transfer` };
+    if (tcTgt && !(tcTgt.fl & TCAP_FL.HAS_PORT)) return { ok: false, code: "notarget", reason: `${tgt} não possui porto para ship_transfer` };
+  }
+  if (key === "treaty_port" && tcSrc && !(tcSrc.fl & TCAP_FL.HAS_PORT)) {
+    return { ok: false, code: "notarget", reason: `${src} não possui estado costeiro para treaty_port` };
+  }
+  if ((key === "strait_access" || key === "no_strait_closure" || key === "toll_exemption" || key === "no_tolls") && tcSrc && !(tcSrc.fl & TCAP_FL.STRAIT_CONTROL)) {
+    return { ok: false, code: "notarget", reason: `${src} não controla estreito para ${key}` };
+  }
+  if (key === "non_colonization_agreement" && tcSrc && !(tcSrc.fl & TCAP_FL.COLONIAL_GROWTH)) {
+    return { ok: false, code: "notarget", reason: `${src} não possui crescimento colonial` };
+  }
+  if ((key === "alliance" || key === "defensive_pact" || key === "foreign_investment_rights") && ((tcSrc && !(tcSrc.fl & TCAP_FL.AGGR_PLAYS)) || (tcTgt && !(tcTgt.fl & TCAP_FL.AGGR_PLAYS)))) {
+    return { ok: false, code: "reqs", reason: `${key} exige permissão de jogadas diplomáticas ativas` };
+  }
+  if (key === "offer_embassy") {
+    if (tcSrc && tcSrc.rk >= 0 && tcSrc.rk < 7) return { ok: false, code: "rank", reason: "offer_embassy exige Grande Potência reconhecida" };
+    if (tcTgt && tcTgt.rk >= 0 && ![1, 3, 5].includes(tcTgt.rk)) return { ok: false, code: "rank", reason: "offer_embassy exige alvo não-reconhecido" };
+  }
+  if (key === "join_power_bloc" && typeof getCountryBloc === "function") {
+    const bSrc = getCountryBloc(src, snap);
+    const bTgt = getCountryBloc(tgt, snap);
+    if (bSrc && (bSrc.inBloc || bSrc.isLeader)) return { ok: false, code: "reqs", reason: `${src} já está em um bloco de poder` };
+    if (bTgt && !bTgt.isLeader) return { ok: false, code: "reqs", reason: `${tgt} não lidera bloco de poder` };
+  }
+
+  // 11) Debt, Default & Money Cap
+  if (key === "take_on_debt") {
+    if (tcSrc && [1, 3, 5].includes(tcSrc.rk)) return { ok: false, code: "rank", reason: "país não-reconhecido não pode assumir dívida" };
+    if (tcTgt && !(tcTgt.fl & TCAP_FL.HAS_DEBT)) return { ok: false, code: "debt", reason: `${tgt} não possui dívida para assumir` };
+    if (!tcTgt && tgt === pTag && snap && snap.debt !== undefined && snap.debt !== "") {
+      const dNum = typeof agentNum === "function" ? agentNum(snap.debt) : Number(snap.debt);
+      if (Number.isFinite(dNum) && dNum <= 0) return { ok: false, code: "debt", reason: `${tgt} não possui dívida para assumir` };
+    }
+  }
+  if (base === "money_transfer") {
+    const mc = clampMoneyTransferArticle(key, src, snap);
+    if (!mc.ok) {
+      return { ok: false, code: mc.code || "qty", reason: mc.code === "default" ? `${src} está em calote (default)` : mc.code === "notech" ? `${src} não pesquisou central_banking` : `${src} não tem margem de renda fixa para money_transfer (máx £${mc.maxAllowed}/sem)` };
+    }
+    if (opts.strictMoneyTier && mc.clamped) {
+      return { ok: false, code: "qty", reason: `${key} excede o teto de ${src} (£${mc.maxAllowed}/sem; use ${mc.key})` };
+    }
+  }
+
+  // 12) Goods surplus check (when market data is known)
+  if (base === "goods_transfer" && art.goods && typeof xchMarketSide === "function") {
+    const mSide = xchMarketSide(src, art.goods, snap);
+    if (mSide && mSide.known && mSide.surplus <= 0) {
+      return { ok: false, code: "qty", reason: `${src} não tem sobra de ${art.goods} para transferir` };
+    }
+  }
+
+  // 13) Active treaty duplicates & mutual exclusions (AI_TREATY_ACT + AI_PACT)
+  const actList = getActiveTreatyList(snap);
+  const MIL_EXCL = new Set(["alliance", "defensive_pact", "guarantee_independence"]);
+  if (MIL_EXCL.has(key)) {
+    const hasMilPact = hasPactType("alliance") || hasPactType("defensive_pact") || hasPactType("guarantee_independence")
+      || actList.some(e => e && MIL_EXCL.has(e.t) && ((e.src === src && e.tgt === tgt) || (e.src === tgt && e.tgt === src)));
+    if (hasMilPact) return { ok: false, code: "dup", reason: `já existe aliança/pacto defensivo/garantia entre ${src} e ${tgt}` };
+  }
+  if (base === "law_commitment") {
+    if (actList.some(e => e && e.t === "law_commitment" && e.src === src)) {
+      return { ok: false, code: "dup", reason: `${src} já possui compromisso de lei ativo em outro tratado` };
+    }
+  }
+  if (key === "no_tariffs") {
+    if (actList.some(e => e && e.t === "no_tariffs" && e.src === src)) {
+      return { ok: false, code: "dup", reason: `${src} já possui isenção de tarifas ativa` };
+    }
+  }
+  if (key === "military_assistance") {
+    if (actList.filter(e => e && e.t === "military_assistance" && e.tgt === tgt).length >= 2) {
+      return { ok: false, code: "dup", reason: `${tgt} já possui 2 tratados de assistência militar ativos` };
+    }
+  }
+  const DIRECTED_DUP_TYPES = new Set(["trade_privilege", "foreign_investment_rights", "military_access", "military_assistance", "transit_rights", "strait_access", "no_strait_closure", "toll_exemption", "no_tolls", "offer_embassy", "support_independence", "guarantee_independence"]);
+  if (DIRECTED_DUP_TYPES.has(base)) {
+    if (actList.some(e => e && e.t === base && e.src === src && e.tgt === tgt)) {
+      return { ok: false, code: "dup", reason: `${key} (${src}→${tgt}) já está ativo em tratado` };
+    }
+  }
+  if (key === "non_colonization_agreement") {
+    if (actList.some(e => e && e.t === "non_colonization_agreement" && ((e.src === src && e.tgt === tgt) || (e.src === tgt && e.tgt === src)))) {
+      return { ok: false, code: "dup", reason: `non_colonization_agreement já está ativo entre ${src} e ${tgt}` };
+    }
+  }
+
+  return { ok: true, code: "", reason: "" };
+}
+function validateTreatyExchangePreconditions(proposerTag, partnerTag, giveKey, getKey, opts = {}) {
+  const p = String(proposerTag || "").trim().toUpperCase();
+  const o = String(partnerTag || "").trim().toUpperCase();
+  const g = typeof normalizeTreatyArticleKey === "function" ? normalizeTreatyArticleKey(giveKey) : String(giveKey || "").trim();
+  const t = typeof normalizeTreatyArticleKey === "function" ? normalizeTreatyArticleKey(getKey) : String(getKey || "").trim();
+  if (_areTreatyArticlesMutuallyExclusive(g, t)) {
+    return { ok: false, code: "mutual_excl", reason: `artigos mutuamente exclusivos no mesmo tratado (${g} ↔ ${t})` };
+  }
+  const cGive = validateTreatyArticlePreconditions(g, p, o, { ...opts, proposerTag: p, isUnilateral: false, reciprocalKey: t });
+  if (!cGive.ok) return { ok: false, side: "give", code: cGive.code, reason: `give(${g}): ${cGive.reason}` };
+  const cGet = validateTreatyArticlePreconditions(t, o, p, { ...opts, proposerTag: p, isUnilateral: false, reciprocalKey: g });
+  if (!cGet.ok) return { ok: false, side: "get", code: cGet.code, reason: `get(${t}): ${cGet.reason}` };
+  return { ok: true, code: "", reason: "" };
 }
 
 function resolveTreatyExchange(tr) {
@@ -4232,12 +4809,16 @@ function resolveTreatyExchange(tr) {
     error = `artigo "give" desconhecido (${give})`;
   } else if (!getArt) {
     error = `artigo "get" desconhecido (${get})`;
-  } else if (!isTreatyArticleDlcAvailable(give) || !isTreatyArticleDlcAvailable(get)) {
-    error = isGameEn()
-      ? "foreign_investment_rights requires the Sphere of Influence / Charters of Commerce DLC (not active in this game)"
-      : "foreign_investment_rights exige DLC de investimento estrangeiro (não ativa nesta partida)";
+  } else if (!isTreatyArticleDlcAvailable(give)) {
+    error = getTreatyDlcMissingMessage(give);
+  } else if (!isTreatyArticleDlcAvailable(get)) {
+    error = getTreatyDlcMissingMessage(get);
   } else if (giveArt.goods && getArt.goods && giveArt.goods === getArt.goods) {
     error = `troca inválida: mesmo bem (${giveArt.goods}) dos dois lados`;
+  } else if (_areTreatyArticlesMutuallyExclusive(give, get)) {
+    error = `troca inválida: artigos mutuamente exclusivos (${give} ↔ ${get})`;
+  } else if ((give === "ship_transfer" && (get === "alliance" || get === "defensive_pact")) || (get === "ship_transfer" && (give === "alliance" || give === "defensive_pact"))) {
+    error = `troca inválida: ship_transfer exige artigo recíproco direcionado (não alliance/defensive_pact)`;
   } else if (!evId) {
     error = `par de troca não suportado (${give} ↔ ${get})`;
   }
@@ -4273,12 +4854,19 @@ function buildAiExchangeCmds(proposerTag, acceptorTag, evId, give = "", get = ""
   const terms = [];
   if (typeof computeExchangeTerms === "function") {
     const ct = computeExchangeTerms(p, a, g, t);
+    if (ct && ct.blocked) return [];
     const have = typeof sguiSet === "function" ? sguiSet() : new Set();
     if (ct.gA && have.has(`ai_sg_xqa_${ct.qa}`)) terms.push(`sgui ai_sg_xqa_${ct.qa}`);
     if (ct.gB && have.has(`ai_sg_xqb_${ct.qb}`)) terms.push(`sgui ai_sg_xqb_${ct.qb}`);
     const gArt = AGENT_TREATIES[g], tArt = AGENT_TREATIES[t];
-    if (gArt && gArt.moneyQty && have.has(`ai_sg_xma_${gArt.moneyQty}`)) terms.push(`sgui ai_sg_xma_${gArt.moneyQty}`);
-    if (tArt && tArt.moneyQty && have.has(`ai_sg_xmb_${tArt.moneyQty}`)) terms.push(`sgui ai_sg_xmb_${tArt.moneyQty}`);
+    let gMQty = (gArt && gArt.moneyQty) || (typeof TREATY_MONEY_TIER_QTY === "object" && TREATY_MONEY_TIER_QTY[g]) || 0;
+    let tMQty = (tArt && tArt.moneyQty) || (typeof TREATY_MONEY_TIER_QTY === "object" && TREATY_MONEY_TIER_QTY[t]) || 0;
+    if (typeof clampMoneyTransferArticle === "function") {
+      if (gMQty) { const cg = clampMoneyTransferArticle(g, p); if (!cg.ok) return []; gMQty = cg.qty; }
+      if (tMQty) { const ct2 = clampMoneyTransferArticle(t, a); if (!ct2.ok) return []; tMQty = ct2.qty; }
+    }
+    if (gMQty && have.has(`ai_sg_xma_${gMQty}`)) terms.push(`sgui ai_sg_xma_${gMQty}`);
+    if (tMQty && have.has(`ai_sg_xmb_${tMQty}`)) terms.push(`sgui ai_sg_xmb_${tMQty}`);
     if (have.has(`ai_sg_xy_${ct.years}`)) terms.push(`sgui ai_sg_xy_${ct.years}`);
   }
   return [`event ai_sel.${PLAN_TAG_INDEX[p]}`, `event ai_selo.${PLAN_TAG_INDEX[a]}`, ...terms, `event ai_xai.${evId}`];
@@ -4454,15 +5042,26 @@ function applyGroupOfficialAction(group, phase, snap, countries, playerTag, opts
       const jBloc = blocs[joiner] || (typeof readBlocViewForRadar === "function" ? readBlocViewForRadar(joiner, snap) : null);
       const sameBloc = !!(leaderHasBloc && jBloc && jBloc.inBloc && String(jBloc.leader || "").toUpperCase() === leader);
       if (joiner === pTag) {
+        let joinedOfficial = false;
         if (leaderHasBloc && !sameBloc && !(jBloc && jBloc.isLeader) && joinBlocArt) {
           // Jogador entra no bloco do líder via proposta oficial de tratado (ai_tprop.136: source=player, target=leader)
-          const cmds = [`event ai_sel.${PLAN_TAG_INDEX[leader]}`, `event ai_selo.${PLAN_TAG_INDEX[pTag]}`, `event ai_tprop.${100 + joinBlocArt.ev}`];
-          enqueue(cmds, { kind: "join_power_bloc_prop", actor: leader, target: pTag, label: `proposta oficial de entrada no bloco de ${leader}` });
-          result.kind = "power_bloc";
-        } else if (defPactArt && !(typeof playerAtWarWith === "function" && playerAtWarWith(leader, snap))) {
-          const cmds = [`event ai_sel.${PLAN_TAG_INDEX[leader]}`, `event ai_selo.${PLAN_TAG_INDEX[pTag]}`, `event ai_tprop.${defPactArt.ev}`];
-          enqueue(cmds, { kind: "defensive_pact_prop", actor: leader, target: pTag, label: `proposta oficial de pacto defensivo com ${leader}` });
-          result.kind = "defensive_pact";
+          const cmds = typeof buildTreatyPropCmds === "function"
+            ? buildTreatyPropCmds(leader, pTag, joinBlocArt, pTag, { directToPlayer: true, articleKey: "join_power_bloc", snap, countries })
+            : [`event ai_sel.${PLAN_TAG_INDEX[leader]}`, `event ai_selo.${PLAN_TAG_INDEX[pTag]}`, `event ai_tprop.${100 + joinBlocArt.ev}`];
+          if (cmds.length) {
+            enqueue(cmds, { kind: "join_power_bloc_prop", actor: leader, target: pTag, label: `proposta oficial de entrada no bloco de ${leader}` });
+            result.kind = "power_bloc";
+            joinedOfficial = true;
+          }
+        }
+        if (!joinedOfficial && defPactArt && !(typeof playerAtWarWith === "function" && playerAtWarWith(leader, snap))) {
+          const cmds = typeof buildTreatyPropCmds === "function"
+            ? buildTreatyPropCmds(leader, pTag, defPactArt, leader, { directToPlayer: true, articleKey: "defensive_pact", snap, countries })
+            : [`event ai_sel.${PLAN_TAG_INDEX[leader]}`, `event ai_selo.${PLAN_TAG_INDEX[pTag]}`, `event ai_tprop.${defPactArt.ev}`];
+          if (cmds.length) {
+            enqueue(cmds, { kind: "defensive_pact_prop", actor: leader, target: pTag, label: `proposta oficial de pacto defensivo com ${leader}` });
+            result.kind = "defensive_pact";
+          }
         }
       } else {
         // Outra IA aderindo ao grupo
@@ -4555,8 +5154,9 @@ function enqueueContractOfficialSettlement(entry, playerTag) {
   return [];
 }
 // [FRENTE:tratados] fim
-function buildMarketComplementHint(agTag, agMkt, plTag, plMkt) {
+function buildMarketComplementHint(agTag, agMkt, plTag, plMkt, snap = null) {
   if (!agMkt || !plMkt) return "";
+  if (typeof areCountriesInSameMarket === "function" && areCountriesInSameMarket(agTag, plTag, snap)) return "";
   const agSur = new Set((agMkt.surplus || []).map(x => x.g));
   const agSho = new Set((agMkt.short || []).map(x => x.g));
   const plSur = new Set((plMkt.surplus || []).map(x => x.g));
@@ -4588,8 +5188,12 @@ function buildMarketPromptBlock(agTag, plTag, snap = null) {
   const l2 = formatMarketLine(`MERCADO DE ${plTag}`, plMkt, false);
   if (l1) lines.push(l1);
   if (l2) lines.push(l2);
-  const comp = buildMarketComplementHint(agTag, agMkt, plTag, plMkt);
-  if (comp) lines.push(`TROCA COMPLEMENTAR: ${comp} (use APENAS em treaty.op="propose", NUNCA em event/bubble; bens transferíveis limitados aos 11 válidos — NUNCA tobacco/tabacco/coffee/sugar/wine).`);
+  if (typeof areCountriesInSameMarket === "function" && areCountriesInSameMarket(agTag, plTag, snap)) {
+    lines.push(`MESMO MERCADO: ${agTag} e ${plTag} já compartilham o mesmo mercado nacional/união aduaneira — NÃO proponha goods_transfer, trade_privilege, no_tariffs nem transit_rights.`);
+  } else {
+    const comp = buildMarketComplementHint(agTag, agMkt, plTag, plMkt, snap);
+    if (comp) lines.push(`TROCA COMPLEMENTAR: ${comp} (use APENAS em treaty.op="propose", NUNCA em event/bubble; bens transferíveis limitados aos válidos).`);
+  }
   return lines.join("\n");
 }
 // [FRENTE:bloc] início
@@ -13239,7 +13843,7 @@ async function pollDebugLog(initialScan) {
           lastGameSafePauseSeen = 0;
         }
         // [FRENTE:bloc] início
-        parsingSnapshot = { ...kv, ruler: null, enactingLaw: null, embargoes: [], igs: [], laws: [], states: [], wars: [], diploPlays: [], gps: [], neighbors: [], markets: {}, _lastMktTag: "", blocs: {}, blocLeverage: {}, _lastBlocTag: "", _lastBlocLevTag: "", journals: {}, _lastJeTag: "", pacts: [], subjectOverlords: {}, hasWarTelemetry: false, hasPactTelemetry: false, _lastMilTechTag: "" }; // [FRENTE:diario_pais] [FRENTE:8e_gaps_telemetria]
+        parsingSnapshot = { ...kv, ruler: null, enactingLaw: null, embargoes: [], igs: [], laws: [], states: [], wars: [], diploPlays: [], gps: [], neighbors: [], markets: {}, _lastMktTag: "", blocs: {}, blocLeverage: {}, _lastBlocTag: "", _lastBlocLevTag: "", journals: {}, _lastJeTag: "", pacts: [], subjectOverlords: {}, hasWarTelemetry: false, hasPactTelemetry: false, _lastMilTechTag: "", tcap: {}, activeTreaties: [], hasTreatyActTelemetry: false }; // [FRENTE:diario_pais] [FRENTE:8e_gaps_telemetria] [FRENTE:treaty_valid]
         // [FRENTE:bloc] fim
       } else if (parsingSnapshot && line.includes("AI_SNAPSHOT_ENACT|")) {
         parsingSnapshot.enactingLaw = parseKvPipe(line.split("AI_SNAPSHOT_ENACT|")[1]);
@@ -13333,6 +13937,35 @@ async function pollDebugLog(initialScan) {
             gpCache[mtTag] = Object.assign(gpCache[mtTag] || {}, patch);
           }
         }
+      } else if (line.includes("AI_TCAP|")) {
+        // [FRENTE:treaty_valid] capacidades de tratado por país (rk, inc, mmax, tech bitmask, fl bitmask)
+        const rawTcap = line.split("AI_TCAP|")[1];
+        const tcapMap = parsingSnapshot
+          ? (parsingSnapshot.tcap = parsingSnapshot.tcap || {})
+          : ((gameState && (gameState.tcap = gameState.tcap || {})) || (councilState && (councilState.tcap = councilState.tcap || {})));
+        const rec = typeof parseAiTcapLine === "function" ? parseAiTcapLine(rawTcap, tcapMap) : null;
+        if (rec) {
+          if (parsingSnapshot) {
+            const snapTag = String(parsingSnapshot.tag || "").trim().toUpperCase();
+            if (rec.tag !== snapTag) {
+              const tgtGp = (parsingSnapshot.gps || []).find(x => x && String(x.tag || "").toUpperCase() === rec.tag);
+              if (tgtGp) tgtGp.tcap = rec;
+            }
+          } else if (councilState) {
+            councilState.tcap = councilState.tcap || {};
+            councilState.tcap[rec.tag] = rec;
+          }
+        }
+      } else if (parsingSnapshot && line.includes("AI_TREATY_ACT|")) {
+        // [FRENTE:treaty_valid] artigos de tratado ativos (me=_lastMilTechTag, o=OTHER, d=0|1|2, t=article_type)
+        parsingSnapshot.hasTreatyActTelemetry = true;
+        const kv = parseKvPipe(line.split("AI_TREATY_ACT|")[1]);
+        const me = String(kv.me || kv.a || parsingSnapshot._lastMilTechTag || "").trim().toUpperCase();
+        const o = String(kv.o || kv.b || "").trim().toUpperCase();
+        const t = String(kv.t || "").trim().toLowerCase();
+        const d = kv.d !== undefined ? Number(kv.d) : 0;
+        parsingSnapshot.activeTreaties = parsingSnapshot.activeTreaties || [];
+        if (typeof addActiveTreatyEntry === "function") addActiveTreatyEntry(parsingSnapshot.activeTreaties, me, o, d, t);
       } else if (parsingSnapshot && line.includes("AI_PACT|")) {
         // [FRENTE:8e_gaps_telemetria] GAP 3 — pactos diplomáticos e tréguas nativas do motor
         parsingSnapshot.hasPactTelemetry = true;
@@ -13561,6 +14194,8 @@ async function pollDebugLog(initialScan) {
       // [FRENTE:bloc] início
       } else if (line.includes("AI_DLC_FI|")) {
         try { applyAiDlcFiTelemetry(line.split("AI_DLC_FI|")[1]); } catch {}
+      } else if (line.includes("AI_DLC_TREATY|")) {
+        try { applyAiDlcTreatyTelemetry(line.split("AI_DLC_TREATY|")[1]); } catch {}
       } else if (line.includes("AI_BLOC|")) {
         const raw = line.split("AI_BLOC|")[1];
         const map = parsingSnapshot ? (parsingSnapshot.blocs = parsingSnapshot.blocs || {}) : ((gameState && (gameState.blocs = gameState.blocs || {})) || (councilState && (councilState.blocs = councilState.blocs || {})));
@@ -13633,20 +14268,23 @@ async function pollDebugLog(initialScan) {
         if (typeof syncSnapshotPactsAndOverlords === "function") syncSnapshotPactsAndOverlords(parsingSnapshot);
         // [FRENTE:guerra] fim
         if (parsingSnapshot.markets && Object.keys(parsingSnapshot.markets).length) {
-          // [FRENTE:perf] 23/11: resolve aliases de mercado compartilhado (AI_MKT|tag=X|same=OWNER) para o objeto completo do dono do mercado
+          // [FRENTE:perf] 23/11 + [FRENTE:treaty_valid]: resolve aliases de mercado compartilhado (AI_MKT|tag=X|same=OWNER) PRESERVANDO mktOwner!
           const byOwner = {};
           for (const mk of Object.values(parsingSnapshot.markets)) {
             if (mk && !mk._sameOwner) {
-              if (mk._mktOwner) byOwner[mk._mktOwner] = mk;
+              const own = mk._mktOwner || mk.mktOwner || mk.tag;
+              if (own) byOwner[own] = mk;
               if (mk.tag) byOwner[mk.tag] = mk;
             }
           }
           for (const [mTag, mk] of Object.entries(parsingSnapshot.markets)) {
             if (mk && mk._sameOwner) {
               const src = byOwner[mk._sameOwner] || parsingSnapshot.markets[mk._sameOwner] || (councilState && councilState.markets && councilState.markets[mk._sameOwner]);
+              const ownerTag = (src && (src.mktOwner || src._mktOwner)) || mk._sameOwner || mk._mktOwner || mTag;
               if (src) {
                 parsingSnapshot.markets[mTag] = {
                   tag: mTag,
+                  mktOwner: ownerTag,
                   nshort: src.nshort || 0,
                   short: Array.isArray(src.short) ? src.short.slice() : [],
                   surplus: Array.isArray(src.surplus) ? src.surplus.slice() : [],
@@ -13654,10 +14292,16 @@ async function pollDebugLog(initialScan) {
                   exp: Array.isArray(src.exp) ? src.exp.slice() : []
                 };
               } else {
+                mk.mktOwner = ownerTag;
                 delete mk._sameOwner;
               }
+            } else if (mk) {
+              mk.mktOwner = mk.mktOwner || mk._mktOwner || mTag;
             }
-            if (parsingSnapshot.markets[mTag]) delete parsingSnapshot.markets[mTag]._mktOwner;
+            if (parsingSnapshot.markets[mTag]) {
+              delete parsingSnapshot.markets[mTag]._mktOwner;
+              delete parsingSnapshot.markets[mTag]._sameOwner;
+            }
           }
           for (const gp of (parsingSnapshot.gps || [])) {
             if (gp && gp.tag && parsingSnapshot.markets[gp.tag]) gp.market = parsingSnapshot.markets[gp.tag];
@@ -13665,6 +14309,18 @@ async function pollDebugLog(initialScan) {
           if (councilState) {
             councilState.markets = { ...(councilState.markets || {}), ...parsingSnapshot.markets };
           }
+        }
+        // [FRENTE:treaty_valid] persiste AI_TCAP e AI_TREATY_ACT no councilState e nos gps do snapshot
+        if (parsingSnapshot.tcap && Object.keys(parsingSnapshot.tcap).length) {
+          for (const gp of (parsingSnapshot.gps || [])) {
+            if (gp && gp.tag && parsingSnapshot.tcap[gp.tag]) gp.tcap = parsingSnapshot.tcap[gp.tag];
+          }
+          if (councilState) {
+            councilState.tcap = { ...(councilState.tcap || {}), ...parsingSnapshot.tcap };
+          }
+        }
+        if (councilState && (parsingSnapshot.hasTreatyActTelemetry || parsingSnapshot.hasPactTelemetry)) {
+          councilState.activeTreaties = Array.isArray(parsingSnapshot.activeTreaties) ? parsingSnapshot.activeTreaties.slice() : [];
         }
         // [FRENTE:bloc] início
         if (parsingSnapshot.blocs && Object.keys(parsingSnapshot.blocs).length) {
@@ -13973,10 +14629,10 @@ async function pollDebugLog(initialScan) {
         }
       } else if (!initialScan && line.includes("AI_TPROP_OK|")) {
         const kv = parseKvPipe(line.split("AI_TPROP_OK|")[1]);
-        onTreatyProposalConfirmed(kv.actor || dynamicFields.proposedFrom, kv.article);
+        onTreatyProposalConfirmed(kv.actor || kv.from || dynamicFields.proposedFrom, kv.article);
       } else if (!initialScan && line.includes("AI_TPROP_FAIL|")) {
         const kv = parseKvPipe(line.split("AI_TPROP_FAIL|")[1]);
-        onTreatyProposalFailed(kv.actor || dynamicFields.proposedFrom, kv.article, "AI_TPROP_FAIL", kv.reason || "reqs");
+        onTreatyProposalFailed(kv.actor || kv.from || dynamicFields.proposedFrom, kv.article, "AI_TPROP_FAIL", kv.reason || "reqs", { ev: kv.ev || "", to: kv.to || "" });
       } else if (!initialScan && line.includes("AI_TREATY_OK|")) {
         // [FRENTE:tratados] início — confirma tratado oficial em grupos ativos (libera selo de tratado confirmado)
         const kv = parseKvPipe(line.split("AI_TREATY_OK|")[1]);
@@ -15278,7 +15934,7 @@ let councilState = { plans: [], secretLog: [], monthIndex: 0, lastPlayMonth: -99
 let councilKey = "";
 
 // ---------- memoria por PARTIDA (identificador gravado no save pelo mod) + pontos de restauracao por mes ----------
-const COUNCIL_FRESH = () => ({ playerTag: "", campaign: "", clockVersion: 2, gameMonth: null, startGameMonth: null, lastClockAuditGM: null, arcs: [], plans: [], dilemmas: [], groups: [], groupIntelLog: [], story2Pending: null, secretLog: [], monthIndex: 0, lastPlayMonth: -999, lastSpontaneousEventMonth: -99, lastOpinionEventMonth: -99, lastFeedNotifMonth: -99, lastRumorNotifMonth: -99, done: [], deadTags: [], worldFeed: [], proposalQueue: [], regionalPlays: [], markets: {}, extraMetaRequested: {}, initialWarTags: [], initialWarNames: [], initialKnownTags: [], initialWarsCaptured: false, rebelWarTags: [], knownWarNames: [] }); // [FRENTE:dilemas] [FRENTE:grupos] [FRENTE:relogio]
+const COUNCIL_FRESH = () => ({ playerTag: "", campaign: "", clockVersion: 2, gameMonth: null, startGameMonth: null, lastClockAuditGM: null, arcs: [], plans: [], dilemmas: [], groups: [], groupIntelLog: [], story2Pending: null, secretLog: [], monthIndex: 0, lastPlayMonth: -999, lastSpontaneousEventMonth: -99, lastOpinionEventMonth: -99, lastFeedNotifMonth: -99, lastRumorNotifMonth: -99, done: [], deadTags: [], worldFeed: [], proposalQueue: [], regionalPlays: [], markets: {}, tcap: {}, activeTreaties: [], extraMetaRequested: {}, initialWarTags: [], initialWarNames: [], initialKnownTags: [], initialWarsCaptured: false, rebelWarTags: [], knownWarNames: [] }); // [FRENTE:dilemas] [FRENTE:grupos] [FRENTE:relogio] [FRENTE:treaty_valid]
 function recordWorldEvent({ kind, actor, actorName, target, targetName, text, isRumor = false, date = "", isInternalRevolt = false }) {
   if (!text) return null;
   if (!councilState) councilState = COUNCIL_FRESH();
@@ -16133,6 +16789,36 @@ function councilStartFresh(tag, key, camp = "") {
   try { lsSet("vic3_ai_last_council_key", councilKey); } catch {}
   renderPlansPanel();
 }
+function syncSnapshotTelemetryToCouncil(snap) {
+  if (!snap || !councilState) return;
+  if (snap.markets && Object.keys(snap.markets).length) {
+    councilState.markets = { ...(councilState.markets || {}), ...snap.markets };
+  }
+  if (snap.tcap && Object.keys(snap.tcap).length) {
+    councilState.tcap = { ...(councilState.tcap || {}), ...snap.tcap };
+  }
+  if (snap.hasTreatyActTelemetry || snap.hasPactTelemetry) {
+    councilState.activeTreaties = Array.isArray(snap.activeTreaties) ? snap.activeTreaties.slice() : [];
+  }
+  if (snap.blocs && Object.keys(snap.blocs).length) {
+    councilState.blocs = { ...(councilState.blocs || {}), ...snap.blocs };
+  }
+  if (snap.blocLeverage && Object.keys(snap.blocLeverage).length) {
+    councilState.blocLeverage = { ...(councilState.blocLeverage || {}), ...snap.blocLeverage };
+  }
+  if (snap.journals && Object.keys(snap.journals).length) {
+    councilState.journals = { ...(councilState.journals || {}), ...snap.journals };
+  }
+  if (typeof lastFiDlcTelemetry === "object" && lastFiDlcTelemetry) {
+    if (typeof lastFiDlcTelemetry.treaty === "boolean") councilState.fiTreatyDlcAvailable = lastFiDlcTelemetry.treaty;
+    if (typeof lastFiDlcTelemetry.play === "boolean") councilState.fiPlayDlcAvailable = lastFiDlcTelemetry.play;
+  }
+  if (typeof lastTreatyDlcTelemetry === "object" && lastTreatyDlcTelemetry) {
+    if (typeof lastTreatyDlcTelemetry.mp1 === "boolean") councilState.mp1TreatyDlcAvailable = lastTreatyDlcTelemetry.mp1;
+    if (typeof lastTreatyDlcTelemetry.ep2 === "boolean") councilState.ep2TreatyDlcAvailable = lastTreatyDlcTelemetry.ep2;
+    if (typeof lastTreatyDlcTelemetry.fi === "boolean") councilState.fiRawDlcAvailable = lastTreatyDlcTelemetry.fi;
+  }
+}
 function councilSync(snap, syncOpts = {}) {
   if (inspectingSaveKey) exitSaveInspection(true);
   const camp = String(snap.campaign || "").replace(/[^0-9]/g, "");
@@ -16318,6 +17004,7 @@ function councilSync(snap, syncOpts = {}) {
     councilLastTag = tag;
   }
   if (hasCamp) councilState.campaign = camp;
+  syncSnapshotTelemetryToCouncil(snap);
   captureCampaignWarContext(snap);
 
   if (Number.isFinite(m)) {
@@ -20703,12 +21390,39 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
   const soul = agentSoul(c);
   const allowLaw = canOfferLawCommitment(snap || gameState, c.tag);
   const validTreaties = [];
+  const validGiveTreaties = [];
+  const validGetTreaties = [];
+  const validMutualTreaties = [];
   const blockedTreaties = [];
   const isSubjectPair = c && (c.role === "subject" || c.role === "overlord");
+  const embTagsPre = new Set(((snap && snap.embargoes) || []).map(e => String((e && typeof e === "object" ? e.tag : e) || "").toUpperCase()).filter(Boolean));
+  const preHasEmbargo = embTagsPre.has(String(c.tag || "").toUpperCase());
+  const preIsRival = /rival/i.test(String((c && c.attitude) || "")) || ((a.treaties || []).some(t => /rivalidade/i.test(String(t)) && String(t).includes((snap && snap.name) || playerTag)));
+  const preValOpts = { snap: snap || gameState, countries, playerTag, proposerTag: c.tag, hasEmbargo: preHasEmbargo, isRival: preIsRival, rel: c && c.rel !== undefined ? Number(c.rel) : undefined };
   for (const k of Object.keys(AGENT_TREATIES || {})) {
+    const artDef = AGENT_TREATIES[k];
     const subBlocked = isSubjectPair && (k === "alliance" || k === "defensive_pact" || k === "guarantee_independence");
-    const blocked = subBlocked || (k.startsWith("law_commitment_") && !allowLaw) || isTreatyArticleBlockedForAgent(a, k, mi);
-    (blocked ? blockedTreaties : validTreaties).push(k);
+    const baseBlocked = subBlocked || (k.startsWith("law_commitment_") && !allowLaw) || isTreatyArticleBlockedForAgent(a, k, mi);
+    if (baseBlocked) {
+      blockedTreaties.push(k);
+      continue;
+    }
+    if (typeof validateTreatyArticlePreconditions === "function") {
+      if (artDef && artDef.kind === "mutual") {
+        const chkM = validateTreatyArticlePreconditions(k, c.tag, playerTag, { ...preValOpts, isUnilateral: true });
+        if (chkM.ok) { validMutualTreaties.push(k); validTreaties.push(k); }
+        else blockedTreaties.push(k);
+      } else {
+        const chkGive = validateTreatyArticlePreconditions(k, c.tag, playerTag, { ...preValOpts, isUnilateral: false });
+        const chkGet = validateTreatyArticlePreconditions(k, playerTag, c.tag, { ...preValOpts, isUnilateral: false });
+        if (chkGive.ok) validGiveTreaties.push(k);
+        if (chkGet.ok) validGetTreaties.push(k);
+        if (chkGive.ok || chkGet.ok) validTreaties.push(k);
+        else blockedTreaties.push(k);
+      }
+    } else {
+      validTreaties.push(k);
+    }
   }
   // Injeta promessas ativas, ressentimentos/favores e biografia no ctx.memory (Checklist #4 do Neon-3)
   const memLines = [];
@@ -20774,7 +21488,13 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
     for (const k of ["join_power_bloc"]) { const ix = validTreaties.indexOf(k); if (ix >= 0) { validTreaties.splice(ix, 1); blockedTreaties.push(k); } }
   }
   // [FRENTE:chat_fix 24/11] mesma classe de bug, prevenida: tratados/pactos JÁ em vigor com o jogador, lei que ele JÁ tem e caixa dele
-  const _blockArt = k => { const ix = validTreaties.indexOf(k); if (ix >= 0) { validTreaties.splice(ix, 1); blockedTreaties.push(k); } };
+  const _blockArt = k => {
+    const ix = validTreaties.indexOf(k); if (ix >= 0) validTreaties.splice(ix, 1);
+    const ixG = validGiveTreaties.indexOf(k); if (ixG >= 0) validGiveTreaties.splice(ixG, 1);
+    const ixT = validGetTreaties.indexOf(k); if (ixT >= 0) validGetTreaties.splice(ixT, 1);
+    const ixM = validMutualTreaties.indexOf(k); if (ixM >= 0) validMutualTreaties.splice(ixM, 1);
+    if (!blockedTreaties.includes(k)) blockedTreaties.push(k);
+  };
   const _pName = (snap && snap.name) || playerTag;
   const _pTagU = String(playerTag || "").toUpperCase(), _cTagU = String(c.tag || "").toUpperCase();
   const inForce = [];
@@ -20897,7 +21617,12 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
     backroomBlock: buildDmBackroomBlock(c, playerTag, snap, countries, (lastInbox && lastInbox.text) || opts.playerMsg || ""),   // [NOITE27:bastidores]
     dealsBlock: typeof buildPlayerDealsBlock === "function" ? buildPlayerDealsBlock(c, snap, countries, playerTag, "chat") : "",   // [NOITE27:negocios]
     validTreaties,
+    validGiveTreaties,
+    validGetTreaties,
+    validMutualTreaties,
     blockedTreaties,
+    _snap: snap || null,
+    _countries: Array.isArray(countries) ? countries : [],
     suggestedKits: pickRelevantKitsV2(c, snap, (lastInbox && lastInbox.text) || opts.topic || ""),
     playerMsg: (lastInbox && lastInbox.text) || opts.playerMsg || "",
     topic: opts.topic || "",
@@ -21203,13 +21928,15 @@ function buildPlayerDealOpportunities(c, snap, countries, playerTag, opts = {}) 
     if (pWars.length && trustP > -20 && relP > -20) {
       out.push({ kind: "guerra_dele", score: 75, text: `Guerra de ${pName}: ${pWars.map(w => w.name || w).slice(0, 1).join("")}. Ideia: oferecer entrar do lado dele (join_war) por um preço (dinheiro, território, privilégio) — ou ficar de fora de propósito e cobrar pela neutralidade.` });
     }
-    // 4) troca sob medida (sobra × falta)
+    // 4) troca sob medida (sobra × falta) — pula se compartilham o mesmo mercado ou há isolacionismo
+    const sameMktDeal = typeof areCountriesInSameMarket === "function" && areCountriesInSameMarket(c.tag, pk, snap);
+    const isoDeal = typeof _countryHasLawMatch === "function" && (_countryHasLawMatch(c.tag, "law_isolationism", snap) || _countryHasLawMatch(pk, "law_isolationism", snap));
     const mk = (snap.markets || {});
     const mine = mk[c.tag] || {}, his = mk[pk] || {};
     const sur = arr => (Array.isArray(arr) ? arr : []).map(x => x && x.g).filter(Boolean);
     const myS = sur(mine.surplus), myN = sur(mine.short), hisS = sur(his.surplus), hisN = sur(his.short);
-    const giveG = myS.find(g => hisN.includes(g) && hasGoodsArt(g));
-    const getG = hisS.find(g => myN.includes(g) && hasGoodsArt(g));
+    const giveG = (!sameMktDeal && !isoDeal) ? myS.find(g => hisN.includes(g) && hasGoodsArt(g)) : "";
+    const getG = (!sameMktDeal && !isoDeal) ? hisS.find(g => myN.includes(g) && hasGoodsArt(g)) : "";
     if (giveG && getG) out.push({ kind: "troca", score: 55, text: `Troca sob medida: você tem sobra de ${gpt(giveG)}, que falta a ${pName}; ele tem sobra de ${gpt(getG)}, que falta a você → goods_transfer_${giveG} (você dá) ↔ goods_transfer_${getG} (ele dá).` });
     else if (giveG) out.push({ kind: "troca", score: 40, text: `Venda: você tem sobra de ${gpt(giveG)}, que falta a ${pName} → oferecer goods_transfer_${giveG} em troca de dinheiro ou de um privilégio comercial.` });
     else if (getG) out.push({ kind: "troca", score: 35, text: `Compra: ${pName} tem sobra de ${gpt(getG)}, que falta a você → pedir goods_transfer_${getG} oferecendo dinheiro ou outra mercadoria.` });
@@ -21401,12 +22128,15 @@ function buildDmPromptV2(ctx) {
     ? buildRulerPersonalityProfile({ tag: ctx.tag, name: ctx.name, ruler: ctx.ruler, rideo: ctx.rideo, rtraits: ctx.rtraits }, { temper: ctx.temper, dreams: ctx.dreams, fear: ctx.fear })
     : null;
   const validSet = new Set(ctx.validTreaties || []);
+  const validGiveSet = Array.isArray(ctx.validGiveTreaties) ? new Set(ctx.validGiveTreaties) : null;
+  const validGetSet = Array.isArray(ctx.validGetTreaties) ? new Set(ctx.validGetTreaties) : null;
+  const validMutualSet = Array.isArray(ctx.validMutualTreaties) ? new Set(ctx.validMutualTreaties) : null;
   const blockedSet = new Set(ctx.blockedTreaties || []);
   const giveKeys = ((typeof AGENT_EXCHANGES === "object" && AGENT_EXCHANGES && AGENT_EXCHANGES.give) || [])
-    .filter(k => AGENT_TREATIES[k] && (!validSet.size || validSet.has(k)) && !blockedSet.has(k));
+    .filter(k => AGENT_TREATIES[k] && (validGiveSet ? validGiveSet.has(k) : (!validSet.size || validSet.has(k))) && !blockedSet.has(k));
   const getKeys = ((typeof AGENT_EXCHANGES === "object" && AGENT_EXCHANGES && AGENT_EXCHANGES.get) || [])
-    .filter(k => AGENT_TREATIES[k] && (!validSet.size || validSet.has(k)) && !blockedSet.has(k));
-  const mutualKeys = (ctx.validTreaties || [])
+    .filter(k => AGENT_TREATIES[k] && (validGetSet ? validGetSet.has(k) : (!validSet.size || validSet.has(k))) && !blockedSet.has(k));
+  const mutualKeys = (validMutualSet ? [...validMutualSet] : (ctx.validTreaties || []))
     .filter(k => AGENT_TREATIES[k] && AGENT_TREATIES[k].kind === "mutual" && !blockedSet.has(k));
   // [FRENTE:chat_mp_completo] formata cardápio de trocas de forma compacta (bens agrupados + dinheiro até £50k/sem + artigos estratégicos)
   const fmtExchangeSide = (keys) => {
@@ -21549,11 +22279,13 @@ function buildDmPromptV2(ctx) {
 function buildDispatchPromptV2(ctx) {
   const vp = getVoiceProfileV2({ tag: ctx.tag }, { temper: ctx.temper, dreams: ctx.dreams, fear: ctx.fear });
   const validSet = new Set(ctx.validTreaties || []);
+  const validGiveSet = Array.isArray(ctx.validGiveTreaties) ? new Set(ctx.validGiveTreaties) : null;
+  const validGetSet = Array.isArray(ctx.validGetTreaties) ? new Set(ctx.validGetTreaties) : null;
   const blockedSet = new Set(ctx.blockedTreaties || []);
   const giveKeys = ((typeof AGENT_EXCHANGES === "object" && AGENT_EXCHANGES && AGENT_EXCHANGES.give) || [])
-    .filter(k => !["state_transfer", "ship_transfer", "transfer_subject"].includes(k) && AGENT_TREATIES[k] && (!validSet.size || validSet.has(k)) && !blockedSet.has(k));
+    .filter(k => !["state_transfer", "ship_transfer", "transfer_subject"].includes(k) && AGENT_TREATIES[k] && (validGiveSet ? validGiveSet.has(k) : (!validSet.size || validSet.has(k))) && !blockedSet.has(k));
   const getKeys = ((typeof AGENT_EXCHANGES === "object" && AGENT_EXCHANGES && AGENT_EXCHANGES.get) || [])
-    .filter(k => AGENT_TREATIES[k] && (!validSet.size || validSet.has(k)) && !blockedSet.has(k));
+    .filter(k => AGENT_TREATIES[k] && (validGetSet ? validGetSet.has(k) : (!validSet.size || validSet.has(k))) && !blockedSet.has(k));
   const giveStr = giveKeys.map(k => `${k} (${AGENT_TREATIES[k].label})`).join(", ");
   const getStr = getKeys.map(k => `${k} (${AGENT_TREATIES[k].label})`).join(", ");
   const blockedTr = (ctx.blockedTreaties || []).map(k => `${k} (${(AGENT_TREATIES[k] || {}).label || k})`).join(", ");
@@ -21732,6 +22464,15 @@ function validateAndSanitizeDmV2(parsed, ctx) {
         }
       }
     }
+    const dmValOpts = {
+      snap: ctx._snap || (typeof gameState !== "undefined" ? gameState : null),
+      countries: Array.isArray(ctx._countries) ? ctx._countries : undefined,
+      playerTag: ctx.playerTag,
+      proposerTag: ctx.tag,
+      hasEmbargo: !!ctx.hasEmbargoWithMe,
+      isRival: !!ctx.rivalWithPlayer,
+      rel: ctx.rel !== undefined ? Number(ctx.rel) : undefined
+    };
     const xch = resolveTreatyExchange(clean.treaty);
     if (xch) {
       if (xch.error) {
@@ -21740,25 +22481,47 @@ function validateAndSanitizeDmV2(parsed, ctx) {
       } else if (blockedTrSet.has(xch.give) || blockedTrSet.has(xch.get) || (validTrSet.size && (!validTrSet.has(xch.give) || !validTrSet.has(xch.get)))) {
         issues.push(`troca com artigo bloqueado/inválido descartada: ${xch.give} ↔ ${xch.get}`);
         clean.treaty = null;
+      } else if (typeof validateTreatyExchangePreconditions === "function" && ctx.tag && ctx.playerTag && !validateTreatyExchangePreconditions(ctx.tag, ctx.playerTag, xch.give, xch.get, dmValOpts).ok) {
+        const vx = validateTreatyExchangePreconditions(ctx.tag, ctx.playerTag, xch.give, xch.get, dmValOpts);
+        issues.push(`troca bloqueada pelas regras do motor (${vx.code}): ${vx.reason}`);
+        clean.treaty = null;
       } else {
+        let gFinal = xch.give, tFinal = xch.get;
+        if (typeof clampMoneyTransferArticle === "function") {
+          const cg = clampMoneyTransferArticle(gFinal, ctx.tag, dmValOpts.snap);
+          if (cg.ok && cg.key) gFinal = cg.key;
+          const ct = clampMoneyTransferArticle(tFinal, ctx.playerTag, dmValOpts.snap);
+          if (ct.ok && ct.key) tFinal = ct.key;
+        }
         clean.treaty = {
           op: clean.treaty.op || "propose",
           with: clean.treaty.with || "PLAYER",
-          give: xch.give,
-          get: xch.get
+          give: gFinal,
+          get: tFinal
         };
       }
     } else if (clean.treaty.article) {
-      const art = String(clean.treaty.article).trim();
+      const art = normalizeTreatyArticleKey(String(clean.treaty.article).trim());
       const g = String(clean.treaty.giver || "ME").toUpperCase();
       const giverTag = (g === "PLAYER" || g === ctx.playerTag) ? ctx.playerTag : ctx.tag;
+      const recvTag = giverTag === ctx.tag ? ctx.playerTag : ctx.tag;
       if (blockedTrSet.has(art) || !AGENT_TREATIES[art] || (validTrSet.size && !validTrSet.has(art))) {
         issues.push(`tratado bloqueado/inválido descartado: ${art}`);
+        clean.treaty = null;
+      } else if (typeof validateTreatyArticlePreconditions === "function" && ctx.tag && ctx.playerTag && !validateTreatyArticlePreconditions(art, giverTag, recvTag, { ...dmValOpts, isUnilateral: true }).ok) {
+        const va = validateTreatyArticlePreconditions(art, giverTag, recvTag, { ...dmValOpts, isUnilateral: true });
+        issues.push(`tratado bloqueado pelas regras do motor (${va.code}): ${va.reason}`);
         clean.treaty = null;
       } else if (/^money_transfer_/.test(art) && giverTag === ctx.tag && !canAgentSendDirectMoneyTransferToPlayer(ctx.tag, ctx.playerTag, { directToPlayer: true })) {
         issues.push(`presente unilateral de dinheiro bloqueado: ${art} (use troca give+get)`);
         clean.treaty = null;
       } else {
+        let artFinal = art;
+        if (typeof clampMoneyTransferArticle === "function" && /^money_transfer_/.test(artFinal)) {
+          const cm = clampMoneyTransferArticle(artFinal, giverTag, dmValOpts.snap);
+          if (cm.ok && cm.key) artFinal = cm.key;
+        }
+        clean.treaty.article = artFinal;
         clean.treaty.with = clean.treaty.with || "PLAYER";
         clean.treaty.giver = giverTag;
       }
@@ -21908,7 +22671,10 @@ function dryRunDmProposal(c, snap, countries, playerTag, rpCtxV2, proposal) {
   const tr = proposal && proposal.treaty && typeof proposal.treaty === "object" ? proposal.treaty : null;
   if (tr) {
     const testObj = { action: act || null, treaty: JSON.parse(JSON.stringify(tr)) };
-    const san = validateAndSanitizeDmV2(testObj, rpCtxV2 || { tag: c.tag, playerTag: pTag, validTreaties: [], blockedTreaties: [] });
+    const sanCtx = rpCtxV2
+      ? { ...rpCtxV2, _snap: rpCtxV2._snap || snap, _countries: (Array.isArray(rpCtxV2._countries) && rpCtxV2._countries.length) ? rpCtxV2._countries : countries }
+      : { tag: c.tag, playerTag: pTag, validTreaties: [], blockedTreaties: [], _snap: snap, _countries: countries };
+    const san = validateAndSanitizeDmV2(testObj, sanCtx);
     if (san.issues.length || !san.parsed.treaty) {
       errors.push(...(san.issues.length ? san.issues : ["treaty inválido ou bloqueado no motor."]));
     } else {
@@ -25609,8 +26375,12 @@ function proposalQueueGet() {
 }
 // Item 44: compromisso de lei exige tech international_relations no proponente (inexistente no inicio do jogo)
 function canOfferLawCommitment(snap, agentTag) {
-  const s = snap || gameState || {};
+  const s = snap || (typeof gameState !== "undefined" ? gameState : {});
   const tag = String(agentTag || "").toUpperCase();
+  if (tag && typeof getCountryTcap === "function" && typeof TCAP_TECH === "object") {
+    const tc = getCountryTcap(tag, s);
+    if (tc) return Boolean(tc.tech & TCAP_TECH.INTL_REL);
+  }
   const hasTechIn = (arr) => Array.isArray(arr) && arr.some(t => /international_relations|rela[çc][õo]es internacionais/i.test(String(t || "")));
   if (hasTechIn(s.techs) || (councilState && hasTechIn(councilState.techEvidence))) return true;
   const cInfo = (Array.isArray(s.gps) ? s.gps : []).find(g => g && String(g.tag || "").toUpperCase() === tag);
@@ -25644,21 +26414,34 @@ function onTreatyProposalConfirmed(fromRaw, articleRaw) {
   }
   proposalQueueSync();
   agentRemember(from, `minha proposta formal de ${artLbl} chegou à mesa do jogador (envelope diplomático)`);
-  dmPush(from, "SYS", isGameEn() ? "Proposal sent to the top diplomatic letter" : "Proposta enviada na carta diplomática do topo", { kind: "treaty_offer", val: artLbl });
+  dmPush(from, "SYS", isGameEn() ? "Proposal sent to the top diplomatic letter (click Accept to sign directly; Negotiate uses vanilla AI scoring)" : "Proposta enviada na carta diplomática do topo (clique Aceitar para assinar direto; Negociar usa a IA padrão)", { kind: "treaty_offer", val: artLbl });
   councilSave();
   try { dmPublish(lobbyCountries(gameState)); writeDynamicYml(); } catch {}
 }
-function onTreatyProposalFailed(fromRaw, articleRaw, cause = "AI_TPROP_FAIL", reason = "reqs") {
+function onTreatyProposalFailed(fromRaw, articleRaw, cause = "AI_TPROP_FAIL", reason = "reqs", extra = {}) {
   const from = String(fromRaw || "").trim().toUpperCase();
   const article = String(articleRaw || "").trim();
+  const reasonNorm = String(reason || "reqs").trim().toLowerCase();
+  const evNum = Number((extra && extra.ev) || 0) || 0;
   const artLbl = formatTreatyLabel(article);
   if (!from) return;
   clearBridgeTreatyProposalSent(from, article);
-  // 1) Remove da proposalQueue para zerar aviso e contador (1/1 -> 0)
+  // 1) Remove da proposalQueue para zerar aviso e contador (1/1 -> 0) sem penalidade de confiança nem lockout
   const q = proposalQueueGet();
-  councilState.proposalQueue = q.filter(p => !(p && p.fromTag === from && (!article || p.article === article || p.pendingTprop)));
+  councilState.proposalQueue = q.filter(p => !(p && p.fromTag === from && (!article || p.article === article || p.pendingTprop || (evNum > 0 && Number(p.tpropEv) === evNum))));
+  // 1b) Remove a entrada recém-registrada em playerPropSent para que falha técnica não trave o portão 1/mês ou 1/ano!
+  const mi = gmNow(); // [FRENTE:relogio]
+  if (councilState && Array.isArray(councilState.playerPropSent) && councilState.playerPropSent.length) {
+    let removedIdx = -1;
+    for (let i = councilState.playerPropSent.length - 1; i >= 0; i--) {
+      const s = councilState.playerPropSent[i];
+      const sGm = s ? (Number.isFinite(s.gm) ? s.gm : s.month) : -999;
+      if (s && s.from === from && Math.abs(mi - sGm) <= 2) { removedIdx = i; break; }
+    }
+    if (removedIdx >= 0) councilState.playerPropSent.splice(removedIdx, 1);
+  }
   proposalQueueSync();
-  // 2) Remove eventual card otimista "Proposta enviada..." desse tratado na DM para mostrar APENAS o card de falha
+  // 2) Remove eventual card otimista "Proposta enviada..." desse tratado na DM
   const th = dmThread(from);
   for (let i = th.length - 1; i >= 0; i--) {
     const m = th[i];
@@ -25666,41 +26449,66 @@ function onTreatyProposalFailed(fromRaw, articleRaw, cause = "AI_TPROP_FAIL", re
       th.splice(i, 1);
     }
   }
-  // Evita duplicar card de falha se tanto AI_TPROP_FAIL quanto PLAN_DONE dispararem para o mesmo artigo
   const fromName = (findCountryByTag(from, gameState) || {}).name || from;
-  const reasonHuman = reason === "embargo" ? "embargo ativo bloqueia o tratado (suspenda o embargo antes)"
-    : reason === "war" ? "guerra ativa impede o tratado"
-    : reason === "notech" ? `${fromName} ainda não pesquisou Relações Internacionais`
-    : reason === "isolation" ? "isolacionismo de um dos dois países impede tratados"
-    : reason === "customs" ? "união aduaneira impede esse tratado"
-    : "o jogo recusou pelas regras de tratado (pode já existir, ou falta tecnologia)";
+  const reasonMap = {
+    needs_reciprocal: "artigo exige contrapartida recíproca direcionada (use troca give+get)",
+    spain_only: "recognize_independence é exclusivo da Espanha (SPA)",
+    dlc: "DLC necessária para este artigo não está ativa nesta partida",
+    war: "guerra ativa impede o tratado",
+    embargo: "embargo ativo bloqueia o tratado (suspenda o embargo antes)",
+    notech: `${fromName} ainda não pesquisou a tecnologia necessária`,
+    isolation: "isolacionismo/sakoku de um dos países impede o tratado",
+    customs: "mesmo mercado / união aduaneira impede esse tratado",
+    free_trade: "Livre-Comércio já ativo impede isenção de tarifas",
+    rank: "posto/projeção militar insuficiente para esse artigo",
+    default: "país em calote (default) não pode transferir dinheiro",
+    debt: "país alvo não possui dívida para assumir",
+    dup: "tratado ou artigo equivalente já está ativo",
+    qty: "quantidade fora do limite permitido (renda fixa ou excedente de mercado)",
+    notarget: "nenhum estado/navio/estreito/alvo válido disponível no momento"
+  };
+  const reasonHuman = reasonMap[reasonNorm] || "o jogo recusou pelas regras de tratado (pode já existir, ou falta requisito/tecnologia)";
+  // 2b) Latch negativo de DLC quando o motor reportar reason=dlc em artigo único identificável
+  if (reasonNorm === "dlc" && article && !article.startsWith("xch_")) {
+    const al = article.toLowerCase();
+    if (al === "foreign_investment_rights") {
+      lastFiDlcTelemetry.treaty = false;
+      if (councilState) councilState.fiTreatyDlcAvailable = false;
+    } else if (al === "no_tariffs" || al === "non_colonization_agreement") {
+      lastTreatyDlcTelemetry.mp1 = false;
+      if (councilState) councilState.mp1TreatyDlcAvailable = false;
+    } else if (al === "ship_transfer") {
+      lastTreatyDlcTelemetry.ep2 = false;
+      if (councilState) councilState.ep2TreatyDlcAvailable = false;
+    }
+  }
   // [FRENTE:txch_limpo] não polui o chat diplomático com card técnico de erro ("Tratado bloqueado...") — a IA aprende via agentRemember/treatyFailLog
-  const aCard = agentGet(from);
-  aCard.failCardAt = aCard.failCardAt || {};
-  aCard.failCardAt[article] = gmNow();
-  // 3) Registra falha tecnica no tratado para o auditor de promessas nao punir falsamente
   const a = agentGet(from);
-  const mi = gmNow(); // [FRENTE:relogio]
-  const pTagFail = String((gameState && gameState.tag) || (councilState && councilState.playerTag) || "").toUpperCase();
+  a.failCardAt = a.failCardAt || {};
+  a.failCardAt[article] = mi;
+  a._lastTpropFailTs = Date.now();
+  // 3) Registra falha tecnica no tratado para o auditor de promessas nao punir falsamente (SEM penalidade de confiança e SEM playerPropBlock)
+  const pTagFail = String((extra && extra.to) || (gameState && gameState.tag) || (councilState && councilState.playerTag) || "").toUpperCase();
   if (councilState) {
-    councilState.treatyFailLog = (councilState.treatyFailLog || []).concat([{ from, to: pTagFail, article, reason, month: mi }]).slice(-30);
+    councilState.treatyFailLog = (councilState.treatyFailLog || []).concat([{ from, to: pTagFail, article, reason: reasonNorm, ev: evNum || 0, month: mi }]).slice(-30);
   }
   a.failedTreatyAt = a.failedTreatyAt || {};
   a.failedTreatyMonths = a.failedTreatyMonths || {};
   if (article) {
     a.failedTreatyAt[article] = mi;
-    a.failedTreatyMonths[article] = (reason === "isolation" || reason === "customs" || reason === "reqs") ? 24 : 12;
+    a.failedTreatyMonths[article] = ["isolation", "customs", "free_trade", "spain_only", "dlc", "reqs"].includes(reasonNorm) ? 24 : 12;
   }
-  if (reason === "notech") a.noIntlTechAt = mi;
+  if (reasonNorm === "notech" && (!article || TECH_GATED_ARTICLE_RE.test(article))) a.noIntlTechAt = mi;
   a.waitingPlayer = false;
   if (Array.isArray(a.memory)) {
     a.memory = a.memory.filter(line => !String(line || "").includes(`enviei proposta formal de tratado ao jogador: ${artLbl}`));
   }
   const isLawCommit = article.startsWith("law_commitment_");
   const whyMem = isLawCommit
-    ? `falha ao propor ${artLbl} (falta tech international_relations no início do jogo). Nunca chegou ao jogador: NÃO cobre resposta nem repita por 12 meses.`
-    : `falha ao propor ${artLbl} (${reasonHuman}). Nunca chegou ao jogador: NÃO acuse quebra de promessa nem repita por 12 meses${reason === "embargo" ? " — use lift_embargo antes!" : "."}`;
+    ? `falha ao propor ${artLbl} (${reasonHuman}). Nunca chegou ao jogador: NÃO cobre resposta nem repita por 12 meses.`
+    : `falha ao propor ${artLbl} (${reasonHuman}). Nunca chegou ao jogador: NÃO acuse quebra de promessa nem repita por 12 meses${reasonNorm === "embargo" ? " — use lift_embargo antes!" : "."}`;
   agentRemember(from, whyMem);
+  try { ponteLogAppend(`[PROP-FAIL] from=${from} to=${pTagFail || "-"} article=${article || "-"} ev=${evNum || "-"} reason=${reasonNorm} cause=${cause}`).catch(() => {}); } catch {}
   councilSave();
   try { dmPublish(lobbyCountries(gameState)); writeDynamicYml(); } catch {}
 }
@@ -26031,10 +26839,43 @@ function playerPropBlockFor(fromTag, months, why) {
 function buildTreatyPropCmds(proposerTag, playerTag, art, giver, opts = {}) {
   const p = String(proposerTag || "").trim().toUpperCase();
   const pl = String(playerTag || "").trim().toUpperCase();
-  if (!playerPropCheckAndNote(p, `tratado ${(art && art.label) || ""}`, opts)) return [];   // [FRENTE:prop_ritmo]
-  const g = String(giver || "").trim().toUpperCase();
-  const rev = !!(art && art.kind === "directed" && g === pl);
-  const evId = rev ? (100 + art.ev) : art.ev;
+  if (!art || !PLAN_TAG_INDEX[p] || !PLAN_TAG_INDEX[pl]) return [];
+  const g = String(giver || p || "").trim().toUpperCase();
+  const srcTag = art.kind === "mutual" ? p : (g === pl ? pl : p);
+  const tgtTag = srcTag === p ? pl : p;
+  let artKey = String((opts && opts.articleKey) || "").trim();
+  if (!artKey && typeof AGENT_TREATIES === "object") {
+    artKey = Object.keys(AGENT_TREATIES).find(k => AGENT_TREATIES[k] === art)
+      || Object.keys(AGENT_TREATIES).find(k => AGENT_TREATIES[k] && AGENT_TREATIES[k].ev === art.ev && !AGENT_TREATIES[k].baseKey) || "";
+  }
+  let effArt = art;
+  if (artKey && typeof validateTreatyArticlePreconditions === "function") {
+    const chk = validateTreatyArticlePreconditions(artKey, srcTag, tgtTag, {
+      snap: opts.snap,
+      countries: opts.countries,
+      playerTag: pl,
+      proposerTag: p,
+      isUnilateral: true
+    });
+    if (!chk.ok) {
+      try { ponteLogAppend(`[PROP-PRECHECK] bloqueado ai_tprop from=${p} to=${pl} art=${artKey} code=${chk.code} why="${chk.reason}"`).catch(() => {}); } catch {}
+      return [];
+    }
+    if (/^money_transfer_/.test(artKey) && typeof clampMoneyTransferArticle === "function") {
+      const mc = clampMoneyTransferArticle(artKey, srcTag, opts.snap);
+      if (!mc.ok) {
+        try { ponteLogAppend(`[PROP-PRECHECK] bloqueado money_transfer from=${p} src=${srcTag} art=${artKey} code=${mc.code}`).catch(() => {}); } catch {}
+        return [];
+      }
+      if (mc.clamped && AGENT_TREATIES[mc.key]) {
+        artKey = mc.key;
+        effArt = AGENT_TREATIES[mc.key];
+      }
+    }
+  }
+  if (!(opts && opts.skipPropGate) && !playerPropCheckAndNote(p, `tratado ${(effArt && effArt.label) || ""}`, opts)) return [];   // [FRENTE:prop_ritmo]
+  const rev = !!(effArt && effArt.kind === "directed" && g === pl);
+  const evId = rev ? (100 + effArt.ev) : effArt.ev;
   return [`event ai_sel.${PLAN_TAG_INDEX[p]}`, `event ai_selo.${PLAN_TAG_INDEX[pl]}`, `event ai_tprop.${evId}`];
 }
 // [FRENTE:xch_termos] 21/11: quantidade e prazo das trocas saem do mercado dos dois lados (antes: sempre 10 un. e 5 anos,
@@ -26044,31 +26885,41 @@ const XCH_YEAR_TIERS = [2, 5, 10, 20];   // uma copia do tratado por faixa no ge
 const GOODS_BASE_PRICE = { grain: 20, iron: 40, coal: 30, wood: 20, fabric: 20, tools: 40, steel: 50, clothes: 30, coffee: 50, sugar: 30, small_arms: 60, artillery: 70, ammunition: 50, oil: 40, rubber: 40, engines: 60, sulfur: 50, opium: 50 };
 let lastXchTerms = null;
 function xchTier(v, tiers) { return tiers.reduce((b, t) => (Math.abs(t - v) < Math.abs(b - v) ? t : b), tiers[0]); }
-function xchMarketSide(tag, g) {
-  const m = getCountryMarket(tag) || {};
+function xchMarketSide(tag, g, snap = null) {
+  const m = getCountryMarket(tag, snap) || {};
   const sh = (m.short || []).find(x => x && x.g === g);
   const su = (m.surplus || []).find(x => x && x.g === g);
   return { known: !!(m.short || m.surplus), short: sh ? Math.abs(Number(sh.d) || 0) : 0, surplus: su ? Math.max(0, Number(su.d) || 0) : 0 };
 }
 // unidades por semana: conservador para respeitar market_export_cap / market_import_cap e quantity_min_value=10 do Victoria 3
-function xchSizeGoods(giverTag, receiverTag, g) {
-  const a = xchMarketSide(giverTag, g), b = xchMarketSide(receiverTag, g);
+function xchSizeGoods(giverTag, receiverTag, g, snap = null) {
+  if (typeof areCountriesInSameMarket === "function" && areCountriesInSameMarket(giverTag, receiverTag, snap)) {
+    return { q: 0, blocked: true, reason: "same_market", structural: false, big: false, known: true };
+  }
+  const a = xchMarketSide(giverTag, g, snap), b = xchMarketSide(receiverTag, g, snap);
+  // Nunca forçar qty=10..20 quando o mercado do cedente é conhecido e não há sobra (surplus <= 0)
+  if (a.known && a.surplus <= 0) {
+    return { q: 0, blocked: true, reason: "no_surplus", structural: false, big: false, known: true };
+  }
   let q;
   if (a.surplus && b.short) q = Math.min(a.surplus * 0.35, b.short * 0.45, 50);
-  else if (b.short) q = Math.min(20, Math.max(10, b.short * 0.1));
   else if (a.surplus) q = Math.min(a.surplus * 0.25, 30);
-  else q = 10;
-  return { q: xchTier(Math.max(10, Math.min(50, q)), XCH_QTY_TIERS.filter(t => t >= 10 && t <= 50)), structural: !!(a.surplus && b.short), big: Math.max(a.surplus, b.short) >= 100, known: a.known && b.known };
+  else q = 10;   // apenas fallback quando o mercado do cedente ainda não foi recebido (!a.known)
+  return { q: xchTier(Math.max(10, Math.min(50, q)), XCH_QTY_TIERS.filter(t => t >= 10 && t <= 50)), blocked: false, reason: "", structural: !!(a.surplus && b.short), big: Math.max(a.surplus, b.short) >= 100, known: a.known && b.known };
 }
-function computeExchangeTerms(proposerTag, playerTag, give, get) {
+function computeExchangeTerms(proposerTag, playerTag, give, get, snap = null) {
   const gA = (AGENT_TREATIES[give] || {}).goods || "", gB = (AGENT_TREATIES[get] || {}).goods || "";
-  const sA = gA ? xchSizeGoods(proposerTag, playerTag, gA) : null;
-  const sB = gB ? xchSizeGoods(playerTag, proposerTag, gB) : null;
+  const sA = gA ? xchSizeGoods(proposerTag, playerTag, gA, snap) : null;
+  const sB = gB ? xchSizeGoods(playerTag, proposerTag, gB, snap) : null;
+  if ((sA && sA.blocked) || (sB && sB.blocked)) {
+    const why = (sA && sA.blocked) ? `give:${gA}:${sA.reason}` : `get:${gB}:${sB.reason}`;
+    return { qa: 0, qb: 0, years: 5, gA, gB, blocked: true, blockReason: why };
+  }
   let qa = sA ? sA.q : 10, qb = sB ? sB.q : 10;
   if (sA && sB) {   // bens dos dois lados: valores semanais parecidos (no maximo 30% de diferenca)
     const pa = GOODS_BASE_PRICE[gA] || 30, pb = GOODS_BASE_PRICE[gB] || 30;
-    if (qa * pa > qb * pb * 1.3) qa = xchTier(qb * pb * 1.15 / pa, XCH_QTY_TIERS);
-    else if (qb * pb > qa * pa * 1.3) qb = xchTier(qa * pa * 1.15 / pb, XCH_QTY_TIERS);
+    if (qa * pa > qb * pb * 1.3) qa = xchTier(qb * pb * 1.15 / pa, XCH_QTY_TIERS.filter(t => t >= 10 && t <= 50));
+    else if (qb * pb > qa * pa * 1.3) qb = xchTier(qa * pa * 1.15 / pb, XCH_QTY_TIERS.filter(t => t >= 10 && t <= 50));
   }
   let years = 5;
   const structural = (sA && sA.structural) || (sB && sB.structural);
@@ -26078,7 +26929,7 @@ function computeExchangeTerms(proposerTag, playerTag, give, get) {
   else if ((sA && !sA.known) || (sB && !sB.known)) years = 2;   // sem dado de mercado: contrato curto de experiencia
   if (give === "foreign_investment_rights" || get === "foreign_investment_rights" || get === "treaty_port") years = Math.max(years, 10);
   if (give === "state_transfer" || get === "state_transfer") years = Math.max(years, 5);
-  return { qa, qb, years: xchTier(years, XCH_YEAR_TIERS), gA, gB };
+  return { qa, qb, years: xchTier(years, XCH_YEAR_TIERS), gA, gB, blocked: false, blockReason: "" };
 }
 function xchApplyTerms(text, t = lastXchTerms) {
   if (!t) return text;
@@ -26089,26 +26940,81 @@ function xchApplyTerms(text, t = lastXchTerms) {
 function buildExchangePropCmds(proposerTag, playerTag, evId, opts = {}) {
   const p = String(proposerTag || "").trim().toUpperCase();
   const pl = String(playerTag || "").trim().toUpperCase();
+  if (!PLAN_TAG_INDEX[p] || !PLAN_TAG_INDEX[pl] || !evId) return [];
   const pairs = (typeof AGENT_EXCHANGES === "object" && AGENT_EXCHANGES && AGENT_EXCHANGES.pairs) ? AGENT_EXCHANGES.pairs : {};
   const pairKey = Object.keys(pairs).find(k => pairs[k] === evId) || "";
-  const [give, get] = pairKey.split("|");
-  if (!playerPropCheckAndNote(p, `troca ${pairKey}`, opts)) return [];   // [FRENTE:prop_ritmo]
+  const [pairGive, pairGet] = pairKey.split("|");
+  let give = String((opts && opts.give) || pairGive || "").trim();
+  let get = String((opts && opts.get) || pairGet || "").trim();
+  let effEvId = evId;
+  // [FRENTE:treaty_valid] Pré-validação completa + clamping de dinheiro/bens ANTES de consumir playerPropSent
+  if (give && get && typeof validateTreatyExchangePreconditions === "function") {
+    const chk = validateTreatyExchangePreconditions(p, pl, give, get, {
+      snap: opts.snap,
+      countries: opts.countries,
+      playerTag: pl,
+      proposerTag: p
+    });
+    if (!chk.ok) {
+      try { ponteLogAppend(`[PROP-PRECHECK] bloqueado ai_txch from=${p} to=${pl} pair=${give}|${get} code=${chk.code} why="${chk.reason}"`).catch(() => {}); } catch {}
+      return [];
+    }
+  }
+  const t = computeExchangeTerms(p, pl, give || "", get || "", opts.snap);
+  if (t && t.blocked) {
+    try { ponteLogAppend(`[PROP-PRECHECK] bloqueado ai_txch(mercado) from=${p} to=${pl} pair=${give}|${get} why="${t.blockReason}"`).catch(() => {}); } catch {}
+    return [];
+  }
+  // Determina e limita quantidades de money_transfer contra fixed_income/4 (mmax via AI_TCAP)
+  const moneyQtyFor = (k, explicit) => {
+    const ex = Number(explicit) || 0;
+    if (ex > 0) return ex;
+    const aDef = AGENT_TREATIES[k];
+    return (aDef && aDef.moneyQty) || (typeof TREATY_MONEY_TIER_QTY === "object" && TREATY_MONEY_TIER_QTY[k]) || 0;
+  };
+  let giveMoneyQty = /^money_transfer_/.test(give) ? moneyQtyFor(give, opts && opts.giveMoneyQty) : (Number(opts && opts.giveMoneyQty) || 0);
+  let getMoneyQty = /^money_transfer_/.test(get) ? moneyQtyFor(get, opts && opts.getMoneyQty) : (Number(opts && opts.getMoneyQty) || 0);
+  if (typeof clampMoneyTransferArticle === "function") {
+    if (/^money_transfer_/.test(give)) {
+      const tierFromQty = (typeof TREATY_MONEY_TIERS_ASC !== "undefined" && TREATY_MONEY_TIERS_ASC.find(x => x[1] === giveMoneyQty)?.[0]) || give;
+      const cg = clampMoneyTransferArticle(tierFromQty, p, opts.snap);
+      if (!cg.ok) {
+        try { ponteLogAppend(`[PROP-PRECHECK] bloqueado money give from=${p} pair=${give}|${get} code=${cg.code}`).catch(() => {}); } catch {}
+        return [];
+      }
+      give = cg.key;
+      giveMoneyQty = cg.qty;
+    }
+    if (/^money_transfer_/.test(get)) {
+      const tierFromQty = (typeof TREATY_MONEY_TIERS_ASC !== "undefined" && TREATY_MONEY_TIERS_ASC.find(x => x[1] === getMoneyQty)?.[0]) || get;
+      const ct = clampMoneyTransferArticle(tierFromQty, pl, opts.snap);
+      if (!ct.ok) {
+        try { ponteLogAppend(`[PROP-PRECHECK] bloqueado money get from=${p} pl=${pl} pair=${give}|${get} code=${ct.code}`).catch(() => {}); } catch {}
+        return [];
+      }
+      get = ct.key;
+      getMoneyQty = ct.qty;
+    }
+    const gLkp = (AGENT_TREATIES[give] && AGENT_TREATIES[give].baseKey) || give;
+    const tLkp = (AGENT_TREATIES[get] && AGENT_TREATIES[get].baseKey) || get;
+    if (gLkp && tLkp && pairs[`${gLkp}|${tLkp}`]) effEvId = pairs[`${gLkp}|${tLkp}`];
+  }
+  if (!(opts && opts.skipPropGate) && !playerPropCheckAndNote(p, `troca ${give || pairKey}|${get || ""}`, opts)) return [];   // [FRENTE:prop_ritmo]
   // [FRENTE:txch_limpo] ao propor troca nova direto no chat, remove propostas antigas pendentes do mesmo ator na fila
   if (opts && opts.directToPlayer && dynamicFields && Array.isArray(dynamicFields.planPending) && PLAN_TAG_INDEX[p]) {
     const selTok = `event ai_sel.${PLAN_TAG_INDEX[p]}`;
     dynamicFields.planPending = dynamicFields.planPending.filter(grp => !(Array.isArray(grp) && grp.includes(selTok) && grp.some(x => /^event\s+(ai_txch|ai_tprop)\./i.test(String(x || "")))));
   }
-  const t = computeExchangeTerms(p, pl, give || "", get || "");
   lastXchTerms = t;
   const terms = [];
   const have = sguiSet();
   if (t.gA && have.has(`ai_sg_xqa_${t.qa}`)) terms.push(`sgui ai_sg_xqa_${t.qa}`);
   if (t.gB && have.has(`ai_sg_xqb_${t.qb}`)) terms.push(`sgui ai_sg_xqb_${t.qb}`);
-  if (opts && opts.giveMoneyQty && have.has(`ai_sg_xma_${opts.giveMoneyQty}`)) terms.push(`sgui ai_sg_xma_${opts.giveMoneyQty}`);
-  if (opts && opts.getMoneyQty && have.has(`ai_sg_xmb_${opts.getMoneyQty}`)) terms.push(`sgui ai_sg_xmb_${opts.getMoneyQty}`);
+  if (giveMoneyQty && have.has(`ai_sg_xma_${giveMoneyQty}`)) terms.push(`sgui ai_sg_xma_${giveMoneyQty}`);
+  if (getMoneyQty && have.has(`ai_sg_xmb_${getMoneyQty}`)) terms.push(`sgui ai_sg_xmb_${getMoneyQty}`);
   if (have.has(`ai_sg_xy_${t.years}`)) terms.push(`sgui ai_sg_xy_${t.years}`);
   else lastXchTerms = { ...t, qa: 10, qb: 10, years: 5 };   // jogo sem os sguis novos: padrao antigo, texto honesto
-  return [`event ai_sel.${PLAN_TAG_INDEX[p]}`, `event ai_selo.${PLAN_TAG_INDEX[pl]}`, ...terms, `event ai_txch.${evId}`];
+  return [`event ai_sel.${PLAN_TAG_INDEX[p]}`, `event ai_selo.${PLAN_TAG_INDEX[pl]}`, ...terms, `event ai_txch.${effEvId}`];
 }
 function markBridgeTreatyProposalSent(actorTag, article = "") {
   const t = String(actorTag || "").trim().toUpperCase();
@@ -30297,6 +31203,24 @@ function onPlayerDiplomaticAction(ev, snapIn = null, countriesIn = []) {
   const ag = agentGet(aiTag);
   const gratActive = !!(ag.warGratitude && ag.warGratitude[effPlayerTag] && ag.warGratitude[effPlayerTag].status === "active");
 
+  // [FRENTE:treaty_valid] Recusa nativa de proposta de tratado SEMPRE limpa proposalQueue + sync + dynamicYml;
+  // se a proposta acabou de falhar por AI_TPROP_FAIL, não aplica penalidade de confiança ao jogador.
+  if (actKind === "treaty_declined") {
+    const qDecl = typeof proposalQueueGet === "function" ? proposalQueueGet() : [];
+    const hadQueued = qDecl.some(p => p && p.fromTag === aiTag && p.article !== "audience_decree");
+    if (hadQueued) {
+      councilState.proposalQueue = qDecl.filter(p => !(p && p.fromTag === aiTag && p.article !== "audience_decree"));
+    }
+    if (typeof clearBridgeTreatyProposalSent === "function") clearBridgeTreatyProposalSent(aiTag);
+    if (typeof proposalQueueSync === "function") proposalQueueSync();
+    try { ponteLogAppend(`[PROP] action=NATIVE_DECLINED from=${aiTag} hadQueued=${hadQueued ? 1 : 0} remaining=${(councilState.proposalQueue || []).length}`).catch(() => {}); } catch {}
+    if (ag && Number.isFinite(ag._lastTpropFailTs) && (nowMs - ag._lastTpropFailTs) < 15000) {
+      try { councilSave(); } catch {}
+      try { if (typeof writeDynamicYml === "function") writeDynamicYml(); } catch {}
+      return { applied: false, why: "recent_tprop_fail", kind: actKind, targetTag: aiTag, queueCleared: hadQueued };
+    }
+  }
+
   // Determina severidade (quebra de aliança/pacto defensivo agrava broke_treaty e cancela warGratitude!)
   const isTreatyAllianceBreak = actKind === "broke_treaty" && (detail === "alliance" || detail === "defensive_pact" || detail === "guarantee_independence");
   const shouldCancelGrat = !!(rule.cancelWarGratitude || isTreatyAllianceBreak);
@@ -33688,11 +34612,14 @@ function validateOfficialEffectCoherence(evMeta, optText = "", fxRaw = null, ctx
     }
   }
 
-  // 1b) [FRENTE:dlc_fi] Remove foreign_investment_rights quando a DLC não está ativa na partida
-  if (fx.treaty && !isTreatyArticleDlcAvailable(fx.treaty.article || fx.treaty.give || fx.treaty.get || "")) {
-    issues.push("foreign_investment_rights removido (DLC não ativa na partida)");
-    fx.treaty = null;
-    corrected = true;
+  // 1b) [FRENTE:dlc_fi] Remove tratado quando a DLC necessária (foreign_investment / mp1_treaties / ep2_content) não está ativa na partida
+  if (fx.treaty) {
+    const dlcBadKey = [fx.treaty.article, fx.treaty.give, fx.treaty.get].find(k => k && !isTreatyArticleDlcAvailable(k));
+    if (dlcBadKey) {
+      issues.push(`${dlcBadKey} removido (DLC não ativa na partida)`);
+      fx.treaty = null;
+      corrected = true;
+    }
   }
   // 2) Convite de bloco quando o remetente comprovadamente não lidera bloco
   if (senderBlocLeader === false && fx.action && (fx.action.type === "bloc_invite" || fx.action.type === "bloc_join" || fx.action.type === "bloc_join_sender")) {
@@ -35859,10 +36786,23 @@ function storyCompile(fx, agentTag, playerTag, optText = "", evMeta = null) {
     } else if (tr.give && tr.get && typeof resolveTreatyExchange === "function") {
       const xch = resolveTreatyExchange(tr);
       if (xch && !xch.error && xch.evId > 0) {
-        const xCmds = [`event ai_sel.${PLAN_TAG_INDEX[agentTag]}`, `event ai_selo.${PLAN_TAG_INDEX[playerTag]}`, `event ai_txch.${xch.evId}`];
-        cmds.push(...xCmds);
-        tips.push(`troca de tratado: ${xch.label}`);
-        officialTreaty = { key: xch.key, give: xch.give, get: xch.get, native: false, label: xch.label };
+        const xCmds = typeof buildExchangePropCmds === "function"
+          ? buildExchangePropCmds(agentTag, playerTag, xch.evId, {
+              directToPlayer: true,
+              skipPropGate: true,
+              give: xch.give,
+              get: xch.get,
+              giveMoneyQty: xch.giveMoneyQty,
+              getMoneyQty: xch.getMoneyQty,
+              snap: snapFx,
+              countries: evMeta && evMeta.countries
+            })
+          : [`event ai_sel.${PLAN_TAG_INDEX[agentTag]}`, `event ai_selo.${PLAN_TAG_INDEX[playerTag]}`, `event ai_txch.${xch.evId}`];
+        if (xCmds.length) {
+          cmds.push(...xCmds);
+          tips.push(`troca de tratado: ${xch.label}`);
+          officialTreaty = { key: xch.key, give: xch.give, get: xch.get, native: false, label: xch.label };
+        }
       }
     } else {
       const nativeTr = storyOfficialTreatySpec(tr, agentTag, playerTag);
@@ -35881,9 +36821,13 @@ function storyCompile(fx, agentTag, playerTag, optText = "", evMeta = null) {
         const art = AGENT_TREATIES[tr.article];
         const giver = art.kind === "mutual" || tr.giver !== "player" ? agentTag : playerTag;
         const recv = giver === agentTag ? playerTag : agentTag;
-        cmds.push(`event ai_sel.${PLAN_TAG_INDEX[giver]}`, `event ai_selo.${PLAN_TAG_INDEX[recv]}`, `event ai_treaty.${art.ev}`);
-        tips.push(`tratado: ${art.label}`);
-        officialTreaty = { article: tr.article, giver, native: false, label: art.label };
+        const preOk = typeof validateTreatyArticlePreconditions !== "function"
+          || validateTreatyArticlePreconditions(tr.article, giver, recv, { snap: snapFx, countries: evMeta && evMeta.countries, playerTag, proposerTag: agentTag, isUnilateral: true }).ok;
+        if (preOk) {
+          cmds.push(`event ai_sel.${PLAN_TAG_INDEX[giver]}`, `event ai_selo.${PLAN_TAG_INDEX[recv]}`, `event ai_treaty.${art.ev}`);
+          tips.push(`tratado: ${art.label}`);
+          officialTreaty = { article: tr.article, giver, native: false, label: art.label };
+        }
       }
     }
   }
@@ -37008,7 +37952,7 @@ function handleDilemmaChannelChoice(st, opt) {
       d.status = "contract"; d.jeSlot = st.contractChosen;
       d.result = `aceito no Ato 1; contrato no Diário (vaga ${st.contractChosen})`;
       if (d.act1Exchange && d.act1Exchange.evId > 0 && PLAN_TAG_INDEX[d.actor] && PLAN_TAG_INDEX[pTag]) {
-        const xCmds = buildExchangePropCmds(d.actor, pTag, d.act1Exchange.evId);
+        const xCmds = buildExchangePropCmds(d.actor, pTag, d.act1Exchange.evId, { directToPlayer: true, give: d.act1Exchange.give, get: d.act1Exchange.get, giveMoneyQty: d.act1Exchange.giveMoneyQty, getMoneyQty: d.act1Exchange.getMoneyQty });
         if (xCmds.length) planEnqueue(xCmds);
       }
       return { ok: true, act: 1, status: "contract", dilemma: d };
@@ -37041,22 +37985,24 @@ function handleDilemmaChannelChoice(st, opt) {
       }
       // [FRENTE:diario_ativo] fim
       if (d.act1Exchange && d.act1Exchange.evId > 0 && PLAN_TAG_INDEX[d.actor] && PLAN_TAG_INDEX[pTag]) {
-        const xCmds = buildExchangePropCmds(d.actor, pTag, d.act1Exchange.evId);
-        planEnqueue(xCmds);
-        markBridgeTreatyProposalSent(d.actor, d.act1Exchange.key);
-        recordExchangeOffered(d.actor, d.act1Exchange.key); // [FRENTE:prop_dedup]
-        proposalEnqueue({
-          fromTag: d.actor,
-          fromName: d.actorName,
-          article: d.act1Exchange.key,
-          articleLabel: d.act1Exchange.label,
-          cmd: xCmds.join("; "),
-          label: `[Dilema: ${d.title}] ${d.act1Exchange.label}, 5 anos`,
-          title: `${d.actorName} envia troca do acordo`,
-          desc: `Parte imediata do acordo "${d.title}": ${d.act1Exchange.label}.`,
-          pendingTprop: true,
-          tpropEv: d.act1Exchange.evId
-        });
+        const xCmds = buildExchangePropCmds(d.actor, pTag, d.act1Exchange.evId, { directToPlayer: true, give: d.act1Exchange.give, get: d.act1Exchange.get, giveMoneyQty: d.act1Exchange.giveMoneyQty, getMoneyQty: d.act1Exchange.getMoneyQty });
+        if (xCmds.length) {
+          planEnqueue(xCmds);
+          markBridgeTreatyProposalSent(d.actor, d.act1Exchange.key);
+          recordExchangeOffered(d.actor, d.act1Exchange.key); // [FRENTE:prop_dedup]
+          proposalEnqueue({
+            fromTag: d.actor,
+            fromName: d.actorName,
+            article: d.act1Exchange.key,
+            articleLabel: d.act1Exchange.label,
+            cmd: xCmds.join("; "),
+            label: `[Dilema: ${d.title}] ${d.act1Exchange.label}, 5 anos`,
+            title: `${d.actorName} envia troca do acordo`,
+            desc: `Parte imediata do acordo "${d.title}": ${d.act1Exchange.label}.`,
+            pendingTprop: true,
+            tpropEv: d.act1Exchange.evId
+          });
+        }
       }
       return { ok: true, act: 1, status: "armed", dilemma: d };
     }
@@ -38119,31 +39065,36 @@ async function runDeferredPromiseRetry(ctx) {
         // [FRENTE:prop_dedup] início — DM bg retry também respeita trava de duplicata e registra xchOffered
         } else if (checkExchangeDuplicate(c.tag, trXchBg.key, mi).blocked) {
           agentRemember(c.tag, `proposta duplicada de ${trXchBg.label} bloqueada (${checkExchangeDuplicate(c.tag, trXchBg.key, mi).reason})`);
+        } else if (typeof validateTreatyExchangePreconditions === "function" && !validateTreatyExchangePreconditions(c.tag, playerTag, trXchBg.give, trXchBg.get, { snap, countries, playerTag }).ok) {
+          const vxBg = validateTreatyExchangePreconditions(c.tag, playerTag, trXchBg.give, trXchBg.get, { snap, countries, playerTag });
+          agentRemember(c.tag, `proposta de ${trXchBg.label} bloqueada pelas regras do motor (${vxBg.reason})`);
         } else {
           // [FRENTE:prop_dedup] fim
-          const xCmds = buildExchangePropCmds(c.tag, playerTag, trXchBg.evId);
-          if (xCmds.length) recordExchangeOffered(c.tag, trXchBg.key, mi);   // [FRENTE:chat_fix 24/11 bateria] só depois do portão
-          planEnqueue(xCmds);
-          markBridgeTreatyProposalSent(c.tag, trXchBg.key);
-          a.lastTreaty = mi;
-          {
-            const _enP = isGameEn();
-            const _gLblP = treatyLabelLoc(trXchBg.give), _tLblP = treatyLabelLoc(trXchBg.get);
-            proposalEnqueue({
-              fromTag: c.tag,
-              fromName: c.name,
-              article: trXchBg.key,
-              articleLabel: _enP ? `Deal: ${_gLblP} ↔ ${_tLblP}` : trXchBg.label,
-              cmd: xCmds.join("; "),
-              label: _enP ? `${_gLblP} ↔ ${_tLblP} (${c.name} gives ${_gLblP} ↔ you give ${_tLblP}), 5 years` : `${trXchBg.label} (${c.name} dá ${trXchBg.giveArt.label} ↔ você dá ${trXchBg.getArt.label}), 5 anos`,
-              title: _enP ? `${c.name} proposes a trade deal` : `${c.name} propõe troca`,
-              desc: xchApplyTerms(_enP ? `${c.name} grants ${_gLblP}; you grant ${_tLblP}. Duration: 5 years.` : `${c.name} dá ${trXchBg.giveArt.label}; você dá ${trXchBg.getArt.label}. Duração: 5 anos.`),
-              pendingTprop: true,
-              tpropEv: trXchBg.evId
-            });
+          const xCmds = buildExchangePropCmds(c.tag, playerTag, trXchBg.evId, { directToPlayer: true, give: trXchBg.give, get: trXchBg.get, giveMoneyQty: trXchBg.giveMoneyQty, getMoneyQty: trXchBg.getMoneyQty, snap, countries });
+          if (xCmds.length) {
+            recordExchangeOffered(c.tag, trXchBg.key, mi);   // [FRENTE:chat_fix 24/11 bateria] só depois do portão
+            planEnqueue(xCmds);
+            markBridgeTreatyProposalSent(c.tag, trXchBg.key);
+            a.lastTreaty = mi;
+            {
+              const _enP = isGameEn();
+              const _gLblP = treatyLabelLoc(trXchBg.give), _tLblP = treatyLabelLoc(trXchBg.get);
+              proposalEnqueue({
+                fromTag: c.tag,
+                fromName: c.name,
+                article: trXchBg.key,
+                articleLabel: _enP ? `Deal: ${_gLblP} ↔ ${_tLblP}` : trXchBg.label,
+                cmd: xCmds.join("; "),
+                label: _enP ? `${_gLblP} ↔ ${_tLblP} (${c.name} gives ${_gLblP} ↔ you give ${_tLblP}), 5 years` : `${trXchBg.label} (${c.name} dá ${trXchBg.giveArt.label} ↔ você dá ${trXchBg.getArt.label}), 5 anos`,
+                title: _enP ? `${c.name} proposes a trade deal` : `${c.name} propõe troca`,
+                desc: xchApplyTerms(_enP ? `${c.name} grants ${_gLblP}; you grant ${_tLblP}. Duration: 5 years.` : `${c.name} dá ${trXchBg.giveArt.label}; você dá ${trXchBg.getArt.label}. Duração: 5 anos.`),
+                pendingTprop: true,
+                tpropEv: trXchBg.evId
+              });
+            }
+            changed = true;
+            outcome = "treaty_exchange";
           }
-          changed = true;
-          outcome = "treaty_exchange";
         }
       }
     } else if (tr && (tr.op === "propose" || tr.op === "accept") && AGENT_TREATIES[tr.article]) {
@@ -38153,6 +39104,7 @@ async function runDeferredPromiseRetry(ctx) {
         const art = AGENT_TREATIES[tr.article];
         const giverRaw = String(tr.giver || "").toUpperCase();
         const giver = art.kind === "mutual" ? c.tag : (giverRaw === other || giverRaw === "PLAYER" ? other : c.tag);
+        const receiver = giver === c.tag ? other : c.tag;
         if (tr.article.startsWith("law_commitment_") && !canOfferLawCommitment(snap, c.tag)) {
           a.failedTreatyAt = a.failedTreatyAt || {}; a.failedTreatyAt[tr.article] = mi;
           agentRemember(c.tag, `não pude propor ${art.label} agora (compromisso de lei exige a tecnologia international_relations no proponente, inexistente no início do jogo)`);
@@ -38160,37 +39112,42 @@ async function runDeferredPromiseRetry(ctx) {
           agentRemember(c.tag, `proposta unilateral de ${art.label} bloqueada: dinheiro só como contrapartida em troca (give + get) ou pagamento de guerra`);
         } else if (isTreatyArticleBlockedForAgent(a, tr.article, mi)) {
           agentRemember(c.tag, `proposta de ${art.label} bloqueada por 12 meses após falha anterior`);
+        } else if (typeof validateTreatyArticlePreconditions === "function" && !validateTreatyArticlePreconditions(tr.article, giver, receiver, { snap, countries, playerTag, proposerTag: c.tag, isUnilateral: true }).ok) {
+          const vaBg = validateTreatyArticlePreconditions(tr.article, giver, receiver, { snap, countries, playerTag, proposerTag: c.tag, isUnilateral: true });
+          agentRemember(c.tag, `proposta de ${art.label} bloqueada pelas regras do motor (${vaBg.reason})`);
         } else {
-          const receiver = giver === c.tag ? other : c.tag;
           const cmds = (g, r) => [`event ai_sel.${PLAN_TAG_INDEX[g]}`, `event ai_selo.${PLAN_TAG_INDEX[r]}`, `event ai_treaty.${art.ev}`];
           const nm = t => t === playerTag ? snap.name : ((countries.find(x => x.tag === t) || {}).name || t);
           const tpropEv = (art.kind !== "mutual" && giver === playerTag) ? (100 + art.ev) : art.ev;
-          planEnqueue(buildTreatyPropCmds(c.tag, playerTag, art, giver));
-          markBridgeTreatyProposalSent(c.tag, tr.article);
-          a.lastTreaty = mi;
-          {
-            const _enP = isGameEn();
-            const _aLbl = treatyLabelLoc(tr.article);
-            const _aDesc = treatyDescLoc(tr.article);
-            proposalEnqueue({
-              fromTag: c.tag,
-              fromName: c.name,
-              article: tr.article,
-              articleLabel: _aLbl,
-              cmd: cmds(giver, receiver).join("; "),
-              label: _enP
-                ? `treaty with ${c.name}: ${_aLbl}${art.kind === "mutual" ? "" : (giver === c.tag ? ` (${c.name} grants)` : " (you grant)")}, 5 years`
-                : `tratado com ${c.name}: ${art.label}${art.kind === "mutual" ? "" : (giver === c.tag ? ` (${c.name} concede)` : " (você concede)")}, 5 anos`,
-              title: _enP ? `${c.name} proposes: ${_aLbl}` : `${c.name} propõe: ${art.label}`,
-              desc: _enP
-                ? ((art.kind === "mutual" ? "" : `${nm(giver)} grants to ${nm(receiver)}. `) + _aDesc + " Duration: 5 years. Breaking early costs relations and infamy.")
-                : ((art.kind === "mutual" ? "" : `${nm(giver)} concede a ${nm(receiver)}. `) + (TREATY_DESC[tr.article] || "") + " Duração: 5 anos. Romper antes do prazo custa relações e infâmia."),
-              pendingTprop: true,
-              tpropEv
-            });
+          const tCmdsBg = buildTreatyPropCmds(c.tag, playerTag, art, giver, { directToPlayer: true, articleKey: tr.article, snap, countries });
+          if (tCmdsBg.length) {
+            planEnqueue(tCmdsBg);
+            markBridgeTreatyProposalSent(c.tag, tr.article);
+            a.lastTreaty = mi;
+            {
+              const _enP = isGameEn();
+              const _aLbl = treatyLabelLoc(tr.article);
+              const _aDesc = treatyDescLoc(tr.article);
+              proposalEnqueue({
+                fromTag: c.tag,
+                fromName: c.name,
+                article: tr.article,
+                articleLabel: _aLbl,
+                cmd: cmds(giver, receiver).join("; "),
+                label: _enP
+                  ? `treaty with ${c.name}: ${_aLbl}${art.kind === "mutual" ? "" : (giver === c.tag ? ` (${c.name} grants)` : " (you grant)")}, 5 years`
+                  : `tratado com ${c.name}: ${art.label}${art.kind === "mutual" ? "" : (giver === c.tag ? ` (${c.name} concede)` : " (você concede)")}, 5 anos`,
+                title: _enP ? `${c.name} proposes: ${_aLbl}` : `${c.name} propõe: ${art.label}`,
+                desc: _enP
+                  ? ((art.kind === "mutual" ? "" : `${nm(giver)} grants to ${nm(receiver)}. `) + _aDesc + " Duration: 5 years. Breaking early costs relations and infamy.")
+                  : ((art.kind === "mutual" ? "" : `${nm(giver)} concede a ${nm(receiver)}. `) + (TREATY_DESC[tr.article] || "") + " Duração: 5 anos. Romper antes do prazo custa relações e infâmia."),
+                pendingTprop: true,
+                tpropEv
+              });
+            }
+            outcome = `treaty:${tr.article}`;
+            changed = true;
           }
-          outcome = `treaty:${tr.article}`;
-          changed = true;
         }
       }
     }
@@ -38343,7 +39300,18 @@ function clampPlayerMoneyDemand(res, playerTag, agentTag) {
   const num = (x) => { const n = Number(String(x ?? "").replace(/[^\d.-]/g, "")); return Number.isFinite(n) ? n : NaN; };
   const bal = num(g.balance), gold = num(g.gold), gdp = num(g.gdp);
   let afford = Infinity;
-  if (Number.isFinite(bal)) afford = bal > 0 ? bal * 0.25 : (Number.isFinite(gold) && gold > 0 ? gold / 520 : 0);
+  if (typeof getCountryTcap === "function") {
+    const tcPl = getCountryTcap(pk, g);
+    if (tcPl) {
+      if ((tcPl.fl & TCAP_FL.IN_DEFAULT) || !(tcPl.tech & TCAP_TECH.CENTRAL_BANKING) || tcPl.mmax < 1000) {
+        res.treaty = null;
+        try { ponteLogAppend(`[PRECO] ${agentTag}: money get ${tr.get} removido (teto motor mmax=£${tcPl.mmax}/sem)`).catch(() => {}); } catch {}
+        return;
+      }
+      afford = Math.min(afford, tcPl.mmax);
+    }
+  }
+  if (Number.isFinite(bal)) afford = Math.min(afford, bal > 0 ? bal * 0.25 : (Number.isFinite(gold) && gold > 0 ? gold / 520 : 0));
   if (Number.isFinite(gdp) && gdp > 0) afford = Math.min(afford, gdp * 0.01 / 52);
   const giveKey = (typeof normalizeTreatyArticleKey === "function") ? normalizeTreatyArticleKey(tr.give || tr.article || "") : String(tr.give || "");
   const valueCap = MONEY_VALUE_CAP[giveKey] || Infinity;
@@ -38745,12 +39713,16 @@ function buildValidActionMenu(c, snap, countries, playerTag, opts = {}) {
       ? `porte insuficiente frente a ${psMenuScale.playerTier === "superpower" ? "Superpotência" : "Grande Potência"} para propor tratado não solicitado`
       : (!propGateChk.ok ? propGateChk.why : `cooldown até m#${(a.lastTreaty ?? 0) + 6}`));
   const allowLaw = canOfferLawCommitment(snap || gameState, c.tag);
+  const menuValOpts = { snap: snap || gameState, countries, playerTag, proposerTag: c.tag, hasEmbargo: embargoesPlayer, rel: c && c.rel !== undefined ? Number(c.rel) : undefined };
   const giveList = ((typeof AGENT_EXCHANGES === "object" && AGENT_EXCHANGES && AGENT_EXCHANGES.give) || [])
-    .filter(k => AGENT_TREATIES[k] && !isTreatyArticleBlockedForAgent(a, k, mi) && (!blockMicroGoodsToPlayer || !k.startsWith("goods_transfer_")));
+    .filter(k => AGENT_TREATIES[k] && !isTreatyArticleBlockedForAgent(a, k, mi) && (!blockMicroGoodsToPlayer || !k.startsWith("goods_transfer_"))
+      && (typeof validateTreatyArticlePreconditions !== "function" || validateTreatyArticlePreconditions(k, c.tag, playerTag, { ...menuValOpts, isUnilateral: false }).ok));
   const getList = ((typeof AGENT_EXCHANGES === "object" && AGENT_EXCHANGES && AGENT_EXCHANGES.get) || [])
-    .filter(k => AGENT_TREATIES[k] && (!k.startsWith("law_commitment_") || allowLaw) && !isTreatyArticleBlockedForAgent(a, k, mi) && (!blockMicroGoodsToPlayer || !k.startsWith("goods_transfer_")));
+    .filter(k => AGENT_TREATIES[k] && (!k.startsWith("law_commitment_") || allowLaw) && !isTreatyArticleBlockedForAgent(a, k, mi) && (!blockMicroGoodsToPlayer || !k.startsWith("goods_transfer_"))
+      && (typeof validateTreatyArticlePreconditions !== "function" || validateTreatyArticlePreconditions(k, playerTag, c.tag, { ...menuValOpts, isUnilateral: false }).ok));
   const mutualList = Object.keys(AGENT_TREATIES || {})
-    .filter(k => AGENT_TREATIES[k] && AGENT_TREATIES[k].kind === "mutual" && !isTreatyArticleBlockedForAgent(a, k, mi));
+    .filter(k => AGENT_TREATIES[k] && AGENT_TREATIES[k].kind === "mutual" && !isTreatyArticleBlockedForAgent(a, k, mi)
+      && (typeof validateTreatyArticlePreconditions !== "function" || validateTreatyArticlePreconditions(k, c.tag, playerTag, { ...menuValOpts, isUnilateral: true }).ok));
   const pendingOffersToMe = ((councilState && councilState.treatyOffers) || []).filter(o => o && o.to === c.tag);
 
   // Planos (coalizões novas usam "group": create; "plan" fica só para avançar/entrar em planos legados ativos)
@@ -39612,6 +40584,7 @@ function executeAgentTool(name, args, env) {
     const plM = getCountryMarket(playerTag, snap);
     const hasBothMarkets = !!(myM && plM);
     const miNowTool = gmNow(); // [FRENTE:relogio]
+    const sameMktTool = typeof areCountriesInSameMarket === "function" && areCountriesInSameMarket(c.tag, playerTag, snap);
     const pushValidPair = (give, get) => {
       if (!give || !get || give === get) return;
       if (pairSug.some(p => p.give === give && p.get === get)) return;
@@ -39621,9 +40594,10 @@ function executeAgentTool(name, args, env) {
         // [FRENTE:prop_dedup] não sugerir troca já oferecida pela mesma potência (<12m), por outra (<6m) ou já na mesa
         if (typeof checkExchangeDuplicate === "function" && checkExchangeDuplicate(c.tag, chk.key, miNowTool).blocked) return;
       }
+      if (typeof validateTreatyExchangePreconditions === "function" && !validateTreatyExchangePreconditions(c.tag, playerTag, give, get, { snap, countries, playerTag }).ok) return;
       pairSug.push({ give, get });
     };
-    if (isPl && menu.treatyCdOk && hasBothMarkets) {
+    if (isPl && menu.treatyCdOk && hasBothMarkets && !sameMktTool) {
       const myS = new Set(((myM && myM.surplus) || []).map(x => x.g));
       const plSurSet = new Set(((plM && plM.surplus) || []).map(x => x.g));
       const plSh = ((plM && plM.short) || []).map(x => x.g).filter(g => myS.has(g) && !plSurSet.has(g));
@@ -40031,8 +41005,19 @@ function validateAgentDraftInLoop(parsed, c, menu, agState, playerTag, allowPubl
       if (typeof AGENT_TREATIES === "object" && !AGENT_TREATIES[val]) {
         errs.push(`treaty.${field}="${val}" NÃO existe no motor. Para bens use APENAS os válidos: ${VALID_GOODS_TRANSFER_11.join(", ")} (ou artigos de AGENT_TREATIES como alliance, defensive_pact, guarantee_independence, support_independence, military_access, take_on_debt, trade_privilege, no_tariffs${isFiTreatyDlcAvailable() ? ", foreign_investment_rights" : ""}, money_transfer_low/med/high).`);
       } else if (!isTreatyArticleDlcAvailable(val)) {
-        errs.push(`treaty.${field}="${val}" exige DLC de investimento estrangeiro não ativa nesta partida — escolha outro artigo (ex.: trade_privilege, no_tariffs, money_transfer_med) ou deixe treaty: null.`);
+        errs.push(`treaty.${field}="${val}": ${typeof getTreatyDlcMissingMessage === "function" ? getTreatyDlcMissingMessage(val) : "exige DLC não ativa nesta partida"} — escolha outro artigo ou deixe treaty: null.`);
       }
+    }
+    if (treatyTgt && typeof validateTreatyExchangePreconditions === "function" && parsed.treaty.give && parsed.treaty.get) {
+      const vxLoop = validateTreatyExchangePreconditions(c.tag, treatyTgt, parsed.treaty.give, parsed.treaty.get, { snap, countries, playerTag });
+      if (!vxLoop.ok) errs.push(`treaty.${vxLoop.code || "reqs"}: ${vxLoop.reason} — escolha outro artigo ou deixe treaty: null.`);
+    } else if (treatyTgt && typeof validateTreatyArticlePreconditions === "function" && parsed.treaty.article && AGENT_TREATIES[parsed.treaty.article]) {
+      const aDefLoop = AGENT_TREATIES[parsed.treaty.article];
+      const gRawLoop = String(parsed.treaty.giver || "").toUpperCase();
+      const srcLoop = aDefLoop.kind === "mutual" ? c.tag : ((gRawLoop === treatyTgt || (gRawLoop === "PLAYER" && treatyTgt === playerTag)) ? treatyTgt : c.tag);
+      const tgtLoop = srcLoop === c.tag ? treatyTgt : c.tag;
+      const vaLoop = validateTreatyArticlePreconditions(parsed.treaty.article, srcLoop, tgtLoop, { snap, countries, playerTag, proposerTag: c.tag, isUnilateral: true });
+      if (!vaLoop.ok) errs.push(`treaty.${vaLoop.code || "reqs"}: ${vaLoop.reason} — escolha outro artigo ou deixe treaty: null.`);
     }
     if (parsed.treaty.give && parsed.treaty.get && String(parsed.treaty.give) === String(parsed.treaty.get)) {
       errs.push(`treaty.mirror: give ("${parsed.treaty.give}") e get ("${parsed.treaty.get}") são idênticos — para pactos mútuos (alliance, defensive_pact, no_tariffs, trade_privilege) use {"op":"propose","with":"${treatyTgt}","article":"${parsed.treaty.give}"}.`);
@@ -40974,7 +41959,8 @@ function buildGroupMotorCmdsForMember(memberTag, playKey, targetTag, snap, playe
   if (playKey === "commercial_axis" && targetTag === playerTag) {
     const xch = pickRewardOrAxisExchange(memberTag, playerTag, snap);
     if (xch && xch.evId > 0) {
-      return { cmds: buildExchangePropCmds(memberTag, playerTag, xch.evId), label: `${play.label}: ${xch.label}`, actionKey: "exchange_treaty", exchange: xch };
+      const xCmds = buildExchangePropCmds(memberTag, playerTag, xch.evId, { give: xch.give, get: xch.get, giveMoneyQty: xch.giveMoneyQty, getMoneyQty: xch.getMoneyQty, snap });
+      if (xCmds.length) return { cmds: xCmds, label: `${play.label}: ${xch.label}`, actionKey: "exchange_treaty", exchange: xch };
     }
   }
   if (playKey === "shield_target") {
@@ -41003,23 +41989,23 @@ function pickRewardOrAxisExchange(giverTag, playerTag, snap) {
   const plSur = ((plM && plM.surplus) || []).map(x => x.g);
   const agSho = new Set(((agM && agM.short) || []).map(x => x.g));
 
+  const sameMktPick = typeof areCountriesInSameMarket === "function" && areCountriesInSameMarket(giverTag, playerTag, snap);
   const giveCandidates = [
-    ...agSur.filter(g => plSho.has(g)).map(g => GOODS_TRANSFER_BY_KEY[g]),
-    ...agSur.map(g => GOODS_TRANSFER_BY_KEY[g]),
-    "goods_transfer_small_arms",
+    ...(!sameMktPick ? agSur.filter(g => plSho.has(g)).map(g => GOODS_TRANSFER_BY_KEY[g]) : []),
+    ...(!sameMktPick ? agSur.map(g => GOODS_TRANSFER_BY_KEY[g]) : []),
     "money_transfer_med",
-    "goods_transfer_tools",
-    "goods_transfer_iron"
+    "money_transfer_low",
+    "military_access",
+    ...(!sameMktPick && !agM ? ["goods_transfer_small_arms", "goods_transfer_tools", "goods_transfer_iron"] : [])
   ].filter(k => k && givePool.includes(k));
 
   const getCandidates = [
-    ...plSur.filter(g => agSho.has(g)).map(g => GOODS_TRANSFER_BY_KEY[g]),
-    "trade_privilege",
-    "no_tariffs",
+    ...(!sameMktPick ? plSur.filter(g => agSho.has(g)).map(g => GOODS_TRANSFER_BY_KEY[g]) : []),
+    ...(!sameMktPick ? ["trade_privilege", "no_tariffs"] : []),
     "foreign_investment_rights",
-    ...plSur.map(g => GOODS_TRANSFER_BY_KEY[g]),
-    "goods_transfer_coffee",
-    "goods_transfer_sugar"
+    "military_access",
+    ...(!sameMktPick ? plSur.map(g => GOODS_TRANSFER_BY_KEY[g]) : []),
+    ...(!sameMktPick && !plM ? ["goods_transfer_coffee", "goods_transfer_sugar"] : [])
   ].filter(k => k && getPool.includes(k) && (!k.startsWith("law_commitment_") || allowLaw));
 
   for (const g of giveCandidates) {
@@ -41027,7 +42013,10 @@ function pickRewardOrAxisExchange(giverTag, playerTag, snap) {
       if (g === t) continue;
       if (pairs[`${g}|${t}`]) {
         const xch = resolveTreatyExchange({ op: "propose", with: "PLAYER", give: g, get: t });
-        if (xch && !xch.error && xch.evId > 0) return xch;
+        if (xch && !xch.error && xch.evId > 0) {
+          if (typeof validateTreatyExchangePreconditions === "function" && !validateTreatyExchangePreconditions(giverTag, playerTag, xch.give, xch.get, { snap, playerTag }).ok) continue;
+          return xch;
+        }
       }
     }
   }
@@ -41365,28 +42354,30 @@ function resolveGroupInviteChoice(groupId, choice, snap, countries, playerTag) {
   if (rivalTag && PLAN_TAG_INDEX[rivalTag] && pIdx) {
     const xch = pickRewardOrAxisExchange(rivalTag, playerTag, snap);
     if (xch && !xch.error && xch.evId > 0) {
-      const xCmds = buildExchangePropCmds(rivalTag, playerTag, xch.evId);
-      planEnqueue(xCmds);
-      enqueuedCmds.push(xCmds);
-      markBridgeTreatyProposalSent(rivalTag, xch.key);
-      recordExchangeOffered(rivalTag, xch.key); // [FRENTE:prop_dedup]
-      {
-        const _enP = isGameEn();
-        const _gLblP = treatyLabelLoc(xch.give), _tLblP = treatyLabelLoc(xch.get);
-        proposalEnqueue({
-          fromTag: rivalTag,
-          fromName: rivalName,
-          article: xch.key,
-          articleLabel: _enP ? `Deal: ${_gLblP} ↔ ${_tLblP}` : xch.label,
-          cmd: xCmds.join("; "),
-          label: _enP ? `Leak reward — ${_gLblP} ↔ ${_tLblP} (${rivalName} gives ${_gLblP} ↔ you give ${_tLblP}), 5 years` : `Recompensa por vazamento — ${xch.label} (${rivalName} dá ${xch.giveArt.label} ↔ você dá ${xch.getArt.label}), 5 anos`,
-          title: _enP ? `${rivalName} proposes a deal (reward)` : `${rivalName} propõe troca (recompensa)`,
-          desc: xchApplyTerms(_enP ? `In recognition of leaking "${group.name}", ${rivalName} offers ${_gLblP} in exchange for ${_tLblP}. Duration: 5 years.` : `Em reconhecimento ao vazamento de "${group.name}", ${rivalName} oferece ${xch.giveArt.label} em troca de ${xch.getArt.label}. Duração: 5 anos.`),
-          pendingTprop: true,
-          tpropEv: xch.evId
-        });
+      const xCmds = buildExchangePropCmds(rivalTag, playerTag, xch.evId, { give: xch.give, get: xch.get, giveMoneyQty: xch.giveMoneyQty, getMoneyQty: xch.getMoneyQty, snap, countries });
+      if (xCmds.length) {
+        planEnqueue(xCmds);
+        enqueuedCmds.push(xCmds);
+        markBridgeTreatyProposalSent(rivalTag, xch.key);
+        recordExchangeOffered(rivalTag, xch.key); // [FRENTE:prop_dedup]
+        {
+          const _enP = isGameEn();
+          const _gLblP = treatyLabelLoc(xch.give), _tLblP = treatyLabelLoc(xch.get);
+          proposalEnqueue({
+            fromTag: rivalTag,
+            fromName: rivalName,
+            article: xch.key,
+            articleLabel: _enP ? `Deal: ${_gLblP} ↔ ${_tLblP}` : xch.label,
+            cmd: xCmds.join("; "),
+            label: _enP ? `Leak reward — ${_gLblP} ↔ ${_tLblP} (${rivalName} gives ${_gLblP} ↔ you give ${_tLblP}), 5 years` : `Recompensa por vazamento — ${xch.label} (${rivalName} dá ${xch.giveArt.label} ↔ você dá ${xch.getArt.label}), 5 anos`,
+            title: _enP ? `${rivalName} proposes a deal (reward)` : `${rivalName} propõe troca (recompensa)`,
+            desc: xchApplyTerms(_enP ? `In recognition of leaking "${group.name}", ${rivalName} offers ${_gLblP} in exchange for ${_tLblP}. Duration: 5 years.` : `Em reconhecimento ao vazamento de "${group.name}", ${rivalName} oferece ${xch.giveArt.label} em troca de ${xch.getArt.label}. Duração: 5 anos.`),
+            pendingTprop: true,
+            tpropEv: xch.evId
+          });
+        }
+        rewardExchange = { rivalTag, give: xch.give, get: xch.get, evId: xch.evId, key: xch.key, label: xch.label };
       }
-      rewardExchange = { rivalTag, give: xch.give, get: xch.get, evId: xch.evId, key: xch.key, label: xch.label };
     }
   }
   group.log.push({ month: mi, who: playerTag, text: `Vazou o conselho para ${rivalName}.` });
@@ -41444,16 +42435,17 @@ function pickGroupReciprocalReward(group, snap, countries, playerTag) {
   // 2) troca ai_txch com o líder (líder dá o bem que falta ao jogador segundo AI_MKT)
   const ldrMkt = typeof getCountryMarket === "function" ? getCountryMarket(ldrTag, snap) : null;
   const plMkt = typeof getCountryMarket === "function" ? getCountryMarket(pTag, snap) : null;
-  if (ldrMkt && plMkt && typeof resolveTreatyExchange === "function" && typeof GOODS_TRANSFER_BY_KEY === "object") {
+  const sameMktGrp = typeof areCountriesInSameMarket === "function" && areCountriesInSameMarket(ldrTag, pTag, snap);
+  if (ldrMkt && plMkt && !sameMktGrp && typeof resolveTreatyExchange === "function" && typeof GOODS_TRANSFER_BY_KEY === "object") {
     const ldrSur = new Set((ldrMkt.surplus || []).map(x => x.g));
     const plShort = (plMkt.short || []).map(x => x.g).filter(g => ldrSur.has(g));
     const giveArt = plShort.map(g => GOODS_TRANSFER_BY_KEY[g]).find(Boolean);
     if (giveArt) {
       const xch = resolveTreatyExchange({ op: "propose", with: "PLAYER", give: giveArt, get: "trade_privilege" });
-      if (xch && !xch.error && xch.evId > 0) {
+      if (xch && !xch.error && xch.evId > 0 && (typeof validateTreatyExchangePreconditions !== "function" || validateTreatyExchangePreconditions(ldrTag, pTag, xch.give, xch.get, { snap, countries, playerTag: pTag }).ok)) {
         return {
           kind: "ai_txch",
-          exchange: { give: xch.give, get: xch.get, evId: xch.evId, key: xch.key, label: xch.label },
+          exchange: { give: xch.give, get: xch.get, giveMoneyQty: xch.giveMoneyQty, getMoneyQty: xch.getMoneyQty, evId: xch.evId, key: xch.key, label: xch.label },
           verifyCategory: "treaty",
           label: `troca com ${ldrName} (${xch.label})`,
           deadlineMonth: rewardDeadline,
@@ -41624,21 +42616,23 @@ function deliverGroupTaskReward(group, snap, countries, playerTag, opts = {}) {
     cmds = typeof sguiWarSupport === "function" ? sguiWarSupport(pTag, r.amount || 15) : [];
     if (cmds.length) planEnqueue(cmds);
   } else if (r.kind === "ai_txch" && r.exchange && r.exchange.evId > 0 && PLAN_TAG_INDEX[ldrTag] && PLAN_TAG_INDEX[pTag]) {
-    cmds = buildExchangePropCmds(ldrTag, pTag, r.exchange.evId);
-    planEnqueue(cmds);
-    markBridgeTreatyProposalSent(ldrTag, r.exchange.key);
-    proposalEnqueue({
-      fromTag: ldrTag,
-      fromName: ldrName,
-      article: r.exchange.key,
-      articleLabel: r.exchange.label,
-      cmd: cmds.join("; "),
-      label: `[Conselho ${group.name}] Contrapartida: ${r.exchange.label}, 5 anos`,
-      title: `${ldrName} entrega contrapartida do conselho`,
-      desc: `Contrapartida acordada em "${group.name}": ${r.exchange.label}.`,
-      pendingTprop: true,
-      tpropEv: r.exchange.evId
-    });
+    cmds = buildExchangePropCmds(ldrTag, pTag, r.exchange.evId, { directToPlayer: true, give: r.exchange.give, get: r.exchange.get, giveMoneyQty: r.exchange.giveMoneyQty, getMoneyQty: r.exchange.getMoneyQty, snap, countries });
+    if (cmds.length) {
+      planEnqueue(cmds);
+      markBridgeTreatyProposalSent(ldrTag, r.exchange.key);
+      proposalEnqueue({
+        fromTag: ldrTag,
+        fromName: ldrName,
+        article: r.exchange.key,
+        articleLabel: r.exchange.label,
+        cmd: cmds.join("; "),
+        label: `[Conselho ${group.name}] Contrapartida: ${r.exchange.label}, 5 anos`,
+        title: `${ldrName} entrega contrapartida do conselho`,
+        desc: `Contrapartida acordada em "${group.name}": ${r.exchange.label}.`,
+        pendingTprop: true,
+        tpropEv: r.exchange.evId
+      });
+    }
   } else if (r.kind === "play") {
     const built = buildGroupMotorCmdsForMember(ldrTag, group.playKind, group.target, snap, pTag);
     if (built && built.cmds && built.cmds.length) {
@@ -43243,9 +44237,12 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
         } else if (checkExchangeDuplicate(c.tag, xch.key, mi).blocked) {
           const dup = checkExchangeDuplicate(c.tag, xch.key, mi);
           reject(`treaty:${tr.op}`, `${xch.label}: ${dup.reason}`);
+        } else if (typeof validateTreatyExchangePreconditions === "function" && !validateTreatyExchangePreconditions(c.tag, playerTag, xch.give, xch.get, { snap, countries, playerTag }).ok) {
+          const vxTurn = validateTreatyExchangePreconditions(c.tag, playerTag, xch.give, xch.get, { snap, countries, playerTag });
+          reject(`treaty:${tr.op}`, `${xch.label}: ${vxTurn.reason}`);
         } else {
           // [FRENTE:prop_dedup] fim
-          const xCmds = buildExchangePropCmds(c.tag, playerTag, xch.evId, { directToPlayer, giveMoneyQty: xch.giveMoneyQty, getMoneyQty: xch.getMoneyQty });
+          const xCmds = buildExchangePropCmds(c.tag, playerTag, xch.evId, { directToPlayer, give: xch.give, get: xch.get, giveMoneyQty: xch.giveMoneyQty, getMoneyQty: xch.getMoneyQty, snap, countries });
           if (!xCmds.length) {
             reject(`treaty:${tr.op}`, `proposta de troca bloqueada pelo portão de propostas`);
           } else {
@@ -43372,7 +44369,7 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
     if (!art) {
       reject(`treaty:${tr.op}`, `artigo desconhecido (${tr.article || "?"})`);
     } else if (!isTreatyArticleDlcAvailable(tr.article)) {
-      reject(`treaty:${tr.op}`, isGameEn() ? `${tr.article} requires foreign investment DLC (not active)` : `${tr.article} exige DLC de investimento estrangeiro (não ativa)`);
+      reject(`treaty:${tr.op}`, typeof getTreatyDlcMissingMessage === "function" ? getTreatyDlcMissingMessage(tr.article) : `${tr.article} exige DLC não ativa`);
     } else {
       councilState.treatyOffers = (councilState.treatyOffers || []).filter(o => mi - o.month <= 6);
       const giverRaw = String(tr.giver || "").toUpperCase();
@@ -43402,12 +44399,15 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
           reject(`treaty:${tr.op}`, `${art.label} de graça para ${nm(other)} não faz sentido: dinheiro só como contrapartida. Proponha uma troca (give + get)`);
         } else if (isTreatyArticleBlockedForAgent(a, tr.article, mi)) {
           reject(`treaty:${tr.op}`, `${art.label} falhou recentemente e está bloqueado por 12 meses (mês ${a.failedTreatyAt[tr.article]})`);
+        } else if (typeof validateTreatyArticlePreconditions === "function" && !validateTreatyArticlePreconditions(tr.article, giver, receiver, { snap, countries, playerTag, proposerTag: c.tag, isUnilateral: true }).ok) {
+          const vaTurn = validateTreatyArticlePreconditions(tr.article, giver, receiver, { snap, countries, playerTag, proposerTag: c.tag, isUnilateral: true });
+          reject(`treaty:${tr.op}`, `${art.label}: ${vaTurn.reason}`);
         } else if (mi - (a.lastTreaty ?? -99) < 6 && !directToPlayer && !isOutreach) {
           reject(`treaty:${tr.op}`, `cooldown de 6 meses para propor tratado (último no mês ${a.lastTreaty})`);
         } else {
           // Item 44: enfileira ai_tprop como pendingTprop; so mostra "Proposta enviada" e 1/1 apos confirmacao AI_TPROP_OK
           const tpropEv = (art.kind !== "mutual" && giver === playerTag) ? (100 + art.ev) : art.ev;
-          const tCmds = buildTreatyPropCmds(c.tag, playerTag, art, giver, { directToPlayer });
+          const tCmds = buildTreatyPropCmds(c.tag, playerTag, art, giver, { directToPlayer, articleKey: tr.article, snap, countries });
           if (!tCmds.length) {
             reject(`treaty:${tr.op}`, `proposta de ${art.label} bloqueada pelo portão de propostas`);
           } else {
@@ -44467,9 +45467,10 @@ function arcCmdsFor(type, actor, target, playerTag, extra = {}) {
     if (target === playerTag || actor === playerTag) {
       const proposer = actor === playerTag ? target : actor;
       const giver = extra.giver || proposer;
-      return buildTreatyPropCmds(proposer, playerTag, art, giver);
+      return buildTreatyPropCmds(proposer, playerTag, art, giver, { articleKey: extra.article, snap: gameState });
     }
     const g = extra.giver === target ? target : actor, r = g === actor ? target : actor;
+    if (typeof validateTreatyArticlePreconditions === "function" && !validateTreatyArticlePreconditions(extra.article, g, r, { snap: gameState, playerTag, proposerTag: actor, isUnilateral: true }).ok) return null;
     return [`event ai_sel.${PLAN_TAG_INDEX[g]}`, `event ai_selo.${PLAN_TAG_INDEX[r]}`, `event ai_treaty.${art.ev}`];
   }
   if (!def.ev) return [];
@@ -44690,7 +45691,7 @@ function arcOnStoryChoice(st, optLow, o) {
       // ceder vira compromisso real quando existe tratado equivalente; senão os kits da opção já cobraram o preço
       const conc = def.concession && AGENT_TREATIES[def.concession];
       if (conc && (!/^law_commitment_/.test(def.concession) || (typeof canOfferLawCommitment !== "function") || canOfferLawCommitment(ctx.snap, arc.actor))) {
-        arcEnqueue(buildTreatyPropCmds(arc.actor, pTag, conc, pTag), arc, "concession");
+        arcEnqueue(buildTreatyPropCmds(arc.actor, pTag, conc, pTag, { articleKey: def.concession, snap: ctx.snap, countries: ctx.countries }), arc, "concession");
       } else if (arc.outcome.type === "dp_ban_slavery" && typeof recordPromise === "function") {
         recordPromise({ from: pTag, to: arc.actor, summary: "Abolir a escravidão (Escravidão Banida)", category: "law", param: "ban_slavery", deadlineMonths: 24, source: "arc" });
       }

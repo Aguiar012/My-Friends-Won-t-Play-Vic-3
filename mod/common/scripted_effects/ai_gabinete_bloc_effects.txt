@@ -16,6 +16,16 @@ ai_emit_dlc_fi = {
 	else = {
 		debug_log = "AI_DLC_FI|treaty=0|play=0"
 	}
+	if = { limit = { has_dlc_feature = mp1_treaties } set_global_variable = { name = ai_dlc_mp1 value = 1 } }
+	else = { set_global_variable = { name = ai_dlc_mp1 value = 0 } }
+	if = { limit = { has_dlc_feature = ep2_content } set_global_variable = { name = ai_dlc_ep2 value = 1 } }
+	else = { set_global_variable = { name = ai_dlc_ep2 value = 0 } }
+	if = { limit = { has_dlc_feature = foreign_investment } set_global_variable = { name = ai_dlc_fi value = 1 } }
+	else = { set_global_variable = { name = ai_dlc_fi value = 0 } }
+	debug_log = "AI_DLC_TREATY|mp1=[GetGlobalVariable('ai_dlc_mp1').GetValue|0]|ep2=[GetGlobalVariable('ai_dlc_ep2').GetValue|0]|fi=[GetGlobalVariable('ai_dlc_fi').GetValue|0]"
+	remove_global_variable ?= ai_dlc_mp1
+	remove_global_variable ?= ai_dlc_ep2
+	remove_global_variable ?= ai_dlc_fi
 }
 
 ai_emit_country_bloc = {

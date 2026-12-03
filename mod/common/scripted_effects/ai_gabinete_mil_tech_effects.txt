@@ -109,6 +109,95 @@ ai_emit_pact_pair_with_me = {
 			}
 			debug_log = "AI_PACT|a=[SCOPE.sCountry('ai_pact_me').GetTagName]|b=[THIS.GetCountry.GetTagName]|t=truce"
 		}
+		if = {
+			limit = {
+				any_scope_treaty = { binds = scope:ai_pact_me }
+			}
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = alliance } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=0|t=alliance" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = defensive_pact } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=0|t=defensive_pact" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = guarantee_independence source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=guarantee_independence" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = guarantee_independence source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=guarantee_independence" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = support_independence source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=support_independence" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = support_independence source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=support_independence" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = trade_privilege source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=trade_privilege" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = trade_privilege source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=trade_privilege" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = foreign_investment_rights source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=foreign_investment_rights" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = foreign_investment_rights source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=foreign_investment_rights" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = military_access source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=military_access" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = military_access source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=military_access" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = military_assistance source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=military_assistance" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = military_assistance source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=military_assistance" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = transit_rights source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=transit_rights" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = transit_rights source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=transit_rights" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = goods_transfer source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=goods_transfer" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = goods_transfer source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=goods_transfer" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = money_transfer source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=money_transfer" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = money_transfer source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=money_transfer" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = no_tariffs source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=no_tariffs" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = no_tariffs source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=no_tariffs" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = law_commitment source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=law_commitment" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = law_commitment source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=law_commitment" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = strait_access source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=strait_access" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = strait_access source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=strait_access" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = no_strait_closure source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=no_strait_closure" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = no_strait_closure source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=no_strait_closure" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = toll_exemption source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=toll_exemption" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = toll_exemption source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=toll_exemption" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = no_tolls source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=no_tolls" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = no_tolls source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=no_tolls" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = non_colonization_agreement source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=non_colonization_agreement" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = non_colonization_agreement source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=non_colonization_agreement" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = offer_embassy source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=offer_embassy" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = offer_embassy source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=offer_embassy" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = host_power_bloc_embassy source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=host_power_bloc_embassy" }
+			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = host_power_bloc_embassy source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=host_power_bloc_embassy" }
+		}
+	}
+}
+
+# Emits per-country treaty capabilities (rank, fixed_income, money_transfer max, treaty tech bitmask, flag bitmask).
+# Pure simulation triggers & script_values only (zero chained UI getters).
+# Scope: country
+ai_emit_country_treaty_cap = {
+	if = {
+		limit = { is_country_alive = yes }
+		set_global_variable = { name = ai_tc_rk value = country_rank }
+		set_global_variable = { name = ai_tc_inc value = fixed_income }
+		if = {
+			limit = { in_default = no has_technology_researched = central_banking }
+			set_global_variable = { name = ai_tc_mmax value = ai_money_transfer_max }
+		}
+		else = {
+			set_global_variable = { name = ai_tc_mmax value = 0 }
+		}
+		set_global_variable = { name = ai_tc_tech value = 0 }
+		if = { limit = { has_technology_researched = international_relations } change_global_variable = { name = ai_tc_tech add = 1 } }
+		if = { limit = { has_technology_researched = international_trade } change_global_variable = { name = ai_tc_tech add = 2 } }
+		if = { limit = { has_technology_researched = central_banking } change_global_variable = { name = ai_tc_tech add = 4 } }
+		if = { limit = { has_technology_researched = stock_exchange } change_global_variable = { name = ai_tc_tech add = 8 } }
+		if = { limit = { has_technology_researched = general_staff } change_global_variable = { name = ai_tc_tech add = 16 } }
+		if = { limit = { has_technology_researched = colonization } change_global_variable = { name = ai_tc_tech add = 32 } }
+		if = { limit = { has_technology_researched = civilizing_mission } change_global_variable = { name = ai_tc_tech add = 64 } }
+		if = { limit = { has_technology_researched = multilateral_alliances } change_global_variable = { name = ai_tc_tech add = 128 } }
+		set_global_variable = { name = ai_tc_fl value = 0 }
+		if = { limit = { country_has_isolationism = yes } change_global_variable = { name = ai_tc_fl add = 1 } }
+		if = { limit = { country_has_isolationism_or_sakoku = yes } change_global_variable = { name = ai_tc_fl add = 2 } }
+		if = { limit = { has_law_or_variant = law_type:law_free_trade } change_global_variable = { name = ai_tc_fl add = 4 } }
+		if = { limit = { is_junior_in_customs_union = yes } change_global_variable = { name = ai_tc_fl add = 8 } }
+		if = { limit = { in_default = yes } change_global_variable = { name = ai_tc_fl add = 16 } }
+		if = { limit = { scaled_debt > 0 } change_global_variable = { name = ai_tc_fl add = 32 } }
+		if = { limit = { has_port_country = yes } change_global_variable = { name = ai_tc_fl add = 64 } }
+		if = { limit = { has_colonial_growth = yes } change_global_variable = { name = ai_tc_fl add = 128 } }
+		if = { limit = { has_any_strait_province_in_hierarchy = yes has_any_strait_control = yes } change_global_variable = { name = ai_tc_fl add = 256 } }
+		if = { limit = { aggressive_diplomatic_plays_permitted = yes } change_global_variable = { name = ai_tc_fl add = 512 } }
+		if = { limit = { supply_network_strength >= 0.75 } change_global_variable = { name = ai_tc_fl add = 1024 } }
+		if = { limit = { has_modifier = modifier_not_recognized_by_spain } change_global_variable = { name = ai_tc_fl add = 2048 } }
+		debug_log = "AI_TCAP|tag=[THIS.GetCountry.GetTagName]|rk=[GetGlobalVariable('ai_tc_rk').GetValue|0]|inc=[GetGlobalVariable('ai_tc_inc').GetValue|0]|mmax=[GetGlobalVariable('ai_tc_mmax').GetValue|0]|tech=[GetGlobalVariable('ai_tc_tech').GetValue|0]|fl=[GetGlobalVariable('ai_tc_fl').GetValue|0]"
+		remove_global_variable ?= ai_tc_rk
+		remove_global_variable ?= ai_tc_inc
+		remove_global_variable ?= ai_tc_mmax
+		remove_global_variable ?= ai_tc_tech
+		remove_global_variable ?= ai_tc_fl
 	}
 }
 
@@ -131,6 +220,7 @@ ai_emit_country_mil_tech = {
 		}
 		remove_global_variable ?= ai_recog_tmp
 		remove_global_variable ?= ai_mtier_tmp
+		ai_emit_country_treaty_cap = yes
 		save_scope_as = ai_pact_me
 		if = {
 			limit = { is_subject = yes }

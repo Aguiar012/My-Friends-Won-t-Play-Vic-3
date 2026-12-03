@@ -1,0 +1,40 @@
+﻿# Treaty headroom, money_transfer cap, and capability script values for Gabinete Imperial IA (simulation-thread safe).
+# Mirrors vanilla 05_transfer_money.txt and 13_goods_transfer.txt quantity_min_value / quantity_max_value.
+
+# Scope: market_goods
+ai_goods_export_headroom = {
+	value = market_export_cap
+	subtract = treaty_exports
+	floor = yes
+	min = 0
+}
+
+# Scope: market_goods
+ai_goods_import_headroom = {
+	value = market_import_cap
+	subtract = treaty_imports
+	floor = yes
+	min = 0
+}
+
+# Scope: country
+ai_money_transfer_max = {
+	value = fixed_income
+	divide = 4
+	if = {
+		limit = {
+			income_transfer_relative_expenses >= 0.5
+		}
+		max = 100
+	}
+	floor = yes
+	min = 0
+}
+
+# Scope: country
+ai_money_transfer_min = {
+	value = 100
+	max = fixed_income
+	floor = yes
+	min = 0
+}
