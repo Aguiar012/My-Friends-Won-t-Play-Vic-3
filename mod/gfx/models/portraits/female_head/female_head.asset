@@ -589,8 +589,8 @@ entity = {
 	state = {	name = "officer1"						animation = "head_officer1" chance = 10 looping = no  next_state = "officer1" animation_blend_time = 0.75 }
 	state = {	name = "engineer1"						animation = "head_engineer1" chance = 10 looping = no  next_state = "serviceman1" animation_blend_time = 0.75 }
 	state = {	name = "serviceman1"						animation = "head_serviceman1" chance = 10 looping = no  next_state = "serviceman1" animation_blend_time = 0.75 }
-	state = {	name = "peasant1"						animation = "head_peasant1" chance = 10 looping = no  next_state = "peasant1" animation_blend_time = 0.75 }
-	state = {	name = "clergyman1"						animation = "head_clergyman1" chance = 10 looping = no  next_state = "clergyman1" animation_blend_time = 0.75 }
+	state = {	name = "peasant1"						animation = "head_peasant1" chance = 10 looping = no  next_state = "peasant1" }
+	state = {	name = "clergyman1"						animation = "head_clergyman1" chance = 10 looping = no  next_state = "clergyman1" }
 	state = {	name = "academician1"						animation = "head_academician1" chance = 10 looping = no  next_state = "academician1" animation_blend_time = 0.75 }
 	state = {	name = "bureaucrat1"						animation = "head_bureaucrat1" chance = 10 looping = no  next_state = "bureaucrat1" animation_blend_time = 0.75 }
 	state = {	name = "clerk1"						animation = "head_clerk1" chance = 10 looping = no  next_state = "clerk1" animation_blend_time = 0.75 }

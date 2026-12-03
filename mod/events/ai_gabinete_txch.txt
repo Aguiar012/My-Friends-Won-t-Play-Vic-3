@@ -634,6 +634,7 @@ ai_txch.5 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -3389,6 +3390,7 @@ ai_txch.23 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -6144,6 +6146,7 @@ ai_txch.41 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -8899,6 +8902,7 @@ ai_txch.59 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -11654,6 +11658,7 @@ ai_txch.77 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -14409,6 +14414,7 @@ ai_txch.95 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -17164,6 +17170,7 @@ ai_txch.113 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -19919,6 +19926,7 @@ ai_txch.131 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -22674,6 +22682,7 @@ ai_txch.149 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -25429,6 +25438,7 @@ ai_txch.167 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -28184,6 +28194,7 @@ ai_txch.185 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -30945,6 +30956,7 @@ ai_txch.203 = {
 			else = { save_temporary_scope_value_as = { name = ai_xma value = 1000 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -33873,6 +33885,7 @@ ai_txch.222 = {
 			else = { save_temporary_scope_value_as = { name = ai_xma value = 3000 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -36801,6 +36814,7 @@ ai_txch.241 = {
 			else = { save_temporary_scope_value_as = { name = ai_xma value = 7500 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -39713,6 +39727,7 @@ ai_txch.260 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -42561,6 +42576,7 @@ ai_txch.279 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -44805,6 +44821,7 @@ ai_txch.294 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -45113,6 +45130,7 @@ ai_txch.296 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -45261,6 +45279,7 @@ ai_txch.297 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -45409,6 +45428,7 @@ ai_txch.298 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -45568,6 +45588,7 @@ ai_txch.299 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -45732,6 +45753,7 @@ ai_txch.300 = {
 			}
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -45878,6 +45900,7 @@ ai_txch.301 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -46025,6 +46048,7 @@ ai_txch.302 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -46172,6 +46196,7 @@ ai_txch.303 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -46319,6 +46344,7 @@ ai_txch.304 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -46466,6 +46492,7 @@ ai_txch.305 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -46613,6 +46640,7 @@ ai_txch.306 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -46760,6 +46788,7 @@ ai_txch.307 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -46907,6 +46936,7 @@ ai_txch.308 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -47054,6 +47084,7 @@ ai_txch.309 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -47201,6 +47232,7 @@ ai_txch.310 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -47348,6 +47380,7 @@ ai_txch.311 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -55609,6 +55642,7 @@ ai_txch.364 = {
 			}
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -55758,6 +55792,7 @@ ai_txch.365 = {
 			else = { save_temporary_scope_value_as = { name = ai_xmb value = 1000 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -55906,6 +55941,7 @@ ai_txch.366 = {
 			else = { save_temporary_scope_value_as = { name = ai_xmb value = 3000 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -56054,6 +56090,7 @@ ai_txch.367 = {
 			else = { save_temporary_scope_value_as = { name = ai_xmb value = 7500 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -56844,6 +56881,7 @@ ai_txch.372 = {
 			}
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -93938,6 +93976,7 @@ ai_txch.613 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -94085,6 +94124,7 @@ ai_txch.614 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -94232,6 +94272,7 @@ ai_txch.615 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -94379,6 +94420,7 @@ ai_txch.616 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -94526,6 +94568,7 @@ ai_txch.617 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -94673,6 +94716,7 @@ ai_txch.618 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -94820,6 +94864,7 @@ ai_txch.619 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -94967,6 +95012,7 @@ ai_txch.620 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -95133,6 +95179,7 @@ ai_txch.621 = {
 			}
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -95432,6 +95479,7 @@ ai_txch.623 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -95591,6 +95639,7 @@ ai_txch.624 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -95749,6 +95798,7 @@ ai_txch.625 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -95915,6 +95965,7 @@ ai_txch.626 = {
 			}
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -98910,6 +98961,7 @@ ai_txch.645 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -104440,6 +104492,7 @@ ai_txch.681 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -109970,6 +110023,7 @@ ai_txch.717 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -115500,6 +115554,7 @@ ai_txch.753 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -121030,6 +121085,7 @@ ai_txch.789 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -126560,6 +126616,7 @@ ai_txch.825 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -132090,6 +132147,7 @@ ai_txch.861 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -137455,6 +137513,7 @@ ai_txch.896 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -143092,6 +143151,7 @@ ai_txch.933 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -148569,6 +148629,7 @@ ai_txch.969 = {
 			}
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -154244,6 +154305,7 @@ ai_txch.1005 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -159722,6 +159784,7 @@ ai_txch.1041 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -165068,6 +165131,7 @@ ai_txch.1076 = {
 			}
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -176448,6 +176512,7 @@ ai_txch.1148 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -181933,6 +181998,7 @@ ai_txch.1184 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -187414,6 +187480,7 @@ ai_txch.1220 = {
 			}
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -244023,6 +244090,7 @@ ai_txch.1588 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -244170,6 +244238,7 @@ ai_txch.1589 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -244317,6 +244386,7 @@ ai_txch.1590 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -244464,6 +244534,7 @@ ai_txch.1591 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -244611,6 +244682,7 @@ ai_txch.1592 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -244758,6 +244830,7 @@ ai_txch.1593 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -244905,6 +244978,7 @@ ai_txch.1594 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -245052,6 +245126,7 @@ ai_txch.1595 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -245199,6 +245274,7 @@ ai_txch.1596 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -245346,6 +245422,7 @@ ai_txch.1597 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -245493,6 +245570,7 @@ ai_txch.1598 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -245640,6 +245718,7 @@ ai_txch.1599 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -245787,6 +245866,7 @@ ai_txch.1600 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -245934,6 +246014,7 @@ ai_txch.1601 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -246081,6 +246162,7 @@ ai_txch.1602 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -246228,6 +246310,7 @@ ai_txch.1603 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -246375,6 +246458,7 @@ ai_txch.1604 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -246522,6 +246606,7 @@ ai_txch.1605 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -246669,6 +246754,7 @@ ai_txch.1606 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -246816,6 +246902,7 @@ ai_txch.1607 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -246963,6 +247050,7 @@ ai_txch.1608 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -305831,6 +305919,7 @@ ai_txch.1991 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -314595,6 +314684,7 @@ ai_txch.2048 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -323359,6 +323449,7 @@ ai_txch.2105 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -332123,6 +332214,7 @@ ai_txch.2162 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -340887,6 +340979,7 @@ ai_txch.2219 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -349651,6 +349744,7 @@ ai_txch.2276 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -358415,6 +358509,7 @@ ai_txch.2333 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -367179,6 +367274,7 @@ ai_txch.2390 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -375943,6 +376039,7 @@ ai_txch.2447 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -384707,6 +384804,7 @@ ai_txch.2504 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -393471,6 +393569,7 @@ ai_txch.2561 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -402235,6 +402334,7 @@ ai_txch.2618 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -410999,6 +411099,7 @@ ai_txch.2675 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -419763,6 +419864,7 @@ ai_txch.2732 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -428527,6 +428629,7 @@ ai_txch.2789 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -437291,6 +437394,7 @@ ai_txch.2846 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -446055,6 +446159,7 @@ ai_txch.2903 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -454819,6 +454924,7 @@ ai_txch.2960 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -463583,6 +463689,7 @@ ai_txch.3017 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -472347,6 +472454,7 @@ ai_txch.3074 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }
@@ -481111,6 +481219,7 @@ ai_txch.3131 = {
 			else = { save_temporary_scope_value_as = { name = ai_xqb value = 10 } }
 			if = {
 				limit = {
+					OR = { has_dlc_feature = foreign_investment has_dlc_feature = mp1_treaties }
 					scope:ai_actor = { NOT = { has_war_with = scope:ai_other } }
 					scope:ai_actor = { NOT = { has_diplomatic_pact = { who = scope:ai_other type = embargo } } }
 					scope:ai_other = { NOT = { has_diplomatic_pact = { who = scope:ai_actor type = embargo } } }

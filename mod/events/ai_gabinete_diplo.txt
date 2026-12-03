@@ -725,9 +725,12 @@ ai_dipl.11 = {
 								}
 							}
 							scope:ai_other = {
-								NOR = {
-									ruler = { is_adult = yes NOT = { has_variable = is_married } NOT = { has_variable = marriage_target } }
-									heir ?= { is_adult = yes NOT = { has_variable = is_married } NOT = { has_variable = marriage_target } }
+								OR = {
+									NOT = { exists = ruler }
+									NOR = {
+										ruler ?= { is_adult = yes NOT = { has_variable = is_married } NOT = { has_variable = marriage_target } }
+										heir ?= { is_adult = yes NOT = { has_variable = is_married } NOT = { has_variable = marriage_target } }
+									}
 								}
 							}
 						}
@@ -746,15 +749,21 @@ ai_dipl.11 = {
 						save_scope_as = royal_marriage_character
 					}
 					scope:ai_other = {
-						ruler = {
+						ruler ?= {
 							set_variable = marriage_target
 							save_scope_as = foreign_ruler
 						}
 						save_scope_as = marriage_country
 						change_relations = { country = scope:ai_actor value = 20 }
 					}
-					trigger_event = { id = wedding.1 popup = yes }
-					debug_log = "AI_GOV_OK|act=seek_royal_marriage|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+					if = {
+						limit = { exists = scope:royal_marriage_character exists = scope:foreign_ruler exists = scope:marriage_country }
+						trigger_event = { id = wedding.1 popup = yes }
+						debug_log = "AI_GOV_OK|act=seek_royal_marriage|actor=[THIS.GetCountry.GetTagName]|other=[SCOPE.sCountry('ai_other').GetTagName]"
+					}
+					else = {
+						debug_log = "AI_GOV_FAIL|act=seek_royal_marriage|actor=[THIS.GetCountry.GetTagName]|reason=no_ruler"
+					}
 				}
 			}
 		}

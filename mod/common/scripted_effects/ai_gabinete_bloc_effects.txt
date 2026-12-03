@@ -2,6 +2,22 @@
 # Uses ONLY country tags and pure simulation script_values / variables / triggers (zero UI getters, zero translated bloc names).
 # Scope: country
 
+# Foreign investment DLC availability telemetry (pure simulation triggers, zero UI getters).
+# Scope: country
+ai_emit_dlc_fi = {
+	if = {
+		limit = { has_dlc_feature = foreign_investment }
+		debug_log = "AI_DLC_FI|treaty=1|play=1"
+	}
+	else_if = {
+		limit = { has_dlc_feature = mp1_treaties }
+		debug_log = "AI_DLC_FI|treaty=1|play=0"
+	}
+	else = {
+		debug_log = "AI_DLC_FI|treaty=0|play=0"
+	}
+}
+
 ai_emit_country_bloc = {
 	# Country tag is ALWAYS emitted in country scope BEFORE entering power_bloc ?= {}
 	if = {
