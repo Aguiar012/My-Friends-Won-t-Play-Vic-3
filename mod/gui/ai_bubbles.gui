@@ -287,14 +287,14 @@ widget = {
 		size = { 1 1 }
 		state = {
 			name = "ai_bubbles_gate_on"
-			trigger_when = "[And(Not(GetVariableSystem.Exists('ai_bubbles_on')), Or(And(GetVariableSystem.Exists('ai_lb1_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb1_tag')))), Not(StringIsEmpty(Localize('AI_BUBBLE_1_TAG')))))]"
+			trigger_when = "[And(Not(GetVariableSystem.Exists('ai_bubbles_on')), Or(And(GetVariableSystem.Exists('ai_lb1_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb1_tag')))), And(Not(StringIsEmpty(Localize('AI_BUBBLE_1_TAG'))), Not(EqualTo_string(Localize('AI_BUBBLE_1_TAG'), 'AI_BUBBLE_1_TAG')))))]"
 			duration = 0.05
 			alpha = 1
 			on_start = "[GetVariableSystem.Set('ai_bubbles_on', 'yes')]"
 		}
 		state = {
 			name = "ai_bubbles_gate_off"
-			trigger_when = "[And(GetVariableSystem.Exists('ai_bubbles_on'), And(Or(Not(GetVariableSystem.Exists('ai_lb1_tag')), StringIsEmpty(GetVariableSystem.Get('ai_lb1_tag'))), StringIsEmpty(Localize('AI_BUBBLE_1_TAG'))))]"
+			trigger_when = "[And(GetVariableSystem.Exists('ai_bubbles_on'), And(Or(Not(GetVariableSystem.Exists('ai_lb1_tag')), StringIsEmpty(GetVariableSystem.Get('ai_lb1_tag'))), Or(StringIsEmpty(Localize('AI_BUBBLE_1_TAG')), EqualTo_string(Localize('AI_BUBBLE_1_TAG'), 'AI_BUBBLE_1_TAG'))))]"
 			duration = 0.05
 			alpha = 1
 			on_start = "[GetVariableSystem.Clear('ai_bubbles_on')]"
