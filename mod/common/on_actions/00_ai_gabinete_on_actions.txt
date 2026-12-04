@@ -115,14 +115,19 @@ ai_gabinete_lobby_start_pulse = {
 			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
 			ai_emit_country_rel_att = yes
 		}
-		every_country = {
+		ordered_country = {
 			limit = {
+				is_country_alive = yes
 				is_direct_subject_of = scope:ai_player
 				country_rank < rank_value:great_power
+				NOT = { is_country_type = decentralized }
 				is_revolutionary = no
 				is_secessionist = no
 				NOT = { this = scope:ai_player }
 			}
+			order_by = gdp
+			max = 4
+			check_range_bounds = no
 			add_to_global_variable_list = { name = ai_chat_countries target = this }
 			debug_log = "AI_GP|role=subject|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
 			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
@@ -150,6 +155,8 @@ ai_gabinete_lobby_start_pulse = {
 				is_country_alive = yes
 				is_revolutionary = no
 				is_secessionist = no
+				NOT = { is_country_type = decentralized }
+				is_subject = no
 				is_adjacent_to_country = scope:ai_player
 				country_rank < rank_value:great_power
 				NOT = { this = scope:ai_player }
@@ -157,7 +164,7 @@ ai_gabinete_lobby_start_pulse = {
 				NOT = { is_diplomatic_play_enemy_of = scope:ai_player }
 			}
 			order_by = prestige
-			max = 12
+			max = 5
 			check_range_bounds = no
 			if = {
 				limit = { NOT = { is_target_in_global_variable_list = { name = ai_chat_countries target = this } } }
@@ -236,6 +243,9 @@ ai_gabinete_lobby_start_pulse = {
 }
 
 ai_gabinete_monthly_country_pulse = {
+	trigger = {
+		is_player = yes
+	}
 	effect = {
 		if = {
 			limit = { is_player = yes }
@@ -339,14 +349,19 @@ ai_gabinete_monthly_country_pulse = {
 			debug_log = "AI_GPS|gold=[THIS.GetCountry.GetGoldReserves|0]|debt=[THIS.GetCountry.GetPrincipal|0]|balance=[THIS.GetCountry.GetWeeklyBalance|0]|infamy=[THIS.GetCountry.GetInfamy|1]|pop=[THIS.GetCountry.GetTotalPopulation|0]|radicals=[THIS.GetCountry.GetNumRadicals|0]|literacy=[THIS.GetCountry.GetTotalLiteracyRate|%1]|batt=[THIS.GetCountry.GetRegularBattalions|0]|consc=[THIS.GetCountry.GetConscriptedBattalions|0]|army=[THIS.GetCountry.GetBattalions|0]"
 			ai_emit_country_rel_att = yes
 		}
-		every_country = {
+		ordered_country = {
 			limit = {
+				is_country_alive = yes
 				is_direct_subject_of = scope:ai_player
 				country_rank < rank_value:great_power
+				NOT = { is_country_type = decentralized }
 				is_revolutionary = no
 				is_secessionist = no
 				NOT = { this = scope:ai_player }
 			}
+			order_by = gdp
+			max = 4
+			check_range_bounds = no
 			add_to_global_variable_list = { name = ai_chat_countries target = this }
 			debug_log = "AI_GP|role=subject|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
 			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
@@ -374,6 +389,8 @@ ai_gabinete_monthly_country_pulse = {
 				is_country_alive = yes
 				is_revolutionary = no
 				is_secessionist = no
+				NOT = { is_country_type = decentralized }
+				is_subject = no
 				is_adjacent_to_country = scope:ai_player
 				country_rank < rank_value:great_power
 				NOT = { this = scope:ai_player }
@@ -381,7 +398,7 @@ ai_gabinete_monthly_country_pulse = {
 				NOT = { is_diplomatic_play_enemy_of = scope:ai_player }
 			}
 			order_by = prestige
-			max = 12
+			max = 5
 			check_range_bounds = no
 			if = {
 				limit = { NOT = { is_target_in_global_variable_list = { name = ai_chat_countries target = this } } }

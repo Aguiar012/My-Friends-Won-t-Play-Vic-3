@@ -73,29 +73,126 @@ ai_emit_pact_pair_with_me = {
 			NOT = { this = scope:ai_pact_me }
 		}
 		save_scope_as = ai_pact_other
-		if = {
-			limit = {
-				any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = alliance } }
+		every_scope_treaty = {
+			limit = { binds = scope:ai_pact_me }
+			every_scope_article = {
+				if = {
+					limit = { has_type = alliance }
+					scope:ai_pact_other = {
+						debug_log = "AI_PACT|a=[SCOPE.sCountry('ai_pact_me').GetTagName]|b=[THIS.GetCountry.GetTagName]|t=alliance"
+						debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=0|t=alliance"
+					}
+				}
+				else_if = {
+					limit = { has_type = defensive_pact }
+					scope:ai_pact_other = {
+						debug_log = "AI_PACT|a=[SCOPE.sCountry('ai_pact_me').GetTagName]|b=[THIS.GetCountry.GetTagName]|t=defensive_pact"
+						debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=0|t=defensive_pact"
+					}
+				}
+				else_if = {
+					limit = { has_type = guarantee_independence }
+					if = {
+						limit = { source_country = scope:ai_pact_me }
+						scope:ai_pact_other = {
+							debug_log = "AI_PACT|a=[SCOPE.sCountry('ai_pact_me').GetTagName]|b=[THIS.GetCountry.GetTagName]|t=guarantee_independence"
+							debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=guarantee_independence"
+						}
+					}
+					else_if = {
+						limit = { source_country = scope:ai_pact_other }
+						scope:ai_pact_other = {
+							debug_log = "AI_PACT|a=[THIS.GetCountry.GetTagName]|b=[SCOPE.sCountry('ai_pact_me').GetTagName]|t=guarantee_independence"
+							debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=guarantee_independence"
+						}
+					}
+				}
+				else_if = {
+					limit = { has_type = support_independence }
+					if = { limit = { source_country = scope:ai_pact_me } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=support_independence" } }
+					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=support_independence" } }
+				}
+				else_if = {
+					limit = { has_type = trade_privilege }
+					if = { limit = { source_country = scope:ai_pact_me } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=trade_privilege" } }
+					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=trade_privilege" } }
+				}
+				else_if = {
+					limit = { has_type = foreign_investment_rights }
+					if = { limit = { source_country = scope:ai_pact_me } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=foreign_investment_rights" } }
+					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=foreign_investment_rights" } }
+				}
+				else_if = {
+					limit = { has_type = military_access }
+					if = { limit = { source_country = scope:ai_pact_me } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=military_access" } }
+					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=military_access" } }
+				}
+				else_if = {
+					limit = { has_type = military_assistance }
+					if = { limit = { source_country = scope:ai_pact_me } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=military_assistance" } }
+					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=military_assistance" } }
+				}
+				else_if = {
+					limit = { has_type = transit_rights }
+					if = { limit = { source_country = scope:ai_pact_me } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=transit_rights" } }
+					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=transit_rights" } }
+				}
+				else_if = {
+					limit = { has_type = goods_transfer }
+					if = { limit = { source_country = scope:ai_pact_me } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=goods_transfer" } }
+					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=goods_transfer" } }
+				}
+				else_if = {
+					limit = { has_type = money_transfer }
+					if = { limit = { source_country = scope:ai_pact_me } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=money_transfer" } }
+					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=money_transfer" } }
+				}
+				else_if = {
+					limit = { has_type = no_tariffs }
+					if = { limit = { source_country = scope:ai_pact_me } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=no_tariffs" } }
+					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=no_tariffs" } }
+				}
+				else_if = {
+					limit = { has_type = law_commitment }
+					if = { limit = { source_country = scope:ai_pact_me } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=law_commitment" } }
+					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=law_commitment" } }
+				}
+				else_if = {
+					limit = { has_type = strait_access }
+					if = { limit = { source_country = scope:ai_pact_me } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=strait_access" } }
+					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=strait_access" } }
+				}
+				else_if = {
+					limit = { has_type = no_strait_closure }
+					if = { limit = { source_country = scope:ai_pact_me } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=no_strait_closure" } }
+					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=no_strait_closure" } }
+				}
+				else_if = {
+					limit = { has_type = toll_exemption }
+					if = { limit = { source_country = scope:ai_pact_me } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=toll_exemption" } }
+					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=toll_exemption" } }
+				}
+				else_if = {
+					limit = { has_type = no_tolls }
+					if = { limit = { source_country = scope:ai_pact_me } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=no_tolls" } }
+					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=no_tolls" } }
+				}
+				else_if = {
+					limit = { has_type = non_colonization_agreement }
+					if = { limit = { source_country = scope:ai_pact_me } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=non_colonization_agreement" } }
+					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=non_colonization_agreement" } }
+				}
+				else_if = {
+					limit = { has_type = offer_embassy }
+					if = { limit = { source_country = scope:ai_pact_me } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=offer_embassy" } }
+					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=offer_embassy" } }
+				}
+				else_if = {
+					limit = { has_type = host_power_bloc_embassy }
+					if = { limit = { source_country = scope:ai_pact_me } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=host_power_bloc_embassy" } }
+					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=host_power_bloc_embassy" } }
+				}
 			}
-			debug_log = "AI_PACT|a=[SCOPE.sCountry('ai_pact_me').GetTagName]|b=[THIS.GetCountry.GetTagName]|t=alliance"
-		}
-		if = {
-			limit = {
-				any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = defensive_pact } }
-			}
-			debug_log = "AI_PACT|a=[SCOPE.sCountry('ai_pact_me').GetTagName]|b=[THIS.GetCountry.GetTagName]|t=defensive_pact"
-		}
-		if = {
-			limit = {
-				any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = guarantee_independence source_country = scope:ai_pact_me } }
-			}
-			debug_log = "AI_PACT|a=[SCOPE.sCountry('ai_pact_me').GetTagName]|b=[THIS.GetCountry.GetTagName]|t=guarantee_independence"
-		}
-		if = {
-			limit = {
-				any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = guarantee_independence source_country = scope:ai_pact_other } }
-			}
-			debug_log = "AI_PACT|a=[THIS.GetCountry.GetTagName]|b=[SCOPE.sCountry('ai_pact_me').GetTagName]|t=guarantee_independence"
 		}
 		if = {
 			limit = {
@@ -108,49 +205,6 @@ ai_emit_pact_pair_with_me = {
 				has_truce_with = scope:ai_pact_me
 			}
 			debug_log = "AI_PACT|a=[SCOPE.sCountry('ai_pact_me').GetTagName]|b=[THIS.GetCountry.GetTagName]|t=truce"
-		}
-		if = {
-			limit = {
-				any_scope_treaty = { binds = scope:ai_pact_me }
-			}
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = alliance } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=0|t=alliance" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = defensive_pact } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=0|t=defensive_pact" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = guarantee_independence source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=guarantee_independence" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = guarantee_independence source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=guarantee_independence" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = support_independence source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=support_independence" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = support_independence source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=support_independence" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = trade_privilege source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=trade_privilege" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = trade_privilege source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=trade_privilege" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = foreign_investment_rights source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=foreign_investment_rights" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = foreign_investment_rights source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=foreign_investment_rights" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = military_access source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=military_access" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = military_access source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=military_access" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = military_assistance source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=military_assistance" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = military_assistance source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=military_assistance" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = transit_rights source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=transit_rights" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = transit_rights source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=transit_rights" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = goods_transfer source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=goods_transfer" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = goods_transfer source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=goods_transfer" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = money_transfer source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=money_transfer" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = money_transfer source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=money_transfer" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = no_tariffs source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=no_tariffs" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = no_tariffs source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=no_tariffs" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = law_commitment source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=law_commitment" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = law_commitment source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=law_commitment" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = strait_access source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=strait_access" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = strait_access source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=strait_access" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = no_strait_closure source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=no_strait_closure" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = no_strait_closure source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=no_strait_closure" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = toll_exemption source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=toll_exemption" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = toll_exemption source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=toll_exemption" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = no_tolls source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=no_tolls" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = no_tolls source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=no_tolls" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = non_colonization_agreement source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=non_colonization_agreement" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = non_colonization_agreement source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=non_colonization_agreement" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = offer_embassy source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=offer_embassy" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = offer_embassy source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=offer_embassy" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = host_power_bloc_embassy source_country = scope:ai_pact_me } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=1|t=host_power_bloc_embassy" }
-			if = { limit = { any_scope_treaty = { binds = scope:ai_pact_me any_scope_article = { has_type = host_power_bloc_embassy source_country = scope:ai_pact_other } } } debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=host_power_bloc_embassy" }
 		}
 	}
 }
@@ -285,16 +339,6 @@ ai_emit_country_mil_tech = {
 			limit = {
 				is_country_alive = yes
 				NOT = { this = scope:ai_pact_me }
-				NOT = { is_target_in_global_variable_list = { name = ai_pact_done target = this } }
-			}
-			ai_emit_pact_pair_with_me = yes
-		}
-		every_country = {
-			limit = {
-				is_country_alive = yes
-				country_rank >= rank_value:great_power
-				NOT = { this = scope:ai_pact_me }
-				NOT = { is_target_in_global_variable_list = { name = ai_chat_countries target = this } }
 				NOT = { is_target_in_global_variable_list = { name = ai_pact_done target = this } }
 			}
 			ai_emit_pact_pair_with_me = yes

@@ -144,15 +144,19 @@ ai_gabinete.4 = {
 			ai_emit_country_rel_att = yes
 			every_active_law = { debug_log = "AI_GPLAW|name=[THIS.GetLaw.GetNameNoFormatting]" }
 		}
-		every_country = {
+		ordered_country = {
 			limit = {
 				is_country_alive = yes
 				is_direct_subject_of = scope:ai_player
 				country_rank < rank_value:great_power
+				NOT = { is_country_type = decentralized }
 				is_revolutionary = no
 				is_secessionist = no
 				NOT = { this = scope:ai_player }
 			}
+			order_by = gdp
+			max = 4
+			check_range_bounds = no
 			add_to_global_variable_list = { name = ai_chat_countries target = this }
 			debug_log = "AI_GP|role=subject|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
 			ruler ?= { debug_log = "AI_GPR|ruler=[THIS.GetCharacter.GetFullNameNoFormatting]|rideo=[THIS.GetCharacter.GetIdeology.GetNameNoFormatting]" ai_emit_ruler_traits = yes }
@@ -181,13 +185,15 @@ ai_gabinete.4 = {
 				is_country_alive = yes
 				is_revolutionary = no
 				is_secessionist = no
+				NOT = { is_country_type = decentralized }
+				is_subject = no
 				is_adjacent_to_country = scope:ai_player
 				country_rank < rank_value:great_power
 				NOT = { this = scope:ai_player }
 				NOT = { is_target_in_global_variable_list = { name = ai_chat_countries target = this } }
 			}
 			order_by = prestige
-			max = 12
+			max = 5
 			check_range_bounds = no
 			add_to_global_variable_list = { name = ai_chat_countries target = this }
 			debug_log = "AI_GP|role=neighbor|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]|prestige=[THIS.GetCountry.GetPrestige|0]|gdp=[THIS.GetCountry.GetGDP|0]"
