@@ -12754,8 +12754,8 @@ function writeLiveBubblesGui(opts = {}) {
         const active = (typeof bubbleActive === "function" ? bubbleActive() : [])
           .filter(b => {
             if (!b || b.dmBubble !== true || b.opened || !b.tag || !b.text) return false;
-            // [FRENTE:escala_poder] + [FRENTE:vazamentos] balões de inteligência e consequência ligada à escolha não são suprimidos pela escala de poder
-            if (!b.isIntelLeak && !b.isConsequence && typeof evalPowerScale === "function" && liveSnap && livePTag) {
+            // [FRENTE:escala_poder] + [FRENTE:vazamentos] + [FRENTE:kingmaker] + [FRENTE:wartime_bailout] + [FRENTE:red_lines]
+            if (!b.isIntelLeak && !b.isConsequence && !b.isKingmaker && !b.isWartimeBailout && !b.isRedLine && typeof evalPowerScale === "function" && liveSnap && livePTag) {
               const ps = evalPowerScale(b.tag, liveSnap, liveCountries, livePTag);
               if (!ps.canInterruptPlayer) return false;
             }
@@ -23356,7 +23356,7 @@ async function maybeWorldGossip(snap, countries, playerTag, mi, budget) {
 async function maybeSuccessionFreshStartDm(snap, countries, playerTag, mi, budget) {
   try {
     if (!councilState || !playerTag) return null;
-    if ([councilState.lastFreshStartDmGM, councilState.lastAllyWarnGM, councilState.lastDealPitchGM, councilState.lastWorldGossipGM, councilState.lastKingmakerBidGM, councilState.lastWartimeBailoutGM].some(v => Number(v) === mi)) return null;
+    if ([councilState.lastFreshStartDmGM, councilState.lastAllyWarnGM, councilState.lastDealPitchGM, councilState.lastWorldGossipGM, councilState.lastKingmakerBidGM, councilState.lastWartimeBailoutGM, councilState.lastRedLineDmGM].some(v => Number(v) === mi)) return null;
     const pk = String(playerTag).toUpperCase();
     const pName = (snap && snap.name) || pk;
     const openKmTags = new Set((Array.isArray(councilState.kingmakerBids) ? councilState.kingmakerBids : []).filter(b => b && b.status === "open").flatMap(b => [b.init, b.tgt]));
@@ -26355,7 +26355,7 @@ function proactiveDmRejectReason(text, cTag) {
   return "";
 }
 // [NOITE27:espontaneas] fim
-function pushProactiveDmBubble(c, a, rawHook, dmText, miNow, playerTag) {
+function pushProactiveDmBubble(c, a, rawHook, dmText, miNow, playerTag, extraFlags = null) {
   if (!c || !c.tag || typeof councilState === "undefined" || !councilState) return null;
   const hook = deriveProactiveBubbleHook(rawHook, dmText);
   if (!hook) return null;
@@ -26383,7 +26383,8 @@ function pushProactiveDmBubble(c, a, rawHook, dmText, miNow, playerTag) {
     scope: "world",
     seq: `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 4)}`,
     inboxSeq: typeof nextDiplomaticInboxSeq === "function" ? nextDiplomaticInboxSeq() : 0, // [FRENTE:diplomatic_inbox]
-    inboxAt: Date.now()
+    inboxAt: Date.now(),
+    ...(extraFlags && typeof extraFlags === "object" ? extraFlags : {})
   };
   councilState.bubbles = (councilState.bubbles || [])
     .filter(b => b && b.tag !== c.tag && (gm - (Number.isFinite(b.gm) ? b.gm : (b.month || 0))) <= 12)
@@ -27418,7 +27419,7 @@ async function triggerKingmakerBidding(ev, crisisEntry, snap, countries, playerT
     const ag = typeof agentGet === "function" ? agentGet(spec.tag) : null;
     if (typeof agentSend === "function") agentSend(spec.tag, "PLAYER", dmText, pTag);
     if (typeof pushProactiveDmBubble === "function") {
-      const bub = pushProactiveDmBubble(obj, ag, hookText, dmText, mi, pTag);
+      const bub = pushProactiveDmBubble(obj, ag, hookText, dmText, mi, pTag, { isKingmaker: true });
       if (bub) bub.isKingmaker = true;
     }
     if (typeof dmPush === "function") {
@@ -28771,7 +28772,8 @@ async function maybeSendRedLineDm(snap, countries, playerTag, mi, budget) {
       const otherProactiveThisMonth = [
         councilState.lastRedLineDmGM, councilState.lastFreshStartDmGM,
         councilState.lastAllyWarnGM, councilState.lastDealPitchGM,
-        councilState.lastWorldGossipGM, councilState.lastKingmakerBidGM
+        councilState.lastWorldGossipGM, councilState.lastKingmakerBidGM,
+        councilState.lastWartimeBailoutGM
       ].some(v => Number(v) === gm);
       if (otherProactiveThisMonth) return null;
       if ((gm - (Number(councilState.lastRedLineDmGM) || -999)) < RED_LINE_DM_GLOBAL_GAP_MONTHS) return null;
@@ -28824,7 +28826,10 @@ async function maybeSendRedLineDm(snap, countries, playerTag, mi, budget) {
     if (typeof ensureDiploSlot === "function") ensureDiploSlot(gpObj);
     if (typeof agentSend === "function") agentSend(pick.gpTag, "PLAYER", dmText, pTag);
     const hook = formatRedLineHook11(mode, tName);
-    if (typeof pushProactiveDmBubble === "function") pushProactiveDmBubble(gpObj, a, hook, dmText, gm, pTag);
+    if (typeof pushProactiveDmBubble === "function") {
+      const bub = pushProactiveDmBubble(gpObj, a, hook, dmText, gm, pTag, { isRedLine: true });
+      if (bub) bub.isRedLine = true;
+    }
     return { tag: pick.gpTag, targetTag: pick.targetTag, mode, text: dmText, redLine: pick };
   } catch (e) {
     try { console.warn("[red_lines] dm:", e && e.message); } catch {}
@@ -29280,7 +29285,7 @@ function evaluateWartimeBailoutCandidate(snap, countries, playerTag, opts = {}) 
     return deny(`global_cooldown(${mi - st.lastGM}/${WARTIME_BAILOUT_GLOBAL_GAP_MONTHS})`);
   }
   if (!opts.ignoreSameMonth && typeof councilState !== "undefined" && councilState) {
-    if ([councilState.lastKingmakerBidGM, councilState.lastAllyWarnGM, councilState.lastDealPitchGM, councilState.lastWorldGossipGM, councilState.lastFreshStartDmGM].some(v => Number(v) === mi)) {
+    if ([councilState.lastKingmakerBidGM, councilState.lastAllyWarnGM, councilState.lastDealPitchGM, councilState.lastWorldGossipGM, councilState.lastFreshStartDmGM, councilState.lastRedLineDmGM].some(v => Number(v) === mi)) {
       return deny("other_proactive_dm_same_month");
     }
   }
@@ -29509,7 +29514,7 @@ async function triggerWartimeBailoutDm(snap, countries, playerTag, opts = {}) {
   const ag = typeof agentGet === "function" ? agentGet(cand.tag) : null;
   if (typeof agentSend === "function") agentSend(cand.tag, "PLAYER", dmText, pTag);
   if (typeof pushProactiveDmBubble === "function") {
-    const bub = pushProactiveDmBubble(cObj, ag, hookText, dmText, mi, pTag);
+    const bub = pushProactiveDmBubble(cObj, ag, hookText, dmText, mi, pTag, { isWartimeBailout: true });
     if (bub) bub.isWartimeBailout = true;
   }
   if (typeof dmPush === "function") {
@@ -29839,7 +29844,7 @@ function bubbleYml() {
     .filter(b => {
       if (!b || b.eventPending || !(b.kind === "despacho" || b.pendingDesp || b.dmBubble === true)) return false;
       if (!gps.some(g => g && g.tag === b.tag) && !b.dmBubble) return false;
-      if (b.dmBubble === true && !b.isIntelLeak && !b.isConsequence && !b.isKingmaker && !b.isWartimeBailout && typeof evalPowerScale === "function" && liveSnapB && livePTagB) { // [FRENTE:vazamentos] [FRENTE:kingmaker] [FRENTE:wartime_bailout]
+      if (b.dmBubble === true && !b.isIntelLeak && !b.isConsequence && !b.isKingmaker && !b.isWartimeBailout && !b.isRedLine && typeof evalPowerScale === "function" && liveSnapB && livePTagB) { // [FRENTE:vazamentos] [FRENTE:kingmaker] [FRENTE:wartime_bailout] [FRENTE:red_lines]
         if (!evalPowerScale(b.tag, liveSnapB, liveCountriesB, livePTagB).canInterruptPlayer) return false;
       }
       return true;
