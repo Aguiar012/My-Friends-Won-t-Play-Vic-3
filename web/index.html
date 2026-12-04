@@ -12231,6 +12231,177 @@ function buildDiplomaticInboxYmlLines(snap, countries, playerTag) {
 }
 // [FRENTE:diplomatic_inbox] fim
 
+// [FRENTE:story_i18n_11] início — Strings de eventos/tooltips em todos os 11 idiomas oficiais do Victoria 3
+const STORY_OPT_W_11 = {
+  l_braz_por: "Responder por escrito...",
+  l_english: "Reply in writing...",
+  l_spanish: "Responder por escrito...",
+  l_french: "Répondre par écrit...",
+  l_german: "Schriftlich antworten...",
+  l_russian: "Ответить письменно...",
+  l_japanese: "書面で返答する...",
+  l_korean: "서면으로 답장...",
+  l_polish: "Odpowiedz pisemnie...",
+  l_simp_chinese: "书面回复...",
+  l_turkish: "Yazılı yanıtla..."
+};
+const STORY_OPT_PRIV_11 = {
+  l_braz_por: "Responder em privado",
+  l_english: "Reply in private",
+  l_spanish: "Responder en privado",
+  l_french: "Répondre en privé",
+  l_german: "Privat antworten",
+  l_russian: "Ответить лично",
+  l_japanese: "個別に返答する",
+  l_korean: "비공개로 답장",
+  l_polish: "Odpowiedz prywatnie",
+  l_simp_chinese: "私下回复",
+  l_turkish: "Özel olarak yanıtla"
+};
+const STORY_TIP_W_LONG_11 = {
+  l_braz_por: "Abre a conversa privada com este governante para responder com suas próprias palavras.",
+  l_english: "Opens a private chat with this ruler to reply in your own words.",
+  l_spanish: "Abre un chat privado con este gobernante para responder con tus propias palabras.",
+  l_french: "Ouvre une discussion privée avec ce dirigeant pour répondre avec vos propres mots.",
+  l_german: "Öffnet einen privaten Chat mit diesem Herrscher, um mit eigenen Worten zu antworten.",
+  l_russian: "Открывает личный чат с этим правителем, чтобы ответить своими словами.",
+  l_japanese: "この統治者との個別チャットを開き、自分の言葉で返答します。",
+  l_korean: "이 통치자와의 비공개 채팅을 열어 직접 답장합니다.",
+  l_polish: "Otwiera prywatny czat z tym władcą, aby odpowiedzieć własnymi słowami.",
+  l_simp_chinese: "打开与该统治者的私聊，用你自己的话回复。",
+  l_turkish: "Kendi sözlerinizle yanıtlamak için bu hükümdarla özel sohbet açar."
+};
+const STORY_TIP_W_SHORT_11 = {
+  l_braz_por: "Abre a conversa privada com este governante.",
+  l_english: "Opens a private chat with this ruler.",
+  l_spanish: "Abre un chat privado con este gobernante.",
+  l_french: "Ouvre une discussion privée avec ce dirigeant.",
+  l_german: "Öffnet einen privaten Chat mit diesem Herrscher.",
+  l_russian: "Открывает личный чат с этим правителем.",
+  l_japanese: "この統治者との個別チャットを開きます。",
+  l_korean: "이 통치자와의 비공개 채팅을 엽니다.",
+  l_polish: "Otwiera prywatny czat z tym władcą.",
+  l_simp_chinese: "打开与该统治者的私聊。",
+  l_turkish: "Bu hükümdarla özel sohbet açar."
+};
+const STORY_OPT_ACCEPT_11 = {
+  l_braz_por: "Aceitar os termos.",
+  l_english: "Accept terms.",
+  l_spanish: "Aceptar los términos.",
+  l_french: "Accepter les conditions.",
+  l_german: "Bedingungen annehmen.",
+  l_russian: "Принять условия.",
+  l_japanese: "条件を受け入れる。",
+  l_korean: "조건을 수락한다.",
+  l_polish: "Przyjmij warunki.",
+  l_simp_chinese: "接受条件。",
+  l_turkish: "Şartları kabul et."
+};
+const STORY_OPT_REFUSE_11 = {
+  l_braz_por: "Recusar a proposta.",
+  l_english: "Refuse proposal.",
+  l_spanish: "Rechazar la propuesta.",
+  l_french: "Refuser la proposition.",
+  l_german: "Vorschlag ablehnen.",
+  l_russian: "Отклонить предложение.",
+  l_japanese: "提案を拒否する。",
+  l_korean: "제안을 거절한다.",
+  l_polish: "Odrzuć propozycję.",
+  l_simp_chinese: "拒绝提议。",
+  l_turkish: "Teklifi reddet."
+};
+const STORY_FUTURE_EVENT_11 = {
+  l_braz_por: "#italic Evento futuro (em ~{m} meses): {tip}#!",
+  l_english: "#italic Future event (in ~{m} months): {tip}#!",
+  l_spanish: "#italic Evento futuro (en ~{m} meses): {tip}#!",
+  l_french: "#italic Événement futur (dans ~{m} mois) : {tip}#!",
+  l_german: "#italic Zukünftiges Ereignis (in ~{m} Monaten): {tip}#!",
+  l_russian: "#italic Будущее событие (через ~{m} мес.): {tip}#!",
+  l_japanese: "#italic 今後のイベント（約{m}か月後）：{tip}#!",
+  l_korean: "#italic 향후 이벤트 (약 {m}개월 후): {tip}#!",
+  l_polish: "#italic Przyszłe wydarzenie (za ~{m} mies.): {tip}#!",
+  l_simp_chinese: "#italic 未来事件（约{m}个月后）：{tip}#!",
+  l_turkish: "#italic Gelecek olay (~{m} ay içinde): {tip}#!"
+};
+const STORY_ROYAL_MARRIAGE_11 = {
+  l_braz_por: "casamento real",
+  l_english: "royal marriage",
+  l_spanish: "matrimonio real",
+  l_french: "mariage royal",
+  l_german: "königliche Hochzeit",
+  l_russian: "династический брак",
+  l_japanese: "王室間の婚姻",
+  l_korean: "왕실 혼인",
+  l_polish: "królewskie małżeństwo",
+  l_simp_chinese: "王室联姻",
+  l_turkish: "kraliyet evliliği"
+};
+const STORY_JOURNAL_COMMIT_11 = {
+  l_braz_por: "Compromisso do Diário ({m} meses): {duty} → {pay}",
+  l_english: "Journal commitment ({m} months): {duty} → {pay}",
+  l_spanish: "Compromiso del Diario ({m} meses): {duty} → {pay}",
+  l_french: "Engagement du Journal ({m} mois) : {duty} → {pay}",
+  l_german: "Tagebuch-Verpflichtung ({m} Monate): {duty} → {pay}",
+  l_russian: "Обязательство в журнале ({m} мес.): {duty} → {pay}",
+  l_japanese: "ジャーナルの誓約（{m}か月）：{duty} → {pay}",
+  l_korean: "일지 서약 ({m}개월): {duty} → {pay}",
+  l_polish: "Zobowiązanie w Dzienniku ({m} mies.): {duty} → {pay}",
+  l_simp_chinese: "日志承诺（{m}个月）：{duty} → {pay}",
+  l_turkish: "Günlük taahhüdü ({m} ay): {duty} → {pay}"
+};
+const STORY_JOURNAL_TRIG_11 = {
+  l_braz_por: "Compromisso do Diário ({trig} em {m}m){tail}",
+  l_english: "Journal commitment ({trig} in {m}m){tail}",
+  l_spanish: "Compromiso del Diario ({trig} en {m}m){tail}",
+  l_french: "Engagement du Journal ({trig} en {m}m){tail}",
+  l_german: "Tagebuch-Verpflichtung ({trig} in {m}M){tail}",
+  l_russian: "Обязательство в журнале ({trig} за {m}м){tail}",
+  l_japanese: "ジャーナルの誓約（{trig}・{m}か月以内）{tail}",
+  l_korean: "일지 서약 ({trig}, {m}개월 내){tail}",
+  l_polish: "Zobowiązanie w Dzienniku ({trig} w {m}m){tail}",
+  l_simp_chinese: "日志承诺（{m}个月内{trig}）{tail}",
+  l_turkish: "Günlük taahhüdü ({m} ay içinde {trig}){tail}"
+};
+const STORY_PAID_ON_DELIVERY_11 = {
+  l_braz_por: ": {labels} só paga na entrega",
+  l_english: ": {labels} paid upon delivery",
+  l_spanish: ": {labels} se paga al cumplir",
+  l_french: " : {labels} versé à la réalisation",
+  l_german: ": {labels} wird bei Erfüllung gewährt",
+  l_russian: ": {labels} выдаётся после выполнения",
+  l_japanese: "：{labels}は達成時に付与",
+  l_korean: ": {labels} 달성 시 지급",
+  l_polish: ": {labels} po wypełnieniu",
+  l_simp_chinese: "：{labels}在达成后兑现",
+  l_turkish: ": {labels} yerine getirilince ödenir"
+};
+const STORY_UNVERIF_TRIG_11 = {
+  l_braz_por: "sem gatilho verificável: contrapartida pesada retida",
+  l_english: "unverifiable trigger: major reward withheld",
+  l_spanish: "condición no verificable: gran recompensa retenida",
+  l_french: "condition invérifiable : récompense majeure retenue",
+  l_german: "nicht überprüfbare Bedingung: große Belohnung zurückgehalten",
+  l_russian: "непроверяемое условие: крупная награда удержана",
+  l_japanese: "検証不能な条件：大きな報酬を保留",
+  l_korean: "검증 불가 조건: 주요 보상 보류",
+  l_polish: "nieweryfikowalny warunek: duża nagroda wstrzymana",
+  l_simp_chinese: "无法验证的条件：重大回报已暂扣",
+  l_turkish: "doğrulanamayan koşul: büyük ödül bekletildi"
+};
+function storyPick11(map, langCodeOverride = "") {
+  const raw = String(langCodeOverride || (typeof _ymlLangOverride === "string" && _ymlLangOverride) || (typeof getGameLangCode === "function" ? getGameLangCode() : "") || "").trim().toLowerCase();
+  const code = (typeof normalizeVic3LangCode === "function" ? normalizeVic3LangCode(raw) : raw) || (isGameEn() ? "l_english" : "l_braz_por");
+  return (map && (map[code] || map.l_english || map.l_braz_por)) || "";
+}
+function storyFmt11(map, vars = {}, langCodeOverride = "") {
+  let out = storyPick11(map, langCodeOverride);
+  for (const [k, v] of Object.entries(vars || {})) {
+    out = out.replaceAll(`{${k}}`, String(v ?? ""));
+  }
+  return out;
+}
+// [FRENTE:story_i18n_11] fim
+
 function buildDynamicYmlContent(langHeader) {
   const isLegacy = chatHistoryMode === "legacy";
   const allLobbyLines = normalizeLobbyLines(dynamicFields.lobbyLines);
@@ -12362,16 +12533,16 @@ ${[0,1,2,3,4,5].map(i => ` AI_PROP_C${i + 1}:0 "${escYml(sguiName(String(dynamic
  AI_STORY_OPT_B:0 "${escStory(((dynamicFields.story || {}).opts || [])[1] || "", (dynamicFields.story || {}).lc)}"
  AI_STORY_OPT_C:0 "${escStory(((dynamicFields.story || {}).opts || [])[2] || "", (dynamicFields.story || {}).lc)}"
  AI_STORY_OPT_D:0 "${escStory(((dynamicFields.story || {}).opts || [])[3] || "", (dynamicFields.story || {}).lc)}"
- AI_STORY_OPT_W:0 "${escYml(dynamicFields.storyOptW || (langHeader !== "l_braz_por" ? "Reply in writing..." : "Responder por escrito..."))}"
+ AI_STORY_OPT_W:0 "${escYml(dynamicFields.storyOptW || storyPick11(STORY_OPT_W_11, langHeader))}"
  AI_STORY_TIP_A:0 "${escStory(((dynamicFields.story || {}).tips || [])[0] || "", (dynamicFields.story || {}).lc)}"
  AI_STORY_TIP_B:0 "${escStory(((dynamicFields.story || {}).tips || [])[1] || "", (dynamicFields.story || {}).lc)}"
  AI_STORY_TIP_C:0 "${escStory(((dynamicFields.story || {}).tips || [])[2] || "", (dynamicFields.story || {}).lc)}"
  AI_STORY_TIP_D:0 "${escStory(((dynamicFields.story || {}).tips || [])[3] || "", (dynamicFields.story || {}).lc)}"
- AI_STORY_TIP_W:0 "${escYml(dynamicFields.storyTipW || (langHeader !== "l_braz_por" ? "Opens a private chat with this ruler to reply in your own words." : "Abre a conversa privada com este governante para responder com suas próprias palavras."))}"
-${/* [FRENTE:balao_evento] + [FRENTE:anti_blank_story] início — grava canais 2..9 sem nunca emitir botão vazio quando há título */ [2, 3, 4, 5, 6, 7, 8, 9].map(ch => { const _en = langHeader !== "l_braz_por"; const st = ((dynamicFields.storyCh || {})[ch]) || {}; const K = `AI_STORY${ch}`; const o = st.opts || []; const t = st.tips || []; const isBubCh = ch >= 4; const hasT = !!String(st.title || "").trim();
+ AI_STORY_TIP_W:0 "${escYml(dynamicFields.storyTipW || storyPick11(STORY_TIP_W_LONG_11, langHeader))}"
+${/* [FRENTE:balao_evento] + [FRENTE:anti_blank_story] + [FRENTE:story_i18n_11] início — grava canais 2..9 sem nunca emitir botão vazio quando há título */ [2, 3, 4, 5, 6, 7, 8, 9].map(ch => { const st = ((dynamicFields.storyCh || {})[ch]) || {}; const K = `AI_STORY${ch}`; const o = st.opts || []; const t = st.tips || []; const isBubCh = ch >= 4; const hasT = !!String(st.title || "").trim();
   return [` ${K}_SEQ:0 "${escYml(st.seq || `s${ch}_0`)}"`, ` ${K}_TITLE:0 "${escStoryTitle(st.title || "")}"`, ` ${K}_DESC:0 "${escStory(st.desc || "", st.lc)}"`, ` ${K}_FLAVOR:0 "${escStory(st.flavor || "", st.lc)}"`,
-    ` ${K}_OPT_A:0 "${escStory(o[0] || (hasT ? (_en ? "Accept terms." : "Aceitar os termos.") : ""), st.lc)}"`, ` ${K}_OPT_B:0 "${escStory(o[1] || (hasT ? (_en ? "Refuse proposal." : "Recusar a proposta.") : ""), st.lc)}"`, ` ${K}_OPT_C:0 "${escStory(o[2] || "", st.lc)}"`, ` ${K}_OPT_W:0 "${escYml(isBubCh ? (_en ? "Reply in private" : "Responder em privado") : (dynamicFields.storyOptW || (_en ? "Reply in writing..." : "Responder por escrito...")))}"`,
-    ` ${K}_TIP_A:0 "${escStory(t[0] || "", st.lc)}"`, ` ${K}_TIP_B:0 "${escStory(t[1] || "", st.lc)}"`, ` ${K}_TIP_C:0 "${escStory(t[2] || "", st.lc)}"`, ` ${K}_TIP_W:0 "${escYml(isBubCh ? (_en ? "Opens a private chat with this ruler to reply in your own words." : "Abre a conversa privada com este governante para responder com suas próprias palavras.") : (dynamicFields.storyTipW || (_en ? "Opens a private chat with this ruler." : "Abre a conversa privada com este governante.")))}"`].join("\n"); }).join("\n") /* [FRENTE:balao_evento] fim */}
+    ` ${K}_OPT_A:0 "${escStory(o[0] || (hasT ? storyPick11(STORY_OPT_ACCEPT_11, langHeader) : ""), st.lc)}"`, ` ${K}_OPT_B:0 "${escStory(o[1] || (hasT ? storyPick11(STORY_OPT_REFUSE_11, langHeader) : ""), st.lc)}"`, ` ${K}_OPT_C:0 "${escStory(o[2] || "", st.lc)}"`, ` ${K}_OPT_W:0 "${escYml(isBubCh ? storyPick11(STORY_OPT_PRIV_11, langHeader) : (dynamicFields.storyOptW || storyPick11(STORY_OPT_W_11, langHeader)))}"`,
+    ` ${K}_TIP_A:0 "${escStory(t[0] || "", st.lc)}"`, ` ${K}_TIP_B:0 "${escStory(t[1] || "", st.lc)}"`, ` ${K}_TIP_C:0 "${escStory(t[2] || "", st.lc)}"`, ` ${K}_TIP_W:0 "${escYml(isBubCh ? storyPick11(STORY_TIP_W_LONG_11, langHeader) : (dynamicFields.storyTipW || storyPick11(STORY_TIP_W_SHORT_11, langHeader)))}"`].join("\n"); }).join("\n") /* [FRENTE:balao_evento] fim */}
  AI_PROPOSED_TITLE:0 "${escYml(dynamicFields.proposedTitle || "")}"
  AI_PROPOSED_DESC:0 "${escYml(dynamicFields.proposedDesc || "")}"
  AI_PROPOSED_FROM:0 "${escYml(dynamicFields.proposedFromName || "")}"
@@ -12509,21 +12680,32 @@ async function readExistingYmlSafe(fileHandle) {
 
 function mergePreservingUnknownYmlKeys(existingText, newContent) {
   if (!existingText) return newContent;
-  // [FRENTE:anti_blank_story] NUNCA sobrescreve chaves de texto de evento (AI_STORY*_TITLE/DESC/FLAVOR/OPT/TIP) já gravadas no disco com string vazia "" (protege eventos abertos/minimizados durante Ctrl+F5 ou expiração de canal!)
-  const STORY_TEXT_KEY_RE = /^AI_STORY[2-9]?_(?:TITLE|DESC|FLAVOR|OPT_[A-D]|TIP_[A-D])$/;
+  // [FRENTE:anti_blank_story] Só preserva chaves vazias de um canal de evento (AI_STORY[2-9]?_*) quando o PRÓPRIO CANAL foi esvaziado (TITLE == "", ex.: Ctrl+F5 / expiração com popup ainda aberto).
+  // Quando um evento NOVO (TITLE não-vazio) ocupa o canal, OPT_* e TIP_* vazios são intencionais — NUNCA herda tooltip/opção zumbi de evento ou idioma anterior!
+  const STORY_TEXT_KEY_RE = /^(AI_STORY[2-9]?)_(?:TITLE|DESC|FLAVOR|OPT_[A-D]|TIP_[A-D])$/;
+  const STORY_TITLE_KEY_RE = /^(AI_STORY[2-9]?)_TITLE$/;
   const existingMap = new Map();
   for (const rawLine of String(existingText).replace(/^\uFEFF/, "").split(/\r?\n/)) {
     const m = rawLine.match(/^\s*([A-Za-z0-9_]+):\d+\s*"([\s\S]*)"\s*$/);
     if (m) existingMap.set(m[1], { line: rawLine.replace(/\r$/, ""), val: m[2] });
   }
+  const newLines = String(newContent).split(/\r?\n/);
+  const activeStoryChannels = new Set();
+  for (const rawLine of newLines) {
+    const m = rawLine.match(/^\s*([A-Za-z0-9_]+):\d+\s*"([\s\S]*)"\s*$/);
+    if (!m) continue;
+    const tm = m[1].match(STORY_TITLE_KEY_RE);
+    if (tm && String(m[2] || "").trim()) activeStoryChannels.add(tm[1]);
+  }
   const ownKeys = new Set();
   const mergedLines = [];
-  for (const rawLine of String(newContent).split(/\r?\n/)) {
+  for (const rawLine of newLines) {
     const m = rawLine.match(/^\s*([A-Za-z0-9_]+):\d+\s*"([\s\S]*)"\s*$/);
     if (m) {
       const key = m[1], val = m[2];
       ownKeys.add(key);
-      if (STORY_TEXT_KEY_RE.test(key) && !String(val || "").trim()) {
+      const sm = key.match(STORY_TEXT_KEY_RE);
+      if (sm && !String(val || "").trim() && !activeStoryChannels.has(sm[1])) {
         const prev = existingMap.get(key);
         if (prev && String(prev.val || "").trim()) {
           mergedLines.push(prev.line);
@@ -41307,7 +41489,7 @@ function storyCompile(fx, agentTag, playerTag, optText = "", evMeta = null) {
     };
     // Se pertence a um arco ativo, não exibe tooltip de evento futuro paralelo (o próprio arco do Diretor conduz o próximo estágio)
     if (!inActiveArc) {
-      tips.push(isGameEn() ? `#italic Future event (in ~${fuM} months): ${fuTip}#!` : `#italic Evento futuro (em ~${fuM} meses): ${fuTip}#!`);
+      tips.push(storyFmt11(STORY_FUTURE_EVENT_11, { m: fuM, tip: fuTip }));
     }
   }
   // [FRENTE:efeito_nativo] início — F12: tratado oficial simples e ações oficiais rodam NATIVAMENTE dentro da opção (ai_fxo.* -> ai_fxo_c<ch>_apply_<o>); zero cmds duplicados, zero texto fake em AI_STORY_TIP_*
@@ -41511,7 +41693,7 @@ function storyCompile(fx, agentTag, playerTag, optText = "", evMeta = null) {
       }
     }
   }
-  if (!sameCountry && fx.marriage && PLAN_TAG_INDEX[agentTag] && tone !== "reject") { cmds.push(`event ai_selo.${PLAN_TAG_INDEX[agentTag]}`, "event ai_wed.1"); tips.push("casamento real"); }
+  if (!sameCountry && fx.marriage && PLAN_TAG_INDEX[agentTag] && tone !== "reject") { cmds.push(`event ai_selo.${PLAN_TAG_INDEX[agentTag]}`, "event ai_wed.1"); tips.push(storyPick11(STORY_ROYAL_MARRIAGE_11)); }
   // [FRENTE:contrato_ia] início — contrato escrito diretamente pela IA na opção (openContractJe direto, sem regex; regex fica só como reserva)
   const rawCt = (evMeta && evMeta.contract) || (fx && fx.contract) || null;
   let directContract = null;
@@ -41567,7 +41749,7 @@ function storyCompile(fx, agentTag, playerTag, optText = "", evMeta = null) {
       const dutyTxt = typeof describeContractCond === "function" ? describeContractCond(directContract.cond, aName, rName, directContract.val) : `cond ${directContract.cond}`;
       const payTxt = typeof describeContractPay === "function" ? describeContractPay(directContract.pay, directContract.val, aName) : `pay ${directContract.pay}`;
       // [FRENTE:contrato_nativo] [FRENTE:efeito_nativo] o registro no Diário aparece no tooltip pelo próprio jogo (add_journal_entry); aqui rotulamos explicitamente como Compromisso do Diário
-      tips.push(isGameEn() ? `Journal commitment (${directContract.months} months): ${dutyTxt} → ${payTxt}` : `Compromisso do Diário (${directContract.months} meses): ${dutyTxt} → ${payTxt}`);
+      tips.push(storyFmt11(STORY_JOURNAL_COMMIT_11, { m: directContract.months, duty: dutyTxt, pay: payTxt }));
     } else {
       const trigger = inferPlayerPromiseTrigger(optText, fx, agentTag, playerTag, evMeta);
       if (trigger) {
@@ -41582,13 +41764,12 @@ function storyCompile(fx, agentTag, playerTag, optText = "", evMeta = null) {
           title: (evMeta && evMeta.title) || ""
         };
         const defLabels = deferredKits.map(storyKitLabel).join(", ");
-        tips.push(isGameEn()
-          ? `Journal commitment (${describePlayerCommitmentTrigger(trigger)} in ${dlMonths}m)${defLabels ? ": " + defLabels + " paid upon delivery" : ""}`
-          : `Compromisso do Diário (${describePlayerCommitmentTrigger(trigger)} em ${dlMonths}m)${defLabels ? ": " + defLabels + " só paga na entrega" : ""}`);
+        const tail = defLabels ? storyFmt11(STORY_PAID_ON_DELIVERY_11, { labels: defLabels }) : "";
+        tips.push(storyFmt11(STORY_JOURNAL_TRIG_11, { trig: describePlayerCommitmentTrigger(trigger), m: dlMonths, tail }));
       } else if (deferredKits.length) {
         // Regra 4: sem gatilho verificável, a opção NÃO pode pagar Obrigação/recompensas pesadas de graça
         finalKits = upfrontKits;
-        tips.push(isGameEn() ? "unverifiable trigger: major reward withheld" : "sem gatilho verificável: contrapartida pesada retida");
+        tips.push(storyPick11(STORY_UNVERIF_TRIG_11));
       }
     }
   }
@@ -41909,7 +42090,7 @@ function publishChannelStory(ch, { fromTag, title, desc, flavor, options, kind, 
     if (ent && ent.cmds && ent.cmds.length) {
       fxPrep.push(...ent.cmds);
       dynamicFields.storyCh[ch].ctSlots[i] = ent.slot;
-      dynamicFields.storyCh[ch].tips[i] = isGameEn() ? `Journal commitment (${ent.months} months): ${ent.duty} → ${ent.reward}` : `Compromisso do Diário (${ent.months} meses): ${ent.duty} → ${ent.reward}`; // [FRENTE:efeito_nativo]
+      dynamicFields.storyCh[ch].tips[i] = storyFmt11(STORY_JOURNAL_COMMIT_11, { m: ent.months, duty: ent.duty, pay: ent.reward }); // [FRENTE:efeito_nativo] [FRENTE:story_i18n_11]
     }
   });
   const lcCh = storyLinkCtx(tag, [desc, flavor].concat(opts.map(o => o.text), opts.map(o => o.tip)));   // [FRENTE:links]
