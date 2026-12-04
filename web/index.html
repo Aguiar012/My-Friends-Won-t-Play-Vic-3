@@ -11737,6 +11737,10 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
     } else if (feas.inOtherWar && !isWarAlly && !isWarEnemy) {
       blocks.push(isEn ? "Busy in another war — reluctant to open a new front" : "Ocupado em outra guerra — reluta em abrir nova frente");
     }
+    // [FRENTE:red_lines] linha vermelha ativa visível no AI_MIND em 11 idiomas (sem estourar limites)
+    const activeRedLine = typeof getActiveRedLineForGp === "function" ? getActiveRedLineForGp(tag) : null;
+    const redLineHint = activeRedLine && typeof formatRedLineMindHint11 === "function" ? formatRedLineMindHint11(activeRedLine) : "";
+    if (redLineHint) blocks.unshift(redLineHint);
 
     // Preço esperado (usa wantsFromPlayer do [MIND] se disponível; senão determinístico com ícones oficiais)
     let askShort = "";
@@ -11780,7 +11784,7 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
     }
 
     let willShort = "";
-    const askLine = `@obligation! #V ${askShort}#!`;
+    const askLine = (redLineHint && !isWarEnemy && !isEmb) ? `@warning! #N ${redLineHint}#!` : `@obligation! #V ${askShort}#!`; // [FRENTE:red_lines]
     if (isWarEnemy) {
       willShort = isEn ? `@mobilization! #N At war: peace talks only#!\n${askLine}` : `@mobilization! #N Em guerra: só negocia paz#!\n${askLine}`;
     } else if (isEmb) {
@@ -17310,7 +17314,7 @@ let councilState = { plans: [], secretLog: [], monthIndex: 0, lastPlayMonth: -99
 let councilKey = "";
 
 // ---------- memoria por PARTIDA (identificador gravado no save pelo mod) + pontos de restauracao por mes ----------
-const COUNCIL_FRESH = () => ({ playerTag: "", campaign: "", clockVersion: 2, gameMonth: null, startGameMonth: null, lastClockAuditGM: null, arcs: [], plans: [], dilemmas: [], groups: [], groupIntelLog: [], story2Pending: null, secretLog: [], monthIndex: 0, lastPlayMonth: -999, lastSpontaneousEventMonth: -99, lastOpinionEventMonth: -99, lastFeedNotifMonth: -99, lastRumorNotifMonth: -99, lastFreshStartDmGM: -99, playerRulerTrack: null, playerSuccession: null, lastKingmakerBidGM: -999, inboxSeq: 0, inboxSeenSeq: {}, done: [], deadTags: [], worldFeed: [], proposalQueue: [], regionalPlays: [], kingmakerBids: [], markets: {}, tcap: {}, activeTreaties: [], extraMetaRequested: {}, initialWarTags: [], initialWarNames: [], initialKnownTags: [], initialWarsCaptured: false, rebelWarTags: [], knownWarNames: [] }); // [FRENTE:dilemas] [FRENTE:grupos] [FRENTE:relogio] [FRENTE:treaty_valid] [FRENTE:sucessao] [FRENTE:kingmaker] [FRENTE:diplomatic_inbox]
+const COUNCIL_FRESH = () => ({ playerTag: "", campaign: "", clockVersion: 2, gameMonth: null, startGameMonth: null, lastClockAuditGM: null, arcs: [], plans: [], dilemmas: [], groups: [], groupIntelLog: [], story2Pending: null, secretLog: [], monthIndex: 0, lastPlayMonth: -999, lastSpontaneousEventMonth: -99, lastOpinionEventMonth: -99, lastFeedNotifMonth: -99, lastRumorNotifMonth: -99, lastFreshStartDmGM: -99, playerRulerTrack: null, playerSuccession: null, lastKingmakerBidGM: -999, inboxSeq: 0, inboxSeenSeq: {}, lastRedLineDmGM: -999, redLines: [], playerRedLines: [], redLineCooldowns: {}, done: [], deadTags: [], worldFeed: [], proposalQueue: [], regionalPlays: [], kingmakerBids: [], markets: {}, tcap: {}, activeTreaties: [], extraMetaRequested: {}, initialWarTags: [], initialWarNames: [], initialKnownTags: [], initialWarsCaptured: false, rebelWarTags: [], knownWarNames: [] }); // [FRENTE:dilemas] [FRENTE:grupos] [FRENTE:relogio] [FRENTE:treaty_valid] [FRENTE:sucessao] [FRENTE:kingmaker] [FRENTE:diplomatic_inbox] [FRENTE:red_lines]
 function recordWorldEvent({ kind, actor, actorName, target, targetName, text, isRumor = false, date = "", isInternalRevolt = false }) {
   if (!text) return null;
   if (!councilState) councilState = COUNCIL_FRESH();
@@ -17603,6 +17607,7 @@ function advanceGameClockSync(snap, countries, playerTag, opts = {}) {
   try { if (typeof pruneObsoletePlanQueue === "function") pruneObsoletePlanQueue(snap, cList, pTag); } catch {} // [FRENTE:3e_fila]
   try { if (typeof reconcileAgentStateConsistency === "function") reconcileAgentStateConsistency(snap, cList, pTag); } catch {} // [FRENTE:3b_war_aid]
   try { if (typeof processSuccessionChanges === "function") processSuccessionChanges(snap, cList, pTag); } catch (e) { console.warn("[sucessao] clock:", e && e.message); } // [FRENTE:sucessao]
+  try { if (typeof processRedLinesTick === "function") processRedLinesTick(snap, cList, pTag); } catch (e) { console.warn("[red_lines] clock:", e && e.message); } // [FRENTE:red_lines]
   // Limpa itens expirados pelo relógio de jogo (balões, jogadas regionais, ofertas de tratado)
   if (Array.isArray(councilState.regionalPlays)) {
     councilState.regionalPlays = councilState.regionalPlays.filter(x => x && (curGM - (x.month || 0)) <= 6);
@@ -18425,6 +18430,11 @@ function councilSync(snap, syncOpts = {}) {
     const _succSync = typeof processSuccessionChanges === "function" ? processSuccessionChanges(snap, null, tag) : null;
     if (_succSync && ((_succSync.aiChanges && _succSync.aiChanges.length) || _succSync.playerChange)) stateChanged = true;
   } catch (e) { console.warn("[sucessao] sync:", e && e.message); }
+  // [FRENTE:red_lines] detecta linhas vermelhas, violações e expirações antes do checkpoint mensal (0 LLM; save/rewind seguro)
+  try {
+    const _rlSync = typeof processRedLinesTick === "function" ? processRedLinesTick(snap, null, tag) : null;
+    if (_rlSync && ((_rlSync.created && _rlSync.created.length) || (_rlSync.crossed && _rlSync.crossed.length) || (_rlSync.expired && _rlSync.expired.length))) stateChanged = true;
+  } catch (e) { console.warn("[red_lines] sync:", e && e.message); }
   if (monthChanged) {
     councilCheckpoint(m);
     if (typeof writeLiveBubblesGui === "function" && Array.isArray(councilState.bubbles) && councilState.bubbles.length) {
@@ -23012,6 +23022,7 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
     playerActsBlock: typeof buildPlayerActionsPromptBlock === "function" ? buildPlayerActionsPromptBlock(c.tag, playerTag, { maxItems: 3, compact: false, snap }) : "", // [FRENTE:player_act_bus]
     secretIntelBlock: typeof buildDmSecretIntelBlock === "function" ? buildDmSecretIntelBlock(c, snap, countries, playerTag, effectivePlayerMsg) : "", // [FRENTE:vazamentos]
     kingmakerBlock: typeof buildKingmakerDmBlock === "function" ? buildKingmakerDmBlock(c, snap, countries, playerTag) : "", // [FRENTE:kingmaker]
+    redLinesBlock: typeof buildRedLinesPromptBlock === "function" ? buildRedLinesPromptBlock(c.tag, playerTag, snap, { compact: false }) : "", // [FRENTE:red_lines]
     milBalanceNote: (() => { // [FRENTE:4g_dm_mil_awareness]
       if (typeof getCountryMilitaryStrength !== "function") return "";
       const myM = getCountryMilitaryStrength(c.tag, snap, countries);
@@ -23780,6 +23791,7 @@ function buildDmPromptV2(ctx) {
     ctx.playerActsBlock ? ctx.playerActsBlock : "",
     ctx.secretIntelBlock ? ctx.secretIntelBlock : "", // [FRENTE:vazamentos]
     ctx.kingmakerBlock ? ctx.kingmakerBlock : "", // [FRENTE:kingmaker]
+    ctx.redLinesBlock ? ctx.redLinesBlock : "", // [FRENTE:red_lines]
     `ESTADO DO MAPA (${ctx.date}) — referência silenciosa (só cite algo daqui se fizer sentido natural na conversa):`,
     `- Você (${ctx.tag}): PIB ${ctx.gdp}, prestígio ${ctx.prestige}${ctx.myArmy ? `, forças ${ctx.myArmy}` : ""}, tesouro ${ctx.gold}, saldo ${ctx.balance}, guerras: ${ctx.wars || "nenhuma"}.`,
     `- ${ctx.playerName} (${ctx.playerTag}): PIB ${ctx.playerGdp}, prestígio ${ctx.playerPrestige}${ctx.playerArmy ? `, forças ${ctx.playerArmy}` : ""}${ctx.playerAllies ? `, aliados/súditos: ${ctx.playerAllies}` : ""}, relação ${ctx.rel} (${ctx.attitude}), guerras: ${ctx.playerWars || "nenhuma"}.`,
@@ -27723,6 +27735,1100 @@ function resolveKingmakerBid({ pairKey = "", winnerTag = "", sideTags = [], outc
   return { resolved: true, outcome: "neutral", paidNeutralTags, year: yr, bid: kb };
 }
 // [FRENTE:kingmaker] fim
+
+// [FRENTE:red_lines] início — Feature B: Linhas Vermelhas & Esferas de Influência (Red Lines / Backyard Diplomacy)
+const RED_LINE_MAX_PER_GP = 1;
+const RED_LINE_MAX_GLOBAL = 2;
+const RED_LINE_GP_COOLDOWN_MONTHS = 12;
+const RED_LINE_DURATION_MONTHS = 60;
+const RED_LINE_SAME_PAIR_REDECL_MONTHS = 24;
+const RED_LINE_PROMPT_RECENT_MONTHS = 24;
+const RED_LINE_DM_GLOBAL_GAP_MONTHS = 2;
+const RED_LINE_MAX_STORED = 24;
+const RED_LINE_PLAYER_MAX_STORED = 12;
+
+const RED_LINE_BADGE_ACTIVE_11 = {
+  l_english: "Red line", l_braz_por: "Linha vermelha", l_spanish: "Línea roja", l_french: "Ligne rouge",
+  l_german: "Rote Linie", l_polish: "Czerwona linia", l_russian: "Красная линия", l_turkish: "Kırmızı çizgi",
+  l_japanese: "レッドライン", l_korean: "레드라인", l_simp_chinese: "红线警告"
+};
+const RED_LINE_BADGE_EXEMPT_11 = {
+  l_english: "Sphere deal", l_braz_por: "Esfera negociada", l_spanish: "Esfera pactada", l_french: "Sphère convenue",
+  l_german: "Sphärendeal", l_polish: "Układ strefy", l_russian: "Сделка сфер", l_turkish: "Nüfuz anlaşması",
+  l_japanese: "勢力圏合意", l_korean: "세력권 합의", l_simp_chinese: "势力范围协议"
+};
+const RED_LINE_BADGE_CROSSED_11 = {
+  l_english: "Red line crossed", l_braz_por: "Linha cruzada", l_spanish: "Línea cruzada", l_french: "Ligne franchie",
+  l_german: "Linie überschritten", l_polish: "Linia przekroczona", l_russian: "Линия нарушена", l_turkish: "Çizgi aşıldı",
+  l_japanese: "越線警告", l_korean: "레드라인 침범", l_simp_chinese: "触碰红线"
+};
+const RED_LINE_BADGE_PLAYER_11 = {
+  l_english: "Your red line", l_braz_por: "Sua linha vermelha", l_spanish: "Tu línea roja", l_french: "Votre ligne rouge",
+  l_german: "Deine rote Linie", l_polish: "Twoja czerwona linia", l_russian: "Ваша красная линия", l_turkish: "Kırmızı çizgin",
+  l_japanese: "自国のレッドライン", l_korean: "아군 레드라인", l_simp_chinese: "我方红线"
+};
+const RED_LINE_MIND_PROTECT_11 = {
+  l_english: "Red line: hands off {target}",
+  l_braz_por: "Linha vermelha: tire as mãos de {target}",
+  l_spanish: "Línea roja: no toques a {target}",
+  l_french: "Ligne rouge : ne touchez pas à {target}",
+  l_german: "Rote Linie: Hände weg von {target}",
+  l_polish: "Czerwona linia: ręce precz od {target}",
+  l_russian: "Красная линия: не трогайте {target}",
+  l_turkish: "Kırmızı çizgi: {target} topraklarına dokunma",
+  l_japanese: "レッドライン：{target}に手を出すな",
+  l_korean: "레드라인: {target}에 손대지 마라",
+  l_simp_chinese: "红线：勿染指{target}"
+};
+const RED_LINE_MIND_BLOC_11 = {
+  l_english: "Red line: do not poach {target} from bloc",
+  l_braz_por: "Linha vermelha: não alicie {target} do bloco",
+  l_spanish: "Línea roja: no captes a {target} del bloque",
+  l_french: "Ligne rouge : ne débauchez pas {target}",
+  l_german: "Rote Linie: wirb {target} nicht ab",
+  l_polish: "Czerwona linia: nie przejmuj {target} z bloku",
+  l_russian: "Красная линия: не переманивайте {target}",
+  l_turkish: "Kırmızı çizgi: {target} ülkesini bloktan çekme",
+  l_japanese: "レッドライン：{target}を陣営から引き抜くな",
+  l_korean: "레드라인: {target}을(를) 블록에서 빼내지 마라",
+  l_simp_chinese: "红线：勿挖角阵营成员{target}"
+};
+const RED_LINE_MIND_SPHERE_11 = {
+  l_english: "Red line: {target} is in our sphere",
+  l_braz_por: "Linha vermelha: {target} está na nossa esfera",
+  l_spanish: "Línea roja: {target} está en nuestra esfera",
+  l_french: "Ligne rouge : {target} est dans notre sphère",
+  l_german: "Rote Linie: {target} liegt in unserer Sphäre",
+  l_polish: "Czerwona linia: {target} jest w naszej strefie",
+  l_russian: "Красная линия: {target} в нашей сфере",
+  l_turkish: "Kırmızı çizgi: {target} nüfuz alanımızda",
+  l_japanese: "レッドライン：{target}は我が勢力圏",
+  l_korean: "레드라인: {target}은(는) 우리 세력권",
+  l_simp_chinese: "红线：{target}属我方势力范围"
+};
+const RED_LINE_EXEMPT_NOTICE_11 = {
+  l_english: "{gp} waived its red line over {target}.",
+  l_braz_por: "{gp} suspendeu a linha vermelha sobre {target}.",
+  l_spanish: "{gp} levantó su línea roja sobre {target}.",
+  l_french: "{gp} a levé sa ligne rouge sur {target}.",
+  l_german: "{gp} hat die rote Linie bei {target} ausgesetzt.",
+  l_polish: "{gp} zawiesiło czerwoną linię wobec {target}.",
+  l_russian: "{gp} сняло красную линию по {target}.",
+  l_turkish: "{gp}, {target} üzerindeki kırmızı çizgiyi kaldırdı.",
+  l_japanese: "{gp}は{target}へのレッドラインを解除しました。",
+  l_korean: "{gp}이(가) {target}에 대한 레드라인을 해제했습니다.",
+  l_simp_chinese: "{gp}已解除对{target}的红线限制。"
+};
+const RED_LINE_PLAYER_DECL_NOTICE_11 = {
+  l_english: "Red line set for {gp}: stay out of {target}.",
+  l_braz_por: "Linha vermelha traçada para {gp}: fora de {target}.",
+  l_spanish: "Línea roja fijada a {gp}: fuera de {target}.",
+  l_french: "Ligne rouge fixée à {gp} : restez hors de {target}.",
+  l_german: "Rote Linie für {gp}: Finger weg von {target}.",
+  l_polish: "Czerwona linia dla {gp}: z dala od {target}.",
+  l_russian: "Красная линия для {gp}: не лезьте в {target}.",
+  l_turkish: "{gp} için kırmızı çizgi: {target} dışına çık.",
+  l_japanese: "{gp}にレッドラインを通告：{target}に介入するな。",
+  l_korean: "{gp}에 레드라인 통보: {target}에서 손 떼라.",
+  l_simp_chinese: "已向{gp}划定红线：不得染指{target}。"
+};
+const RED_LINE_WARN_HOOK_11 = {
+  l_english: "Red line: stay out of {target}",
+  l_braz_por: "Linha vermelha: fique fora de {target}",
+  l_spanish: "Línea roja: mantente fuera de {target}",
+  l_french: "Ligne rouge : restez hors de {target}",
+  l_german: "Rote Linie: bleib weg von {target}",
+  l_polish: "Czerwona linia: trzymaj się z dala od {target}",
+  l_russian: "Красная линия: держитесь подальше от {target}",
+  l_turkish: "Kırmızı çizgi: {target} konusundan uzak dur",
+  l_japanese: "レッドライン：{target}に干渉するな",
+  l_korean: "레드라인: {target}에 개입하지 마라",
+  l_simp_chinese: "红线警告：勿染指{target}"
+};
+const RED_LINE_CROSSED_HOOK_11 = {
+  l_english: "You crossed my red line over {target}!",
+  l_braz_por: "Você cruzou minha linha vermelha em {target}!",
+  l_spanish: "¡Cruzaste mi línea roja sobre {target}!",
+  l_french: "Vous avez franchi ma ligne rouge sur {target} !",
+  l_german: "Du hast meine rote Linie bei {target} überschritten!",
+  l_polish: "Przekroczyłeś moją czerwoną linię wobec {target}!",
+  l_russian: "Вы перешли мою красную линию по {target}!",
+  l_turkish: "{target} üzerindeki kırmızı çizgimi aştın!",
+  l_japanese: "{target}のレッドラインを越えたな！",
+  l_korean: "{target}에 대한 내 레드라인을 넘었다!",
+  l_simp_chinese: "你触碰了我方在{target}的红线！"
+};
+const RED_LINE_WARN_DM_FALLBACK_11 = {
+  l_english: "Consider this a clear warning: {target} lies within our sphere. Stay out, or negotiate with me first.",
+  l_braz_por: "Considere isso um aviso claro: {target} está na nossa esfera. Fique fora, ou negocie comigo primeiro.",
+  l_spanish: "Toma esto como una advertencia clara: {target} está en nuestra esfera. Mantente al margen o negocia conmigo primero.",
+  l_french: "Prenez ceci comme un avertissement clair : {target} est dans notre sphère. Restez à l'écart ou négociez d'abord.",
+  l_german: "Betrachte dies als klare Warnung: {target} liegt in unserer Sphäre. Halt dich heraus oder verhandle erst mit mir.",
+  l_polish: "Potraktuj to jako jasne ostrzeżenie: {target} leży w naszej strefie. Trzymaj się z dala albo najpierw negocjuj.",
+  l_russian: "Считайте это ясным предупреждением: {target} в нашей сфере. Не вмешивайтесь или сначала договоритесь со мной.",
+  l_turkish: "Bunu açık bir uyarı say: {target} nüfuz alanımızda. Uzak dur ya da önce benimle müzakere et.",
+  l_japanese: "明確に警告する。{target}は我が勢力圏だ。手を引くか、先に私と交渉せよ。",
+  l_korean: "분명히 경고한다. {target}은(는) 우리 세력권이다. 물러나거나 먼저 나와 협상하라.",
+  l_simp_chinese: "请将此视为明确警告：{target}属我方势力范围。要么收手，要么先与我谈判。"
+};
+const RED_LINE_CROSSED_DM_FALLBACK_11 = {
+  l_english: "I warned you — you crossed my red line over {target}. Do not expect this to pass without consequences.",
+  l_braz_por: "Eu avisei — você cruzou minha linha vermelha sobre {target}. Não ache que isso ficará sem resposta.",
+  l_spanish: "Te lo advertí: cruzaste mi línea roja sobre {target}. No esperes que esto quede sin consecuencias.",
+  l_french: "Je vous avais prévenu : vous avez franchi ma ligne rouge sur {target}. Cela ne restera pas sans réponse.",
+  l_german: "Ich habe dich gewarnt — du hast meine rote Linie bei {target} überschritten. Das bleibt nicht ohne Folgen.",
+  l_polish: "Ostrzegałem — przekroczyłeś moją czerwoną linię wobec {target}. Nie licz, że ujdzie to bez konsekwencji.",
+  l_russian: "Я предупреждал — вы перешли мою красную линию по {target}. Без последствий это не останется.",
+  l_turkish: "Seni uyardım — {target} üzerindeki kırmızı çizgimi aştın. Bunun sonuçsuz kalmasını bekleme.",
+  l_japanese: "警告したはずだ――{target}のレッドラインを越えたな。代償なしで済むと思うな。",
+  l_korean: "경고했을 텐데 — {target}의 레드라인을 넘었다. 대가 없이 넘어갈 거라 생각하지 마라.",
+  l_simp_chinese: "我警告过你——你触碰了我在{target}的红线。别指望此事没有后果。"
+};
+
+function _redLinePick11(map) {
+  if (typeof _pickLoc11 === "function") return _pickLoc11(map);
+  const en = typeof isGameEn === "function" ? isGameEn() : false;
+  return (en ? map.l_english : map.l_braz_por) || map.l_english || "";
+}
+function _redLineFmt11(map, vars = {}, maxLen = 150) {
+  let s = String(_redLinePick11(map) || "");
+  for (const [k, v] of Object.entries(vars)) {
+    const clean = String(v || "").replace(/\s+/g, " ").trim().slice(0, 48) || "—";
+    s = s.replace(new RegExp(`\\{${k}\\}`, "g"), clean);
+  }
+  return s.slice(0, maxLen);
+}
+function getRedLineBadge11(kind = "active") {
+  const m = kind === "exempted" ? RED_LINE_BADGE_EXEMPT_11
+    : kind === "crossed" ? RED_LINE_BADGE_CROSSED_11
+    : kind === "player_declared" ? RED_LINE_BADGE_PLAYER_11
+    : RED_LINE_BADGE_ACTIVE_11;
+  return String(_redLinePick11(m) || "Red line").slice(0, 32);
+}
+function formatRedLineMindHint11(rl) {
+  if (!rl || !rl.targetName) return "";
+  const map = rl.kind === "no_bloc_poaching" ? RED_LINE_MIND_BLOC_11
+    : rl.kind === "sphere_target" ? RED_LINE_MIND_SPHERE_11
+    : RED_LINE_MIND_PROTECT_11;
+  return _redLineFmt11(map, { target: rl.targetName || rl.targetTag }, 150);
+}
+function formatRedLineNotice11(kind, gpName, targetName) {
+  const map = kind === "player_declared" ? RED_LINE_PLAYER_DECL_NOTICE_11 : RED_LINE_EXEMPT_NOTICE_11;
+  return _redLineFmt11(map, { gp: gpName || "?", target: targetName || "?" }, 150);
+}
+function formatRedLineHook11(mode, targetName) {
+  const map = mode === "crossed" ? RED_LINE_CROSSED_HOOK_11 : RED_LINE_WARN_HOOK_11;
+  return _redLineFmt11(map, { target: targetName || "?" }, 150);
+}
+function formatRedLineDmFallback11(mode, targetName) {
+  const map = mode === "crossed" ? RED_LINE_CROSSED_DM_FALLBACK_11 : RED_LINE_WARN_DM_FALLBACK_11;
+  return _redLineFmt11(map, { target: targetName || "?" }, 150);
+}
+
+function ensureRedLinesState() {
+  if (typeof councilState === "undefined" || !councilState) {
+    return { redLines: [], playerRedLines: [], cooldowns: {} };
+  }
+  if (!Array.isArray(councilState.redLines)) councilState.redLines = [];
+  if (!Array.isArray(councilState.playerRedLines)) councilState.playerRedLines = [];
+  if (!councilState.redLineCooldowns || typeof councilState.redLineCooldowns !== "object") councilState.redLineCooldowns = {};
+  if (!Number.isFinite(councilState.lastRedLineDmGM)) councilState.lastRedLineDmGM = -999;
+  return {
+    redLines: councilState.redLines,
+    playerRedLines: councilState.playerRedLines,
+    cooldowns: councilState.redLineCooldowns
+  };
+}
+
+function _redLineGmNow(snap = null) {
+  if (typeof gmNow === "function") {
+    const g = gmNow(snap);
+    if (Number.isFinite(g)) return g;
+  }
+  if (snap && snap.date && typeof gameMonthNumber === "function") {
+    const m = gameMonthNumber(snap.date);
+    if (Number.isFinite(m)) return m;
+  }
+  return (councilState && Number.isFinite(councilState.gameMonth)) ? councilState.gameMonth : 0;
+}
+
+function _redLineCollectCountries(snap, countries) {
+  const map = new Map();
+  const add = (x, fallbackRole = "") => {
+    if (!x || !x.tag) return;
+    const t = String(x.tag).trim().toUpperCase();
+    if (!t) return;
+    const prev = map.get(t);
+    if (!prev) map.set(t, { ...x, tag: t, role: x.role || fallbackRole });
+    else map.set(t, { ...prev, ...x, tag: t, role: prev.role || x.role || fallbackRole, name: x.name || prev.name });
+  };
+  if (Array.isArray(countries)) for (const x of countries) add(x);
+  if (snap && Array.isArray(snap.gps)) for (const x of snap.gps) add(x);
+  if (snap && Array.isArray(snap.neighbors)) for (const x of snap.neighbors) add(x, "neighbor");
+  return [...map.values()];
+}
+
+function _redLineCountryName(tag, snap, countries) {
+  const t = String(tag || "").trim().toUpperCase();
+  if (!t) return "";
+  const pTag = String((snap && snap.tag) || (councilState && councilState.playerTag) || "").trim().toUpperCase();
+  if (t === pTag && snap && snap.name) return snap.name;
+  for (const list of [countries, snap && snap.gps, snap && snap.neighbors]) {
+    if (!Array.isArray(list)) continue;
+    const hit = list.find(x => x && String(x.tag || "").toUpperCase() === t && x.name);
+    if (hit) return hit.name;
+  }
+  if (typeof gpCache === "object" && gpCache && gpCache[t] && gpCache[t].name) return gpCache[t].name;
+  return t;
+}
+
+function _redLineGetOverlord(tag, snap, countries) {
+  const t = String(tag || "").trim().toUpperCase();
+  if (!t) return "";
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const pTag = String(s.tag || (councilState && councilState.playerTag) || "").trim().toUpperCase();
+  const sOv = s.subjectOverlords && s.subjectOverlords[t];
+  if (sOv) {
+    const ov = String(typeof sOv === "string" ? sOv : (sOv.overlord || "")).trim().toUpperCase();
+    if (ov && ov !== t) return ov;
+  }
+  const cOv = councilState && councilState.subjectOverlords && councilState.subjectOverlords[t];
+  if (cOv) {
+    const ov = String(typeof cOv === "string" ? cOv : (cOv.overlord || "")).trim().toUpperCase();
+    if (ov && ov !== t) return ov;
+  }
+  for (const list of [countries, s.gps, s.neighbors]) {
+    if (!Array.isArray(list)) continue;
+    const hit = list.find(x => x && String(x.tag || "").toUpperCase() === t);
+    if (!hit) continue;
+    if (hit.overlord && String(hit.overlord).trim().toUpperCase() !== t) return String(hit.overlord).trim().toUpperCase();
+    if (String(hit.role || "").toLowerCase() === "subject" && pTag && t !== pTag) return pTag;
+  }
+  if (Array.isArray(s.subjects)) {
+    const isPSub = s.subjects.some(sub => {
+      const st = String((sub && typeof sub === "object" ? sub.tag : sub) || "").trim().toUpperCase();
+      return st === t;
+    });
+    if (isPSub && pTag && t !== pTag) return pTag;
+  }
+  return "";
+}
+
+function _redLineGetBlocLeader(tag, snap) {
+  const t = String(tag || "").trim().toUpperCase();
+  if (!t) return "";
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  if (typeof getCountryBloc === "function") {
+    const b = getCountryBloc(t, s);
+    if (b && b.inBloc && b.leader) return String(b.leader).trim().toUpperCase();
+    if (b && b.isLeader) return t;
+  }
+  const bMap = (s && s.blocs) || (councilState && councilState.blocs) || null;
+  if (bMap && bMap[t]) {
+    if (bMap[t].inBloc && bMap[t].leader) return String(bMap[t].leader).trim().toUpperCase();
+    if (bMap[t].isLeader) return t;
+  }
+  const pTag = String(s.tag || (councilState && councilState.playerTag) || "").trim().toUpperCase();
+  const pb = s.powerBloc || s.bloc || null;
+  if (pb && typeof pb === "object") {
+    const pbLeader = String(pb.leader || (pb.isLeader ? pTag : "")).trim().toUpperCase();
+    const members = Array.isArray(pb.members) ? pb.members : [];
+    if (pbLeader && members.some(m => String((m && typeof m === "object" ? m.tag : m) || "").trim().toUpperCase() === t)) {
+      return pbLeader;
+    }
+  }
+  return "";
+}
+
+function _redLineAllPlays(snap) {
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  return []
+    .concat(Array.isArray(s.diploPlays) ? s.diploPlays : [])
+    .concat(Array.isArray(s.diplomaticPlays) ? s.diplomaticPlays : [])
+    .concat(Array.isArray(councilState && councilState.regionalPlays) ? councilState.regionalPlays : [])
+    .filter(Boolean);
+}
+
+function _redLinePlayKey(pl) {
+  const init = String((pl && (pl.init || pl.initiator || pl.actor)) || "").trim().toUpperCase();
+  const tgt = String((pl && (pl.tgt || pl.target)) || "").trim().toUpperCase();
+  if (!init || !tgt) return "";
+  return `${init}>${tgt}:${String((pl && (pl.warGoal || pl.type || pl.kind)) || "play").toLowerCase().slice(0, 24)}`;
+}
+
+function _redLineIsHostilePlayBetween(aggressorTag, targetTag, snap) {
+  const agg = String(aggressorTag || "").trim().toUpperCase();
+  const tgt = String(targetTag || "").trim().toUpperCase();
+  if (!agg || !tgt || agg === tgt) return null;
+  const gm = _redLineGmNow(snap);
+  for (const pl of _redLineAllPlays(snap)) {
+    if (pl.kind === "war_start") continue;
+    if (Number.isFinite(pl.month) && gm > 0 && (gm - pl.month) > 8) continue;
+    const init = String(pl.init || pl.initiator || pl.actor || "").trim().toUpperCase();
+    const t = String(pl.tgt || pl.target || "").trim().toUpperCase();
+    const bks = Array.isArray(pl.backers) ? pl.backers : [];
+    const aggOnInit = init === agg || bks.some(b => String((b && b.tag) || "").toUpperCase() === agg && String((b && b.side) || "").toLowerCase() === "initiator");
+    const aggOnTgt = t === agg || bks.some(b => String((b && b.tag) || "").toUpperCase() === agg && String((b && b.side) || "").toLowerCase() === "target");
+    const tgtOnInit = init === tgt || bks.some(b => String((b && b.tag) || "").toUpperCase() === tgt && String((b && b.side) || "").toLowerCase() === "initiator");
+    const tgtOnTgt = t === tgt || bks.some(b => String((b && b.tag) || "").toUpperCase() === tgt && String((b && b.side) || "").toLowerCase() === "target");
+    if ((aggOnInit && tgtOnTgt) || (aggOnTgt && tgtOnInit)) {
+      return { play: pl, key: _redLinePlayKey(pl) || `${init}>${t}` };
+    }
+  }
+  return null;
+}
+
+function _redLineAreAtWar(tagA, tagB, snap, countries, playerTag) {
+  const a = String(tagA || "").trim().toUpperCase();
+  const b = String(tagB || "").trim().toUpperCase();
+  if (!a || !b || a === b) return false;
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const pTag = String(playerTag || s.tag || (councilState && councilState.playerTag) || "").trim().toUpperCase();
+  if (pTag && (a === pTag || b === pTag) && typeof playerAtWarWith === "function") {
+    if (playerAtWarWith(a === pTag ? b : a, s)) return true;
+  }
+  if (typeof getWarInfoBetween === "function" && getWarInfoBetween(a, b, s, countries, pTag)) return true;
+  const warLists = []
+    .concat(Array.isArray(s.wars) ? s.wars : [])
+    .concat(Array.isArray(s.activeWars) ? s.activeWars : []);
+  for (const w of warLists) {
+    if (!w) continue;
+    const att = String(w.attacker || w.init || "").trim().toUpperCase();
+    const def = String(w.defender || w.tgt || "").trim().toUpperCase();
+    if ((att === a && def === b) || (att === b && def === a)) return true;
+    const sA = Array.isArray(w.sideA) ? w.sideA.map(x => String(x || "").toUpperCase()) : (att ? [att] : []);
+    const sB = Array.isArray(w.sideB) ? w.sideB.map(x => String(x || "").toUpperCase()) : (def ? [def] : []);
+    if ((sA.includes(a) && sB.includes(b)) || (sB.includes(a) && sA.includes(b))) return true;
+    if (pTag && (a === pTag || b === pTag)) {
+      const other = a === pTag ? b : a;
+      const eTag = String(w.tag || w.enemy || w.enemyTag || "").trim().toUpperCase();
+      if (eTag === other) return true;
+    }
+  }
+  return false;
+}
+
+function _redLineHasPact(tagA, tagB, typesRe, snap) {
+  const a = String(tagA || "").trim().toUpperCase();
+  const b = String(tagB || "").trim().toUpperCase();
+  if (!a || !b || a === b) return false;
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const pacts = Array.isArray(s.pacts) ? s.pacts : [];
+  for (const p of pacts) {
+    if (!p) continue;
+    const pa = String(p.a || p.from || "").trim().toUpperCase();
+    const pb = String(p.b || p.to || "").trim().toUpperCase();
+    const pt = String(p.t || p.type || "").trim().toLowerCase();
+    if (((pa === a && pb === b) || (pa === b && pb === a)) && typesRe.test(pt)) return true;
+  }
+  const acts = Array.isArray(s.activeTreaties) ? s.activeTreaties : (Array.isArray(councilState && councilState.activeTreaties) ? councilState.activeTreaties : []);
+  for (const tr of acts) {
+    if (!tr) continue;
+    const pa = String(tr.src || tr.a || tr.me || "").trim().toUpperCase();
+    const pb = String(tr.tgt || tr.b || tr.o || "").trim().toUpperCase();
+    const pt = String(tr.t || tr.type || "").trim().toLowerCase();
+    if (((pa === a && pb === b) || (pa === b && pb === a)) && typesRe.test(pt)) return true;
+  }
+  return false;
+}
+
+function isRedLineEligiblePower(c, snap, countries, playerTag) {
+  if (!c || !c.tag) return false;
+  const tag = String(c.tag).trim().toUpperCase();
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const pTag = String(playerTag || s.tag || (councilState && councilState.playerTag) || "").trim().toUpperCase();
+  if (!tag || tag === pTag) return false;
+  if (typeof isDeadTag === "function" && isDeadTag(tag)) return false;
+  if (typeof isColonialOrSubjectAgent === "function" && isColonialOrSubjectAgent(c, s)) return false;
+  if (_redLineGetOverlord(tag, s, countries)) return false;
+  if (_redLineAreAtWar(tag, pTag, s, countries, pTag)) return false;
+  const role = String(c.role || "").toLowerCase();
+  if (role === "minor" || role === "subject") return false;
+  const tcapMap = (s && s.tcap) || (councilState && councilState.tcap) || {};
+  const rk = Number(tcapMap[tag] && tcapMap[tag].rk) || 0;
+  const blocLdr = _redLineGetBlocLeader(tag, s) === tag;
+  if (rk > 0 && rk <= 4 && role !== "gp" && !blocLdr) return false;
+  if (typeof evalPowerScale === "function") {
+    const ps = evalPowerScale(c, s, countries, pTag);
+    if (ps) {
+      if (ps.scaleClass === "minor_dwarf" && role !== "gp" && !blocLdr && rk < 6) return false;
+      if (ps.isPeerGp || role === "gp" || blocLdr || rk >= 6) return true;
+      return false;
+    }
+  }
+  return role === "gp" || blocLdr || rk >= 6;
+}
+
+function detectGpStakeInTarget(gpObj, targetObj, snap, countries, playerTag) {
+  if (!gpObj || !targetObj || !gpObj.tag || !targetObj.tag) return null;
+  const gTag = String(gpObj.tag).trim().toUpperCase();
+  const tTag = String(targetObj.tag).trim().toUpperCase();
+  const pTag = String(playerTag || (snap && snap.tag) || (councilState && councilState.playerTag) || "").trim().toUpperCase();
+  if (!gTag || !tTag || gTag === tTag || tTag === pTag) return null;
+  if (typeof isDeadTag === "function" && isDeadTag(tTag)) return null;
+
+  const ov = _redLineGetOverlord(tTag, snap, countries);
+  if (ov === gTag) return { reason: "subject", score: 95, defaultKind: "protect_country" };
+
+  const blocLdr = _redLineGetBlocLeader(tTag, snap);
+  if (blocLdr === gTag) return { reason: "bloc_member", score: 88, defaultKind: "no_bloc_poaching" };
+
+  if (_redLineHasPact(gTag, tTag, /guarantee_independence|defensive_pact|alliance/, snap)) {
+    return { reason: "guarantor", score: 82, defaultKind: "protect_country" };
+  }
+
+  const levArr = typeof getCountryBlocLeverage === "function"
+    ? getCountryBlocLeverage(tTag, snap)
+    : ((snap && snap.blocLeverage && Array.isArray(snap.blocLeverage[tTag])) ? snap.blocLeverage[tTag] : []);
+  const myLev = (levArr || []).find(x => x && String(x.leader || "").toUpperCase() === gTag && (Number(x.leverage) || 0) >= 80);
+  if (myLev) return { reason: "high_leverage", score: 74, defaultKind: "sphere_target" };
+
+  const aG = (councilState && councilState.agents && councilState.agents[gTag]) || null;
+  const gStanceT = aG && aG.secretGoals ? String(aG.secretGoals[tTag] || "").toLowerCase() : "";
+  if (gStanceT === "protect" || gStanceT === "befriend" || gStanceT === "dominate") {
+    return { reason: "sphere_goal", score: 72, defaultKind: gStanceT === "dominate" ? "sphere_target" : "protect_country" };
+  }
+
+  const gRelT = aG && aG.relationsBook && aG.relationsBook[tTag] ? Number(aG.relationsBook[tTag].trust) || 0 : 0;
+  const gpNeighbors = Array.isArray(gpObj.neighbors) ? gpObj.neighbors.map(x => String((x && x.tag) || x || "").toUpperCase()) : [];
+  if (gpNeighbors.includes(tTag) || gRelT >= 25) {
+    return { reason: "neighbor_buffer", score: 66, defaultKind: "protect_country" };
+  }
+
+  return null;
+}
+
+function detectPlayerPressureOnTarget(targetObj, gpObj, snap, countries, playerTag) {
+  if (!targetObj || !targetObj.tag) return null;
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const pTag = String(playerTag || s.tag || (councilState && councilState.playerTag) || "").trim().toUpperCase();
+  const tTag = String(targetObj.tag).trim().toUpperCase();
+  if (!pTag || !tTag || tTag === pTag) return null;
+
+  const activePlay = _redLineIsHostilePlayBetween(pTag, tTag, s);
+  if (activePlay) {
+    return { reason: "active_play", score: 35, kindHint: "protect_country", playKey: activePlay.key };
+  }
+
+  const pBlocLdr = _redLineGetBlocLeader(pTag, s);
+  if (pBlocLdr === pTag) {
+    const levArr = typeof getCountryBlocLeverage === "function"
+      ? getCountryBlocLeverage(tTag, s)
+      : ((s.blocLeverage && Array.isArray(s.blocLeverage[tTag])) ? s.blocLeverage[tTag] : []);
+    const pLev = (levArr || []).find(x => x && String(x.leader || "").toUpperCase() === pTag && (Number(x.leverage) || 0) >= 50);
+    if (pLev) {
+      return { reason: "bloc_poach_leverage", score: 28, kindHint: "no_bloc_poaching", playKey: "" };
+    }
+  }
+
+  const att = String(targetObj.att || targetObj.attitude || "").toLowerCase();
+  const rel = Number(targetObj.rel);
+  const isRival = _redLineHasPact(pTag, tTag, /rivalry|rival/, s) || /rival/i.test(att);
+  if (isRival) {
+    return { reason: "rivalry", score: 26, kindHint: "protect_country", playKey: "" };
+  }
+
+  const hasEmbargo = _redLineHasPact(pTag, tTag, /embargo/, s)
+    || (Array.isArray(s.embargoes) && s.embargoes.some(e => String((e && e.tag) || e || "").toUpperCase() === tTag));
+  if (hasEmbargo || /antagon|hostil|belliger|domineer/i.test(att) || (Number.isFinite(rel) && rel <= -25)) {
+    return { reason: "hostile_stance", score: 22, kindHint: "protect_country", playKey: "" };
+  }
+
+  const num = v => (typeof agentNum === "function" ? Number(agentNum(v)) || 0 : (Number(v) || 0));
+  const pInf = num(s.infamy);
+  const isNeighbor = String(targetObj.role || "").toLowerCase() === "neighbor"
+    || (Array.isArray(s.neighbors) && s.neighbors.some(n => n && String(n.tag || "").toUpperCase() === tTag));
+  if (pInf >= 25 && (isNeighbor || (Number.isFinite(rel) && rel <= 0))) {
+    return { reason: isNeighbor ? "border_tension" : "high_infamy", score: 18, kindHint: "sphere_target", playKey: "" };
+  }
+
+  return null;
+}
+
+function checkActorCrossedTarget(actorTag, targetTag, snap, countries, playerTag, rl = null) {
+  const actor = String(actorTag || "").trim().toUpperCase();
+  const target = String(targetTag || "").trim().toUpperCase();
+  if (!actor || !target || actor === target) return null;
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const pTag = String(playerTag || s.tag || (councilState && councilState.playerTag) || "").trim().toUpperCase();
+
+  if (_redLineAreAtWar(actor, target, s, countries, pTag)) {
+    return { via: "active_war", trustDelta: -25 };
+  }
+
+  const ov = _redLineGetOverlord(target, s, countries);
+  if (ov === actor) {
+    return { via: "subjugation", trustDelta: -25 };
+  }
+
+  const bLdr = _redLineGetBlocLeader(target, s);
+  if (bLdr === actor) {
+    return { via: "bloc_poach", trustDelta: -18 };
+  }
+
+  const playHit = _redLineIsHostilePlayBetween(actor, target, s);
+  if (playHit) {
+    const gm = _redLineGmNow(s);
+    const sameBirthPlay = !!(rl && rl.createdDuringPlay && rl.createdDuringPlay === playHit.key && gm <= (Number(rl.declaredGm) || 0));
+    if (!sameBirthPlay) {
+      return { via: "diplo_play", trustDelta: -22 };
+    }
+  }
+
+  return null;
+}
+
+function applyRedLineCrossingConsequences(rl, via, trustDelta, snap, countries, playerTag) {
+  if (!rl || rl.memoryWritten) return false;
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const pTag = String(playerTag || s.tag || (councilState && councilState.playerTag) || "").trim().toUpperCase();
+  const pName = (s && s.name) || pTag || "o jogador";
+  const gm = _redLineGmNow(s);
+  const gTag = String(rl.gpTag || "").trim().toUpperCase();
+  const tName = rl.targetName || rl.targetTag;
+  const viaPt = via === "active_war" ? "guerra direta"
+    : via === "subjugation" ? "subjugação"
+    : via === "bloc_poach" ? "cooptação para o bloco de poder"
+    : "jogada diplomática hostil";
+
+  rl.status = "crossed";
+  rl.crossedGm = gm;
+  rl.crossedVia = via;
+  rl.memoryWritten = true;
+  rl.crossedDmSent = false;
+  const { cooldowns } = ensureRedLinesState();
+  cooldowns[gTag] = gm;
+
+  const delta = Math.max(-25, Math.min(-18, Math.round(Number(trustDelta) || -22)));
+  const reason = `violou linha vermelha sobre ${tName} (${viaPt})`;
+  const belief = `Cruzou minha linha vermelha em ${tName} (${viaPt}) — não respeita minha esfera.`;
+  if (typeof agentAdjustTrust === "function" && pTag) {
+    const relObj = agentAdjustTrust(gTag, pTag, delta, reason, { realAct: true, date: s.date, belief });
+    if (relObj && Array.isArray(relObj.grievances) && relObj.grievances.length) {
+      const lastG = relObj.grievances[relObj.grievances.length - 1];
+      if (lastG) {
+        lastG.rl = true;
+        lastG.rlId = rl.id;
+        lastG.rlTarget = rl.targetTag;
+      }
+    }
+  }
+
+  const a = typeof agentGet === "function" ? agentGet(gTag) : null;
+  if (a && pTag) {
+    const gpObj = _redLineCollectCountries(s, countries).find(x => x.tag === gTag) || { tag: gTag, name: rl.gpName || gTag };
+    const isAlly = _redLineHasPact(gTag, pTag, /alliance|defensive_pact/, s);
+    const wantedStance = isAlly ? "none" : "antagonize";
+    if (typeof resolveStanceTransition === "function") {
+      const stTr = resolveStanceTransition(gTag, pTag, wantedStance, s, countries || [], { country: gpObj, playerTag: pTag });
+      if (stTr && stTr.ok && stTr.applied) {
+        a.secretGoals = a.secretGoals || {};
+        a.goalAt = a.goalAt || {};
+        a.secretGoals[pTag] = stTr.applied;
+        a.goalAt[pTag] = gm;
+      }
+    } else if (!isAlly) {
+      a.stancePressure = a.stancePressure || {};
+      a.stancePressure[pTag] = { dir: -1, month: gm, wanted: "antagonize" };
+    }
+    if (!isAlly) {
+      a.mood = { feel: "traído pela violação de esfera", against: pTag, level: 3, month: gm };
+    }
+  }
+  if (typeof agentRemember === "function") {
+    agentRemember(gTag, `${pName} cruzou minha linha vermelha sobre ${tName} (${viaPt}); confiança caiu ${delta}.`);
+  }
+  try {
+    if (typeof ponteLogAppend === "function") {
+      ponteLogAppend(`[REDLINE-CROSSED] gp=${gTag} target=${rl.targetTag} via=${via} delta=${delta} gm=${gm}`).catch(() => {});
+    }
+  } catch {}
+  return true;
+}
+
+function getActiveRedLineForGp(gpTag) {
+  const g = String(gpTag || "").trim().toUpperCase();
+  if (!g || typeof councilState === "undefined" || !councilState || !Array.isArray(councilState.redLines)) return null;
+  return councilState.redLines.find(rl => rl && rl.status === "active" && String(rl.gpTag || "").toUpperCase() === g) || null;
+}
+
+function processRedLinesTick(snap, countries = null, playerTag = "") {
+  if (typeof councilState === "undefined" || !councilState || !snap) {
+    return { created: [], crossed: [], expired: [], playerCrossed: [] };
+  }
+  const { redLines, playerRedLines, cooldowns } = ensureRedLinesState();
+  const pTag = String(playerTag || snap.tag || councilState.playerTag || "").trim().toUpperCase();
+  if (!pTag) return { created: [], crossed: [], expired: [], playerCrossed: [] };
+  const pName = snap.name || pTag;
+  const gm = _redLineGmNow(snap);
+  const cList = _redLineCollectCountries(snap, countries);
+  const deadFn = typeof isDeadTag === "function" ? isDeadTag : () => false;
+
+  // Rewind safety: prune any future-dated records if clock rolled back without checkpoint
+  for (let i = redLines.length - 1; i >= 0; i--) {
+    const rl = redLines[i];
+    if (!rl || (Number.isFinite(rl.declaredGm) && rl.declaredGm > gm)) { redLines.splice(i, 1); continue; }
+    if (Number.isFinite(rl.warnedGm) && rl.warnedGm > gm) rl.warnedGm = null;
+    if (Number.isFinite(rl.crossedGm) && rl.crossedGm > gm) { rl.status = "active"; rl.crossedGm = null; rl.crossedVia = ""; rl.memoryWritten = false; rl.crossedDmSent = false; rl.crossedDmGm = null; }
+    if (Number.isFinite(rl.exemptedGm) && rl.exemptedGm > gm) { rl.status = "active"; rl.exemptedGm = null; rl.exemptionNote = ""; }
+    if (Number.isFinite(rl.expiredGm) && rl.expiredGm > gm) { rl.status = "active"; rl.expiredGm = null; rl.expiredRewarded = false; }
+  }
+  for (let i = playerRedLines.length - 1; i >= 0; i--) {
+    const prl = playerRedLines[i];
+    if (!prl || (Number.isFinite(prl.declaredGm) && prl.declaredGm > gm)) { playerRedLines.splice(i, 1); continue; }
+    if (Number.isFinite(prl.crossedGm) && prl.crossedGm > gm) { prl.status = "active"; prl.crossedGm = null; prl.crossedVia = ""; prl.memoryWritten = false; }
+  }
+
+  const created = [];
+  const crossed = [];
+  const expired = [];
+  const playerCrossed = [];
+
+  // 1) Check existing active GP red lines for crossing or clean expiration
+  for (const rl of redLines) {
+    if (!rl || rl.status !== "active") continue;
+    const gTag = String(rl.gpTag || "").toUpperCase();
+    const tTag = String(rl.targetTag || "").toUpperCase();
+    if (!gTag || !tTag || deadFn(gTag)) {
+      rl.status = "expired";
+      rl.expiredGm = gm;
+      expired.push(rl);
+      continue;
+    }
+    const crossHit = checkActorCrossedTarget(pTag, tTag, snap, cList, pTag, rl);
+    if (crossHit) {
+      if (applyRedLineCrossingConsequences(rl, crossHit.via, crossHit.trustDelta, snap, cList, pTag)) {
+        crossed.push(rl);
+      }
+      continue;
+    }
+    if (deadFn(tTag)) {
+      rl.status = "expired";
+      rl.expiredGm = gm;
+      expired.push(rl);
+      continue;
+    }
+    if (Number.isFinite(rl.expiresGm) && gm >= rl.expiresGm) {
+      rl.status = "expired";
+      rl.expiredGm = gm;
+      if (!rl.expiredRewarded) {
+        rl.expiredRewarded = true;
+        if (typeof agentAdjustTrust === "function") {
+          agentAdjustTrust(gTag, pTag, +5, `respeitou linha vermelha sobre ${rl.targetName || tTag}`, { date: snap.date });
+        }
+        if (typeof agentRemember === "function") {
+          agentRemember(gTag, `${pName} respeitou minha linha vermelha sobre ${rl.targetName || tTag} até o vencimento (+5 confiança).`);
+        }
+      }
+      expired.push(rl);
+    }
+  }
+
+  // 2) Check active player-declared red lines for AI crossings or expiration
+  for (const prl of playerRedLines) {
+    if (!prl || prl.status !== "active") continue;
+    const aTag = String(prl.aiTag || "").toUpperCase();
+    const tTag = String(prl.targetTag || "").toUpperCase();
+    if (!aTag || !tTag || deadFn(aTag) || deadFn(tTag)) {
+      prl.status = "expired";
+      continue;
+    }
+    const aiCross = checkActorCrossedTarget(aTag, tTag, snap, cList, pTag, prl);
+    if (aiCross && !prl.memoryWritten) {
+      prl.status = "crossed";
+      prl.crossedGm = gm;
+      prl.crossedVia = aiCross.via;
+      prl.memoryWritten = true;
+      if (typeof agentRemember === "function") {
+        agentRemember(aTag, `Cruzei a linha vermelha declarada por ${pName} sobre ${prl.targetName || tTag} (${aiCross.via}) — posso sofrer retaliação.`);
+      }
+      playerCrossed.push(prl);
+      continue;
+    }
+    if (Number.isFinite(prl.expiresGm) && gm >= prl.expiresGm) {
+      prl.status = "expired";
+    }
+  }
+
+  // 3) Organic geopolitical detection for new GP red lines (strict caps: max 1/GP, max 2 global, 12m cooldown)
+  const activeNow = redLines.filter(r => r && r.status === "active");
+  let slotsLeft = RED_LINE_MAX_GLOBAL - activeNow.length;
+  if (slotsLeft > 0) {
+    const activeByGp = new Set(activeNow.map(r => String(r.gpTag || "").toUpperCase()));
+    const candidates = [];
+    for (const gp of cList) {
+      if (!isRedLineEligiblePower(gp, snap, cList, pTag)) continue;
+      const gTag = gp.tag;
+      if (activeByGp.has(gTag)) continue;
+      const lastCd = Number(cooldowns[gTag]);
+      if (Number.isFinite(lastCd) && (gm - lastCd) < RED_LINE_GP_COOLDOWN_MONTHS) continue;
+
+      let bestForGp = null;
+      for (const tgt of cList) {
+        const tTag = tgt && tgt.tag;
+        if (!tTag || tTag === gTag || tTag === pTag || deadFn(tTag)) continue;
+        // Skip if player already conquered/subjugated/warred/poached this target before any red line existed
+        if (_redLineAreAtWar(pTag, tTag, snap, cList, pTag)) continue;
+        if (_redLineGetOverlord(tTag, snap, cList) === pTag) continue;
+        if (_redLineGetBlocLeader(tTag, snap) === pTag) continue;
+        // Skip recently resolved/exempted/crossed same pair
+        const recentSame = redLines.some(r => r && r.gpTag === gTag && r.targetTag === tTag && (
+          r.status === "active"
+          || (r.status === "exempted" && (gm - (Number(r.exemptedGm) || Number(r.declaredGm) || 0)) < RED_LINE_DURATION_MONTHS)
+          || (gm - (Number(r.declaredGm) || 0)) < RED_LINE_SAME_PAIR_REDECL_MONTHS
+        ));
+        if (recentSame) continue;
+
+        const stake = detectGpStakeInTarget(gp, tgt, snap, cList, pTag);
+        if (!stake) continue;
+        const pressure = detectPlayerPressureOnTarget(tgt, gp, snap, cList, pTag);
+        if (!pressure) continue;
+
+        const kind = (stake.reason === "bloc_member" && pressure.reason === "bloc_poach_leverage")
+          ? "no_bloc_poaching"
+          : (pressure.kindHint === "no_bloc_poaching" ? "no_bloc_poaching" : (stake.defaultKind || pressure.kindHint || "protect_country"));
+        const score = stake.score + pressure.score;
+        if (!bestForGp || score > bestForGp.score) {
+          bestForGp = { gp, tgt, stake, pressure, kind, score };
+        }
+      }
+      if (bestForGp) candidates.push(bestForGp);
+    }
+
+    candidates.sort((a, b) => b.score - a.score);
+    for (const cand of candidates) {
+      if (slotsLeft <= 0) break;
+      const gTag = cand.gp.tag;
+      const tTag = cand.tgt.tag;
+      if (activeByGp.has(gTag)) continue;
+      const rec = {
+        id: `rl_${gm}_${gTag}_${tTag}`,
+        gpTag: gTag,
+        gpName: cand.gp.name || gTag,
+        kind: cand.kind,
+        targetTag: tTag,
+        targetName: cand.tgt.name || tTag,
+        stakeReason: cand.stake.reason,
+        pressureReason: cand.pressure.reason,
+        createdDuringPlay: cand.pressure.playKey || "",
+        declaredGm: gm,
+        expiresGm: gm + RED_LINE_DURATION_MONTHS,
+        status: "active",
+        warnedGm: null,
+        crossedGm: null,
+        crossedVia: "",
+        crossedDmSent: false,
+        crossedDmGm: null,
+        exemptedGm: null,
+        exemptionNote: "",
+        expiredGm: null,
+        expiredRewarded: false,
+        memoryWritten: false
+      };
+      redLines.push(rec);
+      cooldowns[gTag] = gm;
+      activeByGp.add(gTag);
+      slotsLeft -= 1;
+      created.push(rec);
+      if (typeof agentRemember === "function") {
+        agentRemember(gTag, `Tracei linha vermelha (${rec.kind}) para ${pName} sobre ${rec.targetName} (interesse: ${rec.stakeReason}, pressão: ${rec.pressureReason}).`);
+      }
+      try {
+        if (typeof ponteLogAppend === "function") {
+          ponteLogAppend(`[REDLINE-DECLARED] gp=${gTag} target=${tTag} kind=${rec.kind} stake=${rec.stakeReason} pressure=${rec.pressureReason} gm=${gm}`).catch(() => {});
+        }
+      } catch {}
+    }
+  }
+
+  if (redLines.length > RED_LINE_MAX_STORED) {
+    const actives = redLines.filter(r => r && r.status === "active");
+    const others = redLines.filter(r => !r || r.status !== "active").slice(-(RED_LINE_MAX_STORED - actives.length));
+    councilState.redLines = others.concat(actives);
+  }
+  if (playerRedLines.length > RED_LINE_PLAYER_MAX_STORED) {
+    councilState.playerRedLines = playerRedLines.slice(-RED_LINE_PLAYER_MAX_STORED);
+  }
+
+  return { created, crossed, expired, playerCrossed };
+}
+
+function findRedLineTargetInText(text, excludeTags, snap, countries, playerTag) {
+  const raw = String(text || "");
+  if (!raw) return null;
+  const ex = new Set((excludeTags || []).map(x => String(x || "").trim().toUpperCase()));
+  const cList = _redLineCollectCountries(snap, countries);
+  const candTags = cList.map(x => x.tag).filter(t => t && !ex.has(t));
+  if (typeof findMentionedCountryTagInText === "function" && candTags.length) {
+    const hit = findMentionedCountryTagInText(raw, candTags, snap, cList, playerTag);
+    if (hit && !ex.has(hit)) {
+      return { tag: hit, name: _redLineCountryName(hit, snap, cList) };
+    }
+  }
+  const norm = typeof normIntelText === "function"
+    ? normIntelText(raw)
+    : raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  for (const c of cList) {
+    if (!c || !c.tag || ex.has(c.tag)) continue;
+    if (typeof intelTextMentionsCountry === "function" && intelTextMentionsCountry(norm, c.tag, c.name)) {
+      return { tag: c.tag, name: c.name || c.tag };
+    }
+    const nmNorm = String(c.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    if (nmNorm.length >= 4 && norm.includes(nmNorm)) {
+      return { tag: c.tag, name: c.name || c.tag };
+    }
+  }
+  return null;
+}
+
+const RED_LINE_PLAYER_DECL_RE = /\b(fique fora|fica fora|fiquem fora|n[aã]o mexa|n[aã]o toque|n[aã]o encoste|n[aã]o interfira|n[aã]o se meta|n[aã]o entre|tira a m[aã]o|tire as m[aã]os|linha vermelha|meu quintal|minha esfera|deixe .{1,28} em paz|stay out of|keep out of|hands off|don'?t touch|do not touch|don'?t interfere|do not interfere|stay away from|my red line|my sphere|my backyard|leave .{1,28} alone)\b/i;
+
+function parsePlayerRedLineDeclaration(aiTag, playerText, snap, countries, playerTag) {
+  if (typeof councilState === "undefined" || !councilState || !aiTag || !playerText) return null;
+  const aTag = String(aiTag).trim().toUpperCase();
+  const pTag = String(playerTag || (snap && snap.tag) || councilState.playerTag || "").trim().toUpperCase();
+  if (!aTag || aTag === pTag) return null;
+  const txt = String(playerText || "").trim();
+  if (!RED_LINE_PLAYER_DECL_RE.test(txt)) return null;
+
+  const target = findRedLineTargetInText(txt, [pTag, aTag], snap, countries, pTag);
+  if (!target || !target.tag) return null;
+
+  const { playerRedLines } = ensureRedLinesState();
+  const gm = _redLineGmNow(snap);
+  const existing = playerRedLines.find(r => r && r.status === "active" && r.aiTag === aTag && r.targetTag === target.tag);
+  if (existing) {
+    existing.expiresGm = Math.max(existing.expiresGm || 0, gm + RED_LINE_DURATION_MONTHS);
+    return existing;
+  }
+  const rec = {
+    id: `prl_${gm}_${aTag}_${target.tag}`,
+    aiTag: aTag,
+    targetTag: target.tag,
+    targetName: target.name || target.tag,
+    declaredGm: gm,
+    expiresGm: gm + RED_LINE_DURATION_MONTHS,
+    status: "active",
+    crossedGm: null,
+    crossedVia: "",
+    memoryWritten: false,
+    note: txt.slice(0, 120)
+  };
+  playerRedLines.push(rec);
+  if (playerRedLines.length > RED_LINE_PLAYER_MAX_STORED) {
+    councilState.playerRedLines = playerRedLines.slice(-RED_LINE_PLAYER_MAX_STORED);
+  }
+  const pName = (snap && snap.name) || pTag || "o jogador";
+  if (typeof agentRemember === "function") {
+    agentRemember(aTag, `${pName} traçou linha vermelha: avisou para eu ficar fora de ${rec.targetName}.`);
+  }
+  const aiName = _redLineCountryName(aTag, snap, countries);
+  if (typeof dmPush === "function") {
+    dmPush(aTag, "SYS", formatRedLineNotice11("player_declared", aiName, rec.targetName), {
+      kind: "info", val: getRedLineBadge11("player_declared"), alreadyLocalized: true
+    });
+  }
+  return rec;
+}
+
+const RED_LINE_NEGOT_ASK_RE = /\b(permiss[aã]o|deixa|deixe|autoriz|libera|livre|m[aã]o livre|carta branca|troca|esfera|divid|partilh|compensa|em troca|acordo|negoci|concess|linha vermelha|posso (?:tomar|anexar|atacar|entrar|puxar|influenciar|avan[cç]ar)|permission|allow|let me|green light|free hand|exempt|waive|sphere|swap|in exchange|deal|concession|back off|step aside|look the other way|red line)\b/i;
+const RED_LINE_NEGOT_ACCEPT_RE = /\b(aceito|concordo|combinado|fechado|pode ir|tem minha permiss[aã]o|dou permiss[aã]o|dou carta branca|abro m[aã]o|retiro (?:a |minha )?(?:linha vermelha|obje[cç][aã]o|veto)|n[aã]o vou (?:intervir|impedir|me opor)|fico de fora|passo a vez|acordo fechado|de acordo|m[aã]o livre|pode ficar com|fique com|deal|agreed|very well|you have my permission|i'?ll allow|i allow|i grant|free hand|green light|i(?:'ll| will) step aside|i won'?t interfere|i waive|exempt|take it|fair trade|fine,?\s+take)\b/i;
+const RED_LINE_NEGOT_REFUSE_RE = /\b(n[aã]o aceito|recuso|jamais|nem pensar|nunca|fora de quest[aã]o|minha linha vermelha (?:continua|permanece|segue)|n[aã]o abro m[aã]o|n[aã]o dou permiss[aã]o|n[aã]o permito|i refuse|never|out of the question|no deal|my red line stands|cannot allow|will not allow|won'?t allow|don'?t touch|stay out|hands off)\b/i;
+
+function processRedLineNegotiationTurn(c, res, playerMsg, snap, countries, playerTag) {
+  if (!c || !c.tag || !res || typeof councilState === "undefined" || !councilState) return null;
+  const gTag = String(c.tag).trim().toUpperCase();
+  const rl = getActiveRedLineForGp(gTag);
+  if (!rl) return null;
+  const pTag = String(playerTag || (snap && snap.tag) || councilState.playerTag || "").trim().toUpperCase();
+  const pTxt = String(playerMsg || "").trim();
+  if (!pTxt) return null;
+
+  const pNorm = typeof normIntelText === "function"
+    ? normIntelText(pTxt)
+    : pTxt.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const mentionsTarget = (typeof intelTextMentionsCountry === "function" && intelTextMentionsCountry(pNorm, rl.targetTag, rl.targetName))
+    || pNorm.includes(String(rl.targetTag || "").toLowerCase())
+    || (rl.targetName && rl.targetName.length >= 4 && pNorm.includes(String(rl.targetName).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()))
+    || /\b(linha vermelha|red line|esfera|sphere|quintal|backyard)\b/i.test(pTxt);
+  if (!mentionsTarget || !RED_LINE_NEGOT_ASK_RE.test(pTxt)) return null;
+
+  const replyChunks = [];
+  if (typeof res.reply === "string" && res.reply.trim()) replyChunks.push(res.reply.trim());
+  if (Array.isArray(res.messages)) {
+    for (const m of res.messages) {
+      if (!m || !m.text) continue;
+      const to = String(m.to || "").trim().toUpperCase();
+      if (to === "PLAYER" || (pTag && to === pTag)) replyChunks.push(String(m.text).trim());
+    }
+  }
+  const replyText = replyChunks.join(" ").trim();
+  if (!replyText || RED_LINE_NEGOT_REFUSE_RE.test(replyText)) return null;
+
+  const withdrewProt = !!(res.action && String(res.action.type || "").toLowerCase() === "withdraw_protection" && String(res.action.target || "").toUpperCase() === rl.targetTag);
+  const accepted = RED_LINE_NEGOT_ACCEPT_RE.test(replyText) || withdrewProt;
+  if (!accepted) return null;
+
+  const gm = _redLineGmNow(snap);
+  rl.status = "exempted";
+  rl.exemptedGm = gm;
+  rl.exemptionNote = withdrewProt
+    ? `permissão concedida com retirada de proteção sobre ${rl.targetName}`
+    : `permissão negociada em DM sobre ${rl.targetName}`;
+  const { cooldowns } = ensureRedLinesState();
+  cooldowns[gTag] = gm;
+
+  if (typeof agentAdjustTrust === "function" && pTag) {
+    agentAdjustTrust(gTag, pTag, +5, `negociou esfera antes de agir em ${rl.targetName}`, { date: snap && snap.date });
+  }
+  const pName = (snap && snap.name) || pTag || "o jogador";
+  if (typeof agentRemember === "function") {
+    agentRemember(gTag, `Concedi permissão/isenção a ${pName} sobre ${rl.targetName} em negociação privada (linha vermelha suspensa).`);
+  }
+  if (typeof dmPush === "function") {
+    dmPush(gTag, "SYS", formatRedLineNotice11("exempted", c.name || rl.gpName || gTag, rl.targetName || rl.targetTag), {
+      kind: "ok", val: getRedLineBadge11("exempted"), alreadyLocalized: true
+    });
+  }
+  try {
+    if (typeof ponteLogAppend === "function") {
+      ponteLogAppend(`[REDLINE-EXEMPTED] gp=${gTag} target=${rl.targetTag} gm=${gm} via=${withdrewProt ? "withdraw_protection" : "dm_deal"}`).catch(() => {});
+    }
+  } catch {}
+  return rl;
+}
+
+function buildRedLinesPromptBlock(tag, playerTag, snap = null, opts = {}) {
+  if (typeof councilState === "undefined" || !councilState) return "";
+  const gTag = String(tag || "").trim().toUpperCase();
+  if (!gTag) return "";
+  const pTag = String(playerTag || (snap && snap.tag) || councilState.playerTag || "").trim().toUpperCase();
+  const pName = (snap && snap.name) || pTag || "o jogador";
+  const gm = _redLineGmNow(snap);
+  const { redLines, playerRedLines } = ensureRedLinesState();
+  const lines = [];
+
+  const mine = redLines.filter(r => r && String(r.gpTag || "").toUpperCase() === gTag);
+  const active = mine.find(r => r.status === "active");
+  const recentCrossed = !active && mine.slice().reverse().find(r => r.status === "crossed" && Number.isFinite(r.crossedGm) && (gm - r.crossedGm) <= RED_LINE_PROMPT_RECENT_MONTHS);
+  const recentExempt = !active && !recentCrossed && mine.slice().reverse().find(r => r.status === "exempted" && Number.isFinite(r.exemptedGm) && (gm - r.exemptedGm) <= RED_LINE_PROMPT_RECENT_MONTHS);
+
+  if (active) {
+    const kindTxt = active.kind === "no_bloc_poaching" ? "não aliciar para o bloco"
+      : active.kind === "sphere_target" ? "manter fora da sua esfera"
+      : "não atacar nem subjugar";
+    lines.push(opts.compact
+      ? `LINHA VERMELHA SUA: ${pName} avisado sobre ${active.targetName} (${kindTxt}); pode negociar permissão ou punir violação.`
+      : `LINHA VERMELHA ATIVA SUA: você avisou ${pName} sobre ${active.targetName} (${kindTxt}). Se ele negociar permissão ou troca justa aqui, você pode aceitar (suspendendo a linha) ou recusar firme.`);
+  } else if (recentCrossed) {
+    lines.push(`LINHA VERMELHA VIOLADA: ${pName} cruzou seu limite em ${recentCrossed.targetName} (${recentCrossed.crossedVia || "agressão"}) — ressentimento ativo.`);
+  } else if (recentExempt) {
+    lines.push(`ESFERA NEGOCIADA: você concedeu permissão a ${pName} sobre ${recentExempt.targetName} (linha vermelha suspensa).`);
+  }
+
+  const pMine = playerRedLines.filter(r => r && String(r.aiTag || "").toUpperCase() === gTag);
+  const pActive = pMine.find(r => r.status === "active");
+  const pCrossed = !pActive && pMine.slice().reverse().find(r => r.status === "crossed" && Number.isFinite(r.crossedGm) && (gm - r.crossedGm) <= RED_LINE_PROMPT_RECENT_MONTHS);
+  if (pActive) {
+    lines.push(`LINHA VERMELHA DE ${pName}: ele avisou para você ficar fora de ${pActive.targetName} — pese o risco de retaliação antes de avançar lá.`);
+  } else if (pCrossed) {
+    lines.push(`VOCÊ CRUZOU A LINHA VERMELHA DE ${pName} em ${pCrossed.targetName} — espere retaliação diplomática ou militar.`);
+  }
+
+  return lines.join("\n");
+}
+
+async function maybeSendRedLineDm(snap, countries, playerTag, mi, budget) {
+  try {
+    if (typeof councilState === "undefined" || !councilState || !snap || !playerTag) return null;
+    const { redLines } = ensureRedLinesState();
+    if (!redLines.length) return null;
+    const pTag = String(playerTag || snap.tag || councilState.playerTag || "").trim().toUpperCase();
+    const pName = (snap && snap.name) || pTag;
+    const gm = Number.isFinite(mi) ? mi : _redLineGmNow(snap);
+    const cList = _redLineCollectCountries(snap, countries);
+    const deadFn = typeof isDeadTag === "function" ? isDeadTag : () => false;
+
+    // 1) Urgent crossing confrontation DM takes priority (max 1 red-line DM per month)
+    let pick = null;
+    let mode = "";
+    if (Number(councilState.lastRedLineDmGM) !== gm) {
+      const crossedDue = redLines.find(rl =>
+        rl && rl.status === "crossed" && !rl.crossedDmSent && !deadFn(rl.gpTag)
+        && Number.isFinite(rl.crossedGm) && (gm - rl.crossedGm) >= 0 && (gm - rl.crossedGm) <= 3
+      );
+      if (crossedDue) {
+        pick = crossedDue;
+        mode = "crossed";
+      }
+    }
+
+    // 2) Otherwise, check pending warning DM for a newly declared active red line (strict anti-spam)
+    if (!pick) {
+      const otherProactiveThisMonth = [
+        councilState.lastRedLineDmGM, councilState.lastFreshStartDmGM,
+        councilState.lastAllyWarnGM, councilState.lastDealPitchGM,
+        councilState.lastWorldGossipGM, councilState.lastKingmakerBidGM
+      ].some(v => Number(v) === gm);
+      if (otherProactiveThisMonth) return null;
+      if ((gm - (Number(councilState.lastRedLineDmGM) || -999)) < RED_LINE_DM_GLOBAL_GAP_MONTHS) return null;
+
+      for (const rl of redLines) {
+        if (!rl || rl.status !== "active" || rl.warnedGm != null || deadFn(rl.gpTag)) continue;
+        if (!Number.isFinite(rl.declaredGm) || (gm - rl.declaredGm) < 0 || (gm - rl.declaredGm) > 3) continue;
+        const gpObj = cList.find(x => x && x.tag === rl.gpTag);
+        if (!gpObj) continue;
+        const a = typeof agentGet === "function" ? agentGet(rl.gpTag) : null;
+        if (a && typeof canAgentDmPlayer === "function" && !canAgentDmPlayer(a, false, { country: gpObj, snap, countries: cList, playerTag: pTag }).ok) continue;
+        pick = rl;
+        mode = "warn";
+        break;
+      }
+    }
+    if (!pick) return null;
+
+    const gpObj = cList.find(x => x && x.tag === pick.gpTag) || { tag: pick.gpTag, name: pick.gpName || pick.gpTag, role: "gp" };
+    const a = typeof agentGet === "function" ? agentGet(pick.gpTag) : null;
+    const tName = pick.targetName || pick.targetTag;
+    const subject = mode === "crossed"
+      ? `LINHA VERMELHA VIOLADA: você tinha avisado ${pName} para ficar fora de ${tName}, e ele acabou de cruzar o limite (${pick.crossedVia || "agressão"}).`
+      : `LINHA VERMELHA / ESFERA DE INFLUÊNCIA: ${tName} é estratégico para você (${pick.stakeReason}) e ${pName} está pressionando ${tName} (${pick.pressureReason}).`;
+    const task = mode === "crossed"
+      ? `Escreva UMA mensagem direta e dura cobrando ${pName} por cruzar sua linha vermelha sobre ${tName}: diga que avisou e que haverá consequências.`
+      : `Escreva UMA mensagem firme traçando uma linha vermelha clara sobre ${tName}: avise ${pName} para ficar fora de ${tName} — ou negociar permissão/troca com você antes de avançar.`;
+
+    let dmText = "";
+    if (typeof noite27DirectDm === "function") {
+      try {
+        const r = await noite27DirectDm(gpObj, a, snap, pTag, subject, task);
+        if (r && r.text) dmText = r.text;
+      } catch {}
+    }
+    if (!dmText) dmText = formatRedLineDmFallback11(mode, tName);
+
+    if (mode === "crossed") {
+      pick.crossedDmSent = true;
+      pick.crossedDmGm = gm;
+    } else {
+      pick.warnedGm = gm;
+    }
+    councilState.lastRedLineDmGM = gm;
+    councilState.lastUnsolicitedPlayerDmMonth = gm;
+    if (a) {
+      a.lastPlayerMsg = gm;
+      a.waitingPlayer = true;
+    }
+    if (typeof ensureDiploSlot === "function") ensureDiploSlot(gpObj);
+    if (typeof agentSend === "function") agentSend(pick.gpTag, "PLAYER", dmText, pTag);
+    const hook = formatRedLineHook11(mode, tName);
+    if (typeof pushProactiveDmBubble === "function") pushProactiveDmBubble(gpObj, a, hook, dmText, gm, pTag);
+    return { tag: pick.gpTag, targetTag: pick.targetTag, mode, text: dmText, redLine: pick };
+  } catch (e) {
+    try { console.warn("[red_lines] dm:", e && e.message); } catch {}
+    return null;
+  }
+}
+// [FRENTE:red_lines] fim
 function dismissProactiveDmBubble(tag) {
   const tg = String(tag || "").trim().toUpperCase();
   if (!tg || typeof councilState === "undefined" || !councilState || !Array.isArray(councilState.bubbles)) return;
@@ -30935,9 +32041,11 @@ function agentContext(c, snap, countries, playerTag, reason, directToPlayer, ctx
     const pthrW = (typeof getPostSuccessionDmThread === "function" ? getPostSuccessionDmThread(c.tag, 3) : dmThread(c.tag).slice(-3));
     const aidBannerW = typeof buildPlayerWarAidBanner === "function" ? buildPlayerWarAidBanner(c.tag, playerTag, snap, countries) : "";
     const succLineW = typeof buildSuccessionPromptLine === "function" ? buildSuccessionPromptLine(c.tag, playerTag, snap) : "";
+    const rlLineW = typeof buildRedLinesPromptBlock === "function" ? buildRedLinesPromptBlock(c.tag, playerTag, snap, { compact: true }) : ""; // [FRENTE:red_lines]
     return [
       aidBannerW,
       succLineW,
+      rlLineW,
       `PULSO SEMANAL — DATA: ${(ctxOpts.weekDate || snap.date || "?")} (mês ${miW}). MOTIVO: ${reason}.`,
       `VOCÊ (${c.tag} ${c.name}): papel=${c.role}, PIB=${c.gdp || "?"}, saldo=${c.balance || "?"}, dívida=${c.debt || "?"}${c.army || c.batt ? `, forças=${c.batt || 0}reg+${c.consc || 0}consc(${c.army || 0}tot)` : ""}, rel c/ ${playerTag}=${c.rel || 0} (${lobbyAttitude(c.attitude) || "?"}).`,
       `JOGADOR (${playerTag} ${snap.name}): PIB=${snap.gdp}, saldo=${snap.balance || "?"}, guerras=${(snap.wars || []).map(w => w.name || w).join("; ") || "nenhuma"}.`,
@@ -30996,9 +32104,11 @@ ${(aW.memory || []).slice(-8).join("\n") || "(vazia)"}`,
     const pthrC = dmPermC.ok ? rawDmC.filter(m => m && m.who !== "SYS" && !(m.who !== "PLAYER" && typeof PROACTIVE_LECTURE_RE !== "undefined" && PROACTIVE_LECTURE_RE.test(String(m.text || "")) && !PROACTIVE_SUBSTANCE_RE.test(String(m.text || "")))).slice(-3).map(m => `${m.who === "PLAYER" ? "jog" : "eu"}:${String(m.text).slice(0, 100)}`) : [];   // [NOITE27:negocios] [FRENTE:sucessao] sem os sermões antigos nem falas do antecessor
     const aidBannerC = typeof buildPlayerWarAidBanner === "function" ? buildPlayerWarAidBanner(c.tag, playerTag, snap, countries) : "";
     const succLineC = typeof buildSuccessionPromptLine === "function" ? buildSuccessionPromptLine(c.tag, playerTag, snap) : "";
+    const rlLineC = typeof buildRedLinesPromptBlock === "function" ? buildRedLinesPromptBlock(c.tag, playerTag, snap, { compact: true }) : ""; // [FRENTE:red_lines]
     return [
       aidBannerC,
       succLineC,
+      rlLineC,
       `VOCÊ É ${c.name} (${c.tag}), gov=${c.ruler || "?"}${c.rideo ? "(" + c.rideo + ")" : ""} | papel=${c.role} | risco=${riskC.risk}/5 (${riskC.style.slice(0, 80)}) | rivais:${(soulC.rivals || []).join(",") || "-"} parceiros:${(soulC.partners || []).join(",") || "-"}.`,
       `MOTIVO: ${reason}. REL c/ ${playerTag}: ${c.rel || 0} (${lobbyAttitude(c.attitude) || "?"}). TESOURO=${c.gold || "?"} DÍV=${c.debt || 0} SALDO=${c.balance || "?"} INF=${c.infamy || 0}${c.army || c.batt ? ` FORÇAS=${c.batt || 0}reg+${c.consc || 0}consc(${c.army || 0}tot)` : ""}.`,
       typeof buildPlayerDealsBlock === "function" ? buildPlayerDealsBlock(c, snap, countries, playerTag, "mensal") : "",   // [NOITE27:negocios]
@@ -31079,6 +32189,7 @@ ${(aW.memory || []).slice(-8).join("\n") || "(vazia)"}`,
   return [
     typeof buildPlayerWarAidBanner === "function" ? buildPlayerWarAidBanner(c.tag, playerTag, snap, countries) : "",
     typeof buildSuccessionPromptLine === "function" ? buildSuccessionPromptLine(c.tag, playerTag, snap) : "",
+    typeof buildRedLinesPromptBlock === "function" ? buildRedLinesPromptBlock(c.tag, playerTag, snap, { compact: true }) : "", // [FRENTE:red_lines]
     `DATA: ${snap.date || "?"} (mês ${mi} da partida). MOTIVO DESTE TURNO: ${reason}.`,
     agentSoulBlock(c, snap, countries, playerTag),
     ...(typeof arcAgentBlock === "function" ? arcAgentBlock(c.tag, playerTag) : []), // [FRENTE:diretor]
@@ -46300,6 +47411,10 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
     }
   }
   // [FRENTE:dm_agente_verificado] fim
+  // [FRENTE:red_lines] parser determinístico de isenção/troca de esfera negociada em DM
+  if (directToPlayer && res && rpCtxV2 && typeof processRedLineNegotiationTurn === "function") {
+    try { processRedLineNegotiationTurn(c, res, rpCtxV2.playerMsg, snap, countries, playerTag); } catch {}
+  }
   // [FRENTE:contrato_rico] contrato no despacho: chamada própria para desenhá-lo (mais tempo de pensar, cardápio inteiro)
   if (res && !fast) { try { await planContractsInResponse(c, res, snap, countries, playerTag); } catch (e) { dmWarn("[contrato-plan]", c.tag, e && e.message || e); } }
   const inboxSnapshot = (a.inbox || []).slice();
@@ -49348,6 +50463,10 @@ async function runAgentsMonth(snap, countries, diff) {
   if (!monthSuperseded && !isMonthStale() && Date.now() >= aiCooldownUntil && (Date.now() - monthT0) < 9500 && typeof maybeSuccessionFreshStartDm === "function") {
     try { await maybeSuccessionFreshStartDm(snap, countries, playerTag, mi, budget); } catch (e) {}
   }
+  // [FRENTE:red_lines] DM pontual de aviso/violação de linha vermelha (0 chamadas LLM em ticks calmos)
+  if (!monthSuperseded && !isMonthStale() && Date.now() >= aiCooldownUntil && (Date.now() - monthT0) < 9500 && typeof maybeSendRedLineDm === "function") {
+    try { await maybeSendRedLineDm(snap, countries, playerTag, mi, budget); } catch (e) {}
+  }
   // Consolidação anual de biografia de longo prazo (até 2 países por mês cujo ciclo de 12 meses de jogo completou)
   if (!monthSuperseded && !isMonthStale() && Date.now() >= aiCooldownUntil && gmElapsedSinceStart(mi) >= 12 && (Date.now() - monthT0) < 9500) { // [FRENTE:sem_pausa]
     const bioDue = ai.filter(c => {
@@ -49529,6 +50648,7 @@ async function runPlayerDm(tag, text, snap, countries) {
   const playerPromises = extractPromisesFromText(playerTag, tag, cleanPlayerText, "player_dm");
   if (typeof noteIntelMentionInPlayerDm === "function") { try { noteIntelMentionInPlayerDm(tag, cleanPlayerText, snap, countries, playerTag); } catch {} } // [FRENTE:vazamentos]
   if (typeof maybeRecordKingmakerNeutralityAccept === "function") { try { maybeRecordKingmakerNeutralityAccept(tag, cleanPlayerText, snap, countries, playerTag); } catch {} } // [FRENTE:kingmaker]
+  if (typeof parsePlayerRedLineDeclaration === "function") { try { parsePlayerRedLineDeclaration(tag, cleanPlayerText, snap, countries, playerTag); } catch {} } // [FRENTE:red_lines]
   for (const pp of playerPromises) {
     agentRemember(tag, `o jogador (${playerTag}) prometeu: “${pp.summary}” (prazo mês #${pp.dueMonth})`);
   }
