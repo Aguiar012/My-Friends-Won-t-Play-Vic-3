@@ -1,0 +1,23 @@
+﻿# Priority score for rolling LRU cap on ai_chat_extra_countries (simulation-thread safe).
+# Preserves active war/play countries first, then most recently chatted countries, with prestige tie-breaker for legacy saves.
+# Scope: country
+ai_extra_chat_priority = {
+	value = 0
+	if = {
+		limit = { has_variable = ai_chat_last_touch }
+		add = var:ai_chat_last_touch
+		multiply = 10000
+	}
+	if = {
+		limit = {
+			exists = scope:ai_player
+			OR = {
+				has_war_with = scope:ai_player
+				is_in_war_together = scope:ai_player
+				is_diplomatic_play_enemy_of = scope:ai_player
+			}
+		}
+		add = 100000000
+	}
+	add = prestige
+}

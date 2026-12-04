@@ -304,6 +304,7 @@ widget = {
 	# [FRENTE:balao_evento] opcao "Responder em privado" do evento (Ch1-9) grava global_var:ai_bub_dm_req -> abre o chat privado na hora (pausado ou andando)
 	widget = {
 		size = { 1 1 }
+		visible = "[GetPlayer.IsValid]"
 		state = {
 			name = "ai_bub_dm_from_ev"
 			trigger_when = "[GetScriptedGui('ai_sg_bub_dm_req').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"

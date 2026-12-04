@@ -8792,11 +8792,14 @@ function dmWarn(prefix, ...args) {
 
 async function bindModLocalizationDir(gabDir) {
   modGabDirHandle = gabDir;
+  userdirYmlTargets = new Map();
   const locDir = await gabDir.getDirectoryHandle("localization", { create: true });
   const ptDir = await locDir.getDirectoryHandle("braz_por", { create: true });
   const enDir = await locDir.getDirectoryHandle("english", { create: true });
   modLocPtHandle = await ptDir.getFileHandle("ai_dynamic_l_braz_por.yml", { create: true });
   modLocEnHandle = await enDir.getFileHandle("ai_dynamic_l_english.yml", { create: true });
+  userdirYmlTargets.set(modLocPtHandle, { dir: ptDir, name: "ai_dynamic_l_braz_por.yml" });
+  userdirYmlTargets.set(modLocEnHandle, { dir: enDir, name: "ai_dynamic_l_english.yml" });
   modLocExtraHandles = [];
   {
     const extraLangs = new Set();
@@ -8811,14 +8814,16 @@ async function bindModLocalizationDir(gabDir) {
     for (const xl of extraLangs) {
       try {
         const xd = await locDir.getDirectoryHandle(xl, { create: true });
-        const xh = await xd.getFileHandle(`ai_dynamic_l_${xl}.yml`, { create: true });
+        const xName = `ai_dynamic_l_${xl}.yml`;
+        const xh = await xd.getFileHandle(xName, { create: true });
+        userdirYmlTargets.set(xh, { dir: xd, name: xName });
         modLocExtraHandles.push({ lang: xl, header: `l_${xl}`, handle: xh });
       } catch {}
     }
   }
   modWebDirHandle = null; // [steam_check 27/11] nao herdar o web/ de outra pasta escolhida antes
   try {
-    const webDir = await gabDir.getDirectoryHandle("web", { create: false });
+    const webDir = await gabDir.getDirectoryHandle("web", { create: true });
     modWebDirHandle = webDir; // [cola7]
     try {
       const assetsDir = await webDir.getDirectoryHandle("assets", { create: false });
@@ -9092,17 +9097,6 @@ let steamLauncherKnowsCache = null;
 let steamCompanionHadNeed = false;
 let steamCompanionOkUntil = 0;
 
-async function writeTextIfEmpty(fileHandle, text) {
-  try {
-    const f = await fileHandle.getFile();
-    if (f && f.size > 16) return false;
-  } catch {}
-  const w = await fileHandle.createWritable();
-  await w.write(new TextEncoder().encode(text));
-  await w.close();
-  return true;
-}
-
 // [steam_check 27/11] Cola 7: grava em web/live_tmp (fora do checksum) e move() para gui/; nunca cria .crswap dentro de gui/.
 async function writeBridgeStubIfMissing(guiDir, tmpDir, fileName, text) {
   try {
@@ -9110,33 +9104,19 @@ async function writeBridgeStubIfMissing(guiDir, tmpDir, fileName, text) {
     const f = await cur.getFile();
     if (f && f.size > 16) return false;
   } catch {}
-  const bytes = new TextEncoder().encode(text);
-  if (tmpDir) {
-    const tmpName = `${fileName}.${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.tmp`;
-    try {
-      const th = await tmpDir.getFileHandle(tmpName, { create: true });
-      if (typeof th.move === "function") {
-        const tw = await th.createWritable({ keepExistingData: false });
-        await tw.write(bytes);
-        await tw.close();
-        await th.move(guiDir, fileName);
-        return true;
-      }
-    } catch {}
-    try { await tmpDir.removeEntry(tmpName); } catch {}
-  }
-  const fh = await guiDir.getFileHandle(fileName, { create: true });
-  const w = await fh.createWritable();
-  await w.write(bytes);
-  await w.close();
-  return true;
+  return await userdirWriteViaTmp(tmpDir, guiDir, fileName, text, { allowDirectFallback: !vic3LikelyRunning() });
 }
 
 async function ensureSteamBridgeCompanionMod(vic3Root) {
   const modDir = await vic3Root.getDirectoryHandle("mod", { create: true });
   const brDir = await modDir.getDirectoryHandle(STEAM_BRIDGE_MOD_DIR, { create: true });
+  // [steam_check 27/11] web/ fica fora do checksum do jogo: e onde os .gui/.metadata sao montados antes do move() (cola 7).
+  let tmpDir = null;
+  try {
+    const webDir = await brDir.getDirectoryHandle("web", { create: true });
+    tmpDir = await webDir.getDirectoryHandle("live_tmp", { create: true });
+  } catch {}
   const metaDir = await brDir.getDirectoryHandle(".metadata", { create: true });
-  const metaFh = await metaDir.getFileHandle("metadata.json", { create: true });
   const metaJson = JSON.stringify({
     name: STEAM_BRIDGE_MOD_NAME,
     id: "aguiartiago012.gabinete_ia.bridge",
@@ -9147,16 +9127,15 @@ async function ensureSteamBridgeCompanionMod(vic3Root) {
     relationships: [],
     game_custom_data: { multiplayer_synchronized: true }
   }, null, 2) + "\n";
-  const mw = await metaFh.createWritable();
-  await mw.write(new TextEncoder().encode(metaJson));
-  await mw.close();
-
-  // [steam_check 27/11] web/ fica fora do checksum do jogo: e onde os .gui ao vivo sao montados antes do move() (cola 7).
-  let tmpDir = null;
+  let existingMeta = "";
   try {
-    const webDir = await brDir.getDirectoryHandle("web", { create: true });
-    tmpDir = await webDir.getDirectoryHandle("live_tmp", { create: true });
+    const curMetaFh = await metaDir.getFileHandle("metadata.json", { create: false });
+    existingMeta = await (await curMetaFh.getFile()).text();
   } catch {}
+  if (existingMeta !== metaJson) {
+    await userdirWriteViaTmp(tmpDir, metaDir, "metadata.json", metaJson, { allowDirectFallback: !vic3LikelyRunning() });
+  }
+
   const guiDir = await brDir.getDirectoryHandle("gui", { create: true });
   await writeBridgeStubIfMissing(guiDir, tmpDir, "ai_live_plan.gui",
     "﻿# Live bridge stub\nwidget = {\n\tname = \"ai_live_plan_feeder\"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = \"[IsInGame]\"\n\talwaystransparent = yes\n}\n");
@@ -9218,12 +9197,12 @@ async function checkSteamBridgeCompanionState(vic3Root, opts) {
     const norm = p => String(p || "").replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
     const isBridge = p => p.endsWith("/" + STEAM_BRIDGE_MOD_DIR);
     const brIdx = list.findIndex(m => m && isBridge(norm(m.path)));
-    // O mini-mod precisa ficar abaixo de TODOS os candidatos a mod principal (qualquer mod da Workshop ou a pasta local).
+    // O mini-mod precisa ficar abaixo do mod principal (Workshop 3846996908 ou pasta local gabinete_ia / my_friends_wont_play).
     let mainLast = -1;
     list.forEach((m, i) => {
       if (!m) return;
       const p = norm(m.path);
-      if (!isBridge(p) && (p.includes("/529340/") || p.includes("gabinete_ia") || p.includes("my_friends_wont_play_vic3"))) mainLast = i;
+      if (!isBridge(p) && (/(?:^|\/)3846996908(?:\/|$)/.test(p) || /gabinete_ia|my_friends_wont_play/.test(p))) mainLast = i;
     });
     enabled = brIdx >= 0;
     orderOk = !enabled || mainLast < 0 || brIdx > mainLast;
@@ -9560,9 +9539,18 @@ async function ensureLangYmlHandle(code) {
         return fh;
       }
       if (!usingUserdirChannel && modGabDirHandle && modLocEnHandle) {
+        const file = `ai_dynamic_l_${lang}.yml`;
         const locDir = await modGabDirHandle.getDirectoryHandle("localization", { create: true });
         const xd = await locDir.getDirectoryHandle(lang, { create: true });
-        const xh = await xd.getFileHandle(`ai_dynamic_l_${lang}.yml`, { create: true });
+        if (!(await userdirFileExists(xd, file))) {
+          const webDir = modWebDirHandle || await modGabDirHandle.getDirectoryHandle("web", { create: true });
+          if (!modWebDirHandle) modWebDirHandle = webDir;
+          const tmpDir = await webDir.getDirectoryHandle("live_tmp", { create: true });
+          const ok = await userdirWriteViaTmp(tmpDir, xd, file, buildDynamicYmlContent(c));
+          if (!ok) return null;
+        }
+        const xh = await xd.getFileHandle(file, { create: false });
+        if (userdirYmlTargets) userdirYmlTargets.set(xh, { dir: xd, name: file });
         if (!modLocExtraHandles.some(x => x && x.header === c)) modLocExtraHandles.push({ lang, header: c, handle: xh });
         return xh;
       }
@@ -12133,10 +12121,16 @@ async function writeSingleYml(fileHandle, langHeader) {
   const finalContent = mergePreservingUnknownYmlKeys(existing, content);
   // Evita reescrita identica no disco (em --debug_mode cada escrita dispara Reloaded localization no motor)
   if (existing && existing.replace(/^\uFEFF/, "") === finalContent.replace(/^\uFEFF/, "")) return false;
-  // [userdir 27/11] na pasta de usuario o .yml fica em localization\<idioma>\replace (pasta do checksum): monta fora e move()
-  const udTarget = (usingUserdirChannel && userdirYmlTargets) ? userdirYmlTargets.get(fileHandle) : null;
+  // [FRENTE:ctd_crswap] monta em live_tmp (fora do checksum) e move() em TODOS os modos (userdir, mod local, Workshop e bridge legado)
+  const udTarget = userdirYmlTargets ? userdirYmlTargets.get(fileHandle) : null;
   if (udTarget && modWebDirHandle) {
-    const tmpDirY = await modWebDirHandle.getDirectoryHandle("live_tmp", { create: true });
+    let tmpDirY = null;
+    try { tmpDirY = await modWebDirHandle.getDirectoryHandle("live_tmp", { create: true }); }
+    catch (te) {
+      recordBridgeWriteDeferral("yml_tmp", udTarget.name, te);
+      ymlWriteDeferred = true;
+      return false;
+    }
     const ok = await userdirWriteViaTmp(tmpDirY, udTarget.dir, udTarget.name, finalContent);
     if (!ok) {
       ymlWriteDeferred = true;
@@ -12144,9 +12138,36 @@ async function writeSingleYml(fileHandle, langHeader) {
     }
     return true;
   }
-  const writable = await fileHandle.createWritable();
-  await writable.write(new TextEncoder().encode(finalContent));
-  await writable.close();
+  const bytes = new TextEncoder().encode(finalContent);
+  const fallbackName = (udTarget && udTarget.name) || (fileHandle && fileHandle.name) || langHeader || "yml";
+  if (typeof fileHandle.writeAtomic === "function") {
+    try {
+      await fileHandle.writeAtomic(bytes, { fileName: fallbackName, bom: true });
+      recordBridgeWriteSuccess();
+      return true;
+    } catch (e) {
+      recordBridgeWriteDeferral("yml_atomic", fallbackName, e);
+      ymlWriteDeferred = true;
+      return false;
+    }
+  }
+  if (!isSafeForLegacyCreateWritableFallback()) {
+    recordBridgeWriteDeferral("yml_legacy", fallbackName, new Error("direct createWritable blocked while game active"));
+    ymlWriteDeferred = true;
+    return false;
+  }
+  let writable = null;
+  try {
+    writable = await fileHandle.createWritable({ keepExistingData: false });
+    await writable.write(bytes);
+    await writable.close();
+  } catch (we) {
+    try { if (writable && typeof writable.abort === "function") await writable.abort(); } catch {}
+    recordBridgeWriteDeferral("yml_legacy", fallbackName, we);
+    ymlWriteDeferred = true;
+    return false;
+  }
+  recordBridgeWriteSuccess();
   return true;
 }
 
@@ -12366,7 +12387,7 @@ function writeLiveHeartbeatGui(opts = {}) {
         const seq = `hb_${Date.now()}_${liveHbSeqNum}`;
         // [FRENTE:ao_vivo] idempotente por ai_hb_loaded_seq + handshake AI_REQ|LIVE_OK|hb|<seq> no on_finish (fora do reload gui)
         // [menu3] visible = yes permite detectar navegador conectado no menu principal via ai_menu_hb_seq SEM switchlanguage (0 crash 0x3DBEE76)
-        const guiText = `\uFEFF# [FRENTE:ao_vivo] Batimento ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\nwidget = {\n\tname = "ai_live_hb_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = yes\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_hb_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_menu_hb_seq', '${seq}')]"\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_hb_loaded_seq'), '${seq}'), 'ai_hb_noop', 'ai_hb_pulse'))]"\n\t}\n\tstate = {\n\t\tname = "ai_hb_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_hb_pulse"\n\t\tduration = 0.08\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_hb_loaded_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_menu_hb_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set(Select_CString(IsInGame, 'ai_hb_seq', 'ai_menu_hb_noop'), '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_real_fw', Select_CString(And(GetVariableSystem.Exists('ai_boot_done'), Not(EqualTo_string(GetVariableSystem.Get('ai_lr_using_sandwich'), 'yes'))), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes'), 'yes', 'no')))]"\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|hb|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n}\n`;
+        const guiText = `\uFEFF# [FRENTE:ao_vivo] Batimento ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\nwidget = {\n\tname = "ai_live_hb_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = yes\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_hb_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_menu_hb_seq', '${seq}')]"\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_hb_loaded_seq'), '${seq}'), 'ai_hb_noop', 'ai_hb_pulse'))]"\n\t}\n\tstate = {\n\t\tname = "ai_hb_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_hb_pulse"\n\t\tduration = 0.08\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_hb_loaded_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_menu_hb_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set(Select_CString(IsInGame, 'ai_hb_seq', 'ai_menu_hb_noop'), '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_real_fw', Select_CString(And3(GetVariableSystem.Exists('ai_boot_done'), GetVariableSystem.Exists('ai_beat_live'), Not(EqualTo_string(GetVariableSystem.Get('ai_lr_using_sandwich'), 'yes'))), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes'), 'yes', 'no')))]"\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|hb|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n}\n`;
         const okHb = await writeLiveGuiAtomic(modLiveHbGuiHandle, guiText, { fileName: "ai_live_hb.gui" });
         if (okHb) lastLiveHbWriteAt = Date.now();
       }
@@ -12476,7 +12497,6 @@ function writeLiveBubblesGui(opts = {}) {
         cmds.push(`\t\ton_start = "[GetVariableSystem.Set('ai_lb_loaded_seq', '${bseq}')]"`);
         cmds.push(`\t\ton_start = "[GetVariableSystem.Set('ai_lb_seq', '${bseq}')]"`);
         cmds.push(`\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"`);
-        cmds.push(`\t\ton_start = "[GetVariableSystem.Set('ai_real_fw', Select_CString(And(GetVariableSystem.Exists('ai_boot_done'), Not(EqualTo_string(GetVariableSystem.Get('ai_lr_using_sandwich'), 'yes'))), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes'), 'yes', 'no')))]"`);
         cmds.push(active.length ? `\t\ton_start = "[GetVariableSystem.Set('ai_bubbles_on', 'yes')]"` : `\t\ton_start = "[GetVariableSystem.Clear('ai_bubbles_on')]"` );
         // [FRENTE:ao_vivo] idempotente por ai_lb_loaded_seq + handshake AI_REQ|LIVE_OK|bubbles|<bseq>
         const guiText = `\uFEFF# [FRENTE:ao_vivo] Canal de baloes de mapa ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\nwidget = {\n\tname = "ai_live_bubbles_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = "[IsInGame]"\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_lb_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(GetVariableSystem.Exists('ai_boot_done')), EqualTo_string(GetVariableSystem.Get('ai_lb_loaded_seq'), '${bseq}')), 'ai_lb_noop', 'ai_lb_sync'))]"\n\t}\n\tstate = {\n\t\tname = "ai_lb_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_lb_sync"\n\t\tduration = 0.08\n\t\talpha = 1.0\n${cmds.join("\n")}\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|bubbles|${bseq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n}\n`;
@@ -12822,7 +12842,7 @@ function writeLiveDmGui(payload) {
         const chatVisibleCond = "And5(GetVariableSystem.Exists('ai_ldm_ready'), Or(GetVariableSystem.Exists('ai_chat_open'), GetVariableSystem.Exists('ai_sala_mode')), Not(GetVariableSystem.Exists('ai_chat_tiny')), Not(InformationPanelBar.IsAnyPanelOpen), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target')))";
         const pAnimLines = pSeq ? `\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_pmood', '${pMood}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_pseq', '${pSeq}')]"` : "";
         // [FRENTE:ao_vivo] idempotente por ai_ldm_loaded_seq (nunca reinicia streaming a cada 5s) + handshake AI_REQ|LIVE_OK|dm|<seq>
-        const guiText = `\uFEFF# [FRENTE:ao_vivo] Canal de chat privado ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\n# Carrega silenciosamente e SO inicia streaming + boca 3D quando voce abrir e olhar o chat deste pais!\nwidget = {\n\tname = "ai_live_dm_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = "[IsInGame]"\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_ldm_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n${qrLiveLines()}\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(GetVariableSystem.Exists('ai_boot_done')), EqualTo_string(GetVariableSystem.Get('ai_ldm_loaded_seq'), '${seq}')), 'ai_ldm_noop', 'ai_ldm_load'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_ldm_load"\n\t\tduration = 0.08\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_loaded_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_real_fw', Select_CString(And(GetVariableSystem.Exists('ai_boot_done'), Not(EqualTo_string(GetVariableSystem.Get('ai_lr_using_sandwich'), 'yes'))), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_tag', '${tag}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_mood', '${mood}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_player', '${playerLine}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_full', '${full}')]"${pAnimLines}\n${sliceLines}\n\t\ton_start = "[GetVariableSystem.Clear('ai_await')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_echo_target')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_ltyping')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_lhas_text')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_send_failed')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage_tag')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '1')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_ready', 'yes')]"\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|dm|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_1"\n\t\ttrigger_when = "[${chatVisibleCond}]"\n\t\tduration = 0.31\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_ready')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_playing', 'yes')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_play_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_stream_done', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '1')]"\n\t\ton_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|LIVE_DM_OK|${tag}|')]"\n\t\tnext = "ai_ldm_2"\n\t}\n${stepStates}\n\tstate = {\n\t\tname = "ai_ldm_9"\n\t\tduration = 0.31\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '9')]"\n\t\ton_finish = "[GetVariableSystem.Set('ai_stream_done', '${seq}')]"\n\t\ton_finish = "[GetVariableSystem.Clear('ai_ldm_step')]"\n\t\ton_finish = "[GetVariableSystem.Clear('ai_ldm_playing')]"\n\t}\n}\n`;
+        const guiText = `\uFEFF# [FRENTE:ao_vivo] Canal de chat privado ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\n# Carrega silenciosamente e SO inicia streaming + boca 3D quando voce abrir e olhar o chat deste pais!\nwidget = {\n\tname = "ai_live_dm_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = "[IsInGame]"\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_ldm_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n${qrLiveLines()}\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(GetVariableSystem.Exists('ai_boot_done')), EqualTo_string(GetVariableSystem.Get('ai_ldm_loaded_seq'), '${seq}')), 'ai_ldm_noop', 'ai_ldm_load'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_ldm_load"\n\t\tduration = 0.08\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_loaded_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_tag', '${tag}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_mood', '${mood}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_player', '${playerLine}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_full', '${full}')]"${pAnimLines}\n${sliceLines}\n\t\ton_start = "[GetVariableSystem.Clear('ai_await')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_story_opening')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_echo_target')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_ltyping')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_lhas_text')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_send_failed')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage_tag')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '1')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_ready', 'yes')]"\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|dm|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_1"\n\t\ttrigger_when = "[${chatVisibleCond}]"\n\t\tduration = 0.31\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_ready')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_playing', 'yes')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_play_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_stream_done', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '1')]"\n\t\ton_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|LIVE_DM_OK|${tag}|')]"\n\t\tnext = "ai_ldm_2"\n\t}\n${stepStates}\n\tstate = {\n\t\tname = "ai_ldm_9"\n\t\tduration = 0.31\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '9')]"\n\t\ton_finish = "[GetVariableSystem.Set('ai_stream_done', '${seq}')]"\n\t\ton_finish = "[GetVariableSystem.Clear('ai_ldm_step')]"\n\t\ton_finish = "[GetVariableSystem.Clear('ai_ldm_playing')]"\n\t}\n}\n`;
         const okDm = await writeLiveGuiAtomic(modLiveDmGuiHandle, guiText, { fileName: "ai_live_dm.gui" });
         if (!okDm) {
           setTimeout(() => { if (!liveDmPendingPayload) writeLiveDmGui(cur); }, 2500);
@@ -12933,7 +12953,7 @@ function buildLivePlanGuiContent() {
   const slotLines = slots.map((name, i) => `\t\ton_start = "[GetVariableSystem.Set('ai_live_c${i + 1}', '${name}')]"`).join("\n");
   // [FRENTE:ao_vivo] separa ai_lp_boot (trigger_on_create) de ai_lp_wait (retry valido sem loop em trigger_on_create),
   // aplica guarda idempotente ai_lp_loaded_seq e emite AI_REQ|LIVE_OK|plan|<seq> no on_finish.
-  const text = `\uFEFF# [FRENTE:ao_vivo] Canal de acoes mecanicas ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\nwidget = {\n\tname = "ai_live_plan_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = "[IsInGame]"\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_lp_boot"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\tnext = "ai_lp_wait"\n\t}\n\tstate = {\n\t\tname = "ai_lp_wait"\n\t\tduration = 0.15\n\t\talpha = 0.99\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_lp_loaded_seq'), '${seq}'), 'ai_lp_noop', Select_CString(Not(GetVariableSystem.Exists('ai_x_busy')), 'ai_lp_apply', 'ai_lp_retry')))]"\n\t}\n\tstate = {\n\t\tname = "ai_lp_retry"\n\t\tduration = 1.0\n\t\talpha = 1.0\n\t\tnext = "ai_lp_wait"\n\t}\n\tstate = {\n\t\tname = "ai_lp_noop"\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t}\n\tstate = {\n\t\tname = "ai_lp_apply"\n\t\tduration = 0.1\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_lp_loaded_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_real_fw', Select_CString(And(GetVariableSystem.Exists('ai_boot_done'), Not(EqualTo_string(GetVariableSystem.Get('ai_lr_using_sandwich'), 'yes'))), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_ver', '${ver}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_fmt', '${fmt}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_seq', '${seq}')]"\n${slotLines}\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|plan|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n}\n`;
+  const text = `\uFEFF# [FRENTE:ao_vivo] Canal de acoes mecanicas ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\nwidget = {\n\tname = "ai_live_plan_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = "[IsInGame]"\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_lp_boot"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\tnext = "ai_lp_wait"\n\t}\n\tstate = {\n\t\tname = "ai_lp_wait"\n\t\tduration = 0.15\n\t\talpha = 0.99\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_lp_loaded_seq'), '${seq}'), 'ai_lp_noop', Select_CString(Not(GetVariableSystem.Exists('ai_x_busy')), 'ai_lp_apply', 'ai_lp_retry')))]"\n\t}\n\tstate = {\n\t\tname = "ai_lp_retry"\n\t\tduration = 1.0\n\t\talpha = 1.0\n\t\tnext = "ai_lp_wait"\n\t}\n\tstate = {\n\t\tname = "ai_lp_noop"\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t}\n\tstate = {\n\t\tname = "ai_lp_apply"\n\t\tduration = 0.1\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_lp_loaded_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_ver', '${ver}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_fmt', '${fmt}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_seq', '${seq}')]"\n${slotLines}\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|plan|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n}\n`;
   return { sig, text, seq, gids, len: safeCmds.length, hasRealPlan };
 }
 
@@ -14870,14 +14890,16 @@ async function pollDebugLog(initialScan) {
         // [FRENTE:bloc] fim
         // [FRENTE:diario_pais] início — sincroniza Diário próprio por país e controla 1º mês visto (p/ estimativa de prazo)
         if (parsingSnapshot.journals && Object.keys(parsingSnapshot.journals).length) {
+          const freshJournals = parsingSnapshot.journals;
+          parsingSnapshot.journals = { ...((councilState && councilState.journals) || {}), ...freshJournals };
           for (const gp of (parsingSnapshot.gps || [])) {
             if (gp && gp.tag && Array.isArray(parsingSnapshot.journals[gp.tag])) gp.journals = parsingSnapshot.journals[gp.tag];
           }
           if (councilState) {
-            councilState.journals = { ...(councilState.journals || {}), ...parsingSnapshot.journals };
+            councilState.journals = { ...parsingSnapshot.journals };
             councilState.journalsFirstSeen = councilState.journalsFirstSeen || {};
             const miJe = gmNow(parsingSnapshot); // [FRENTE:relogio]
-            for (const [jTag, jList] of Object.entries(parsingSnapshot.journals)) {
+            for (const [jTag, jList] of Object.entries(freshJournals)) {
               const seenMap = councilState.journalsFirstSeen[jTag] || (councilState.journalsFirstSeen[jTag] = {});
               const activeSet = new Set();
               for (const item of (Array.isArray(jList) ? jList : [])) {
@@ -14968,7 +14990,7 @@ async function pollDebugLog(initialScan) {
           lastDebugLogActivity = Date.now();
           fwProbeTriggered = true;
           // [FRENTE:ao_vivo] Regrava ai_live_hb.gui e ai_live_bubbles.gui com seq novo para fechar handshake LIVE_OK (ou FW_OK com -filewatcher)
-          if (typeof writeLiveHeartbeatGui === "function") writeLiveHeartbeatGui();
+          if (typeof writeLiveHeartbeatGui === "function") writeLiveHeartbeatGui({ force: true });
           if (typeof writeLiveBubblesGui === "function") writeLiveBubblesGui({ forceNewSeq: true });
         }
       } else if (line.includes("AI_REQ|LIVE_OK|")) {
@@ -15045,6 +15067,25 @@ async function pollDebugLog(initialScan) {
           if (!fwProbeTriggered && !filewatcherDetected && typeof writeLiveBubblesGui === "function") {
             fwProbeTriggered = true;
             writeLiveBubblesGui();
+          }
+        }
+      } else if (line.includes("AI_REQ|SW_START|")) {
+        if (!initialScan) {
+          const nowSw = Date.now();
+          lastDebugLogActivity = nowSw;
+          lastSwReloadWindowUntil = Math.max(lastSwReloadWindowUntil, nowSw + 6000);
+          lastGameSafePauseSeen = 0;
+        }
+      } else if (line.includes("AI_REQ|SW_END|")) {
+        if (!initialScan) {
+          const nowSwEnd = Date.now();
+          lastDebugLogActivity = nowSwEnd;
+          lastSwReloadWindowUntil = nowSwEnd + 250;
+          if (!(lastGameRunSeen > 0 && (nowSwEnd - lastGameRunSeen) < 3500)) {
+            lastGameSafePauseSeen = nowSwEnd;
+          }
+          if ((ymlWriteDeferred || ymlWriteDirty) && !ymlWriteRunning && typeof writeDynamicYml === "function") {
+            writeDynamicYml();
           }
         }
       } else if (!initialScan && line.includes("AI_DIPLO_START|")) {
@@ -47758,7 +47799,6 @@ async function runPlayerDm(tag, text, snap, countries) {
       writeLiveDmGui({ tag, name: "Ponte", seq: `dm_err_${Date.now()}`, mood: "idle", playerText: cleanPlayerText, aiText: fbTxt });
     } catch {}
   }
-  try { await qrAwait(tag, 2000); } catch {}   // [FRENTE:respostas_rapidas 27/11] opções junto com a resposta no caminho da pausa
   if (c) ensureDiploSlot(c, { pin: true });
   dmPublish(countries);
   bumpReply(true);   // [FRENTE:chat_fix 24/11] resposta de verdade ao envio do jogador
@@ -47775,6 +47815,8 @@ async function runPlayerDm(tag, text, snap, countries) {
   } else {
     runPlayerDm._lastBgPromise = null;
   }
+  // [FRENTE:respostas_rapidas 27/11] resposta já gravada no .yml acima (+1,2–2,0s mais rápido na pausa); qrPublish atualiza as opções de forma assíncrona
+  if (typeof qrAwait === "function") qrAwait(tag, 2000).catch(() => {});
 }
 
 // Parlamento Caotico: mesmo antes de abrir a 1a conversa (dm_0), cada lider ja mostra uma careta coerente com guerra, traicao, rivalidade, cobica ou alianca!

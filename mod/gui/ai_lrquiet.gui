@@ -8,10 +8,11 @@ widget = {
 	alwaystransparent = yes
 	state = {
 		name = "ai_lrq_paused"
-		trigger_when = "[And(IsGamePaused, Not(EqualTo_string(GetVariableSystem.Get('ai_lr_quiet'), '0')))]"
+		trigger_when = "[And(IsGamePaused, Or(Not(EqualTo_string(GetVariableSystem.Get('ai_lr_quiet'), '0')), GetVariableSystem.Exists('ai_live_reloading')))]"
 		duration = 0.05
 		alpha = 1.0
 		on_start = "[GetVariableSystem.Set('ai_lr_quiet', '0')]"
+		on_start = "[GetVariableSystem.Clear('ai_live_reloading')]"
 	}
 }
 widget = {

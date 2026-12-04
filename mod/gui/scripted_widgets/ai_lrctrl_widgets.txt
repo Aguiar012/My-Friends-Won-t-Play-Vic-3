@@ -1,1 +1,3 @@
-﻿gui/ai_lrctrl.gui = ai_live_reload_ctrl
+﻿gui/ai_lrctrl.gui = ai_lr_executor
+gui/ai_lrctrl.gui = ai_live_reply_burst
+gui/ai_lrctrl.gui = ai_live_reload_ctrl

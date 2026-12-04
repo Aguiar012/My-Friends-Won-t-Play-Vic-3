@@ -13,52 +13,68 @@ ai_emit_country_wars = {
 			limit = { is_at_war = yes }
 			save_scope_as = ai_w_me
 			every_scope_war = {
-				if = { limit = { has_war_support = { target = scope:ai_w_me value >= 75 } } set_global_variable = { name = ai_ws_tmp value = 75 } }
-				else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= 50 } } set_global_variable = { name = ai_ws_tmp value = 50 } }
-				else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= 25 } } set_global_variable = { name = ai_ws_tmp value = 25 } }
-				else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= 0 } } set_global_variable = { name = ai_ws_tmp value = 0 } }
-				else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= -25 } } set_global_variable = { name = ai_ws_tmp value = -25 } }
-				else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= -50 } } set_global_variable = { name = ai_ws_tmp value = -50 } }
-				else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= -75 } } set_global_variable = { name = ai_ws_tmp value = -75 } }
-				else = { set_global_variable = { name = ai_ws_tmp value = -90 } }
-				scope:ai_w_me = {
-					debug_log = "AI_WAR_ME|tag=[THIS.GetCountry.GetTagName]|ws=[GetGlobalVariable('ai_ws_tmp').GetValue|0]"
-				}
-				every_war_participant = {
-					limit = { is_country_alive = yes NOT = { this = scope:ai_w_me } }
-					save_scope_as = ai_w_part
-					prev = {
-						if = { limit = { has_war_support = { target = scope:ai_w_part value >= 75 } } set_global_variable = { name = ai_ws_tmp value = 75 } }
-						else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= 50 } } set_global_variable = { name = ai_ws_tmp value = 50 } }
-						else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= 25 } } set_global_variable = { name = ai_ws_tmp value = 25 } }
-						else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= 0 } } set_global_variable = { name = ai_ws_tmp value = 0 } }
-						else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= -25 } } set_global_variable = { name = ai_ws_tmp value = -25 } }
-						else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= -50 } } set_global_variable = { name = ai_ws_tmp value = -50 } }
-						else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= -75 } } set_global_variable = { name = ai_ws_tmp value = -75 } }
-						else = { set_global_variable = { name = ai_ws_tmp value = -90 } }
+				save_scope_as = ai_w_cur
+				if = {
+					limit = {
+						OR = {
+							NOT = { has_global_variable_list = ai_war_done }
+							NOT = {
+								any_in_global_list = {
+									variable = ai_war_done
+									save_temporary_scope_as = ai_wd_c
+									scope:ai_w_cur = { is_war_participant = scope:ai_wd_c }
+								}
+							}
+						}
 					}
-					if = {
-						limit = { OR = { is_revolutionary = yes is_secessionist = yes } }
+					if = { limit = { has_war_support = { target = scope:ai_w_me value >= 75 } } set_global_variable = { name = ai_ws_tmp value = 75 } }
+					else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= 50 } } set_global_variable = { name = ai_ws_tmp value = 50 } }
+					else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= 25 } } set_global_variable = { name = ai_ws_tmp value = 25 } }
+					else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= 0 } } set_global_variable = { name = ai_ws_tmp value = 0 } }
+					else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= -25 } } set_global_variable = { name = ai_ws_tmp value = -25 } }
+					else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= -50 } } set_global_variable = { name = ai_ws_tmp value = -50 } }
+					else_if = { limit = { has_war_support = { target = scope:ai_w_me value >= -75 } } set_global_variable = { name = ai_ws_tmp value = -75 } }
+					else = { set_global_variable = { name = ai_ws_tmp value = -90 } }
+					scope:ai_w_me = {
+						debug_log = "AI_WAR_ME|tag=[THIS.GetCountry.GetTagName]|ws=[GetGlobalVariable('ai_ws_tmp').GetValue|0]"
+					}
+					every_war_participant = {
+						limit = { is_country_alive = yes NOT = { this = scope:ai_w_me } }
+						save_scope_as = ai_w_part
+						prev = {
+							if = { limit = { has_war_support = { target = scope:ai_w_part value >= 75 } } set_global_variable = { name = ai_ws_tmp value = 75 } }
+							else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= 50 } } set_global_variable = { name = ai_ws_tmp value = 50 } }
+							else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= 25 } } set_global_variable = { name = ai_ws_tmp value = 25 } }
+							else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= 0 } } set_global_variable = { name = ai_ws_tmp value = 0 } }
+							else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= -25 } } set_global_variable = { name = ai_ws_tmp value = -25 } }
+							else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= -50 } } set_global_variable = { name = ai_ws_tmp value = -50 } }
+							else_if = { limit = { has_war_support = { target = scope:ai_w_part value >= -75 } } set_global_variable = { name = ai_ws_tmp value = -75 } }
+							else = { set_global_variable = { name = ai_ws_tmp value = -90 } }
+						}
 						if = {
-							limit = { has_war_with = scope:ai_w_me }
-							debug_log = "AI_WAR_VS|tag=REV_[THIS.GetCountry.GetTagName]|ws=[GetGlobalVariable('ai_ws_tmp').GetValue|0]"
+							limit = { OR = { is_revolutionary = yes is_secessionist = yes } }
+							if = {
+								limit = { has_war_with = scope:ai_w_me }
+								debug_log = "AI_WAR_VS|tag=REV_[THIS.GetCountry.GetTagName]|ws=[GetGlobalVariable('ai_ws_tmp').GetValue|0]"
+							}
+							else = {
+								debug_log = "AI_WAR_ALLY|tag=REV_[THIS.GetCountry.GetTagName]|ws=[GetGlobalVariable('ai_ws_tmp').GetValue|0]"
+							}
 						}
 						else = {
-							debug_log = "AI_WAR_ALLY|tag=REV_[THIS.GetCountry.GetTagName]|ws=[GetGlobalVariable('ai_ws_tmp').GetValue|0]"
+							if = {
+								limit = { has_war_with = scope:ai_w_me }
+								debug_log = "AI_WAR_VS|tag=[THIS.GetCountry.GetTagName]|ws=[GetGlobalVariable('ai_ws_tmp').GetValue|0]"
+							}
+							else = {
+								debug_log = "AI_WAR_ALLY|tag=[THIS.GetCountry.GetTagName]|ws=[GetGlobalVariable('ai_ws_tmp').GetValue|0]"
+							}
 						}
 					}
-					else = {
-						if = {
-							limit = { has_war_with = scope:ai_w_me }
-							debug_log = "AI_WAR_VS|tag=[THIS.GetCountry.GetTagName]|ws=[GetGlobalVariable('ai_ws_tmp').GetValue|0]"
-						}
-						else = {
-							debug_log = "AI_WAR_ALLY|tag=[THIS.GetCountry.GetTagName]|ws=[GetGlobalVariable('ai_ws_tmp').GetValue|0]"
-						}
-					}
+					remove_global_variable ?= ai_ws_tmp
 				}
-				remove_global_variable ?= ai_ws_tmp
 			}
+			add_to_global_variable_list = { name = ai_war_done target = this }
 		}
 	}
 }

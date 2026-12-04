@@ -638,13 +638,23 @@ widget = {
 		size = { 1 1 }
 		visible = "[IsInGame]"
 		alwaystransparent = yes
+		# 2 etapas (0.2s absorb + 2.8s arm): absorve dt de carregamento do save e fixa ai_lr_using_sandwich='yes' fora de -debug_mode
+		# (imune a corrida de scripted_widgets/ai_live_*.gui no boot com zero launch flags; -debug_mode segue livre via InDebugMode).
+		state = {
+			name = "ai_fw_boot_absorb"
+			trigger_on_create = yes
+			duration = 0.2
+			alpha = 1.0
+			on_start = "[GetVariableSystem.Clear('ai_boot_done')]"
+			on_start = "[GetVariableSystem.Clear('ai_fw_ack_sent')]"
+			on_start = "[GetVariableSystem.Set('ai_lr_using_sandwich', Select_CString(InDebugMode, 'no', 'yes'))]"
+			on_start = "[GetVariableSystem.Set('ai_real_fw', 'no')]"
+			next = "ai_fw_boot_arm"
+		}
 		state = {
 			name = "ai_fw_boot_arm"
-			trigger_on_create = yes
-			duration = 1.5
+			duration = 2.8
 			alpha = 1.0
-			# [cola8c] grava a marca do sanduíche ANTES de ai_boot_done (fecha a corrida que deixava ai_real_fw = 'yes')
-			on_start = "[GetVariableSystem.Set('ai_lr_using_sandwich', Select_CString(InDebugMode, 'no', 'yes'))]"
 			on_finish = "[GetVariableSystem.Set('ai_boot_done', 'yes')]"
 			on_finish = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|FW_PROBE|')]"
 		}
@@ -660,11 +670,12 @@ widget = {
 	}
 
 	# ==========================================================
-	# 2B1. EXECUTOR CENTRAL DE switchlanguage (Tier 1 #1 — elimina CTD localize.cpp 0x3DD8F06)
+	# 2B1. EXECUTOR CENTRAL DE switchlanguage (Tier 1 #1 + PR #9 dt-safe + SW_START/SW_END race guard)
 	#      Unico ponto que chama switchlanguage em error_deer.gui: impoe Not(ai_sw_busy),
 	#      IsInGame, IsGamePaused, ai_pstable == 'yes' (>=3s), !IsPauseMenuShown, !InDebugMode,
 	#      !ai_real_fw, !ai_x_boot, !ai_x_busy, !ai_live_reloading, !ai_lsend e AI_LANG_CODE valido.
-	#      Mantem ai_sw_busy = 'yes' por 2.8s (>=2.5s) para impedir sobreposicao.
+	#      4 etapas imunes a dt-spike: ai_sw_pre (0.35s, emite SW_START|) -> ai_sw_fire (0.15s, absorve dt)
+	#      -> ai_sw_absorb (0.15s, emite SW_END| e P_OK|) -> ai_sw_cool (2.8s reais apos o freeze).
 	# ==========================================================
 	widget = {
 		name = "ai_sw_executor"
@@ -673,19 +684,49 @@ widget = {
 		alwaystransparent = yes
 
 		state = {
-			name = "ai_sw_fire"
+			name = "ai_sw_pre"
 			trigger_when = "[And5(And3(Or(EqualTo_string(GetVariableSystem.Get('ai_sw_req'), 'manual'), And(EqualTo_string(GetVariableSystem.Get('ai_sw_req'), 'yes'), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))))), Not(GetVariableSystem.Exists('ai_sw_busy')), IsInGame), And3(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes'), Not(IsPauseMenuShown)), And(Not(InDebugMode), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes'))), And4(Not(GetVariableSystem.Exists('ai_x_boot')), Not(GetVariableSystem.Exists('ai_x_busy')), Not(GetVariableSystem.Exists('ai_live_reloading')), Not(GetVariableSystem.Exists('ai_lsend'))), And(Not(StringIsEmpty(Localize('AI_LANG_CODE'))), Not(EqualTo_string(Localize('AI_LANG_CODE'), 'AI_LANG_CODE'))))]"
-			duration = 2.8
+			duration = 0.35
 			alpha = 0.99
 			on_start = "[GetVariableSystem.Clear('ai_sw_req')]"
-			on_start = "[ExecuteConsoleCommandsForced(Select_CString(And5(And3(Not(GetVariableSystem.Exists('ai_sw_busy')), IsInGame, Not(IsPauseMenuShown)), And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), And(Not(InDebugMode), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes'))), And4(Not(GetVariableSystem.Exists('ai_x_boot')), Not(GetVariableSystem.Exists('ai_x_busy')), Not(GetVariableSystem.Exists('ai_live_reloading')), Not(GetVariableSystem.Exists('ai_lsend'))), And(Not(StringIsEmpty(Localize('AI_LANG_CODE'))), Not(EqualTo_string(Localize('AI_LANG_CODE'), 'AI_LANG_CODE')))), Concatenate('switchlanguage ', Localize('AI_LANG_CODE')), 'Log.ResetErrorCount AI_SKIP'))]"
 			on_start = "[GetVariableSystem.Set('ai_sw_busy', 'yes')]"
-			on_start = "[GetVariableSystem.Set('ai_reloaded', 'yes')]"
+			on_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|SW_START|')]"
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(And(IsInGame, Not(IsPauseMenuShown)), And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), And(Not(InDebugMode), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes'))), And4(Not(GetVariableSystem.Exists('ai_x_boot')), Not(GetVariableSystem.Exists('ai_x_busy')), Not(GetVariableSystem.Exists('ai_live_reloading')), Not(GetVariableSystem.Exists('ai_lsend'))), And(Not(StringIsEmpty(Localize('AI_LANG_CODE'))), Not(EqualTo_string(Localize('AI_LANG_CODE'), 'AI_LANG_CODE')))), 'ai_sw_fire', 'ai_sw_abort'))]"
+		}
+		state = {
+			name = "ai_sw_fire"
+			duration = 0.15
+			alpha = 0.99
+			on_start = "[ExecuteConsoleCommandsForced(Select_CString(And5(And(IsInGame, Not(IsPauseMenuShown)), And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), And(Not(InDebugMode), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes'))), And4(Not(GetVariableSystem.Exists('ai_x_boot')), Not(GetVariableSystem.Exists('ai_x_busy')), Not(GetVariableSystem.Exists('ai_live_reloading')), Not(GetVariableSystem.Exists('ai_lsend'))), And(Not(StringIsEmpty(Localize('AI_LANG_CODE'))), Not(EqualTo_string(Localize('AI_LANG_CODE'), 'AI_LANG_CODE')))), Concatenate('switchlanguage ', Localize('AI_LANG_CODE')), 'Log.ResetErrorCount AI_SKIP'))]"
+			on_start = "[GetVariableSystem.Set('ai_reloaded', Select_CString(And5(And(IsInGame, Not(IsPauseMenuShown)), And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), And(Not(InDebugMode), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes'))), And4(Not(GetVariableSystem.Exists('ai_x_boot')), Not(GetVariableSystem.Exists('ai_x_busy')), Not(GetVariableSystem.Exists('ai_live_reloading')), Not(GetVariableSystem.Exists('ai_lsend'))), And(Not(StringIsEmpty(Localize('AI_LANG_CODE'))), Not(EqualTo_string(Localize('AI_LANG_CODE'), 'AI_LANG_CODE')))), 'yes', GetVariableSystem.Get('ai_reloaded')))]"
+			next = "ai_sw_absorb"
+		}
+		state = {
+			name = "ai_sw_absorb"
+			duration = 0.15
+			alpha = 1.0
+			on_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|SW_END|')]"
+			on_finish = "[ExecuteConsoleCommandsForced(Select_CString(And4(IsInGame, IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes'), And(Not(GetVariableSystem.Exists('ai_x_boot')), Not(GetVariableSystem.Exists('ai_x_busy')))), 'Log.ResetErrorCount AI_REQ|P_OK|', 'Log.ResetErrorCount AI_SKIP'))]"
+			next = "ai_sw_cool"
+		}
+		state = {
+			name = "ai_sw_cool"
+			duration = 2.8
+			alpha = 1.0
 			on_finish = "[GetVariableSystem.Clear('ai_sw_busy')]"
 		}
 		state = {
+			name = "ai_sw_abort"
+			duration = 0.05
+			alpha = 1.0
+			on_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|SW_END|')]"
+			on_finish = "[GetVariableSystem.Clear('ai_sw_busy')]"
+		}
+		# Descarta ai_sw_req apenas em condicoes permanentes (despausado, debug/filewatcher, idioma invalido ou ponte nao configurada);
+		# segura a requisicao durante travas transitorias em pausa (ai_x_busy, ai_pstable, ai_lsend) para disparar assim que liberarem.
+		state = {
 			name = "ai_sw_drop"
-			trigger_when = "[And(Or(EqualTo_string(GetVariableSystem.Get('ai_sw_req'), 'yes'), EqualTo_string(GetVariableSystem.Get('ai_sw_req'), 'manual')), Not(And5(And3(Or(EqualTo_string(GetVariableSystem.Get('ai_sw_req'), 'manual'), And(EqualTo_string(GetVariableSystem.Get('ai_sw_req'), 'yes'), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))))), Not(GetVariableSystem.Exists('ai_sw_busy')), IsInGame), And3(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes'), Not(IsPauseMenuShown)), And(Not(InDebugMode), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes'))), And4(Not(GetVariableSystem.Exists('ai_x_boot')), Not(GetVariableSystem.Exists('ai_x_busy')), Not(GetVariableSystem.Exists('ai_live_reloading')), Not(GetVariableSystem.Exists('ai_lsend'))), And(Not(StringIsEmpty(Localize('AI_LANG_CODE'))), Not(EqualTo_string(Localize('AI_LANG_CODE'), 'AI_LANG_CODE'))))))]"
+			trigger_when = "[And(Or(EqualTo_string(GetVariableSystem.Get('ai_sw_req'), 'yes'), EqualTo_string(GetVariableSystem.Get('ai_sw_req'), 'manual')), Or4(Not(IsGamePaused), Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), Or(StringIsEmpty(Localize('AI_LANG_CODE')), EqualTo_string(Localize('AI_LANG_CODE'), 'AI_LANG_CODE')), And(EqualTo_string(GetVariableSystem.Get('ai_sw_req'), 'yes'), Or(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS')))))]"
 			duration = 0.05
 			alpha = 1.0
 			on_start = "[GetVariableSystem.Clear('ai_sw_req')]"
@@ -829,7 +870,7 @@ widget = {
 		}
 		state = {
 			name = "ai_beat_wait"
-			duration = 45.0
+			duration = 55.0
 			alpha = 1.0
 			next = "ai_beat_eval"
 		}
@@ -921,7 +962,7 @@ widget = {
 	widget = {
 		name = "ai_plan_executor"
 		size = { 1 1 }
-		visible = "[IsInGame]"
+		visible = "[And(IsInGame, GetPlayer.IsValid)]"
 		alwaystransparent = yes
 
 		state = {
@@ -930,10 +971,13 @@ widget = {
 			duration = 6.0
 			alpha = 1.0
 			on_start = "[GetVariableSystem.Set('ai_x_boot', 'yes')]"
+			on_start = "[GetVariableSystem.Clear('ai_x_busy')]"
 			on_start = "[GetVariableSystem.Clear('ai_sw_busy')]"
 			on_start = "[GetVariableSystem.Clear('ai_sw_req')]"
 			on_start = "[GetVariableSystem.Clear('ai_live_reloading')]"
 			on_start = "[GetVariableSystem.Clear('ai_lr_lock')]"
+			on_start = "[GetVariableSystem.Clear('ai_lr_busy')]"
+			on_start = "[GetVariableSystem.Clear('ai_lr_req')]"
 			on_start = "[GetVariableSystem.Clear('ai_pause_seen')]"
 			on_start = "[GetVariableSystem.Clear('ai_pok_sent')]"
 			on_start = "[GetVariableSystem.Set('ai_pstable', 'no')]"
@@ -951,7 +995,7 @@ widget = {
 		# Diferenca so de patch (AI_BRIDGE_VERSION / ai_live_ver != AI_MOD_BRIDGE_VERSION) exibe aviso vermelho no chat sem parar o jogo.
 		state = {
 			name = "ai_x_arm"
-			trigger_when = "[And4(Not(GetVariableSystem.Exists('ai_x_boot')), Not(GetVariableSystem.Exists('ai_x_busy')), And3(Not(GetVariableSystem.Exists('ai_lsend')), Not(GetVariableSystem.Exists('ai_live_reloading')), Not(GetVariableSystem.Exists('ai_sw_busy'))), Or3(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_q_snap'), 'yes')), And(And(GetVariableSystem.Exists('ai_live_ver'), EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_live_fmt'), GetVariableSystem.Get('ai_live_fmt'), Localize('AI_SGUI_FMT')), Localize('AI_MOD_SGUI_FMT'))), And4(GetVariableSystem.Exists('ai_live_seq'), And(Not(EqualTo_string(GetVariableSystem.Get('ai_live_seq'), '')), Not(EqualTo_string(GetVariableSystem.Get('ai_live_seq'), 'plan_0'))), Not(EqualTo_string(GetVariableSystem.Get('ai_live_seq'), GetVariableSystem.Get('ai_live_applied'))), Not(EqualTo_string(GetVariableSystem.Get('ai_live_seq'), GetVariableSystem.Get('ai_plan_applied'))))), And(EqualTo_string(Localize('AI_SGUI_FMT'), Localize('AI_MOD_SGUI_FMT')), Or3(EqualTo_string(GetVariableSystem.Get('ai_q_cmd'), 'yes'), EqualTo_string(GetVariableSystem.Get('ai_q_prop'), 'yes'), And(GetVariableSystem.Exists('ai_plan_applied'), Not(EqualTo_string(Localize('AI_PLAN_SEQ'), GetVariableSystem.Get('ai_plan_applied'))))))))]"
+			trigger_when = "[And5(GetPlayer.IsValid, Not(GetVariableSystem.Exists('ai_x_boot')), Not(GetVariableSystem.Exists('ai_x_busy')), And3(Not(GetVariableSystem.Exists('ai_lsend')), Not(GetVariableSystem.Exists('ai_live_reloading')), Not(GetVariableSystem.Exists('ai_sw_busy'))), Or3(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_q_snap'), 'yes')), And(And(GetVariableSystem.Exists('ai_live_ver'), EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_live_fmt'), GetVariableSystem.Get('ai_live_fmt'), Localize('AI_SGUI_FMT')), Localize('AI_MOD_SGUI_FMT'))), And4(GetVariableSystem.Exists('ai_live_seq'), And(Not(EqualTo_string(GetVariableSystem.Get('ai_live_seq'), '')), Not(EqualTo_string(GetVariableSystem.Get('ai_live_seq'), 'plan_0'))), Not(EqualTo_string(GetVariableSystem.Get('ai_live_seq'), GetVariableSystem.Get('ai_live_applied'))), Not(EqualTo_string(GetVariableSystem.Get('ai_live_seq'), GetVariableSystem.Get('ai_plan_applied'))))), And(EqualTo_string(Localize('AI_SGUI_FMT'), Localize('AI_MOD_SGUI_FMT')), Or3(EqualTo_string(GetVariableSystem.Get('ai_q_cmd'), 'yes'), EqualTo_string(GetVariableSystem.Get('ai_q_prop'), 'yes'), And(GetVariableSystem.Exists('ai_plan_applied'), Not(EqualTo_string(Localize('AI_PLAN_SEQ'), GetVariableSystem.Get('ai_plan_applied'))))))))]"
 			duration = 1.2
 			alpha = 1.0
 			on_start = "[GetVariableSystem.Set('ai_x_busy', 'yes')]"
@@ -13571,8 +13615,9 @@ widget = {
 	}
 
 	# ==========================================================
-	# 6C. ESPERANDO RESPOSTA DO JOGADOR: confere a cada 2,5 s (so pausado) ate AI_REPLY_SEQ mudar; timeout real so apos 18 ciclos (~47,5 s) pausado
-	# (fix 23/11: sem ai_aw_timeout_watch paralelo — no Jomini um state interrompido podia rodar on_finish ou vazar da msg anterior e piscar "Sem Resposta" durante a espera)
+	# 6C. ESPERANDO RESPOSTA DO JOGADOR (PR #9): rajada calibrada + backoff exponencial em 8 ciclos pausados, imune a dt-spike.
+	#     Comeca em 2.6s (sem desperdiçar reload antes da IA responder); cada ciclo tem 0.55s fire/absorb (>0.35s ai_sw_pre) + 0.20s chk + espera real (2.8 -> 3.6 -> 4.5 -> 5.5 -> 7.0 -> 8.0 -> 10.0s).
+	#     Para no instante em que AI_REPLY_SEQ muda ou ai_await limpa; timeout real so apos 8 ciclos (~50s) pausado.
 	# ==========================================================
 	widget = {
 		name = "ai_reply_clear_fast"
@@ -13603,142 +13648,162 @@ widget = {
 		state = {
 			name = "ai_aw_start"
 			trigger_when = "[GetVariableSystem.Exists('ai_await')]"
-			duration = 1.4
+			duration = 2.6
 			alpha = 0.99
 			on_start = "[GetVariableSystem.Clear('ai_send_failed')]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_1'))]"
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_1_fire'))]"
 		}
 		state = {
-			name = "ai_aw_1"
-			duration = 3.0
+			name = "ai_aw_1_fire"
+			duration = 0.55
 			alpha = 1.0
 			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_2'))]"
+			next = "ai_aw_1_chk"
 		}
 		state = {
-			name = "ai_aw_2"
-			duration = 3.0
+			name = "ai_aw_1_chk"
+			duration = 0.20
 			alpha = 0.99
-			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_3'))]"
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_1_wait'))]"
 		}
 		state = {
-			name = "ai_aw_3"
-			duration = 3.0
+			name = "ai_aw_1_wait"
+			duration = 2.8
+			alpha = 1.0
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_2_fire'))]"
+		}
+		state = {
+			name = "ai_aw_2_fire"
+			duration = 0.55
 			alpha = 1.0
 			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_4'))]"
+			next = "ai_aw_2_chk"
 		}
 		state = {
-			name = "ai_aw_4"
-			duration = 3.0
+			name = "ai_aw_2_chk"
+			duration = 0.20
 			alpha = 0.99
-			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_5'))]"
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_2_wait'))]"
 		}
 		state = {
-			name = "ai_aw_5"
-			duration = 3.0
+			name = "ai_aw_2_wait"
+			duration = 3.6
+			alpha = 1.0
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_3_fire'))]"
+		}
+		state = {
+			name = "ai_aw_3_fire"
+			duration = 0.55
 			alpha = 1.0
 			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_6'))]"
+			next = "ai_aw_3_chk"
 		}
 		state = {
-			name = "ai_aw_6"
-			duration = 3.0
+			name = "ai_aw_3_chk"
+			duration = 0.20
 			alpha = 0.99
-			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_7'))]"
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_3_wait'))]"
 		}
 		state = {
-			name = "ai_aw_7"
-			duration = 3.0
+			name = "ai_aw_3_wait"
+			duration = 4.5
+			alpha = 1.0
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_4_fire'))]"
+		}
+		state = {
+			name = "ai_aw_4_fire"
+			duration = 0.55
 			alpha = 1.0
 			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_8'))]"
+			next = "ai_aw_4_chk"
 		}
 		state = {
-			name = "ai_aw_8"
-			duration = 3.0
+			name = "ai_aw_4_chk"
+			duration = 0.20
 			alpha = 0.99
-			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_9'))]"
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_4_wait'))]"
 		}
 		state = {
-			name = "ai_aw_9"
-			duration = 3.0
+			name = "ai_aw_4_wait"
+			duration = 5.5
+			alpha = 1.0
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_5_fire'))]"
+		}
+		state = {
+			name = "ai_aw_5_fire"
+			duration = 0.55
 			alpha = 1.0
 			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_10'))]"
+			next = "ai_aw_5_chk"
 		}
 		state = {
-			name = "ai_aw_10"
-			duration = 3.0
+			name = "ai_aw_5_chk"
+			duration = 0.20
 			alpha = 0.99
-			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_11'))]"
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_5_wait'))]"
 		}
 		state = {
-			name = "ai_aw_11"
-			duration = 3.0
+			name = "ai_aw_5_wait"
+			duration = 7.0
+			alpha = 1.0
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_6_fire'))]"
+		}
+		state = {
+			name = "ai_aw_6_fire"
+			duration = 0.55
 			alpha = 1.0
 			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_12'))]"
+			next = "ai_aw_6_chk"
 		}
 		state = {
-			name = "ai_aw_12"
-			duration = 3.0
+			name = "ai_aw_6_chk"
+			duration = 0.20
 			alpha = 0.99
-			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_13'))]"
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_6_wait'))]"
 		}
 		state = {
-			name = "ai_aw_13"
-			duration = 3.0
+			name = "ai_aw_6_wait"
+			duration = 8.0
+			alpha = 1.0
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_7_fire'))]"
+		}
+		state = {
+			name = "ai_aw_7_fire"
+			duration = 0.55
 			alpha = 1.0
 			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_14'))]"
+			next = "ai_aw_7_chk"
 		}
 		state = {
-			name = "ai_aw_14"
-			duration = 3.0
+			name = "ai_aw_7_chk"
+			duration = 0.20
 			alpha = 0.99
-			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_15'))]"
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_7_wait'))]"
 		}
 		state = {
-			name = "ai_aw_15"
-			duration = 3.0
+			name = "ai_aw_7_wait"
+			duration = 10.0
+			alpha = 1.0
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_8_fire'))]"
+		}
+		state = {
+			name = "ai_aw_8_fire"
+			duration = 0.55
 			alpha = 1.0
 			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_16'))]"
+			next = "ai_aw_8_chk"
 		}
 		state = {
-			name = "ai_aw_16"
-			duration = 3.0
+			name = "ai_aw_8_chk"
+			duration = 0.20
 			alpha = 0.99
-			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_17'))]"
-		}
-		state = {
-			name = "ai_aw_17"
-			duration = 3.0
-			alpha = 1.0
-			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_18'))]"
-		}
-		state = {
-			name = "ai_aw_18"
-			duration = 3.0
-			alpha = 0.99
-			on_start = "[GetVariableSystem.Set('ai_sw_req', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), 'yes', GetVariableSystem.Get('ai_sw_req')))]"
 			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', Select_CString(IsGamePaused, 'ai_aw_timeout', 'ai_aw_hold')))]"
 		}
 		state = {
 			name = "ai_aw_hold"
 			duration = 2.5
 			alpha = 1.0
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_18'))]"
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_8_fire'))]"
 		}
 		state = {
 			name = "ai_aw_done"

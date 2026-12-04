@@ -19,10 +19,11 @@ ai_war_help_monthly = {
 			set_global_variable = { name = ai_help_auto value = 1 }
 			every_country = {
 				limit = {
-					NOT = { this = scope:ai_help_to }
+					is_at_war = yes
 					is_player = no
-					is_in_war_together = scope:ai_help_to
+					NOT = { this = scope:ai_help_to }
 					NOT = { is_country_type = decentralized }
+					is_in_war_together = scope:ai_help_to
 					OR = { is_subject = no is_subject_of = scope:ai_help_to }
 					NOT = { has_variable = ai_help_cd }
 					NOT = { has_variable = ai_help_target }
