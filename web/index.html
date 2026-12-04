@@ -17314,7 +17314,7 @@ let councilState = { plans: [], secretLog: [], monthIndex: 0, lastPlayMonth: -99
 let councilKey = "";
 
 // ---------- memoria por PARTIDA (identificador gravado no save pelo mod) + pontos de restauracao por mes ----------
-const COUNCIL_FRESH = () => ({ playerTag: "", campaign: "", clockVersion: 2, gameMonth: null, startGameMonth: null, lastClockAuditGM: null, arcs: [], plans: [], dilemmas: [], groups: [], groupIntelLog: [], story2Pending: null, secretLog: [], monthIndex: 0, lastPlayMonth: -999, lastSpontaneousEventMonth: -99, lastOpinionEventMonth: -99, lastFeedNotifMonth: -99, lastRumorNotifMonth: -99, lastFreshStartDmGM: -99, playerRulerTrack: null, playerSuccession: null, lastKingmakerBidGM: -999, inboxSeq: 0, inboxSeenSeq: {}, lastRedLineDmGM: -999, redLines: [], playerRedLines: [], redLineCooldowns: {}, done: [], deadTags: [], worldFeed: [], proposalQueue: [], regionalPlays: [], kingmakerBids: [], markets: {}, tcap: {}, activeTreaties: [], extraMetaRequested: {}, initialWarTags: [], initialWarNames: [], initialKnownTags: [], initialWarsCaptured: false, rebelWarTags: [], knownWarNames: [] }); // [FRENTE:dilemas] [FRENTE:grupos] [FRENTE:relogio] [FRENTE:treaty_valid] [FRENTE:sucessao] [FRENTE:kingmaker] [FRENTE:diplomatic_inbox] [FRENTE:red_lines]
+const COUNCIL_FRESH = () => ({ playerTag: "", campaign: "", clockVersion: 2, gameMonth: null, startGameMonth: null, lastClockAuditGM: null, arcs: [], plans: [], dilemmas: [], groups: [], groupIntelLog: [], story2Pending: null, secretLog: [], monthIndex: 0, lastPlayMonth: -999, lastSpontaneousEventMonth: -99, lastOpinionEventMonth: -99, lastFeedNotifMonth: -99, lastRumorNotifMonth: -99, lastFreshStartDmGM: -99, playerRulerTrack: null, playerSuccession: null, lastKingmakerBidGM: -999, inboxSeq: 0, inboxSeenSeq: {}, lastRedLineDmGM: -999, redLines: [], playerRedLines: [], redLineCooldowns: {}, lastWartimeBailoutGM: -999, done: [], deadTags: [], worldFeed: [], proposalQueue: [], regionalPlays: [], kingmakerBids: [], wartimeBailouts: [], markets: {}, tcap: {}, activeTreaties: [], extraMetaRequested: {}, initialWarTags: [], initialWarNames: [], initialKnownTags: [], initialWarsCaptured: false, rebelWarTags: [], knownWarNames: [] }); // [FRENTE:dilemas] [FRENTE:grupos] [FRENTE:relogio] [FRENTE:treaty_valid] [FRENTE:sucessao] [FRENTE:kingmaker] [FRENTE:diplomatic_inbox] [FRENTE:red_lines] [FRENTE:wartime_bailout]
 function recordWorldEvent({ kind, actor, actorName, target, targetName, text, isRumor = false, date = "", isInternalRevolt = false }) {
   if (!text) return null;
   if (!councilState) councilState = COUNCIL_FRESH();
@@ -17633,6 +17633,7 @@ function advanceGameClockSync(snap, countries, playerTag, opts = {}) {
     }
     councilState.kingmakerBids = councilState.kingmakerBids.slice(-16);
   }
+  try { if (typeof auditWartimeBailoutsForMonth === "function") auditWartimeBailoutsForMonth(snap, cList, pTag, curGM); } catch (e) { console.warn("[wartime_bailout] clock:", e && e.message); } // [FRENTE:wartime_bailout]
 
   // Esfria humores proporcionalmente aos meses de jogo passados (se pularam N meses, decai N-1 extras aqui)
   if (skipped > 1 && councilState.agents) {
@@ -23023,6 +23024,7 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
     secretIntelBlock: typeof buildDmSecretIntelBlock === "function" ? buildDmSecretIntelBlock(c, snap, countries, playerTag, effectivePlayerMsg) : "", // [FRENTE:vazamentos]
     kingmakerBlock: typeof buildKingmakerDmBlock === "function" ? buildKingmakerDmBlock(c, snap, countries, playerTag) : "", // [FRENTE:kingmaker]
     redLinesBlock: typeof buildRedLinesPromptBlock === "function" ? buildRedLinesPromptBlock(c.tag, playerTag, snap, { compact: false }) : "", // [FRENTE:red_lines]
+    wartimeBailoutBlock: typeof buildWartimeBailoutPromptBlock === "function" ? buildWartimeBailoutPromptBlock(c, snap, countries, playerTag) : "", // [FRENTE:wartime_bailout]
     milBalanceNote: (() => { // [FRENTE:4g_dm_mil_awareness]
       if (typeof getCountryMilitaryStrength !== "function") return "";
       const myM = getCountryMilitaryStrength(c.tag, snap, countries);
@@ -23354,7 +23356,7 @@ async function maybeWorldGossip(snap, countries, playerTag, mi, budget) {
 async function maybeSuccessionFreshStartDm(snap, countries, playerTag, mi, budget) {
   try {
     if (!councilState || !playerTag) return null;
-    if ([councilState.lastFreshStartDmGM, councilState.lastAllyWarnGM, councilState.lastDealPitchGM, councilState.lastWorldGossipGM, councilState.lastKingmakerBidGM].some(v => Number(v) === mi)) return null;
+    if ([councilState.lastFreshStartDmGM, councilState.lastAllyWarnGM, councilState.lastDealPitchGM, councilState.lastWorldGossipGM, councilState.lastKingmakerBidGM, councilState.lastWartimeBailoutGM].some(v => Number(v) === mi)) return null;
     const pk = String(playerTag).toUpperCase();
     const pName = (snap && snap.name) || pk;
     const openKmTags = new Set((Array.isArray(councilState.kingmakerBids) ? councilState.kingmakerBids : []).filter(b => b && b.status === "open").flatMap(b => [b.init, b.tgt]));
@@ -23792,6 +23794,7 @@ function buildDmPromptV2(ctx) {
     ctx.secretIntelBlock ? ctx.secretIntelBlock : "", // [FRENTE:vazamentos]
     ctx.kingmakerBlock ? ctx.kingmakerBlock : "", // [FRENTE:kingmaker]
     ctx.redLinesBlock ? ctx.redLinesBlock : "", // [FRENTE:red_lines]
+    ctx.wartimeBailoutBlock ? ctx.wartimeBailoutBlock : "", // [FRENTE:wartime_bailout]
     `ESTADO DO MAPA (${ctx.date}) — referência silenciosa (só cite algo daqui se fizer sentido natural na conversa):`,
     `- Você (${ctx.tag}): PIB ${ctx.gdp}, prestígio ${ctx.prestige}${ctx.myArmy ? `, forças ${ctx.myArmy}` : ""}, tesouro ${ctx.gold}, saldo ${ctx.balance}, guerras: ${ctx.wars || "nenhuma"}.`,
     `- ${ctx.playerName} (${ctx.playerTag}): PIB ${ctx.playerGdp}, prestígio ${ctx.playerPrestige}${ctx.playerArmy ? `, forças ${ctx.playerArmy}` : ""}${ctx.playerAllies ? `, aliados/súditos: ${ctx.playerAllies}` : ""}, relação ${ctx.rel} (${ctx.attitude}), guerras: ${ctx.playerWars || "nenhuma"}.`,
@@ -28829,6 +28832,991 @@ async function maybeSendRedLineDm(snap, countries, playerTag, mi, budget) {
   }
 }
 // [FRENTE:red_lines] fim
+
+// [FRENTE:wartime_bailout] início — Feature C: Chamado de Pânico & Resgate de Guerra (Wartime Bailout / Panic Call)
+const WARTIME_BAILOUT_GLOBAL_GAP_MONTHS = 4;
+const WARTIME_BAILOUT_OPEN_TTL_MONTHS = 6;
+const WARTIME_BAILOUT_DISTRESS_THRESHOLD = 45;
+const WARTIME_BAILOUT_PROMPT_WINDOW_MONTHS = 24;
+const WARTIME_BAILOUT_BETRAYAL_WINDOW_MONTHS = 60;
+const WARTIME_BAILOUT_MAX_HISTORY = 20;
+
+const WB_BADGE_11 = {
+  l_english: "War bailout", l_braz_por: "Resgate de guerra", l_spanish: "Rescate bélico",
+  l_french: "Secours de guerre", l_german: "Kriegshilfe", l_polish: "Ratunek wojenny",
+  l_russian: "Военная помощь", l_turkish: "Savaş yardımı", l_japanese: "戦時救済",
+  l_korean: "전시 구제", l_simp_chinese: "战时求援"
+};
+const WB_ALLY_SOS_CARD_11 = {
+  l_english: "War SOS: asking for {rescue} (offers {ret}). Accept or counter-offer in chat.",
+  l_braz_por: "SOS de guerra: pede {rescue} (oferece {ret}). Aceite ou negocie no chat.",
+  l_spanish: "SOS bélico: pide {rescue} (ofrece {ret}). Acepta o contraoferta aquí.",
+  l_french: "SOS de guerre : demande {rescue} (offre {ret}). Acceptez ou négociez ici.",
+  l_german: "Kriegs-SOS: bittet um {rescue} (bietet {ret}). Im Chat annehmen/handeln.",
+  l_polish: "SOS wojenne: prosi o {rescue} (daje {ret}). Zaakceptuj lub negocjuj.",
+  l_russian: "Военный SOS: просит {rescue} (даёт {ret}). Примите или торгуйтесь в чате.",
+  l_turkish: "Savaş SOS: {rescue} istiyor ({ret} teklifi). Sohbette kabul et veya pazarlık yap.",
+  l_japanese: "戦時SOS：{rescue}を要請（見返り：{ret}）。チャットで承諾か交渉を。",
+  l_korean: "전시 SOS: {rescue} 요청(대가: {ret}). 채팅에서 수락하거나 협상하세요.",
+  l_simp_chinese: "战时求援：请求{rescue}（回报：{ret}）。请在聊天中答应或还价。"
+};
+const WB_PATRON_OFFER_CARD_11 = {
+  l_english: "Bailout offer: {rescue} for {price}. Accept or negotiate terms in chat.",
+  l_braz_por: "Oferta de resgate: {rescue} por {price}. Aceite ou negocie no chat.",
+  l_spanish: "Oferta de rescate: {rescue} por {price}. Acepta o negocia en el chat.",
+  l_french: "Offre de secours : {rescue} contre {price}. Acceptez ou négociez ici.",
+  l_german: "Hilfsangebot: {rescue} für {price}. Im Chat annehmen oder verhandeln.",
+  l_polish: "Oferta ratunku: {rescue} za {price}. Zaakceptuj lub negocjuj na czacie.",
+  l_russian: "Помощь в войне: {rescue} за {price}. Примите или торгуйтесь в чате.",
+  l_turkish: "Kurtarma teklifi: {price} karşılığı {rescue}. Sohbette kabul et/pazarlık yap.",
+  l_japanese: "救済提案：{price}と引き換えに{rescue}。チャットで承諾か交渉を。",
+  l_korean: "구제 제안: {price} 조건으로 {rescue}. 채팅에서 수락하거나 협상하세요.",
+  l_simp_chinese: "战时救援：以{price}换取{rescue}。请在聊天中答应或议价。"
+};
+const WB_RESCUED_CARD_11 = {
+  l_english: "War bailout agreed: {rescue} locked in. Diplomatic favor & memory recorded.",
+  l_braz_por: "Resgate fechado: {rescue} travado. Gratidão e memória registradas.",
+  l_spanish: "Rescate cerrado: {rescue} fijado. Gratitud y memoria registradas.",
+  l_french: "Secours conclu : {rescue} fixé. Gratitude et mémoire enregistrées.",
+  l_german: "Kriegshilfe besiegelt: {rescue} fixiert. Dankbarkeit wurde vermerkt.",
+  l_polish: "Ratunek zawarty: {rescue} zatwierdzone. Wdzięczność zapisana.",
+  l_russian: "Помощь согласована: {rescue} закреплено. Благодарность записана.",
+  l_turkish: "Savaş yardımı tamam: {rescue} onaylandı. Minnettarlık kaydedildi.",
+  l_japanese: "戦時救済合意：{rescue}が確定。深い恩義が記憶されました。",
+  l_korean: "전시 구제 합의: {rescue} 확정. 깊은 은의가 기억되었습니다.",
+  l_simp_chinese: "战时救援达成：已锁定{rescue}，深厚恩情已记入外交记忆。"
+};
+const WB_ABANDONED_CARD_11 = {
+  l_english: "War bailout refused/expired: wartime resentment recorded in diplomatic memory.",
+  l_braz_por: "Resgate recusado/expirado: ressentimento de guerra registrado na memória.",
+  l_spanish: "Rescate rechazado/expirado: resentimiento bélico guardado en memoria.",
+  l_french: "Secours refusé/expiré : rancune de guerre inscrite dans leur mémoire.",
+  l_german: "Kriegshilfe abgelehnt/abgelaufen: Kriegsgroll im Gedächtnis vermerkt.",
+  l_polish: "Ratunek odrzucony/wygasł: wojenny żal zapisany w pamięci dyplomatycznej.",
+  l_russian: "Помощь отклонена/истекла: военная обида записана в дипломатическую память.",
+  l_turkish: "Yardım reddedildi/süresi doldu: savaş kırgınlığı hafızaya kaydedildi.",
+  l_japanese: "救済決裂：見捨てられた恨みが外交記憶に刻まれました。",
+  l_korean: "구제 결렬: 전시 배신의 원한이 외교 기억에 기록되었습니다.",
+  l_simp_chinese: "求援落空：被弃之恨已记入对方外交记忆。"
+};
+const QR_WB_ALLY_SOS_11 = {
+  l_english: ["Deal, I'll rescue you", "What else do you offer?", "Sorry, you're on your own"],
+  l_braz_por: ["Fechado, eu te resgato", "O que mais você oferece?", "Desculpe, se vira"],
+  l_spanish: ["Trato hecho, te rescato", "¿Qué más me ofreces?", "Lo siento, arréglatelas"],
+  l_french: ["Marché conclu, j'aide", "Qu'offrez-vous de plus ?", "Désolé, débrouillez-vous"],
+  l_german: ["Abgemacht, ich helfe", "Was bietest du noch?", "Tut mir leid, allein weiter"],
+  l_polish: ["Zgoda, ratuję was", "Co jeszcze dacie?", "Przykro mi, radźcie sobie"],
+  l_russian: ["По рукам, помогу", "Что ещё предложите?", "Извините, сами справитесь"],
+  l_turkish: ["Anlaştık, kurtarıyorum", "Başka ne veriyorsun?", "Üzgünüm, kendi başınasın"],
+  l_japanese: ["了解だ、救済しよう", "他に何を出せる？", "すまない、自力で頼む"],
+  l_korean: ["좋소, 구원하겠소", "그 밖에 무엇을 줄 수 있소?", "미안하오, 알아서 하시오"],
+  l_simp_chinese: ["成交，我来救你", "你还能拿出什么？", "抱歉，靠你自己吧"]
+};
+const QR_WB_PATRON_11 = {
+  l_english: ["Deal, send the bailout", "Too expensive, lower price", "No deal, I decline"],
+  l_braz_por: ["Fechado, mande o resgate", "Caro demais, baixe o preço", "Sem acordo, recuso"],
+  l_spanish: ["Trato hecho, manda ayuda", "Muy caro, baja el precio", "Sin trato, rechazo"],
+  l_french: ["Marché conclu, envoyez", "Trop cher, baissez le prix", "Sans accord, je refuse"],
+  l_german: ["Abgemacht, schick Hilfe", "Zu teuer, günstiger!", "Kein Deal, ich lehne ab"],
+  l_polish: ["Zgoda, ślijcie pomoc", "Za drogo, obniżcie cenę", "Brak zgody, odmawiam"],
+  l_russian: ["По рукам, шлите помощь", "Слишком дорого, снизьте", "Нет, отказываюсь"],
+  l_turkish: ["Anlaştık, yardımı yolla", "Çok pahalı, fiyatı düşür", "Anlaşma yok, reddediyorum"],
+  l_japanese: ["了解だ、救済を送れ", "高すぎる、条件を下げろ", "断る、取引なしだ"],
+  l_korean: ["좋소, 구제를 보내시오", "너무 비싸오, 값을 낮추시오", "거절하오, 거래 없소"],
+  l_simp_chinese: ["成交，发来救援", "太贵了，降点条件", "免谈，我拒绝"]
+};
+
+const _WB_ALLOWED_RETURN_ARTS = ["trade_privilege", "foreign_investment_rights", "military_access"];
+const _WB_ALLOWED_PATRON_PRICES = ["trade_privilege", "foreign_investment_rights", "no_tariffs", "military_access"];
+const _WB_ARMS_ARTS = ["goods_transfer_small_arms", "goods_transfer_ammunition", "goods_transfer_artillery"];
+const _WB_FORBIDDEN_ESCALATION_RE = /^(?:state_transfer|transfer_subject|treaty_port|join_power_bloc|ship_transfer|law_commitment_)/i;
+
+function _wbPick11(map) {
+  if (typeof _pickLoc11 === "function") return _pickLoc11(map);
+  const code = typeof getGameLangCode === "function" ? getGameLangCode() : "";
+  return (code && map[code]) || ((typeof isGameEn === "function" && isGameEn()) ? map.l_english : map.l_braz_por);
+}
+function formatWartimeBailoutCard11(map, vars = {}) {
+  const en = typeof isGameEn === "function" && isGameEn();
+  let out = String(_wbPick11(map) || "");
+  const clean = (v, fb) => String(v || fb || "").replace(/\s+/g, " ").trim().slice(0, 32);
+  out = out.replace(/\{rescue\}/g, clean(vars.rescue, en ? "war aid" : "ajuda de guerra"));
+  out = out.replace(/\{ret\}/g, clean(vars.ret, en ? "wartime gratitude" : "gratidão de guerra"));
+  out = out.replace(/\{price\}/g, clean(vars.price, en ? "political terms" : "termos políticos"));
+  return out.length <= 150 ? out : (out.slice(0, 149) + "…");
+}
+function getWartimeBailoutBadge11() { return String(_wbPick11(WB_BADGE_11) || "War bailout").slice(0, 32); }
+function getQrWartimeBailoutLoc(kind) {
+  const arr = _wbPick11(kind === "patron_rescue" ? QR_WB_PATRON_11 : QR_WB_ALLY_SOS_11);
+  return Array.isArray(arr) ? arr.slice(0, 3) : (kind === "patron_rescue" ? QR_WB_PATRON_11.l_english.slice() : QR_WB_ALLY_SOS_11.l_english.slice());
+}
+function ensureWartimeBailoutState() {
+  if (typeof councilState === "undefined" || !councilState) return { list: [], lastGM: -999 };
+  if (!Array.isArray(councilState.wartimeBailouts)) councilState.wartimeBailouts = [];
+  if (!Number.isFinite(councilState.lastWartimeBailoutGM)) councilState.lastWartimeBailoutGM = -999;
+  return { list: councilState.wartimeBailouts, lastGM: councilState.lastWartimeBailoutGM };
+}
+function _wbNum(v) {
+  if (v === undefined || v === null) return NaN;
+  const s = String(v).trim();
+  if (!s || s === "?") return NaN;
+  const n = typeof agentNum === "function" ? agentNum(s) : Number(s.replace(/[^\d.-]/g, ""));
+  return Number.isFinite(n) ? n : NaN;
+}
+function _wbYearFromDate(dateStr, fb = "") {
+  const m = String(dateStr || "").match(/\b(18\d\d|19\d\d|20\d\d)\b/);
+  return m ? m[1] : (fb || "");
+}
+function _wbCountryObj(tag, snap, countries) {
+  const t = String(tag || "").trim().toUpperCase();
+  if (!t) return null;
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const pTag = String(s.tag || (typeof councilState !== "undefined" && councilState && councilState.playerTag) || "").trim().toUpperCase();
+  if (t === pTag) return s;
+  const cList = Array.isArray(countries) ? countries : (Array.isArray(s.gps) ? s.gps : []);
+  return (typeof findCountryByTag === "function" ? findCountryByTag(t, s, cList) : null)
+    || cList.find(x => x && String(x.tag || "").toUpperCase() === t)
+    || ((typeof gpCache === "object" && gpCache && gpCache[t]) ? { tag: t, ...gpCache[t] } : null);
+}
+function _wbArmyStrength(tag, obj, snap, countries) {
+  if (typeof getCountryMilitaryStrength === "function") {
+    const m = getCountryMilitaryStrength(tag, snap, countries);
+    if (m && m.total > 0) return m.total;
+  }
+  const b = _wbNum(obj && obj.batt) || 0, cn = _wbNum(obj && obj.consc) || 0, ar = _wbNum(obj && obj.army) || 0;
+  return (b + cn) || ar || 0;
+}
+function _wbArticleLabel(artKey) {
+  const k = String(artKey || "").trim(), en = typeof isGameEn === "function" && isGameEn();
+  const special = {
+    take_on_debt: en ? "debt takeover" : "assumir a dívida",
+    money_transfer_low: en ? "£1k/wk war subsidy" : "subsídio £1 mil/sem",
+    money_transfer_med: en ? "£3k/wk war subsidy" : "subsídio £3 mil/sem",
+    money_transfer_high: en ? "£7.5k/wk war subsidy" : "subsídio £7,5 mil/sem",
+    goods_transfer_small_arms: en ? "small arms shipments" : "envio de armas",
+    goods_transfer_ammunition: en ? "ammunition shipments" : "envio de munição",
+    goods_transfer_artillery: en ? "artillery shipments" : "envio de artilharia",
+    wartime_gratitude: en ? "deep wartime gratitude" : "eterna gratidão de guerra"
+  };
+  if (special[k]) return special[k];
+  if (typeof treatyLabelLoc === "function" && typeof AGENT_TREATIES === "object" && AGENT_TREATIES[k]) return String(treatyLabelLoc(k) || AGENT_TREATIES[k].label || k).slice(0, 32);
+  return String((typeof AGENT_TREATIES === "object" && AGENT_TREATIES[k] && AGENT_TREATIES[k].label) || k.replace(/_/g, " ")).slice(0, 32);
+}
+
+// 100% determinístico sobre campos reais do snapshot Vic 3 1.15.3 (degradação segura se algum campo opcional faltar)
+function computeWartimeDistress(tag, obj, war, snap, countries, playerTag) {
+  const t = String(tag || "").trim().toUpperCase();
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const cList = Array.isArray(countries) ? countries : (Array.isArray(s.gps) ? s.gps : []);
+  const o = obj || _wbCountryObj(t, s, cList) || {};
+  const tc = typeof getCountryTcap === "function" ? getCountryTcap(t, s) : null;
+  const debt = _wbNum(o.debt);
+  const gold = _wbNum(o.gold);
+  const goldlim = _wbNum(o.goldlim);
+  const bal = _wbNum(o.balance);
+  const gdp = _wbNum(o.gdp);
+  const radicals = _wbNum(o.radicals);
+  const pop = _wbNum(o.pop);
+  const inDefault = !!(tc && typeof TCAP_FL === "object" && (tc.fl & TCAP_FL.IN_DEFAULT));
+  const hasDebtFlag = !!(tc && typeof TCAP_FL === "object" && (tc.fl & TCAP_FL.HAS_DEBT));
+  const inDebt = (Number.isFinite(debt) && debt > 0) || hasDebtFlag;
+  const wsRaw = war && war.wsByTag && war.wsByTag[t] !== undefined ? Number(war.wsByTag[t]) : NaN;
+  const ws = Number.isFinite(wsRaw) ? wsRaw : NaN;
+
+  let mySideArmy = 0, enemySideArmy = 0;
+  if (war && Array.isArray(war.sideA) && Array.isArray(war.sideB)) {
+    const onA = war.sideA.includes(t);
+    const mySide = onA ? war.sideA : (war.sideB.includes(t) ? war.sideB : [t]);
+    const foeSide = onA ? war.sideB : (war.sideB.includes(t) ? war.sideA : []);
+    for (const st of mySide) mySideArmy += _wbArmyStrength(st, _wbCountryObj(st, s, cList), s, cList);
+    for (const ft of foeSide) enemySideArmy += _wbArmyStrength(ft, _wbCountryObj(ft, s, cList), s, cList);
+  }
+
+  let score = 0;
+  const reasons = [];
+  if (inDefault) { score += 70; reasons.push("in_default"); }
+
+  const debtRatioGdp = (Number.isFinite(debt) && debt > 0 && Number.isFinite(gdp) && gdp > 0) ? (debt / gdp) : 0;
+  const debtRatioLim = (Number.isFinite(debt) && debt > 0 && Number.isFinite(goldlim) && goldlim > 0) ? (debt / goldlim) : 0;
+  if (debtRatioGdp >= 0.35 || debtRatioLim >= 0.65) {
+    score += 45; reasons.push("heavy_debt");
+  } else if (debtRatioGdp >= 0.18 || debtRatioLim >= 0.35 || (Number.isFinite(debt) && debt >= 200000 && (!Number.isFinite(gold) || gold <= 0))) {
+    score += 28; reasons.push("rising_debt");
+  } else if (hasDebtFlag && (!Number.isFinite(debt) || debt <= 0)) {
+    score += 18; reasons.push("in_debt_flag");
+  }
+
+  const weeklyGdp = (Number.isFinite(gdp) && gdp > 0) ? (gdp / 52) : 0;
+  const bleedRatio = (Number.isFinite(bal) && bal < 0 && weeklyGdp > 0) ? (Math.abs(bal) / weeklyGdp) : 0;
+  const lowReserves = !Number.isFinite(gold) || gold <= 0 || (Number.isFinite(bal) && bal < 0 && gold < Math.abs(bal) * 16);
+  if (Number.isFinite(bal) && bal < 0) {
+    if (lowReserves && (bleedRatio >= 0.04 || Math.abs(bal) >= 5000)) {
+      score += 30; reasons.push("treasury_bleed");
+    } else if (bleedRatio >= 0.02 || Math.abs(bal) >= 2000) {
+      score += 18; reasons.push("negative_balance");
+    }
+    if (inDebt) { score += 12; reasons.push("debt_spiral"); }
+  }
+
+  if (Number.isFinite(ws)) {
+    if (ws <= -25) { score += 35; reasons.push("collapsing_war_support"); }
+    else if (ws <= 15) { score += 18; reasons.push("low_war_support"); }
+  }
+
+  if (mySideArmy > 0 && enemySideArmy > 0) {
+    if (mySideArmy < enemySideArmy * 0.60) { score += 22; reasons.push("outgunned"); }
+    else if (mySideArmy < enemySideArmy * 0.80) { score += 10; reasons.push("strained_front"); }
+  }
+
+  if (Number.isFinite(radicals) && Number.isFinite(pop) && pop > 0 && (radicals / pop) >= 0.25) {
+    score += 10; reasons.push("war_unrest");
+  }
+
+  // Guarda de realismo: caixa farto e sem dívida não está em pânico financeiro salvo colapso real de war_support/default
+  const wealthyCushion = !inDefault && !inDebt && Number.isFinite(gold) && gold > 0 && (!Number.isFinite(bal) || bal >= 0 || gold > Math.abs(bal) * 40);
+  if (wealthyCushion && (!Number.isFinite(ws) || ws > -30)) {
+    score = Math.min(score, WARTIME_BAILOUT_DISTRESS_THRESHOLD - 10);
+  }
+
+  return {
+    tag: t, score, distressed: score >= WARTIME_BAILOUT_DISTRESS_THRESHOLD, reasons,
+    debt: Number.isFinite(debt) ? debt : 0, gold: Number.isFinite(gold) ? gold : 0,
+    bal: Number.isFinite(bal) ? bal : NaN, gdp: Number.isFinite(gdp) ? gdp : NaN,
+    ws, inDefault, inDebt, mySideArmy, enemySideArmy
+  };
+}
+
+function _wbPlayerMoneyCeiling(pTag, snap) {
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const tcPl = typeof getCountryTcap === "function" ? getCountryTcap(pTag, s) : null;
+  let afford = Infinity;
+  if (tcPl) {
+    if ((typeof TCAP_FL === "object" && (tcPl.fl & TCAP_FL.IN_DEFAULT))
+      || (typeof TCAP_TECH === "object" && !(tcPl.tech & TCAP_TECH.CENTRAL_BANKING))
+      || Number(tcPl.mmax) < 1000) return 0;
+    afford = Math.min(afford, Number(tcPl.mmax));
+  }
+  const bal = _wbNum(s.balance), gold = _wbNum(s.gold), gdp = _wbNum(s.gdp);
+  if (Number.isFinite(bal)) afford = Math.min(afford, bal > 0 ? bal * 0.25 : (Number.isFinite(gold) && gold > 0 ? gold / 520 : 0));
+  if (Number.isFinite(gdp) && gdp > 0) afford = Math.min(afford, (gdp * 0.01) / 52);
+  if (!Number.isFinite(afford)) afford = 7500;
+  return Math.max(0, Math.floor(afford));
+}
+
+function buildWartimeBailoutPackage(kind, aiTag, aiObj, distress, snap, countries, playerTag) {
+  const aTag = String(aiTag || "").trim().toUpperCase();
+  const pTag = String(playerTag || (snap && snap.tag) || "").trim().toUpperCase();
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const cList = Array.isArray(countries) ? countries : (Array.isArray(s.gps) ? s.gps : []);
+  const ag = typeof agentGet === "function" ? agentGet(aTag) : null;
+  const mi = typeof gmNow === "function" ? gmNow(s) : (Number(typeof councilState !== "undefined" && councilState && councilState.gameMonth) || 0);
+  const tcAi = typeof getCountryTcap === "function" ? getCountryTcap(aTag, s) : null;
+  const tcPl = typeof getCountryTcap === "function" ? getCountryTcap(pTag, s) : null;
+  const notBlocked = (k) => !!(typeof AGENT_TREATIES === "object" && AGENT_TREATIES && AGENT_TREATIES[k]
+    && !(typeof isTreatyArticleBlockedForAgent === "function" && ag && isTreatyArticleBlockedForAgent(ag, k, mi)));
+  const validUni = (artKey, giverTag, recvTag) => notBlocked(artKey)
+    && (typeof validateTreatyArticlePreconditions !== "function"
+      || validateTreatyArticlePreconditions(artKey, giverTag, recvTag, { snap: s, countries: cList, playerTag: pTag, proposerTag: aTag, isUnilateral: true }).ok);
+  const validXch = (giveKey, getKey) => {
+    if (!notBlocked(giveKey) || !notBlocked(getKey)) return false;
+    if (typeof resolveTreatyExchange === "function") {
+      const xr = resolveTreatyExchange({ op: "propose", with: "PLAYER", give: giveKey, get: getKey });
+      if (!xr || xr.error || !xr.evId) return false;
+    }
+    return typeof validateTreatyExchangePreconditions !== "function"
+      || validateTreatyExchangePreconditions(aTag, pTag, giveKey, getKey, { snap: s, countries: cList, playerTag: pTag }).ok;
+  };
+  const clampCand = (candTr) => {
+    const tmp = { treaty: { ...candTr }, messages: [] };
+    if (typeof finalizeTreatyMoneyAndSpeech === "function") {
+      finalizeTreatyMoneyAndSpeech(tmp, aiObj || { tag: aTag }, s, cList, pTag, { directToPlayer: false });
+    }
+    return tmp.treaty && typeof tmp.treaty === "object" ? tmp.treaty : null;
+  };
+  const dryOk = (candTr) => {
+    if (!candTr) return false;
+    if (typeof dryRunDmProposal !== "function") return true;
+    const rpCtx = typeof buildRoleplayCtxV2 === "function"
+      ? buildRoleplayCtxV2(aiObj || { tag: aTag }, s, cList, pTag, { topic: "wartime_bailout" })
+      : { tag: aTag, playerTag: pTag, validTreaties: [], blockedTreaties: [], _snap: s, _countries: cList };
+    return !!dryRunDmProposal(aiObj || { tag: aTag }, s, cList, pTag, rpCtx, { action: null, treaty: candTr }).ok;
+  };
+
+  if (kind === "ally_sos") {
+    const aiDebt = _wbNum(aiObj && aiObj.debt);
+    const aiHasDebt = (Number.isFinite(aiDebt) && aiDebt > 0) || !!(tcAi && typeof TCAP_FL === "object" && (tcAi.fl & TCAP_FL.HAS_DEBT));
+    const plDebt = _wbNum(s.debt), plGold = _wbNum(s.gold), plBal = _wbNum(s.balance);
+    const plInDefault = !!(tcPl && typeof TCAP_FL === "object" && (tcPl.fl & TCAP_FL.IN_DEFAULT));
+    const plCanAffordDebt = !plInDefault && (!Number.isFinite(plDebt) || plDebt <= 0)
+      && ((Number.isFinite(plGold) && plGold >= Math.max(50000, (Number.isFinite(aiDebt) ? aiDebt : 0) * 0.4)) || (Number.isFinite(plBal) && plBal > 0));
+
+    // 1) Assumir a dívida do aliado (unilateral giver=PLAYER, ai_tprop.110)
+    if (aiHasDebt && plCanAffordDebt && validUni("take_on_debt", pTag, aTag)) {
+      const tr = { op: "propose", with: "PLAYER", article: "take_on_debt", giver: "PLAYER" };
+      if (dryOk(tr)) {
+        return { ok: true, packageKind: "take_on_debt", treaty: tr, rescueLabel: _wbArticleLabel("take_on_debt"), returnLabel: _wbArticleLabel("wartime_gratitude") };
+      }
+    }
+
+    // 2) Subsídio clamped (PR #8) em troca de concessão real do aliado (ou unilateral se sem contrapartida legal)
+    const plCap = _wbPlayerMoneyCeiling(pTag, s);
+    if (plCap >= 1000) {
+      const moneyCands = [["money_transfer_med", 3000], ["money_transfer_low", 1000]].filter(t => t[1] <= plCap).map(t => t[0]);
+      for (const mKey of moneyCands) {
+        for (const retKey of _WB_ALLOWED_RETURN_ARTS) {
+          if (!validXch(retKey, mKey)) continue;
+          const clamped = clampCand({ op: "propose", with: "PLAYER", give: retKey, get: mKey });
+          if (clamped && clamped.give === retKey && /^money_transfer_/.test(String(clamped.get || "")) && dryOk(clamped)) {
+            return { ok: true, packageKind: "money_transfer", treaty: clamped, rescueLabel: _wbArticleLabel(clamped.get), returnLabel: _wbArticleLabel(clamped.give) };
+          }
+        }
+        if (validUni(mKey, pTag, aTag)) {
+          const clamped = clampCand({ op: "propose", with: "PLAYER", article: mKey, giver: "PLAYER" });
+          if (clamped && /^money_transfer_/.test(String(clamped.article || "")) && dryOk(clamped)) {
+            return { ok: true, packageKind: "money_transfer", treaty: clamped, rescueLabel: _wbArticleLabel(clamped.article), returnLabel: _wbArticleLabel("wartime_gratitude") };
+          }
+        }
+      }
+    }
+
+    // 3) Envio de armas/munição/artilharia em troca de concessão ou unilateral
+    for (const armsKey of _WB_ARMS_ARTS) {
+      for (const retKey of _WB_ALLOWED_RETURN_ARTS) {
+        if (!validXch(retKey, armsKey)) continue;
+        const tr = { op: "propose", with: "PLAYER", give: retKey, get: armsKey };
+        if (dryOk(tr)) {
+          return { ok: true, packageKind: "arms_supply", treaty: tr, rescueLabel: _wbArticleLabel(armsKey), returnLabel: _wbArticleLabel(retKey) };
+        }
+      }
+      if (validUni(armsKey, pTag, aTag)) {
+        const tr = { op: "propose", with: "PLAYER", article: armsKey, giver: "PLAYER" };
+        if (dryOk(tr)) {
+          return { ok: true, packageKind: "arms_supply", treaty: tr, rescueLabel: _wbArticleLabel(armsKey), returnLabel: _wbArticleLabel("wartime_gratitude") };
+        }
+      }
+    }
+    return { ok: false, why: "no_legal_ally_sos_package" };
+  }
+
+  // kind === "patron_rescue": GP rico oferece resgate ao jogador sangrando por um preço político real
+  const plDebt = _wbNum(s.debt);
+  const plHasDebt = (Number.isFinite(plDebt) && plDebt > 0) || !!(tcPl && typeof TCAP_FL === "object" && (tcPl.fl & TCAP_FL.HAS_DEBT));
+  const aiDebt = _wbNum(aiObj && aiObj.debt), aiBal = _wbNum(aiObj && aiObj.balance), aiGold = _wbNum(aiObj && aiObj.gold);
+  const aiHealthyForDebt = (!Number.isFinite(aiDebt) || aiDebt <= 0)
+    && ((Number.isFinite(aiBal) && aiBal > 0) || (Number.isFinite(aiGold) && aiGold >= Math.max(100000, (Number.isFinite(plDebt) ? plDebt : 0) * 0.4)));
+
+  // 1) Patrono assume dívida do jogador em troca de concessão política real
+  if (plHasDebt && aiHealthyForDebt) {
+    for (const priceKey of _WB_ALLOWED_PATRON_PRICES) {
+      if (!validXch("take_on_debt", priceKey)) continue;
+      const tr = { op: "propose", with: "PLAYER", give: "take_on_debt", get: priceKey };
+      if (dryOk(tr)) {
+        return { ok: true, packageKind: "take_on_debt", treaty: tr, rescueLabel: _wbArticleLabel("take_on_debt"), returnLabel: _wbArticleLabel(priceKey) };
+      }
+    }
+  }
+
+  // 2) Patrono oferece subsídio clamped (PR #8) em troca de preço político real
+  const warAlly = typeof canAgentSendDirectMoneyTransferToPlayer === "function"
+    && canAgentSendDirectMoneyTransferToPlayer(aTag, pTag, { directToPlayer: false, snap: s, countries: cList });
+  const aff = typeof computeAiMoneyAffordability === "function"
+    ? computeAiMoneyAffordability(aTag, s, cList, { country: aiObj, warAlly })
+    : { ok: true, maxAllowed: 3000 };
+  if (aff && aff.ok && aff.maxAllowed >= 1000) {
+    const moneyCands = [["money_transfer_med", 3000], ["money_transfer_low", 1000]].filter(t => t[1] <= aff.maxAllowed).map(t => t[0]);
+    for (const mKey of moneyCands) {
+      for (const priceKey of _WB_ALLOWED_PATRON_PRICES) {
+        if (!validXch(mKey, priceKey)) continue;
+        const clamped = clampCand({ op: "propose", with: "PLAYER", give: mKey, get: priceKey });
+        if (clamped && /^money_transfer_/.test(String(clamped.give || "")) && clamped.get === priceKey && dryOk(clamped)) {
+          return { ok: true, packageKind: "money_transfer", treaty: clamped, rescueLabel: _wbArticleLabel(clamped.give), returnLabel: _wbArticleLabel(clamped.get) };
+        }
+      }
+    }
+  }
+
+  // 3) Patrono oferece armas/munição/artilharia em troca de preço político real
+  for (const armsKey of _WB_ARMS_ARTS) {
+    for (const priceKey of _WB_ALLOWED_PATRON_PRICES) {
+      if (!validXch(armsKey, priceKey)) continue;
+      const tr = { op: "propose", with: "PLAYER", give: armsKey, get: priceKey };
+      if (dryOk(tr)) {
+        return { ok: true, packageKind: "arms_supply", treaty: tr, rescueLabel: _wbArticleLabel(armsKey), returnLabel: _wbArticleLabel(priceKey) };
+      }
+    }
+  }
+
+  // 4) Fallback defensivo mútuo caso mercado comum/DLC bloqueie todas as trocas direcionadas
+  if (validUni("defensive_pact", aTag, pTag)) {
+    const tr = { op: "propose", with: "PLAYER", article: "defensive_pact" };
+    if (dryOk(tr)) {
+      return { ok: true, packageKind: "defensive_pact", treaty: tr, rescueLabel: _wbArticleLabel("defensive_pact"), returnLabel: _wbArticleLabel("defensive_pact") };
+    }
+  }
+  return { ok: false, why: "no_legal_patron_rescue_package" };
+}
+
+function _wbSameWarHistory(entry, kind, tag, warId, enemyTags) {
+  if (!entry || entry.kind !== kind || entry.tag !== tag) return false;
+  if (entry.warId && warId && entry.warId === warId) return true;
+  if (entry.status === "open") return true;
+  const eSet = new Set(Array.isArray(entry.enemyTags) ? entry.enemyTags : []);
+  if (eSet.size && Array.isArray(enemyTags) && enemyTags.some(x => eSet.has(x)) && entry.status !== "abandoned") return true;
+  return false;
+}
+
+function evaluateWartimeBailoutCandidate(snap, countries, playerTag, opts = {}) {
+  const deny = (why) => ({ ok: false, why });
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const pTag = String(playerTag || s.tag || (typeof councilState !== "undefined" && councilState && councilState.playerTag) || "").trim().toUpperCase();
+  if (!pTag) return deny("missing_player_tag");
+  const cList = Array.isArray(countries) && countries.length ? countries : (typeof lobbyCountries === "function" ? lobbyCountries(s) : (Array.isArray(s.gps) ? s.gps : []));
+  const wars = typeof getActiveWarsList === "function" ? getActiveWarsList(s, cList, pTag) : [];
+  if (!wars.length) return deny("no_active_wars");
+
+  const mi = typeof gmNow === "function" ? gmNow(s) : (Number(typeof councilState !== "undefined" && councilState && councilState.gameMonth) || 0);
+  const st = ensureWartimeBailoutState();
+  if (!opts.ignoreCooldown && (mi - st.lastGM) < WARTIME_BAILOUT_GLOBAL_GAP_MONTHS) {
+    return deny(`global_cooldown(${mi - st.lastGM}/${WARTIME_BAILOUT_GLOBAL_GAP_MONTHS})`);
+  }
+  if (!opts.ignoreSameMonth && typeof councilState !== "undefined" && councilState) {
+    if ([councilState.lastKingmakerBidGM, councilState.lastAllyWarnGM, councilState.lastDealPitchGM, councilState.lastWorldGossipGM, councilState.lastFreshStartDmGM].some(v => Number(v) === mi)) {
+      return deny("other_proactive_dm_same_month");
+    }
+  }
+
+  const openKmTags = new Set((typeof councilState !== "undefined" && councilState && Array.isArray(councilState.kingmakerBids) ? councilState.kingmakerBids : [])
+    .filter(b => b && b.status === "open").flatMap(b => [b.init, b.tgt]));
+  const scopeMode = typeof getAiScopeMode === "function" ? getAiScopeMode() : "balanced";
+  const isBaseEligibleAi = (c) => {
+    if (!c || !c.tag) return false;
+    const tg = String(c.tag).trim().toUpperCase();
+    if (!tg || tg === pTag || openKmTags.has(tg)) return false;
+    if (typeof PLAN_TAG_INDEX === "object" && PLAN_TAG_INDEX && (!PLAN_TAG_INDEX[tg] || !PLAN_TAG_INDEX[pTag])) return false;
+    if (typeof isDeadTag === "function" && isDeadTag(tg)) return false;
+    if (typeof isColonialOrSubjectAgent === "function" && isColonialOrSubjectAgent(c, s)) return false;
+    if (typeof isDecentralizedCountry === "function" && isDecentralizedCountry(c, s)) return false;
+    if (typeof playerAtWarWith === "function" && playerAtWarWith(tg, s)) return false;
+    if (typeof isCountryInAiScope === "function" && !isCountryInAiScope(c, s, { playerTag: pTag, countries: cList, mode: scopeMode })) return false;
+    return true;
+  };
+  const hasPact = (tg, types) => (Array.isArray(s.pacts) ? s.pacts : []).some(p => {
+    if (!p || !types.includes(String(p.t || "").toLowerCase())) return false;
+    const pa = String(p.a || "").toUpperCase(), pb = String(p.b || "").toUpperCase();
+    return (pa === tg && pb === pTag) || (pa === pTag && pb === tg);
+  });
+
+  const candidates = [];
+
+  // Flow 1: Ally-in-Distress Panic Call (ally_sos)
+  if (!opts.onlyKind || opts.onlyKind === "ally_sos") {
+    const tcPl = typeof getCountryTcap === "function" ? getCountryTcap(pTag, s) : null;
+    const plInDefault = !!(tcPl && typeof TCAP_FL === "object" && (tcPl.fl & TCAP_FL.IN_DEFAULT));
+    if (!plInDefault) {
+      for (const war of wars) {
+        const plOnA = war.sideA.includes(pTag), plOnB = war.sideB.includes(pTag);
+        const participants = [...new Set([...war.sideA, ...war.sideB])].filter(tg => tg !== pTag);
+        for (const aTag of participants) {
+          const sameSide = (plOnA && war.sideA.includes(aTag)) || (plOnB && war.sideB.includes(aTag));
+          const enemyOfPl = (plOnA && war.sideB.includes(aTag)) || (plOnB && war.sideA.includes(aTag));
+          if (enemyOfPl) continue;
+          const cObj = _wbCountryObj(aTag, s, cList);
+          if (!isBaseEligibleAi(cObj)) continue;
+          const ag = typeof agentGet === "function" ? agentGet(aTag) : null;
+          const relP = ag && ag.relationsBook && ag.relationsBook[pTag];
+          const trustP = (relP && Number.isFinite(Number(relP.trust))) ? Number(relP.trust) : 0;
+          const relVal = _wbNum(cObj.rel);
+          const tcAi = typeof getCountryTcap === "function" ? getCountryTcap(aTag, s) : null;
+          const isMajorOrGp = cObj.role === "gp" || cObj.role === "ally" || !!(tcAi && Number(tcAi.rk) >= 6);
+          const isFriendly = cObj.role === "ally" || hasPact(aTag, ["alliance", "defensive_pact"]) || (Number.isFinite(relVal) && relVal >= 20) || trustP >= 20;
+          if (!sameSide && !(isMajorOrGp && isFriendly)) continue;
+
+          const enemyTags = war.sideA.includes(aTag) ? war.sideB.slice() : war.sideA.slice();
+          if (st.list.some(e => _wbSameWarHistory(e, "ally_sos", aTag, war.id, enemyTags))) continue;
+          const distress = computeWartimeDistress(aTag, cObj, war, s, cList, pTag);
+          if (!distress.distressed) continue;
+          const pkg = buildWartimeBailoutPackage("ally_sos", aTag, cObj, distress, s, cList, pTag);
+          if (!pkg.ok) continue;
+          candidates.push({
+            kind: "ally_sos", tag: aTag, country: cObj, war, enemyTags, distress, pkg,
+            priority: distress.score + (sameSide ? 25 : 0) + (distress.inDefault ? 20 : 0)
+          });
+        }
+      }
+    }
+  }
+
+  // Flow 2: Wealthy Patron Bailout Offer to Struggling Player (patron_rescue)
+  if (!opts.onlyKind || opts.onlyKind === "patron_rescue") {
+    const playerWars = wars.filter(w => w.sideA.includes(pTag) || w.sideB.includes(pTag));
+    for (const war of playerWars) {
+      if (st.list.some(e => e && e.kind === "patron_rescue" && e.status === "open" && e.warId === war.id)) continue;
+      const plDistress = computeWartimeDistress(pTag, s, war, s, cList, pTag);
+      if (!plDistress.distressed) continue;
+      const enemyTags = war.sideA.includes(pTag) ? war.sideB.slice() : war.sideA.slice();
+      const enemySet = new Set(enemyTags);
+      for (const cObj of cList) {
+        if (!isBaseEligibleAi(cObj)) continue;
+        const aTag = String(cObj.tag).trim().toUpperCase();
+        if (enemySet.has(aTag)) continue;
+        if (wars.some(w => (w.sideA.includes(pTag) && w.sideB.includes(aTag)) || (w.sideB.includes(pTag) && w.sideA.includes(aTag)))) continue;
+        if (st.list.some(e => _wbSameWarHistory(e, "patron_rescue", aTag, war.id, enemyTags))) continue;
+        const tcAi = typeof getCountryTcap === "function" ? getCountryTcap(aTag, s) : null;
+        const isGp = cObj.role === "gp" || !!(tcAi && Number(tcAi.rk) >= 7);
+        if (!isGp) continue;
+        const relVal = _wbNum(cObj.rel);
+        if (Number.isFinite(relVal) && relVal < -10) continue;
+        if (hasPact(aTag, ["rivalry"]) || /rival/i.test(String(cObj.attitude || ""))) continue;
+        if (tcAi && typeof TCAP_FL === "object" && (tcAi.fl & TCAP_FL.IN_DEFAULT)) continue;
+        const aiBal = _wbNum(cObj.balance), aiGold = _wbNum(cObj.gold), aiDebt = _wbNum(cObj.debt);
+        const positiveEcon = (Number.isFinite(aiBal) && aiBal > 0) || ((!Number.isFinite(aiDebt) || aiDebt <= 0) && Number.isFinite(aiGold) && aiGold >= 300000);
+        if (!positiveEcon) continue;
+        const pkg = buildWartimeBailoutPackage("patron_rescue", aTag, cObj, plDistress, s, cList, pTag);
+        if (!pkg.ok) continue;
+        const sameSide = (war.sideA.includes(pTag) && war.sideA.includes(aTag)) || (war.sideB.includes(pTag) && war.sideB.includes(aTag));
+        const aff = typeof computeAiMoneyAffordability === "function" ? computeAiMoneyAffordability(aTag, s, cList, { country: cObj, warAlly: sameSide }) : { maxAllowed: 0 };
+        candidates.push({
+          kind: "patron_rescue", tag: aTag, country: cObj, war, enemyTags, distress: plDistress, pkg,
+          priority: plDistress.score + (sameSide ? 20 : 0) + (Number.isFinite(relVal) ? Math.min(25, Math.max(-10, relVal)) : 0) + Math.min(20, (aff.maxAllowed || 0) / 1000)
+        });
+      }
+    }
+  }
+
+  if (!candidates.length) return deny("no_distressed_candidate");
+  candidates.sort((a, b) => b.priority - a.priority);
+  return { ok: true, why: "", candidate: candidates[0], mi };
+}
+
+function buildWartimeBailoutDmPrompt(cand, snap, playerTag) {
+  const s = snap || {}, pTag = String(playerTag || s.tag || "").toUpperCase(), pName = s.name || pTag;
+  const pRuler = (s.ruler && (s.ruler.name || s.ruler)) || `o governante de ${pName}`;
+  const cObj = cand.country || { tag: cand.tag, name: cand.tag };
+  const a = typeof agentGet === "function" ? agentGet(cand.tag) : null;
+  const tier = (typeof noite27WarmthTier === "function" && a) ? noite27WarmthTier(cObj, a, s, pTag) : "neutro";
+  const vp = typeof getVoiceProfileV2 === "function" ? getVoiceProfileV2(cObj, typeof agentSoul === "function" ? agentSoul(cObj) : null) : {};
+  const succLine = typeof buildSuccessionPromptLine === "function" ? buildSuccessionPromptLine(cand.tag, pTag, s) : "";
+  const reasonsTxt = (cand.distress && cand.distress.reasons || []).join(", ") || "desgaste de guerra";
+  const situation = cand.kind === "ally_sos"
+    ? `CHAMADO DE PÂNICO EM GUERRA: seu país (${cObj.name}) está sangrando nesta guerra (${reasonsTxt}) e corre risco de colapso/capitulação. Peça socorro URGENTE a ${pName}: ${cand.pkg.rescueLabel}, oferecendo ${cand.pkg.returnLabel} em troca. PROIBIDO inventar valores fora de ${cand.pkg.rescueLabel}. Convide ${pName} a aceitar ou contrapropor agora.`
+    : `OPORTUNIDADE DE RESGATE EM GUERRA: ${pName} está sangrando na guerra atual (${reasonsTxt}) e você (${cObj.name}) tem caixa forte para salvá-lo — com um preço político claro. Ofereça ${cand.pkg.rescueLabel} em troca de ${cand.pkg.returnLabel}. Seja direto e realista; PROIBIDO inventar valores fora de ${cand.pkg.rescueLabel}. Convide ${pName} a fechar ou negociar aqui.`;
+  const sys = [
+    `Você É ${cObj.ruler || "o chefe de Estado"} de ${cObj.name || cand.tag} (${cand.tag}) em ${s.date || ""}.`,
+    succLine,
+    `ARQUÉTIPO: ${vp.archetype || "Líder Pragmático"}. VOZ: ${vp.habit || vp.voice || "direto e urgente"}.`,
+    `RELAÇÃO COM ${pName}: ${tier}.`,
+    situation,
+    `Mensagem privada a ${pRuler}: 1–2 frases curtas (18–48 palavras), tom intenso de diplomacia MP em guerra, sem asteriscos, sem siglas de 3 letras, sem vocativo no início.`,
+    `Responda APENAS JSON: {"reply":"...","hook":"4 a 8 palavras curtas para o balão no mapa","mood":"sad|shock|angry|scheming|greedy|proud"}`
+  ].filter(Boolean).join("\n");
+  return { sys, usr: `Escreva o despacho urgente de ${cObj.name || cand.tag} para ${pName}.` };
+}
+
+function _wbFallbackDmText(cand) {
+  const en = typeof isGameEn === "function" && isGameEn();
+  if (cand.kind === "ally_sos") {
+    return en
+      ? `Our war coffers are bleeding dry and the front is buckling — we urgently need ${cand.pkg.rescueLabel} right now, in return for ${cand.pkg.returnLabel}, before we are forced to capitulate.`
+      : `Nossos cofres estão sangrando na guerra e o front não vai aguentar — precisamos urgente de ${cand.pkg.rescueLabel} agora, em troca de ${cand.pkg.returnLabel}, antes que sejamos forçados a capitular.`;
+  }
+  return en
+    ? `Your war treasury is taking a beating, and we can keep you in the fight: we'll provide ${cand.pkg.rescueLabel} in exchange for ${cand.pkg.returnLabel}. Say the word or counter-offer.`
+    : `Sua guerra está drenando seus cofres, e podemos manter você de pé: oferecemos ${cand.pkg.rescueLabel} em troca de ${cand.pkg.returnLabel}. Feche agora ou mande contraproposta.`;
+}
+
+async function triggerWartimeBailoutDm(snap, countries, playerTag, opts = {}) {
+  const t0 = Date.now();
+  if (typeof councilState === "undefined" || !councilState) return { triggered: false, why: "no_council_state" };
+  if (typeof dynamicFields !== "undefined" && dynamicFields && dynamicFields.aiPaused) return { triggered: false, why: "paused" };
+  if (typeof aiCooldownUntil !== "undefined" && Date.now() < aiCooldownUntil) return { triggered: false, why: "api_cooldown" };
+  if (!opts.skipKeyCheck && typeof document !== "undefined" && document && document.getElementById) {
+    const hasKey = ["apiKeyInput", "backupGeminiKeyInput", "inceptionKeyInput", "openaiCompatKeyInput"].some(id => ((document.getElementById(id) || {}).value || "").trim());
+    if (!hasKey) return { triggered: false, why: "no_api_key" };
+  }
+
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const pTag = String(playerTag || s.tag || councilState.playerTag || "").trim().toUpperCase();
+  const extCountries = Array.isArray(countries) ? countries.slice() : (typeof lobbyCountries === "function" ? lobbyCountries(s) : []);
+  const qual = (opts.preQual && opts.preQual.ok) ? opts.preQual : evaluateWartimeBailoutCandidate(s, extCountries, pTag, opts);
+  if (!qual.ok) return { triggered: false, why: qual.why };
+
+  const { candidate: cand, mi } = qual;
+  const cObj = cand.country;
+  if (!extCountries.some(x => x && String(x.tag || "").toUpperCase() === cand.tag)) extCountries.push(cObj);
+
+  // Reserva slot e cooldown global ANTES da chamada assíncrona (evita disparo duplo)
+  const st = ensureWartimeBailoutState();
+  councilState.lastWartimeBailoutGM = mi;
+  const entry = {
+    id: `wb_${mi}_${cand.kind}_${cand.tag}`,
+    kind: cand.kind,
+    tag: cand.tag,
+    name: cObj.name || cand.tag,
+    warId: cand.war.id,
+    warName: cand.war.name || "",
+    enemyTags: cand.enemyTags.slice(),
+    month: mi,
+    date: String(s.date || "").slice(0, 28),
+    year: _wbYearFromDate(s.date),
+    status: "open",
+    distressScore: cand.distress.score,
+    distressReasons: (cand.distress.reasons || []).slice(0, 4),
+    packageKind: cand.pkg.packageKind,
+    treaty: cand.pkg.treaty ? { ...cand.pkg.treaty } : null,
+    rescueLabel: cand.pkg.rescueLabel,
+    returnLabel: cand.pkg.returnLabel,
+    resolvedMonth: null,
+    resolvedVia: "",
+    memoryWritten: false,
+    leverageActive: false,
+    sent: false
+  };
+  st.list.push(entry);
+  if (st.list.length > WARTIME_BAILOUT_MAX_HISTORY) councilState.wartimeBailouts = st.list.slice(-WARTIME_BAILOUT_MAX_HISTORY);
+
+  const { sys, usr } = buildWartimeBailoutDmPrompt(cand, s, pTag);
+  const aiOpts = { temperature: 0.80, reasoningEffort: "instant", maxTokens: 320, callKind: "dm", geminiForDm: true, noRace: true, timeoutMs: 8000, maxLiveAttempts: 1 };
+  let dmText = "", hookText = "", moodRaw = cand.kind === "ally_sos" ? "sad" : "scheming";
+  try {
+    const llmRes = await callAiJson(sys, usr, aiOpts);
+    if (llmRes && llmRes.reply) {
+      const tmp = { reply: String(llmRes.reply), messages: [{ to: "PLAYER", text: String(llmRes.reply) }], treaty: entry.treaty ? { ...entry.treaty } : null };
+      if (tmp.treaty && typeof finalizeTreatyMoneyAndSpeech === "function") {
+        finalizeTreatyMoneyAndSpeech(tmp, cObj, s, extCountries, pTag, { directToPlayer: true, lockMoneyTier: true });
+      }
+      let candTxt = (tmp.messages && tmp.messages[0] && tmp.messages[0].text) || tmp.reply || "";
+      if (typeof stripMechanicsJargon === "function") candTxt = stripMechanicsJargon(candTxt);
+      if (typeof sanitizeProactiveHumanDm === "function") candTxt = sanitizeProactiveHumanDm(candTxt, s.name);
+      if (typeof playerFacingClean === "function") candTxt = playerFacingClean(candTxt, pTag, s).text;
+      candTxt = typeof lobbyClean === "function" ? lobbyClean(candTxt, 340) : String(candTxt).slice(0, 340);
+      if (candTxt && !(typeof proactiveDmRejectReason === "function" && proactiveDmRejectReason(candTxt, cand.tag))) dmText = candTxt;
+      if (llmRes.hook) hookText = typeof lobbyClean === "function" ? lobbyClean(llmRes.hook, 72) : String(llmRes.hook).slice(0, 72);
+      if (llmRes.mood) moodRaw = String(llmRes.mood).toLowerCase();
+    }
+  } catch (e) {
+    console.warn("[wartime_bailout LLM]", cand.tag, e && e.message);
+    if (String(e && e.message).includes("429") && typeof aiCooldownUntil !== "undefined") aiCooldownUntil = Date.now() + 60000;
+  }
+  if (!dmText) dmText = _wbFallbackDmText(cand);
+  if (!hookText) {
+    const en = typeof isGameEn === "function" && isGameEn();
+    hookText = cand.kind === "ally_sos"
+      ? (en ? `${entry.name} begs for war bailout` : `${entry.name} pede resgate urgente`)
+      : (en ? `${entry.name} offers war bailout` : `${entry.name} oferece resgate`);
+  }
+
+  if (typeof ensureDiploSlot === "function") ensureDiploSlot(cObj);
+  const ag = typeof agentGet === "function" ? agentGet(cand.tag) : null;
+  if (typeof agentSend === "function") agentSend(cand.tag, "PLAYER", dmText, pTag);
+  if (typeof pushProactiveDmBubble === "function") {
+    const bub = pushProactiveDmBubble(cObj, ag, hookText, dmText, mi, pTag);
+    if (bub) bub.isWartimeBailout = true;
+  }
+  if (typeof dmPush === "function") {
+    const cardTxt = cand.kind === "ally_sos"
+      ? formatWartimeBailoutCard11(WB_ALLY_SOS_CARD_11, { rescue: entry.rescueLabel, ret: entry.returnLabel })
+      : formatWartimeBailoutCard11(WB_PATRON_OFFER_CARD_11, { rescue: entry.rescueLabel, price: entry.returnLabel });
+    dmPush(cand.tag, "SYS", cardTxt, { kind: "info", val: getWartimeBailoutBadge11(), alreadyLocalized: true });
+  }
+  if (typeof qrPublish === "function") qrPublish(cand.tag, getQrWartimeBailoutLoc(cand.kind), { proposalAware: true });
+  if (ag) { ag.lastPlayerMsg = mi; ag.waitingPlayer = true; }
+  councilState.lastUnsolicitedPlayerDmMonth = mi;
+  if (typeof dynamicFields !== "undefined" && dynamicFields) {
+    dynamicFields.dmMood = dynamicFields.dmMood || {};
+    dynamicFields.dmMood[cand.tag] = typeof resolveExpressiveDmMood === "function" ? resolveExpressiveDmMood(moodRaw, dmText, "", 0) : "ai_sad";
+  }
+  if (typeof agentRemember === "function") {
+    agentRemember(cand.tag, cand.kind === "ally_sos"
+      ? `pedi resgate de guerra urgente a ${s.name || pTag}: ${entry.rescueLabel} (em troca de ${entry.returnLabel})`
+      : `ofereci resgate de guerra a ${s.name || pTag}: ${entry.rescueLabel} por ${entry.returnLabel}`);
+  }
+  entry.sent = true;
+  try { if (typeof ponteLogAppend === "function") ponteLogAppend(`[WARTIME-BAILOUT] gm=${mi} kind=${entry.kind} tag=${entry.tag} pkg=${entry.packageKind} score=${entry.distressScore} ms=${Date.now() - t0}`).catch(() => {}); } catch {}
+  if (typeof councilSave === "function") councilSave();
+  if (typeof dmPublish === "function") dmPublish(extCountries);
+  if (typeof writeDynamicYml === "function") writeDynamicYml();
+  return { triggered: true, bailout: entry };
+}
+
+async function maybeWartimeBailoutDm(snap, countries, playerTag, mi, budget) {
+  try {
+    const qual = evaluateWartimeBailoutCandidate(snap, countries, playerTag);
+    if (!qual.ok) return null;
+    return await triggerWartimeBailoutDm(snap, countries, playerTag, { preQual: qual });
+  } catch (e) { try { console.warn("[wartime_bailout] monthly:", e && e.message); } catch {} return null; }
+}
+
+function getOpenWartimeBailoutForCountry(tag, snap = null) {
+  const aTag = String(tag || "").trim().toUpperCase();
+  if (!aTag || typeof councilState === "undefined" || !councilState || !Array.isArray(councilState.wartimeBailouts)) return null;
+  const mi = typeof gmNow === "function" ? gmNow(snap) : (Number(councilState.gameMonth) || 0);
+  return councilState.wartimeBailouts.slice().reverse().find(b => b && b.status === "open" && b.tag === aTag && (mi - (b.month || 0)) <= WARTIME_BAILOUT_OPEN_TTL_MONTHS) || null;
+}
+
+function isPlayerRefusingBailout(text) {
+  const nfc = String(text || "").normalize("NFC").toLowerCase().trim();
+  if (!nfc) return false;
+  const ascii = nfc.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const ref = /(?:\b(?:no\s+deal|i\s+(?:refuse|decline)|refuse|decline|won'?t\s+(?:pay|help|rescue|bail)|will\s+not\s+(?:pay|help)|not\s+(?:paying|helping)|on\s+your\s+own|forget\s+it|no\s+way|not\s+my\s+problem|n[aã]o\s+(?:aceito|vou\s+(?:pagar|ajudar|resgatar)|pago|posso\s+ajudar|ajudo)|recuso|rejeito|se\s+vira|sem\s+(?:acordo|chance)|nem\s+pensar|esquece|fora\s+de\s+cogita[cç][aã]o|no\s+acepto|rechazo|sin\s+trato|je\s+refuse|ich\s+lehne\s+ab|kein\s+deal|odmawiam|brak\s+zgody|reddediyorum)\b|отказываюсь|断る|거절|拒绝|免谈)/i;
+  return ref.test(nfc) || ref.test(ascii);
+}
+
+function isPlayerAcceptingBailout(text) {
+  const nfc = String(text || "").normalize("NFC").toLowerCase().trim();
+  if (!nfc || isPlayerRefusingBailout(nfc)) return false;
+  const ascii = nfc.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  // Bloqueia perguntas e pechinchas sem confirmação explícita (anti-sequestro!)
+  const haggle = /(?:\?|what\s+else|too\s+expensive|lower\s+(?:the\s+)?price|cheaper|better\s+(?:terms|offer)|o\s+que\s+mais|caro\s+demais|baix[ae]\s+o\s+pre[cç]o|melhor[ae]\s+a\s+oferta|talvez|maybe|wait|calma|deixa\s+eu\s+pensar|let\s+me\s+think|muy\s+caro|trop\s+cher|zu\s+teuer|za\s+drogo|слишком\s+дорого|çok\s+pahalı|高すぎる|너무\s+비싸|太贵了)/i;
+  if (haggle.test(nfc) || haggle.test(ascii)) return false;
+  const pos = /(?:\b(?:i\s+accept|accepted|agreed|send\s+(?:it|the\s+(?:treaty|bailout|aid|cash|arms))|i'?ll\s+(?:pay|rescue|bail|help|send)|i\s+will\s+(?:pay|rescue|bail|help)|count\s+on\s+(?:it|me)|you\s+have\s+my\s+help|(?:it'?s|we\s+have)\s+a\s+deal|sign\s+it|fechado|t[aá]\s+fechado|trato\s+feito|aceito|combinado|pode\s+mandar|manda\s+o\s+(?:tratado|resgate)|mande\s+o\s+resgate|eu\s+(?:pago|te\s+resgato|te\s+ajudo|resgato|ajudo)|pago\s+sua\s+d[ií]vida|envio\s+agora|conte\s+comigo|trato\s+hecho|acepto|de\s+acuerdo|march[eé]\s+conclu|j'?accepte|d'?accord|abgemacht|ich\s+nehme\s+an|einverstanden|zgoda|akceptuj[eę]|anla[sş]t[ıi]k|kabul\s+ediyorum)\b|^\s*(?:deal|yes,?\s*deal|fine,?\s*deal)\s*[!.]*$|по\s+рукам|согласен|принимаю|了解だ|引き受けよう|수락하겠소|좋소|成交|我接受|同意)/i;
+  return pos.test(nfc) || pos.test(ascii);
+}
+
+function resolveWartimeBailout(idOrTag, outcome, opts = {}) {
+  const st = ensureWartimeBailoutState();
+  const key = String(idOrTag || "").trim();
+  const wb = st.list.find(b => b && b.id === key)
+    || st.list.slice().reverse().find(b => b && b.tag === key.toUpperCase() && b.status === "open")
+    || null;
+  if (!wb || wb.memoryWritten) return { resolved: false, why: wb && wb.memoryWritten ? "already_written" : "not_found" };
+
+  const s = opts.snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const pTag = String(opts.playerTag || s.tag || (typeof councilState !== "undefined" && councilState && councilState.playerTag) || "").trim().toUpperCase();
+  const mi = typeof gmNow === "function" ? gmNow(s) : (Number(typeof councilState !== "undefined" && councilState && councilState.gameMonth) || 0);
+  const dateStr = String(s.date || wb.date || "").slice(0, 28);
+  const yr = _wbYearFromDate(dateStr, wb.year);
+  const en = typeof isGameEn === "function" && isGameEn();
+  const yrTxt = yr || (en ? "that war" : "aquela guerra");
+  const pName = s.name || pTag;
+  const via = String(opts.via || (outcome === "rescued" ? "dm_accepted" : "dm_refused"));
+
+  const writeWbMem = (delta, belief) => {
+    if (typeof agentAdjustTrust === "function" && pTag) {
+      const r = agentAdjustTrust(wb.tag, pTag, delta, belief, { date: dateStr, belief, realAct: true });
+      const list = r && (delta < 0 ? r.grievances : r.favors);
+      if (Array.isArray(list) && list.length) list[list.length - 1].wb = true;
+    }
+    if (typeof agentRemember === "function") agentRemember(wb.tag, `${pName} (${pTag}): ${belief}.`);
+  };
+
+  if (outcome === "rescued") {
+    let delta = 14;
+    if (wb.kind === "ally_sos") {
+      delta = wb.packageKind === "take_on_debt" || (wb.distressReasons || []).includes("in_default") ? 18
+        : (wb.packageKind === "money_transfer" ? 15 : 12);
+    } else {
+      delta = 12;
+    }
+    const belief = wb.kind === "ally_sos"
+      ? (en ? `Bailed us out in the ${yrTxt} war (${wb.rescueLabel})` : `Nos resgatou na guerra de ${yrTxt} (${wb.rescueLabel})`)
+      : (en ? `Accepted our ${yrTxt} war bailout (${wb.rescueLabel} for ${wb.returnLabel})` : `Aceitou nosso resgate na guerra de ${yrTxt} (${wb.rescueLabel} por ${wb.returnLabel})`);
+    writeWbMem(delta, belief);
+    Object.assign(wb, { status: "rescued", resolvedMonth: mi, resolvedVia: via, memoryWritten: true, leverageActive: true });
+    if (typeof dmPush === "function") {
+      dmPush(wb.tag, "SYS", formatWartimeBailoutCard11(WB_RESCUED_CARD_11, { rescue: wb.rescueLabel }), { kind: "info", val: getWartimeBailoutBadge11(), alreadyLocalized: true });
+    }
+    try { if (typeof ponteLogAppend === "function") ponteLogAppend(`[WARTIME-BAILOUT-RESOLVED] id=${wb.id} status=rescued delta=+${delta} via=${via}`).catch(() => {}); } catch {}
+    if (typeof councilSave === "function") councilSave();
+    return { resolved: true, status: "rescued", trustDelta: delta, bailout: wb };
+  }
+
+  // outcome === "abandoned" (recusa explícita, expiração ou fim da guerra sem ajuda)
+  const delta = (wb.kind === "ally_sos" && (via === "dm_refused" || (wb.distressReasons || []).includes("in_default"))) ? -12
+    : (wb.kind === "ally_sos" ? -9 : -8);
+  const belief = wb.kind === "ally_sos"
+    ? (en ? `Abandoned us to bleed in the ${yrTxt} war` : `Nos abandonou sangrando na guerra de ${yrTxt}`)
+    : (en ? `Spurned our wartime bailout offer in ${yrTxt}` : `Recusou nossa oferta de resgate na guerra de ${yrTxt}`);
+  writeWbMem(delta, belief);
+  Object.assign(wb, { status: "abandoned", resolvedMonth: mi, resolvedVia: via, memoryWritten: true, leverageActive: false });
+  if (typeof dmPush === "function" && via === "dm_refused") {
+    dmPush(wb.tag, "SYS", formatWartimeBailoutCard11(WB_ABANDONED_CARD_11, {}), { kind: "info", val: getWartimeBailoutBadge11(), alreadyLocalized: true });
+  }
+  try { if (typeof ponteLogAppend === "function") ponteLogAppend(`[WARTIME-BAILOUT-RESOLVED] id=${wb.id} status=abandoned delta=${delta} via=${via}`).catch(() => {}); } catch {}
+  if (typeof councilSave === "function") councilSave();
+  return { resolved: true, status: "abandoned", trustDelta: delta, bailout: wb };
+}
+
+// [FRENTE:wartime_bailout] Trava anti-sequestro e aceite determinístico (mesma disciplina do PR #12 Kingmaker)
+function reconcileWartimeBailoutDmResponse(res, c, snap, countries, playerTag, playerMsg = "", opts = {}) {
+  const none = { active: false, confirmed: false, refused: false, lockMoneyTier: false, bailoutId: "", issues: [] };
+  if (!res || typeof res !== "object" || !c || !c.tag) return none;
+  const wb = getOpenWartimeBailoutForCountry(c.tag, snap);
+  if (!wb) return none;
+
+  const aTag = String(c.tag).trim().toUpperCase();
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const cList = Array.isArray(countries) ? countries : (Array.isArray(s.gps) ? s.gps : []);
+  const pTag = String(playerTag || s.tag || (typeof councilState !== "undefined" && councilState && councilState.playerTag) || "").trim().toUpperCase();
+  const issues = [];
+
+  if (playerMsg && isPlayerRefusingBailout(playerMsg)) {
+    res.treaty = null;
+    if (!opts.deferResolve) resolveWartimeBailout(wb.id, "abandoned", { via: "dm_refused", snap: s, countries: cList, playerTag: pTag });
+    return { active: true, confirmed: false, refused: true, lockMoneyTier: false, bailoutId: wb.id, issues };
+  }
+
+  if (playerMsg && isPlayerAcceptingBailout(playerMsg)) {
+    if (wb.treaty && typeof wb.treaty === "object") {
+      res.treaty = { ...wb.treaty, op: wb.treaty.op || "propose", with: wb.treaty.with || "PLAYER" };
+    } else {
+      res.treaty = null;
+    }
+    if (!opts.deferResolve) resolveWartimeBailout(wb.id, "rescued", { via: "dm_accepted", snap: s, countries: cList, playerTag: pTag });
+    return { active: true, confirmed: true, refused: false, lockMoneyTier: true, bailoutId: wb.id, issues };
+  }
+
+  // Sem confirmação explícita: NUNCA emitir tratado pelas costas do jogador; permite atualizar oferta clamped para futuro aceite
+  const tr = res.treaty;
+  if (tr && typeof tr === "object") {
+    const norm = (k) => {
+      const raw = String(k || "").trim().toLowerCase();
+      return (raw && typeof normalizeTreatyArticleKey === "function") ? normalizeTreatyArticleKey(raw) : raw;
+    };
+    const giveKey = norm(tr.give), getKey = norm(tr.get), artKey = norm(tr.article);
+    const hasForbidden = [giveKey, getKey, artKey].some(k => k && _WB_FORBIDDEN_ESCALATION_RE.test(k));
+    if (hasForbidden) {
+      issues.push(`contraproposta bloqueada no resgate: obrigação soberana fora do acordo (${giveKey || getKey || artKey})`);
+      res.treaty = null;
+      return { active: true, confirmed: false, refused: false, lockMoneyTier: false, bailoutId: wb.id, issues };
+    }
+
+    let updated = null;
+    const checkValidXch = (g, t) => {
+      if (!g || !t || typeof AGENT_TREATIES !== "object" || !AGENT_TREATIES[g] || !AGENT_TREATIES[t]) return false;
+      if (typeof resolveTreatyExchange === "function") {
+        const xr = resolveTreatyExchange({ op: "propose", with: "PLAYER", give: g, get: t });
+        if (!xr || xr.error || !xr.evId) return false;
+      }
+      return typeof validateTreatyExchangePreconditions !== "function"
+        || validateTreatyExchangePreconditions(aTag, pTag, g, t, { snap: s, countries: cList, playerTag: pTag }).ok;
+    };
+
+    if (wb.kind === "patron_rescue") {
+      // Patrono dá resgate (take_on_debt / money_transfer / armas) por preço político permitido
+      const validGive = giveKey === "take_on_debt" || /^money_transfer_(?:low|med|high)$/.test(giveKey) || _WB_ARMS_ARTS.includes(giveKey);
+      const validGet = _WB_ALLOWED_PATRON_PRICES.includes(getKey);
+      if (validGive && validGet && checkValidXch(giveKey, getKey)) {
+        const tmp = { treaty: { op: "propose", with: "PLAYER", give: giveKey, get: getKey }, reply: res.reply, messages: Array.isArray(res.messages) ? res.messages : [] };
+        if (/^money_transfer_/.test(giveKey) && typeof clampAiMoneyOffer === "function") {
+          clampAiMoneyOffer(tmp, c, s, cList, pTag, { directToPlayer: true });
+        }
+        if (tmp.treaty) {
+          if (typeof syncSpokenMoneyToTreatyTier === "function") syncSpokenMoneyToTreatyTier(tmp, pTag, aTag);
+          if (typeof tmp.reply === "string") res.reply = tmp.reply;
+          updated = { ...tmp.treaty };
+          wb.rescueLabel = _wbArticleLabel(updated.give);
+          wb.returnLabel = _wbArticleLabel(updated.get);
+        }
+      } else if (getKey && !validGet) {
+        issues.push(`contraproposta bloqueada no resgate: cobrança fora do escopo (${getKey})`);
+      }
+    } else {
+      // ally_sos: jogador dá resgate (money_transfer / armas / take_on_debt); IA oferece concessão permitida ou gratidão
+      const validPlayerAid = /^money_transfer_(?:low|med|high)$/.test(getKey) || _WB_ARMS_ARTS.includes(getKey);
+      const validAiRet = _WB_ALLOWED_RETURN_ARTS.includes(giveKey);
+      if (validAiRet && validPlayerAid && checkValidXch(giveKey, getKey)) {
+        const tmp = { treaty: { op: "propose", with: "PLAYER", give: giveKey, get: getKey }, reply: res.reply, messages: Array.isArray(res.messages) ? res.messages : [] };
+        if (/^money_transfer_/.test(getKey) && typeof clampPlayerMoneyDemand === "function") {
+          clampPlayerMoneyDemand(tmp, pTag, aTag);
+        }
+        if (tmp.treaty) {
+          if (typeof syncSpokenMoneyToTreatyTier === "function") syncSpokenMoneyToTreatyTier(tmp, pTag, aTag);
+          if (typeof tmp.reply === "string") res.reply = tmp.reply;
+          updated = { ...tmp.treaty };
+          wb.rescueLabel = _wbArticleLabel(updated.get);
+          wb.returnLabel = _wbArticleLabel(updated.give);
+        }
+      } else if (getKey && !validPlayerAid) {
+        issues.push(`contraproposta bloqueada no SOS: nova obrigação ao jogador (${getKey})`);
+      }
+    }
+
+    if (updated) wb.treaty = updated;
+    res.treaty = null; // anti-sequestro: tratado só dispara após confirmação explícita do jogador!
+  }
+  return { active: true, confirmed: false, refused: false, lockMoneyTier: false, bailoutId: wb.id, issues };
+}
+
+function auditWartimeBailoutsForMonth(snap, countries, playerTag, curGM) {
+  if (typeof councilState === "undefined" || !councilState || !Array.isArray(councilState.wartimeBailouts)) return [];
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const pTag = String(playerTag || s.tag || councilState.playerTag || "").trim().toUpperCase();
+  const cList = Array.isArray(countries) ? countries : (Array.isArray(s.gps) ? s.gps : []);
+  const mi = Number.isFinite(curGM) ? curGM : (typeof gmNow === "function" ? gmNow(s) : (Number(councilState.gameMonth) || 0));
+  const wars = typeof getActiveWarsList === "function" ? getActiveWarsList(s, cList, pTag) : [];
+  const resolved = [];
+
+  for (const wb of councilState.wartimeBailouts) {
+    if (!wb || wb.status !== "open") continue;
+    const dead = typeof isDeadTag === "function" && isDeadTag(wb.tag);
+    const expired = (mi - (wb.month || 0)) > WARTIME_BAILOUT_OPEN_TTL_MONTHS;
+    const eSet = new Set(Array.isArray(wb.enemyTags) ? wb.enemyTags : []);
+    const targetTag = wb.kind === "patron_rescue" ? pTag : wb.tag;
+    const stillAtWar = wars.some(w => {
+      if (wb.warId && w.id === wb.warId) return true;
+      const onA = w.sideA.includes(targetTag), onB = w.sideB.includes(targetTag);
+      if (!onA && !onB) return false;
+      const foes = onA ? w.sideB : w.sideA;
+      return !eSet.size || foes.some(f => eSet.has(f));
+    });
+    if (dead || expired || !stillAtWar) {
+      const via = dead ? "country_dead" : (!stillAtWar ? "war_ended" : "expired");
+      const r = resolveWartimeBailout(wb.id, "abandoned", { via, snap: s, countries: cList, playerTag: pTag });
+      if (r && r.resolved) resolved.push(r);
+    }
+  }
+  if (councilState.wartimeBailouts.length > WARTIME_BAILOUT_MAX_HISTORY) {
+    councilState.wartimeBailouts = councilState.wartimeBailouts.slice(-WARTIME_BAILOUT_MAX_HISTORY);
+  }
+  return resolved;
+}
+
+function buildWartimeBailoutPromptBlock(c, snap, countries, playerTag) {
+  try {
+    if (!c || !c.tag || typeof councilState === "undefined" || !councilState || !Array.isArray(councilState.wartimeBailouts)) return "";
+    const aTag = String(c.tag).trim().toUpperCase();
+    const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+    const pTag = String(playerTag || s.tag || councilState.playerTag || "").trim().toUpperCase();
+    const pName = s.name || pTag || "o jogador";
+    const mi = typeof gmNow === "function" ? gmNow(s) : (Number(councilState.gameMonth) || 0);
+
+    const openWb = getOpenWartimeBailoutForCountry(aTag, s);
+    if (openWb) {
+      if (openWb.kind === "ally_sos") {
+        return `[RESGATE DE GUERRA ATIVO] Você pediu socorro urgente a ${pName}: ${openWb.rescueLabel} (oferecendo ${openWb.returnLabel}). Só feche o tratado se ${pName} aceitar explicitamente; se negociar, mantenha valores dentro do teto real.`;
+      }
+      return `[OFERTA DE RESGATE ATIVA] Você ofereceu salvar ${pName} (${openWb.rescueLabel}) pelo preço de ${openWb.returnLabel}. Só emita o tratado se ${pName} aceitar explicitamente; se pechinchar, ajuste dentro do seu teto fiscal.`;
+    }
+
+    const recent = councilState.wartimeBailouts.slice().reverse().find(b => b && b.tag === aTag && b.status !== "open");
+    if (!recent) return "";
+    const age = mi - (Number.isFinite(recent.resolvedMonth) ? recent.resolvedMonth : (recent.month || 0));
+    const yrTxt = recent.year || "guerra recente";
+
+    if (recent.status === "rescued" && recent.kind === "ally_sos" && recent.leverageActive && age >= 0 && age <= WARTIME_BAILOUT_BETRAYAL_WINDOW_MONTHS) {
+      const pacts = Array.isArray(s.pacts) ? s.pacts : [];
+      const isRivalNow = pacts.some(p => p && String(p.t || "").toLowerCase() === "rivalry" && ((String(p.a || "").toUpperCase() === aTag && String(p.b || "").toUpperCase() === pTag) || (String(p.a || "").toUpperCase() === pTag && String(p.b || "").toUpperCase() === aTag)))
+        || /rival|antagon|belligerent|hostil/i.test(String(c.attitude || ""));
+      const atWarNow = typeof playerAtWarWith === "function" && playerAtWarWith(aTag, s);
+      if (isRivalNow || atWarNow) {
+        return `[DÍVIDA DE HONRA TRAÍDA] ${pName} resgatou você da ruína na guerra de ${yrTxt} (${recent.rescueLabel}); rivalizar ou atacar seu salvador agora é traição flagrante — o peso moral dessa dívida marca sua fala.`;
+      }
+      if (age <= WARTIME_BAILOUT_PROMPT_WINDOW_MONTHS) {
+        return `[RESGATE DE GUERRA] ${pName} salvou seu país na guerra de ${yrTxt} (${recent.rescueLabel}) — você ainda carrega dívida real de gratidão com ele.`;
+      }
+    }
+    if (age >= 0 && age <= WARTIME_BAILOUT_PROMPT_WINDOW_MONTHS) {
+      if (recent.status === "rescued" && recent.kind === "patron_rescue") {
+        return `[RESGATE DE GUERRA] Você resgatou ${pName} na guerra de ${yrTxt} (${recent.rescueLabel} por ${recent.returnLabel}) — você mantém alavancagem política desse favor.`;
+      }
+      if (recent.status === "abandoned" && recent.kind === "ally_sos") {
+        return `[ABANDONO EM GUERRA] ${pName} recusou ou ignorou seu pedido de socorro na guerra de ${yrTxt} — o ressentimento daquele abandono ainda pesa.`;
+      }
+    }
+    return "";
+  } catch { return ""; }
+}
+// [FRENTE:wartime_bailout] fim
 function dismissProactiveDmBubble(tag) {
   const tg = String(tag || "").trim().toUpperCase();
   if (!tg || typeof councilState === "undefined" || !councilState || !Array.isArray(councilState.bubbles)) return;
@@ -28851,7 +29839,7 @@ function bubbleYml() {
     .filter(b => {
       if (!b || b.eventPending || !(b.kind === "despacho" || b.pendingDesp || b.dmBubble === true)) return false;
       if (!gps.some(g => g && g.tag === b.tag) && !b.dmBubble) return false;
-      if (b.dmBubble === true && !b.isIntelLeak && !b.isConsequence && !b.isKingmaker && typeof evalPowerScale === "function" && liveSnapB && livePTagB) { // [FRENTE:vazamentos] [FRENTE:kingmaker]
+      if (b.dmBubble === true && !b.isIntelLeak && !b.isConsequence && !b.isKingmaker && !b.isWartimeBailout && typeof evalPowerScale === "function" && liveSnapB && livePTagB) { // [FRENTE:vazamentos] [FRENTE:kingmaker] [FRENTE:wartime_bailout]
         if (!evalPowerScale(b.tag, liveSnapB, liveCountriesB, livePTagB).canInterruptPlayer) return false;
       }
       return true;
@@ -47351,9 +48339,13 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
   // [FRENTE:dm_agente_verificado] início — trava anti-mentira síncrona (commit-before-reply): se qualquer tratado/ação foi rejeitado ou há promessa sem mecânica, corrige ANTES de publicar!
   let dmSanIssues = [];
   let kmRec = { active: false, confirmed: false, lockMoneyTier: false, issues: [] };
+  let wbRec = { active: false, confirmed: false, refused: false, lockMoneyTier: false, bailoutId: "", issues: [] }; // [FRENTE:wartime_bailout]
   if (rpCtxV2 && res) {
     if (directToPlayer && typeof reconcileKingmakerDmResponse === "function") {
       kmRec = reconcileKingmakerDmResponse(res, c, snap, countries, playerTag, rpCtxV2.playerMsg);
+    }
+    if (directToPlayer && !kmRec.active && typeof reconcileWartimeBailoutDmResponse === "function") { // [FRENTE:wartime_bailout]
+      wbRec = reconcileWartimeBailoutDmResponse(res, c, snap, countries, playerTag, rpCtxV2.playerMsg, { deferResolve: true });
     }
     const preDry = (directToPlayer && typeof dryRunDmProposal === "function" && res.action && res.action.type)
       ? dryRunDmProposal(c, snap, countries, playerTag, rpCtxV2, { action: res.action, treaty: null }, { requirePlayerConfirm: true })
@@ -47361,11 +48353,11 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
     if (preDry.errors && preDry.errors.length) res.action = null;
     const san = validateAndSanitizeDmV2(res, rpCtxV2);
     res = san.parsed;
-    dmSanIssues = san.issues.concat(preDry.errors || [], kmRec.issues || []);
+    dmSanIssues = san.issues.concat(preDry.errors || [], kmRec.issues || [], wbRec.issues || []);
     if (dmSanIssues.length) dmWarn("[roleplay_v2 sanitize]", c.tag, dmSanIssues.join("; "));
   }
   if (res && typeof finalizeTreatyMoneyAndSpeech === "function") {
-    const finM = finalizeTreatyMoneyAndSpeech(res, c, snap, countries, playerTag, { directToPlayer, lockMoneyTier: !!kmRec.lockMoneyTier });
+    const finM = finalizeTreatyMoneyAndSpeech(res, c, snap, countries, playerTag, { directToPlayer, lockMoneyTier: !!(kmRec.lockMoneyTier || wbRec.lockMoneyTier) });
     if (finM && Array.isArray(finM.issues) && finM.issues.length) dmSanIssues = dmSanIssues.concat(finM.issues);
   }
   const turnCallMs = Number.isFinite(callMeta.ms) ? callMeta.ms : (Date.now() - turnCallT0);
@@ -47390,7 +48382,10 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
           if (retryRes) {
             const kmRe = (rpCtxV2 && typeof reconcileKingmakerDmResponse === "function")
               ? reconcileKingmakerDmResponse(retryRes, c, snap, countries, playerTag, rpCtxV2.playerMsg)
-              : { lockMoneyTier: false };
+              : { active: false, lockMoneyTier: false };
+            const wbRe = (rpCtxV2 && !kmRe.active && typeof reconcileWartimeBailoutDmResponse === "function")
+              ? reconcileWartimeBailoutDmResponse(retryRes, c, snap, countries, playerTag, rpCtxV2.playerMsg, { deferResolve: true })
+              : { active: false, confirmed: false, refused: false, lockMoneyTier: false, bailoutId: "" }; // [FRENTE:wartime_bailout]
             if (rpCtxV2 && typeof dryRunDmProposal === "function" && retryRes.action && retryRes.action.type) {
               const reDry = dryRunDmProposal(c, snap, countries, playerTag, rpCtxV2, { action: retryRes.action, treaty: null }, { requirePlayerConfirm: true });
               if (reDry.errors && reDry.errors.length) retryRes.action = null;
@@ -47398,8 +48393,9 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
             const reSan = rpCtxV2 ? validateAndSanitizeDmV2(retryRes, rpCtxV2) : { parsed: retryRes, issues: [] };
             if (reSan.parsed && extractPlayerMessages(reSan.parsed, playerTag).length) {
               res = reSan.parsed;
+              if (wbRe.active) wbRec = wbRe;
               if (typeof finalizeTreatyMoneyAndSpeech === "function") {
-                finalizeTreatyMoneyAndSpeech(res, c, snap, countries, playerTag, { directToPlayer: true, lockMoneyTier: !!kmRe.lockMoneyTier });
+                finalizeTreatyMoneyAndSpeech(res, c, snap, countries, playerTag, { directToPlayer: true, lockMoneyTier: !!(kmRe.lockMoneyTier || wbRe.lockMoneyTier) });
               }
               if (callMeta && typeof callMeta === "object") callMeta.dmVerifiedRetry = true;
             }
@@ -47408,6 +48404,14 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
           dmWarn("[dm-verify-retry]", c.tag, "correção síncrona falhou:", e && e.message || e);
         }
       }
+    }
+  }
+  // [FRENTE:wartime_bailout] finaliza memória idempotente do resgate somente após sanitização/retry
+  if (directToPlayer && wbRec.active && wbRec.bailoutId && typeof resolveWartimeBailout === "function") {
+    if (wbRec.confirmed && res && res.treaty) {
+      resolveWartimeBailout(wbRec.bailoutId, "rescued", { via: "dm_accepted", snap, countries, playerTag });
+    } else if (wbRec.refused) {
+      resolveWartimeBailout(wbRec.bailoutId, "abandoned", { via: "dm_refused", snap, countries, playerTag });
     }
   }
   // [FRENTE:dm_agente_verificado] fim
@@ -50446,6 +51450,10 @@ async function runAgentsMonth(snap, countries, diff) {
         catch (e) { console.warn("agente reativo", reactive.tag, e); if (String(e && e.message).includes("429")) aiCooldownUntil = Date.now() + 60000; }
       });
     }
+  }
+  // [FRENTE:wartime_bailout] chamado de pânico de aliado em guerra ou oferta de resgate de GP rico (0 chamadas quando não há sufoco real; gap global >= 4 meses)
+  if (!monthSuperseded && !isMonthStale() && Date.now() >= aiCooldownUntil && (Date.now() - monthT0) < 9500 && typeof maybeWartimeBailoutDm === "function") {
+    try { await maybeWartimeBailoutDm(snap, countries, playerTag, mi, budget); } catch (e) {}
   }
   // [NOITE27:avisos] a IA amiga avisa o jogador de trama nova contra ele (no máximo 1 a cada 6 meses de jogo)
   if (!monthSuperseded && !isMonthStale() && Date.now() >= aiCooldownUntil && (Date.now() - monthT0) < 9500 && typeof maybeAllyWarning === "function") {
