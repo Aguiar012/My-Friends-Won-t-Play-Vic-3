@@ -3086,6 +3086,13 @@
             <option value="10">10 por vez</option>
           </select>
         </label>
+        <label class="field-label"><span id="lblAiScope">Escopo das IAs (países ativos)</span>
+          <select id="aiScopeSelect" onchange="onAiScopeChange()">
+            <option value="gp_only">Apenas Grandes Potências (~7–8 nações · mais rápido)</option>
+            <option value="balanced" selected>Grandes Potências + Vizinhos/Guerras (~10–14 nações · padrão)</option>
+            <option value="expanded">Expandido (inclui súditos menores e mais vizinhos)</option>
+          </select>
+        </label>
         <label class="field-label" id="scaleSelectWrap" style="display:none"><span id="lblScale">Decretos</span>
           <select id="scaleSelect">
             <option value="realistic" selected>Realista (com custo e oposição)</option>
@@ -7379,6 +7386,39 @@ function getAiConcurrency() {
   const v = Number((el && el.value) || 2);
   return Math.max(1, Math.min(12, Number.isFinite(v) ? Math.round(v) : 2));
 }
+const AI_SCOPE_MODES = new Set(["gp_only", "balanced", "expanded"]);
+function normalizeAiScopeMode(val) {
+  const s = String(val || "").trim().toLowerCase();
+  return AI_SCOPE_MODES.has(s) ? s : "balanced";
+}
+function getAiScopeMode() {
+  try {
+    const saved = typeof lsGet === "function" ? lsGet("ai_scope_mode") : null;
+    if (saved && AI_SCOPE_MODES.has(String(saved).trim().toLowerCase())) return String(saved).trim().toLowerCase();
+  } catch {}
+  try {
+    const el = (typeof document !== "undefined" && document.getElementById) ? document.getElementById("aiScopeSelect") : null;
+    if (el && el.value && AI_SCOPE_MODES.has(String(el.value).trim().toLowerCase())) return String(el.value).trim().toLowerCase();
+  } catch {}
+  return "balanced";
+}
+function setAiScopeMode(mode) {
+  const norm = normalizeAiScopeMode(mode);
+  try { if (typeof lsSet === "function") lsSet("ai_scope_mode", norm); } catch {}
+  try {
+    const el = (typeof document !== "undefined" && document.getElementById) ? document.getElementById("aiScopeSelect") : null;
+    if (el) el.value = norm;
+  } catch {}
+  try { if (typeof saveConfigLocal === "function") saveConfigLocal(); } catch {}
+  return norm;
+}
+function onAiScopeChange() {
+  const el = (typeof document !== "undefined" && document.getElementById) ? document.getElementById("aiScopeSelect") : null;
+  if (!el) return;
+  const norm = normalizeAiScopeMode(el.value);
+  try { if (typeof lsSet === "function") lsSet("ai_scope_mode", norm); } catch {}
+  try { if (typeof saveConfigLocal === "function") saveConfigLocal(); } catch {}
+}
 async function runWithConcurrency(items, limit, fn) {
   const arr = Array.isArray(items) ? items : [];
   if (!arr.length) return [];
@@ -8265,6 +8305,7 @@ const UI_I18N_MAP = [
   ["#lblRouteDm", "text", "Conversas privadas (DM) e eventos ao jogador", "Private chats (DM) and player events"],
   ["#lblModelSelect", "text", "Modelo do Gemini", "Gemini model"],
   ["#lblConcurrency", "text", "Velocidade (países pensando por vez)", "Speed (nations thinking at once)"],
+  ["#lblAiScope", "text", "Escopo das IAs (países ativos)", "AI Scope (active nations)"],
   ["#lblScale", "text", "Decretos", "Decrees"],
   ["#lblAiStyle", "text", "Tom", "Tone"],
   ["#lblMatchPrompt", "text", "Instruções extras para a campanha (opcional)", "Extra campaign instructions (optional)"],
@@ -8279,6 +8320,9 @@ const UI_I18N_MAP = [
   ["#concurrencySelect option[value='6']", "text", "6 por vez (rápido)", "6 at a time (fast)"],
   ["#concurrencySelect option[value='8']", "text", "8 por vez (muito rápido)", "8 at a time (very fast)"],
   ["#concurrencySelect option[value='10']", "text", "10 por vez", "10 at a time"],
+  ["#aiScopeSelect option[value='gp_only']", "text", "Apenas Grandes Potências (~7–8 nações · mais rápido)", "Great Powers only (~7–8 nations · fastest)"],
+  ["#aiScopeSelect option[value='balanced']", "text", "Grandes Potências + Vizinhos/Guerras (~10–14 nações · padrão)", "Great Powers + Key Neighbors/Wars (~10–14 nations · default)"],
+  ["#aiScopeSelect option[value='expanded']", "text", "Expandido (inclui súditos menores e mais vizinhos)", "Expanded (includes minor subjects & more neighbors)"],
   ["#scaleSelect option[value='realistic']", "text", "Realista (com custo e oposição)", "Realistic (with cost and opposition)"],
   ["#scaleSelect option[value='sandbox']", "text", "Sem limites", "No limits (sandbox)"],
   ["#aiStyleSelect option[value='mixed']", "text", "Diplomacia fria (formal, calculista, sem gíria)", "Cold diplomacy (formal, calculating, no slang)"],
@@ -8513,6 +8557,9 @@ function loadConfig() {
       if (rdEl && cfg.routeDm) rdEl.value = (migratedToGemini && cfg.routeDm === "inception") ? "primary" : cfg.routeDm;
       const ccEl = document.getElementById("concurrencySelect");
       if (ccEl && cfg.concurrency) ccEl.value = String(cfg.concurrency);
+      const scEl = document.getElementById("aiScopeSelect");
+      const savedScope = normalizeAiScopeMode(lsGet("ai_scope_mode") || cfg.aiScopeMode || "balanced");
+      if (scEl) scEl.value = savedScope;
       if (cfg.scale) document.getElementById("scaleSelect").value = cfg.scale;
       if (cfg.aiStyle) document.getElementById("aiStyleSelect").value = cfg.aiStyle;
       if (cfg.matchPrompt) document.getElementById("matchPromptInput").value = cfg.matchPrompt;
@@ -8522,6 +8569,9 @@ function loadConfig() {
         renderMercurySunsetNotice();
         return;
       }
+    } else {
+      const scEl = document.getElementById("aiScopeSelect");
+      if (scEl) scEl.value = normalizeAiScopeMode(lsGet("ai_scope_mode") || "balanced");
     }
   } catch {}
   selectProvider(prov, model);
@@ -8533,6 +8583,7 @@ function saveConfigLocal() {
   const bkEl = document.getElementById("backupGeminiKeyInput");
   const ckEl = document.getElementById("compatKeyInput");
   const ccEl = document.getElementById("concurrencySelect");
+  const scEl = document.getElementById("aiScopeSelect");
   const prEl = document.getElementById("openaiPresetSelect");
   const urlEl = document.getElementById("customBaseUrlInput");
   const cmEl = document.getElementById("customModelInput");
@@ -8570,6 +8621,7 @@ function saveConfigLocal() {
     routeBulk: rbEl ? rbEl.value : "primary",
     routeDm: rdEl ? rdEl.value : "primary",
     concurrency: ccEl ? Math.max(1, Math.min(12, Number(ccEl.value) || 2)) : 2,
+    aiScopeMode: normalizeAiScopeMode((scEl && scEl.value) || lsGet("ai_scope_mode") || "balanced"),
     model: currentProvider === "openai_compat"
       ? (cmEl && cmEl.value.trim() ? cmEl.value.trim() : "openai/gpt-oss-120b")
       : ((document.getElementById("modelSelect") || {}).value || ""),
@@ -8580,6 +8632,7 @@ function saveConfigLocal() {
     hybridMigrated: true,
     geminiPrimaryMigrated: true
   };
+  lsSet("ai_scope_mode", cfg.aiScopeMode);
   lsSet("vic3_ai_cfg", JSON.stringify(cfg));
   return cfg;
 }
@@ -11065,6 +11118,7 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
 
   const scored = [];
   for (const c of allList) {
+    if (typeof isCountryInAiScope === "function" && !isCountryInAiScope(c, s, { playerTag: pTag, countries: allList })) continue;
     const tag = c.tag;
     const ag = (cs && cs.agents && cs.agents[tag]) || null;
     const rb = (ag && ag.relationsBook && ag.relationsBook[pTag]) || null;
@@ -21929,6 +21983,8 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
   const cashFact = (snap && (snap.balance !== undefined || snap.gold !== undefined)) ? `Caixa de ${_pName}: tesouro ${snap.gold ?? "?"}, saldo semanal ${snap.balance ?? "?"}${snap.debt ? `, dívida ${snap.debt}` : ""}. Peça dinheiro proporcional a isso.` : "";
 
   const lastInbox = (a.inbox || []).filter(m => m && (m.from === "PLAYER" || m.from === playerTag)).slice(-1)[0];
+  const explicitPlayerMsg = String(opts.playerMsg || "").trim();
+  const effectivePlayerMsg = (opts.preferExplicitPlayerMsg && explicitPlayerMsg) ? explicitPlayerMsg : ((lastInbox && lastInbox.text) || explicitPlayerMsg || "");
   return {
     tag: c.tag,
     name: c.name || c.tag,
@@ -21964,7 +22020,7 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
     attitude: lobbyAttitude(c.attitude) || "?",
     warAidBanner: typeof buildPlayerWarAidBanner === "function" ? buildPlayerWarAidBanner(c.tag, playerTag, snap, countries) : "", // [FRENTE:3b_war_aid]
     playerActsBlock: typeof buildPlayerActionsPromptBlock === "function" ? buildPlayerActionsPromptBlock(c.tag, playerTag, { maxItems: 3, compact: false, snap }) : "", // [FRENTE:player_act_bus]
-    secretIntelBlock: typeof buildDmSecretIntelBlock === "function" ? buildDmSecretIntelBlock(c, snap, countries, playerTag, (lastInbox && lastInbox.text) || opts.playerMsg || "") : "", // [FRENTE:vazamentos]
+    secretIntelBlock: typeof buildDmSecretIntelBlock === "function" ? buildDmSecretIntelBlock(c, snap, countries, playerTag, effectivePlayerMsg) : "", // [FRENTE:vazamentos]
     milBalanceNote: (() => { // [FRENTE:4g_dm_mil_awareness]
       if (typeof getCountryMilitaryStrength !== "function") return "";
       const myM = getCountryMilitaryStrength(c.tag, snap, countries);
@@ -22007,7 +22063,7 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
     rivalWithPlayer: /rival/i.test(String(c.attitude || "")) || ((a.treaties || []).some(t => /rivalidade/i.test(String(t)) && String(t).includes((snap && snap.name) || playerTag))),
     atWarWithPlayer: !!atWarWithPlayer,
     agendaBlock: buildDmAgendaBlock(c, playerTag, snap, countries),
-    backroomBlock: buildDmBackroomBlock(c, playerTag, snap, countries, (lastInbox && lastInbox.text) || opts.playerMsg || ""),   // [NOITE27:bastidores]
+    backroomBlock: buildDmBackroomBlock(c, playerTag, snap, countries, effectivePlayerMsg),   // [NOITE27:bastidores]
     dealsBlock: typeof buildPlayerDealsBlock === "function" ? buildPlayerDealsBlock(c, snap, countries, playerTag, "chat") : "",   // [NOITE27:negocios]
     validTreaties,
     validGiveTreaties,
@@ -22016,9 +22072,10 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
     blockedTreaties,
     _snap: snap || null,
     _countries: Array.isArray(countries) ? countries : [],
-    suggestedKits: pickRelevantKitsV2(c, snap, (lastInbox && lastInbox.text) || opts.topic || ""),
-    playerMsg: (lastInbox && lastInbox.text) || opts.playerMsg || "",
+    suggestedKits: pickRelevantKitsV2(c, snap, effectivePlayerMsg || opts.topic || ""),
+    playerMsg: effectivePlayerMsg,
     topic: opts.topic || "",
+    isEventNegotiate: !!opts.isEventNegotiate,
     pictures: STORY_PICTURES_PROMPT
   };
 }
@@ -22167,14 +22224,17 @@ async function maybeAllyWarning(snap, countries, playerTag, mi, budget) {
     const pk = String(playerTag).toUpperCase();
     const fact = facts[0];
     const involved = new Set(fact.actors);
-    const cands = (countries || []).filter(c => c && c.tag && c.tag !== pk && !involved.has(c.tag) && PLAN_TAG_INDEX[c.tag] && !(typeof isDeadTag === "function" && isDeadTag(c.tag)))
+    const cands = (countries || []).filter(c => c && c.tag && c.tag !== pk && !involved.has(c.tag) && PLAN_TAG_INDEX[c.tag]
+      && !(typeof isDeadTag === "function" && isDeadTag(c.tag))
+      && !(typeof isColonialOrSubjectAgent === "function" && isColonialOrSubjectAgent(c, snap))
+      && (typeof isCountryInAiScope !== "function" || isCountryInAiScope(c, snap, { playerTag: pk, countries })))
       .map(c => {
         const a = agentGet(c.tag);
         const tr = a.relationsBook && a.relationsBook[pk] ? Number(a.relationsBook[pk].trust) || 0 : 0;
         const allied = ((snap && snap.pacts) || []).some(p => p && ((p.a === c.tag && p.b === pk) || (p.b === c.tag && p.a === pk)) && /alliance|defensive_pact/.test(String(p.t || "")));
         return { c, a, score: (Number(c.rel) || 0) * 0.55 + tr * 0.45 + (allied ? 25 : 0) };
       })
-      .filter(x => x.score >= 10)
+      .filter(x => x.score >= 10 && (typeof canAgentDmPlayer !== "function" || canAgentDmPlayer(x.a, false, { country: x.c, snap, countries, playerTag: pk, bypassCooldown: true }).ok))
       .sort((x, y) => y.score - x.score);
     if (!cands.length) return null;
     const inf = cands[0];
@@ -22244,7 +22304,10 @@ async function maybeWorldGossip(snap, countries, playerTag, mi, budget) {
     if (!evs.length) return null;
     const ev = evs[evs.length - 1];
     const actors = [String(ev.actor || "").toUpperCase(), String(ev.target || "").toUpperCase()].filter(Boolean);
-    const cands = (countries || []).filter(c => c && c.tag && c.tag !== pk && !actors.includes(c.tag) && PLAN_TAG_INDEX[c.tag] && !(typeof isDeadTag === "function" && isDeadTag(c.tag)))
+    const cands = (countries || []).filter(c => c && c.tag && c.tag !== pk && !actors.includes(c.tag) && PLAN_TAG_INDEX[c.tag]
+      && !(typeof isDeadTag === "function" && isDeadTag(c.tag))
+      && !(typeof isColonialOrSubjectAgent === "function" && isColonialOrSubjectAgent(c, snap))
+      && (typeof isCountryInAiScope !== "function" || isCountryInAiScope(c, snap, { playerTag: pk, countries })))
       .map(c => {
         const a = agentGet(c.tag);
         const rb = a.relationsBook || {};
@@ -22253,7 +22316,7 @@ async function maybeWorldGossip(snap, countries, playerTag, mi, budget) {
         const interest = actors.reduce((m, t) => Math.max(m, rb[t] ? Math.abs(Number(rb[t].trust) || 0) : 0), 0);
         return { c, a, toward, score: toward + interest * 0.6 };
       })
-      .filter(x => x.toward >= -10)
+      .filter(x => x.toward >= -10 && (typeof canAgentDmPlayer !== "function" || canAgentDmPlayer(x.a, false, { country: x.c, snap, countries, playerTag: pk }).ok))
       .sort((x, y) => y.score - x.score);
     if (!cands.length) return null;
     const inf = cands[0];
@@ -22384,7 +22447,10 @@ async function maybeDealPitch(snap, countries, playerTag, mi, budget) {
     const cands = [];
     for (const c of (countries || [])) {
       if (!c || !c.tag || c.tag === pk || !PLAN_TAG_INDEX[c.tag] || (typeof isDeadTag === "function" && isDeadTag(c.tag))) continue;
+      if (typeof isColonialOrSubjectAgent === "function" && isColonialOrSubjectAgent(c, snap)) continue;
+      if (typeof isCountryInAiScope === "function" && !isCountryInAiScope(c, snap, { playerTag: pk, countries })) continue;
       const a = agentGet(c.tag);
+      if (typeof canAgentDmPlayer === "function" && !canAgentDmPlayer(a, false, { country: c, snap, countries, playerTag: pk }).ok) continue;
       if (mi - (Number(a.lastPlayerMsg) || -99) < 2) continue;   // falou com ele há pouco
       { const tz = noite27WarmthTier(c, a, snap, pk); if (tz === "guerra" || tz === "hostil") continue; }   // quem está em rixa aberta não vem oferecer negócio
       for (const op of buildPlayerDealOpportunities(c, snap, countries, playerTag)) {
@@ -22662,6 +22728,9 @@ function buildDmPromptV2(ctx) {
     ctx.marketBlock ? `MERCADOS (referência silenciosa — só use se o assunto for economia/troca):\n${ctx.marketBlock}` : "",
     mem,
     hist,
+    ctx.isEventNegotiate
+      ? `CONTEXTO DA ABERTURA: ${ctx.playerName} clicou em "Negociar / Responder por escrito" no seu evento diplomático (${ctx.topic || "assunto diplomático"}) e abriu este chat privado para negociar. Ele ainda vai digitar a contraproposta dele — NUNCA dê bronca nem reclame de silêncio ou mensagem vazia; retome o assunto do evento de forma direta e convide-o a apresentar os termos dele.`
+      : "",
     `${ctx.playerName} mandou no chat: "${ctx.playerMsg}"`,
     (typeof chatDealReason === "function" ? chatDealReason(ctx.playerMsg).trim() : ""),   // [FRENTE:chat_eventos]
     (typeof chatTroopsReason === "function" ? chatTroopsReason(ctx) : "")   // [FRENTE:aliados_tropas 27/11]
@@ -27909,7 +27978,8 @@ function pickOutreachPlan(snap, countries, playerTag) {
 
   // PRIORIDADE 1 (MAXIMA): jogadas diplomaticas e guerras regionais onde o jogador pode intervir (vizinhos / regiao de interesse)
   // Vale para QUALQUER pais (ARG, PRG, BOL, etc.), nao apenas os 15 de AGENT_SOULS!
-  const crisisCands = collectRegionalCrisisCandidates(snap, countries, pTag);
+  const crisisCands = collectRegionalCrisisCandidates(snap, countries, pTag)
+    .filter(cand => typeof isCountryInAiScope !== "function" || isCountryInAiScope(buildOutreachCountry(cand.tag, snap, countries) || { tag: cand.tag }, snap, { playerTag: pTag, countries }));
   if (crisisCands.length) {
     crisisCands.sort((a, b) => (b.score - a.score));
     const topC = crisisCands[0];
@@ -27947,6 +28017,7 @@ function pickOutreachPlan(snap, countries, playerTag) {
   const addScore = (tag, pts, reason, meta = {}) => {
     const t = String(tag || "").toUpperCase();
     if (!t || t === pTag || t === lastTag || isDeadTag(t) || !PLAN_TAG_INDEX[t]) return;
+    if (typeof isCountryInAiScope === "function" && !isCountryInAiScope(buildOutreachCountry(t, snap, countries) || { tag: t }, snap, { playerTag: pTag, countries })) return;
     const ag = agentGet(t);
     if (!canAgentSpontaneousContact(ag, mi).ok) return;
     const prev = pool.get(t) || { tag: t, score: 0, reasons: [], topic: "", wantStory: false, stanceHint: "", isWar: false };
@@ -28656,12 +28727,22 @@ function evalPowerScale(actorIn, snap, countries, playerTag) {
 }
 // [FRENTE:escala_poder] fim
 
+const EVENT_WRITE_GRACE_MONTHS = 2;
+function isInEventWriteGrace(a, mi = gmNow()) {
+  if (!a || !Number.isFinite(a.eventWriteOpenedAt)) return false;
+  if (Number.isFinite(a.lastPlayerWritten) && a.lastPlayerWritten >= a.eventWriteOpenedAt) return false;
+  const elapsed = mi - a.eventWriteOpenedAt;
+  return elapsed >= 0 && elapsed <= EVENT_WRITE_GRACE_MONTHS;
+}
 function isPlayerConversingWith(a, mi = gmNow()) {
   return !!(a && Number.isFinite(a.lastPlayerWritten) && (mi - a.lastPlayerWritten) <= PLAYER_DM_ACTIVE_WINDOW_MONTHS);
 }
 function canAgentDmPlayer(a, directToPlayer, opts = null) {
   if (directToPlayer) return { ok: true, why: "" };
   const mi = gmNow(); // [FRENTE:relogio]
+  if (isInEventWriteGrace(a, mi)) {
+    return { ok: false, why: "janela de cortesia após abrir negociação por evento (aguardando mensagem do jogador)" };
+  }
   if (isPlayerConversingWith(a, mi)) {
     if (a.waitingPlayer) return { ok: false, why: "você já escreveu ao jogador e ainda aguarda resposta" };
     if (mi - (a.lastPlayerMsg ?? -99) < 1) return { ok: false, why: "você já enviou DM ao jogador neste mês" };
@@ -37715,6 +37796,17 @@ function publishChannelStory(ch, { fromTag, title, desc, flavor, options, kind, 
   if (fxoOtherCh) lcCh.other = { tag: fxoOtherCh, name: (typeof linkCountryName === "function" && linkCountryName(fxoOtherCh)) || fxoOtherCh };
   // [FRENTE:efeito_nativo] fim
   dynamicFields.storyCh[ch].lc = lcCh;
+  if (tag && typeof ensureDiploSlot === "function") {
+    const chC = (typeof findCountryByTag === "function" ? findCountryByTag(tag, gameState) : null)
+      || { tag, name: (typeof linkCountryName === "function" && linkCountryName(tag)) || tag, role: "diplo", flagIcon: (gpCache[tag] || {}).flag || "" };
+    ensureDiploSlot(chC, { pin: true });
+    if (typeof dmPublish === "function") {
+      try {
+        const _lc = typeof lobbyCountries === "function" ? lobbyCountries(gameState) : [];
+        dmPublish(_lc.some(x => x && x.tag === tag) ? _lc : _lc.concat([chC]));
+      } catch {}
+    }
+  }
   const cmds = fxPrep.concat(PLAN_TAG_INDEX[tag] ? [`event ai_sel.${PLAN_TAG_INDEX[tag]}`] : []).concat([storyOtherCmd(lcCh), `event ${C.ns}${opts.length}.${pic + 1}`]);
   cmds._storyMeta = { ch, seq, from: tag, title };
   planEnqueue(cmds);
@@ -37768,6 +37860,34 @@ function onChannelStoryLog(kv, isChoice) {
   try { writeDynamicYml(); } catch {}
 }
 // [FRENTE:balao_evento] início — handler das decisões nos eventos abertos por balões (canais 4..9)
+function openStoryWriteFromChannel(st, opts = {}) {
+  if (!st || !st.from) return false;
+  const tag = String(st.from || "").toUpperCase();
+  if (!tag || (typeof isDeadTag === "function" && isDeadTag(tag))) return false;
+  const ch = Number(st.ch) || 0;
+  if (ch >= 2 && typeof releaseOfferedContracts === "function") releaseOfferedContracts("", 0, `s${ch}_`);
+  const c = (typeof findCountryByTag === "function" ? findCountryByTag(tag, gameState) : null)
+    || { tag, name: st.fromName || (typeof linkCountryName === "function" && linkCountryName(tag)) || tag, role: "diplo", flagIcon: (gpCache[tag] || {}).flag || "" };
+  ensureDiploSlot(c, { pin: true, ...(opts.skipMetaPlan ? { skipMetaPlan: true } : {}) });
+  if (!opts.skipDmOpenFields) {
+    dynamicFields.dmOpenTag = tag;
+    dynamicFields.dmOpenSeq = `dmo_${Date.now()}`;
+  }
+  const titleTxt = st.title || opts.fallbackTitle || (isGameEn() ? "dispatch" : "despacho");
+  const sysMsg = opts.sysMsg || (isGameEn() ? "You replied in writing to the event" : "Você respondeu por escrito ao evento");
+  dmPush(tag, "SYS", sysMsg, { kind: "info", val: titleTxt, ...(opts.skipMetaPlan ? { skipMetaPlan: true } : {}) });
+  agentRemember(tag, `o jogador escolheu responder por escrito ao meu evento "${titleTxt}"`);
+  const agW = agentGet(tag);
+  agW.waitingPlayer = false;
+  agW.eventWriteOpenedAt = gmNow();
+  playerQueue.push({ kind: "story_write", target: tag, title: st.title || "", desc: st.desc || "" });
+  flushPlayer();
+  const countries = typeof lobbyCountries === "function" ? lobbyCountries(gameState) : [];
+  councilSave();
+  dmPublish(countries.some(x => x && x.tag === tag) ? countries : countries.concat([c]));
+  if (opts.writeYml !== false && typeof writeDynamicYml === "function") writeDynamicYml();
+  return true;
+}
 storyChoiceHandlers.bubble_event = (st, opt) => {
   if (!st) return;
   const optLow = String(opt || "").toLowerCase();
@@ -37782,20 +37902,14 @@ storyChoiceHandlers.bubble_event = (st, opt) => {
   }
   if (optLow === "w") {
     // "Responder em privado": gui/ai_bubbles.gui já abriu o chat na hora via ai_bub_dm_req (sem precisar pausar);
-    // aqui registramos na memória e agendamos a retomada da IA no privado sobre o assunto do balão.
-    releaseOfferedContracts("", 0, `s${st.ch}_`);
-    const c = findCountryByTag(tag, gameState) || { tag, name: st.fromName || tag, role: "diplo", flagIcon: (gpCache[tag] || {}).flag || "" };
-    ensureDiploSlot(c, { skipMetaPlan: true });
-    const titleTxt = st.title || "balão";
-    dmPush(tag, "SYS", isGameEn() ? "You opened a private chat from the map bubble event" : "Você abriu conversa privada pelo evento do balão", { kind: "info", val: titleTxt, skipMetaPlan: true });
-    agentRemember(tag, `o jogador escolheu "Responder em privado" no evento do meu balão "${titleTxt}"`);
-    const agW = agentGet(tag);
-    agW.waitingPlayer = false;
-    agW.lastPlayerWritten = gmNow();
-    playerQueue.push({ kind: "story_write", target: tag, title: st.title || "", desc: st.desc || "" });
-    flushPlayer();
-    const countries = lobbyCountries(gameState);
-    councilSave(); dmPublish(countries.some(x => x.tag === tag) ? countries : countries.concat([c]));
+    // aqui registramos na memória e agendamos a retomada da IA no privado sobre o assunto do balão (sem marcar lastPlayerWritten).
+    openStoryWriteFromChannel(st, {
+      skipMetaPlan: true,
+      skipDmOpenFields: true,
+      writeYml: false,
+      fallbackTitle: "balão",
+      sysMsg: isGameEn() ? "You opened a private chat from the map bubble event" : "Você abriu conversa privada pelo evento do balão"
+    });
     return;
   }
   const idx = "abc".indexOf(optLow);
@@ -38333,9 +38447,19 @@ async function auditDilemmasForMonth(snap, countries, playerTag, opts = {}) {
 function handleDilemmaChannelChoice(st, opt) {
   const id = st && st.meta && st.meta.dilemmaId;
   const act = (st && st.meta && st.meta.act) || 1;
-  const d = getDilemmasList().find(x => x && x.id === id);
-  if (!d) return { ok: false, error: `dilema ${id} não encontrado` };
   const ch = String(opt || "a").toLowerCase();
+  const d = getDilemmasList().find(x => x && x.id === id);
+  if (ch === "w") {
+    if (d) {
+      if (act === 1) d.playerChoiceAct1 = "w";
+      else d.playerChoiceAct2 = "w";
+      d.status = "negotiating";
+      d.result = "negociando por escrito no chat";
+    }
+    openStoryWriteFromChannel(st, { fallbackTitle: (d && d.title) || (isGameEn() ? "diplomatic dilemma" : "dilema diplomático") });
+    return { ok: true, act, status: "negotiating", dilemma: d || null };
+  }
+  if (!d) return { ok: false, error: `dilema ${id} não encontrado` };
   const pTag = String((gameState && gameState.tag) || councilState.playerTag || "").toUpperCase();
 
   if (act === 1) {
@@ -39134,12 +39258,22 @@ function storyPublish(c, ev, playerTag, optsCfg = {}) {
   storyCmds._storyMeta = { ch: isBubble ? bubbleCh : 1, seq, from: fromTag, title: cleanTitle, storyEv };
   if (isBubble) {
     // [FRENTE:balao_evento] o evento abre via scripted_gui no clique do balão, usando o canal próprio 4..9 (sem ocupar planQueue nem canal 1)
+    if (fromTag && fromTag !== _pubPl && typeof ensureDiploSlot === "function") ensureDiploSlot(c, { skipMetaPlan: true });
     recordCountryEventTopic(fromTag, cleanTitle, cleanDesc, curMi, optsCfg);
     storySave();
     chatEventSent(fromTag, cleanTitle, cleanDesc, "bubble", c);   // [FRENTE:chat_eventos]
     return { status: "deferred", ch: bubbleCh, seq, sg: storyCmds.map(sguiName).filter(Boolean), title: cleanTitle, storyEv };
   }
   // [FRENTE:balao_evento] fim
+  if (fromTag && fromTag !== _pubPl && typeof ensureDiploSlot === "function") {
+    ensureDiploSlot(c, { pin: true });
+    if (typeof dmPublish === "function") {
+      try {
+        const _lc = typeof lobbyCountries === "function" ? lobbyCountries(gameState) : [];
+        dmPublish(_lc.some(x => x && x.tag === fromTag) ? _lc : _lc.concat([c]));
+      } catch {}
+    }
+  }
   recordCountryEventTopic(fromTag, cleanTitle, cleanDesc, curMi, optsCfg);
   planEnqueue(storyCmds);
   chatEventSent(fromTag, cleanTitle, cleanDesc, "dispatch", c);   // [FRENTE:chat_eventos]
@@ -39170,21 +39304,7 @@ function onStoryChoice(seq, opt) {
     releaseOfferedContracts("", 0, "story_");   // [FRENTE:contrato_nativo] "Responder por escrito" não firma contrato
     recordMindChoice("w", "Responder por escrito...");
     storySave();
-    const tag = String(st.from || "").toUpperCase();
-    const c = findCountryByTag(tag, gameState) || { tag, name: st.fromName || tag, role: "diplo", flagIcon: (gpCache[tag] || {}).flag || "" };
-    ensureDiploSlot(c);
-    dynamicFields.dmOpenTag = tag;
-    dynamicFields.dmOpenSeq = `dmo_${Date.now()}`;
-    const titleTxt = st.title || "despacho";
-    dmPush(tag, "SYS", isGameEn() ? "You replied in writing to the event" : "Você respondeu por escrito ao evento", { kind: "info", val: titleTxt });
-    agentRemember(tag, `o jogador escolheu responder por escrito ao meu evento "${titleTxt}"`);
-    const agW = agentGet(tag);
-    agW.waitingPlayer = false;
-    agW.lastPlayerWritten = gmNow();
-    playerQueue.push({ kind: "story_write", target: tag, title: st.title || "", desc: st.desc || "" });
-    flushPlayer();
-    const countries = lobbyCountries(gameState);
-    councilSave(); dmPublish(countries.some(x => x.tag === tag) ? countries : countries.concat([c])); writeDynamicYml();
+    openStoryWriteFromChannel(st, { fallbackTitle: isGameEn() ? "dispatch" : "despacho" });
     return;
   }
   const o = st.opts["abcd".indexOf(optLow)];
@@ -39594,7 +39714,7 @@ let AGENT_TOOLS_ENABLED = true;
 // [FRENTE:pack16_neon3] início — todas as 6 ferramentas exigem "motivo" obrigatório (item 15)
 const VALID_TRADE_GOODS_11 = ["grain", "iron", "coal", "wood", "fabric", "tools", "steel", "clothes", "coffee", "sugar", "small_arms"];
 const VALID_GOODS_TRANSFER_11 = Object.keys(AGENT_TREATIES).filter(k => /^goods_transfer_/.test(k) && AGENT_TREATIES[k] && AGENT_TREATIES[k].goods);   // [FRENTE:mercadorias] todos os bens com evento
-const COLONIAL_SUBJECT_TAGS = new Set(["SAS", "NSW", "ONT", "QUE", "NBS", "NVS", "HBC", "BIC", "EIC", "DEI", "SEQ", "VDL", "WAS", "NNG", "CUB", "PHI", "SAF", "CAN", "AST", "NZL", "LIB", "ORG", "TRN"]);
+const COLONIAL_SUBJECT_TAGS = new Set(["SAS", "NSW", "ONT", "QUE", "NBS", "NVS", "HBC", "BIC", "EIC", "DEI", "SEQ", "VDL", "TAS", "WAS", "NNG", "CUB", "PHI", "SAF", "CAN", "AST", "NZL", "LIB", "ORG", "TRN"]);
 // [FRENTE:8a_suditos] início — bloqueia APENAS companhias coloniais/colônias da coroa (COLONIAL_SUBJECT_TAGS); súditos reais (protetorados/domínios regionais) agora pensam e jogam com regras próprias
 function isSubjectCountry(c, snap) {
   if (!c || !c.tag) return false;
@@ -39634,6 +39754,97 @@ function isColonialOrSubjectAgent(c, snap) {
   const tag = String(c.tag).toUpperCase();
   if (COLONIAL_SUBJECT_TAGS.has(tag) && c.role !== "gp") return true;
   return false;
+}
+function isDecentralizedCountry(c, snap = null) {
+  if (!c) return false;
+  const tag = String(typeof c === "string" ? c : (c.tag || "")).trim().toUpperCase();
+  if (!tag) return false;
+  if (typeof c === "object") {
+    if (c.decentralized === true || String(c.country_type || c.type || "").toLowerCase() === "decentralized") return true;
+    if (/decentraliz/i.test(String(c.rank || c.rankName || ""))) return true;
+  }
+  const tcap = typeof getCountryTcap === "function" ? getCountryTcap(tag, snap) : null;
+  if (tcap && Number(tcap.rk) === 0) return true;
+  return false;
+}
+function isCountryInAiScope(cIn, snapIn = null, opts = {}) {
+  const s = snapIn || (typeof gameState !== "undefined" ? gameState : null);
+  const c = (typeof cIn === "string")
+    ? ((typeof findCountryByTag === "function" ? findCountryByTag(cIn, s, opts && opts.countries) : null) || { tag: cIn })
+    : cIn;
+  if (!c || !c.tag) return false;
+  const tag = String(c.tag).trim().toUpperCase();
+  const pTag = String((opts && opts.playerTag) || (s && s.tag) || (typeof councilState === "object" && councilState && councilState.playerTag) || "").trim().toUpperCase();
+  if (!tag || (pTag && tag === pTag)) return false;
+  if (typeof isDeadTag === "function" && isDeadTag(tag)) return false;
+  if (isColonialOrSubjectAgent(c, s)) return false;
+  if (isDecentralizedCountry(c, s)) return false;
+
+  const mode = normalizeAiScopeMode((opts && opts.mode) || getAiScopeMode());
+  const role = String(c.role || "").trim().toLowerCase();
+
+  // Always keep: Great Powers, active wars with player, player's overlord, or active player chat / extra
+  if (role === "gp") return true;
+  if (role === "war" || role === "enemy") return true;
+  if (role === "overlord") return true;
+  if (typeof playerAtWarWith === "function" && s && playerAtWarWith(tag, s)) return true;
+  if (typeof diploIsPlayerSubjectOf === "function" && s && diploIsPlayerSubjectOf(tag, s)) return true;
+
+  const cs = (typeof councilState === "object" && councilState) ? councilState : null;
+  const ag = (cs && cs.agents && cs.agents[tag]) || null;
+  const hasPlayerDm = !!(cs && cs.dms && Array.isArray(cs.dms[tag]) && cs.dms[tag].some(m => m && (m.who === "PLAYER" || (pTag && String(m.who || "").toUpperCase() === pTag))));
+  const activePinnedChat = !!(typeof dynamicFields === "object" && dynamicFields && dynamicFields.activePlayerChatTag === tag && dynamicFields.activePlayerChatUntil > Date.now());
+  const miNow = typeof gmNow === "function" ? gmNow(s) : (Number(cs && cs.gameMonth) || 0);
+  const playerConversing = !!(ag && typeof isPlayerConversingWith === "function" && isPlayerConversingWith(ag, miNow));
+  const inEventNegotiate = !!(ag && typeof isInEventWriteGrace === "function" && isInEventWriteGrace(ag, miNow));
+  if (role === "extra" || hasPlayerDm || activePinnedChat || playerConversing || inEventNegotiate) return true;
+
+  if (mode === "gp_only") return false;
+  if (mode === "expanded") return true;
+
+  // "balanced" (default): GPs + wars + overlord + active chat + war allies + Major Powers (rk>=5) + top 6 key non-colonial neighbors/subjects
+  if (role === "ally") return true;
+  const tcap = typeof getCountryTcap === "function" ? getCountryTcap(tag, s) : null;
+  const rk = (tcap && Number.isFinite(Number(tcap.rk))) ? Number(tcap.rk) : -1;
+  if (rk >= 5) return true;
+
+  const isNeighbor = role === "neighbor" || (s && Array.isArray(s.neighbors) && s.neighbors.some(n => n && String(n.tag || "").toUpperCase() === tag));
+  const isSubject = role === "subject";
+  if (!isNeighbor && !isSubject) return false;
+
+  const actorOverlord = String(c.overlord || (cs && cs.subjectOverlords && cs.subjectOverlords[tag]) || "").trim().toUpperCase();
+  const isThirdPartySubject = !!(actorOverlord && actorOverlord !== pTag && actorOverlord !== tag);
+  if (isThirdPartySubject) return false;
+
+  const numFn = typeof agentNum === "function" ? agentNum : (v => Number(v) || 0);
+  const plScale = (s && pTag && typeof evalPowerScale === "function") ? evalPowerScale(c, s, (opts && opts.countries) || (s && s.gps) || [], pTag) : null;
+  if (rk > 0 && rk <= 2 && !(plScale && plScale.isRebelliousSubject)) return false;
+  if (plScale && plScale.playerTier !== "regional" && !isSubject && numFn(c.gdp) > 0 && numFn(c.gdp) < 150000) return false;
+
+  const pool = Array.isArray(opts && opts.countries) ? opts.countries : (Array.isArray(s && s.gps) ? s.gps : null);
+  if (pool && pool.length > 0) {
+    const keyMinors = pool
+      .filter(x => {
+        if (!x || !x.tag) return false;
+        const xt = String(x.tag).trim().toUpperCase();
+        if (!xt || xt === pTag) return false;
+        const xr = String(x.role || "").trim().toLowerCase();
+        if (xr === "gp" || xr === "war" || xr === "enemy" || xr === "overlord" || xr === "extra" || xr === "ally") return false;
+        if (isColonialOrSubjectAgent(x, s) || isDecentralizedCountry(x, s)) return false;
+        const xOv = String(x.overlord || (cs && cs.subjectOverlords && cs.subjectOverlords[xt]) || "").trim().toUpperCase();
+        if (xOv && xOv !== pTag && xOv !== xt) return false;
+        const xTc = typeof getCountryTcap === "function" ? getCountryTcap(xt, s) : null;
+        if (xTc && Number(xTc.rk) >= 5) return false;
+        if (xTc && Number(xTc.rk) > 0 && Number(xTc.rk) <= 2) return false;
+        const xNb = xr === "neighbor" || (s && Array.isArray(s.neighbors) && s.neighbors.some(n => n && String(n.tag || "").toUpperCase() === xt));
+        return xNb || xr === "subject";
+      })
+      .sort((a, b) => numFn(b.prestige) - numFn(a.prestige) || numFn(b.gdp) - numFn(a.gdp) || String(a.tag).localeCompare(String(b.tag)))
+      .slice(0, 6)
+      .map(x => String(x.tag).trim().toUpperCase());
+    if (keyMinors.length > 0 && !keyMinors.includes(tag)) return false;
+  }
+  return true;
 }
 // [FRENTE:8a_suditos] fim
 const MECHANICS_JARGON_RE = /\b(cooldowns?|slots?|sguis?|json|prompts?|tokens?|agent_?tools|scripted_?gui|ai_mkt|ai_gov|validador(?:es)?|ponte\s+do\s+mod)\b/gi;
@@ -42649,10 +42860,15 @@ storyChoiceHandlers.group_invite = (st, opt) => {
   const map = { a: "join", b: "decline", c: "leak" };
   const g = st && st.meta && st.meta.group;
   if (councilState && councilState.story2Pending && councilState.story2Pending.payload && councilState.story2Pending.payload.groupId === g) councilState.story2Pending = null;
-  if (!map[opt]) return;   // "w" = responder por escrito: o convite fica sem resposta formal
+  const optLow = String(opt || "").toLowerCase();
+  if (optLow === "w") {
+    openStoryWriteFromChannel(st, { fallbackTitle: isGameEn() ? "council invitation" : "convite de conselho" });
+    return;
+  }
+  if (!map[optLow]) return;
   const snapNow = (typeof gameState !== "undefined" && gameState) || {};
   const countriesNow = (typeof lobbyCountries === "function") ? lobbyCountries(snapNow) : [];
-  resolveGroupInviteChoice(g, map[opt], snapNow, countriesNow, String(snapNow.tag || (councilState && councilState.playerTag) || "").toUpperCase());
+  resolveGroupInviteChoice(g, map[optLow], snapNow, countriesNow, String(snapNow.tag || (councilState && councilState.playerTag) || "").toUpperCase());
   try { councilSave(); } catch {}
 };
 // [FRENTE:integracao] fim
@@ -43585,7 +43801,14 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
   const oppRadar = buildOpportunityRadar(c, snap, countries, playerTag, { includeNational });
   // [FRENTE:neon3_radar] fim
   if (useDmV2) {
-    rpCtxV2 = buildRoleplayCtxV2(c, snap, countries, playerTag, {});
+    const hasPlayerInbox = (a.inbox || []).some(m => m && (m.from === "PLAYER" || m.from === playerTag) && String(m.text || "").trim());
+    const dmV2Opts = {
+      playerMsg: turnOpts.playerMsg || (!hasPlayerInbox && reason ? String(reason).slice(0, 320) : ""),
+      topic: turnOpts.topic || "",
+      preferExplicitPlayerMsg: !!turnOpts.preferExplicitPlayerMsg,
+      isEventNegotiate: !!turnOpts.isEventNegotiate
+    };
+    rpCtxV2 = buildRoleplayCtxV2(c, snap, countries, playerTag, dmV2Opts);
     const built = buildDmPromptV2(rpCtxV2);
     sys = built.system;
     userPrompt = built.user;
@@ -45340,7 +45563,7 @@ const weeklyPulseState = {
 function selectWeeklyCrisisAgents(snap, countries, playerTag, weekWarTags = new Set()) {
   const pTag = String(playerTag || (snap && snap.tag) || "").toUpperCase();
   const mi = gmNow(); // [FRENTE:relogio]
-  const ai = (countries || []).filter(c => c && c.tag && c.tag !== pTag && PLAN_TAG_INDEX[c.tag] && !isDeadTag(c.tag) && !isColonialOrSubjectAgent(c, snap)); // [FRENTE:pack16_neon3] item 12
+  const ai = (countries || []).filter(c => c && c.tag && c.tag !== pTag && PLAN_TAG_INDEX[c.tag] && !isDeadTag(c.tag) && !isColonialOrSubjectAgent(c, snap) && isCountryInAiScope(c, snap, { playerTag: pTag, countries })); // [FRENTE:pack16_neon3] item 12
   const neighborTags = new Set(((snap && snap.neighbors) || []).map(n => String(n && n.tag || "").toUpperCase()).filter(Boolean));
   const rps = ((councilState && councilState.regionalPlays) || []).filter(pl => pl && (mi - (pl.month || 0) <= 6) && !isDeadTag(pl.init) && !isDeadTag(pl.tgt));
   const snapWarsNorm = ((snap && snap.wars) || []).map(w => String((w && w.name) || w || "").toLowerCase()).join(" | ");
@@ -45389,7 +45612,8 @@ function selectWeeklyCrisisAgents(snap, countries, playerTag, weekWarTags = new 
     }
 
     // 4) Conversa privada aberta recentemente com o jogador (últimas semanas) ou inbox pendente
-    const recentPlayerDm = Number.isFinite(a.lastPlayerWritten) && (mi - a.lastPlayerWritten) <= 1;
+    const inWriteGrace = typeof isInEventWriteGrace === "function" && isInEventWriteGrace(a, mi);
+    const recentPlayerDm = !inWriteGrace && Number.isFinite(a.lastPlayerWritten) && (mi - a.lastPlayerWritten) <= 1;
     if (recentPlayerDm || a.inbox.length > 0) {
       prio = Math.max(prio, 76);
       reasons.push(a.inbox.length > 0 ? "mensagem recebida nesta semana" : "conversa privada ativa com o jogador");
@@ -46308,28 +46532,25 @@ function selectAgentsForMonth(ai, snap, countries, playerTag, opts = {}) {
     for (const bk of (pl.backers || [])) if (bk && bk.tag) crisisTags.add(String(bk.tag).toUpperCase());
   }
   const arcPlayerTags = getActivePlayerArcTags(playerTag);
-  const gpPrestigeRank = ai.slice().sort((x, y) => agentNum(y.prestige) - agentNum(x.prestige)).slice(0, 8).map(x => x.tag);
-  const topGpSet = new Set(gpPrestigeRank);
-  // [FRENTE:expansion_awareness] acorda vizinhos menores na mesma região quando qualquer potência (jogador ou IA) está se expandindo rápido (infâmia >=25, >=2 súditos ou conquista recente <=18m)
+  const topGpSet = new Set(ai.filter(x => x && x.role === "gp").map(x => x.tag));
+  // [FRENTE:expansion_awareness] acorda vizinhos menores na mesma região quando qualquer potência (jogador ou IA) está se expandindo rápido (infâmia >=25 ou conquista recente <=18m)
   const expansionAlertContinents = new Set();
   const wfSel = (councilState && Array.isArray(councilState.worldFeed)) ? councilState.worldFeed : [];
-  const checkExpPower = (tag, infRaw, subjCount) => {
+  const checkExpPower = (tag, infRaw) => {
     const t = String(tag || "").toUpperCase();
     if (!t) return;
     const infV = Number(agentNum(infRaw)) || 0;
     const hasRecentConq = wfSel.some(e => e && (gm - (e.month || 0) <= 18) && String(e.actor || "").toUpperCase() === t && (["wargoal", "become_subject", "annex"].includes(e.kind) || /(anexou|subjugou|protetorado|conquistou)/i.test(String(e.text || ""))));
-    if (infV >= 25 || subjCount >= 2 || hasRecentConq) {
+    if (infV >= 25 || hasRecentConq) {
       const ct = typeof ruidoTagContinent === "function" ? ruidoTagContinent(t) : "";
       if (ct) expansionAlertContinents.add(ct);
     }
   };
   if (snap && playerTag) {
-    const pSubCount = (countries || []).filter(x => x && x.role === "subject" && !isDeadTag(x.tag)).length;
-    checkExpPower(playerTag, snap.infamy, pSubCount);
+    checkExpPower(playerTag, snap.infamy);
   }
   for (const o of ai) {
-    const oSubCount = (countries || []).filter(x => x && x.overlord && String(x.overlord).toUpperCase() === o.tag && !isDeadTag(x.tag)).length;
-    checkExpPower(o.tag, o.infamy, oSubCount);
+    checkExpPower(o.tag, o.infamy);
   }
 
   // [FRENTE:escala_poder] quando o jogador é GP/Superpotência, impede micro-nações (ex. THL/PAT/ECU) de roubarem vagas Tier-1 das Grandes Potências
@@ -46425,7 +46646,7 @@ async function runNationalTurn(c, snap, countries, playerTag, opts = {}) {
   const gm = gmNow(snap);
   const a = agentGet(c.tag);
   const me = PLAN_TAG_INDEX[c.tag];
-  if (!me || !isNationalTurnDue(c, a, gm)) return { ran: false, applied: null };
+  if (!me || !isNationalTurnDue(c, a, gm) || (typeof isCountryInAiScope === "function" && !isCountryInAiScope(c, snap, { playerTag, countries }))) return { ran: false, applied: null };
   const govRes = executeAgentTool("ver_governo", { motivo: "revisão trimestral interna" }, { c, snap, countries, playerTag, menu: {} });
   const gd = (govRes && govRes.data) || {};
   const availLines = [];
@@ -46580,7 +46801,7 @@ async function runAgentsMonth(snap, countries, diff) {
   const mi = syncGameMonthFromSnap(snap);
   try { pruneInvalidPlans(snap, countries, playerTag, mi); } catch {}
   const budget = { left: AGENT_MAX_ACTIONS_PER_MONTH };
-  const ai = countries.filter(c => c.tag !== playerTag && PLAN_TAG_INDEX[c.tag] && !isDeadTag(c.tag) && !isColonialOrSubjectAgent(c, snap)); // [FRENTE:pack16_neon3] item 12
+  const ai = countries.filter(c => c.tag !== playerTag && PLAN_TAG_INDEX[c.tag] && !isDeadTag(c.tag) && !isColonialOrSubjectAgent(c, snap) && isCountryInAiScope(c, snap, { playerTag, countries })); // [FRENTE:pack16_neon3] item 12
   for (const c of ai) agentGet(c.tag);
   try { agentUpdateMoods(snap, ai, playerTag); } catch (e) { console.warn("humor", e && e.message); }
   try { flushStory2Pending(); } catch {}   // [FRENTE:integracao]
@@ -48019,12 +48240,44 @@ async function processLobbyJob(job) {
       const tag = String(job.target || "").toUpperCase(), playerTag = String(snap.tag || "").toUpperCase();
       if (isDeadTag(tag)) return;
       const c = findCountryByTag(tag, snap, countries) || { tag, name: tag, role: "diplo", flagIcon: "" };
-      ensureDiploSlot(c);
+      ensureDiploSlot(c, { pin: true });
       const ext = countries.some(x => x.tag === tag) ? countries : countries.concat([c]);
       const subj = [job.title, (job.desc || "").slice(0, 180)].filter(Boolean).join(" — ");
+      const enMode = typeof isGameEn === "function" && isGameEn();
+      const writePlayerMsg = enMode
+        ? `(Opened private negotiation from your event${subj ? `: "${subj}"` : ""}. Briefly state your opening stance and invite my counterproposal — do not scold for silence.)`
+        : `(Abriu negociação privada a partir do seu evento${subj ? `: "${subj}"` : ""}. Retome brevemente o assunto e convide minha contraproposta — não reclame de silêncio.)`;
+      const before = dmFromCount[tag] || 0;
+      let writeErr = null;
       try {
-        await agentTurn(c, snap, ext, playerTag, `o jogador clicou em Responder por escrito no SEU evento (${subj || "assunto diplomático"}). Abra agora a conversa privada com ele (to: PLAYER) retomando diretamente o assunto desse evento e convidando-o a apresentar a resposta ou contraproposta dele por escrito. Curto, teatral e no personagem. Não crie outro evento agora`, { left: 1 }, true);
-      } catch (e) { console.warn("abertura evento escrito", e); }
+        await agentTurn(
+          c, snap, ext, playerTag,
+          `o jogador clicou em Responder por escrito no SEU evento (${subj || "assunto diplomático"}). Abra agora a conversa privada com ele (to: PLAYER) retomando diretamente o assunto desse evento e convidando-o a apresentar a resposta ou contraproposta dele por escrito. Curto, teatral e no personagem. Não crie outro evento agora e NÃO dê bronca por silêncio`,
+          { left: 1 }, true,
+          { allowStory: false, playerMsg: writePlayerMsg, topic: subj || (enMode ? "diplomatic event" : "assunto diplomático"), preferExplicitPlayerMsg: true, isEventNegotiate: true }
+        );
+      } catch (e) { writeErr = e; console.warn("abertura evento escrito", e); }
+      ensureDiploSlot(c, { pin: true });
+      if ((dmFromCount[tag] || 0) > before) {
+        try {
+          const _lastAiLog = (councilState.secretLog || []).slice().reverse().find(x => x && x.from === tag && (x.to === "PLAYER" || x.to === playerTag));
+          const _lastAiDm = (!_lastAiLog && typeof dmThread === "function") ? dmThread(tag).slice().reverse().find(x => x && x.who !== "PLAYER" && x.who !== "SYS") : null;
+          const _aiReplyTxt = (_lastAiLog && _lastAiLog.text) || (_lastAiDm && _lastAiDm.text) || "";
+          const _aiMood = (dynamicFields.dmMood || {})[tag] || "ai_talk";
+          if (_aiReplyTxt && typeof queueFunnyRulerVoice === "function") queueFunnyRulerVoice(tag, _aiReplyTxt, _aiMood, (c && c.ruler) || "", true);
+          if (_aiReplyTxt && typeof writeLiveDmGui === "function") {
+            writeLiveDmGui({ tag, name: (c && c.name) || tag, seq: (dynamicFields.dmSeq || {})[tag] || `dm_${Date.now()}`, mood: _aiMood, playerText: "", aiText: _aiReplyTxt });
+          }
+        } catch {}
+      } else if (typeof writeLiveDmGui === "function") {
+        try {
+          const is429Live = !!(writeErr && /429|RESOURCE_EXHAUSTED|quota/i.test(String(writeErr.message || "")));
+          const fbTxt = is429Live
+            ? (enMode ? "API quota exhausted; try again in a few minutes." : "A cota da chave do Gemini acabou; tente em alguns minutos.")
+            : (enMode ? "We are ready to hear your counterproposal on this dispatch." : "Estamos prontos para ouvir sua contraproposta sobre este despacho.");
+          writeLiveDmGui({ tag, name: (c && c.name) || tag, seq: `dm_sw_${Date.now()}`, mood: "ai_talk", playerText: "", aiText: fbTxt });
+        } catch {}
+      }
       councilSave(); dmPublish(ext); writeDynamicYml();
       return;
     }

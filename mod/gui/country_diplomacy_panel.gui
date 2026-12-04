@@ -210,7 +210,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_1_TAG')), EqualTo_string(Localize('AI_MIND_1_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -292,7 +292,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_1_TAG')), EqualTo_string(Localize('AI_MIND_1_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -374,7 +374,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_1_TAG')), EqualTo_string(Localize('AI_MIND_1_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -456,7 +456,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_1_TAG')), EqualTo_string(Localize('AI_MIND_1_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -538,7 +538,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_1_TAG')), EqualTo_string(Localize('AI_MIND_1_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -620,7 +620,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_1_TAG')), EqualTo_string(Localize('AI_MIND_1_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -883,7 +883,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_2_TAG')), EqualTo_string(Localize('AI_MIND_2_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -965,7 +965,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_2_TAG')), EqualTo_string(Localize('AI_MIND_2_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -1047,7 +1047,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_2_TAG')), EqualTo_string(Localize('AI_MIND_2_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -1129,7 +1129,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_2_TAG')), EqualTo_string(Localize('AI_MIND_2_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -1211,7 +1211,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_2_TAG')), EqualTo_string(Localize('AI_MIND_2_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -1293,7 +1293,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_2_TAG')), EqualTo_string(Localize('AI_MIND_2_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -1556,7 +1556,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_3_TAG')), EqualTo_string(Localize('AI_MIND_3_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -1638,7 +1638,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_3_TAG')), EqualTo_string(Localize('AI_MIND_3_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -1720,7 +1720,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_3_TAG')), EqualTo_string(Localize('AI_MIND_3_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -1802,7 +1802,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_3_TAG')), EqualTo_string(Localize('AI_MIND_3_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -1884,7 +1884,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_3_TAG')), EqualTo_string(Localize('AI_MIND_3_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -1966,7 +1966,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_3_TAG')), EqualTo_string(Localize('AI_MIND_3_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -2229,7 +2229,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_4_TAG')), EqualTo_string(Localize('AI_MIND_4_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -2311,7 +2311,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_4_TAG')), EqualTo_string(Localize('AI_MIND_4_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -2393,7 +2393,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_4_TAG')), EqualTo_string(Localize('AI_MIND_4_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -2475,7 +2475,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_4_TAG')), EqualTo_string(Localize('AI_MIND_4_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -2557,7 +2557,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_4_TAG')), EqualTo_string(Localize('AI_MIND_4_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -2639,7 +2639,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_4_TAG')), EqualTo_string(Localize('AI_MIND_4_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -2902,7 +2902,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_5_TAG')), EqualTo_string(Localize('AI_MIND_5_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -2984,7 +2984,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_5_TAG')), EqualTo_string(Localize('AI_MIND_5_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -3066,7 +3066,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_5_TAG')), EqualTo_string(Localize('AI_MIND_5_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -3148,7 +3148,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_5_TAG')), EqualTo_string(Localize('AI_MIND_5_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -3230,7 +3230,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_5_TAG')), EqualTo_string(Localize('AI_MIND_5_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -3312,7 +3312,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_5_TAG')), EqualTo_string(Localize('AI_MIND_5_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -3575,7 +3575,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_6_TAG')), EqualTo_string(Localize('AI_MIND_6_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -3657,7 +3657,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_6_TAG')), EqualTo_string(Localize('AI_MIND_6_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -3739,7 +3739,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_6_TAG')), EqualTo_string(Localize('AI_MIND_6_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -3821,7 +3821,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_6_TAG')), EqualTo_string(Localize('AI_MIND_6_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -3903,7 +3903,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_6_TAG')), EqualTo_string(Localize('AI_MIND_6_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -3985,7 +3985,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_6_TAG')), EqualTo_string(Localize('AI_MIND_6_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -4248,7 +4248,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_7_TAG')), EqualTo_string(Localize('AI_MIND_7_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -4330,7 +4330,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_7_TAG')), EqualTo_string(Localize('AI_MIND_7_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -4412,7 +4412,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_7_TAG')), EqualTo_string(Localize('AI_MIND_7_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -4494,7 +4494,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_7_TAG')), EqualTo_string(Localize('AI_MIND_7_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -4576,7 +4576,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_7_TAG')), EqualTo_string(Localize('AI_MIND_7_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -4658,7 +4658,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_7_TAG')), EqualTo_string(Localize('AI_MIND_7_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -4921,7 +4921,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_8_TAG')), EqualTo_string(Localize('AI_MIND_8_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -5003,7 +5003,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_8_TAG')), EqualTo_string(Localize('AI_MIND_8_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -5085,7 +5085,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_8_TAG')), EqualTo_string(Localize('AI_MIND_8_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -5167,7 +5167,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_8_TAG')), EqualTo_string(Localize('AI_MIND_8_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -5249,7 +5249,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_8_TAG')), EqualTo_string(Localize('AI_MIND_8_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -5331,7 +5331,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_8_TAG')), EqualTo_string(Localize('AI_MIND_8_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -5594,7 +5594,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_9_TAG')), EqualTo_string(Localize('AI_MIND_9_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -5676,7 +5676,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_9_TAG')), EqualTo_string(Localize('AI_MIND_9_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -5758,7 +5758,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_9_TAG')), EqualTo_string(Localize('AI_MIND_9_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -5840,7 +5840,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_9_TAG')), EqualTo_string(Localize('AI_MIND_9_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -5922,7 +5922,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_9_TAG')), EqualTo_string(Localize('AI_MIND_9_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -6004,7 +6004,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_9_TAG')), EqualTo_string(Localize('AI_MIND_9_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -6267,7 +6267,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_10_TAG')), EqualTo_string(Localize('AI_MIND_10_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -6349,7 +6349,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_10_TAG')), EqualTo_string(Localize('AI_MIND_10_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -6431,7 +6431,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_10_TAG')), EqualTo_string(Localize('AI_MIND_10_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -6513,7 +6513,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_10_TAG')), EqualTo_string(Localize('AI_MIND_10_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -6595,7 +6595,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_10_TAG')), EqualTo_string(Localize('AI_MIND_10_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -6677,7 +6677,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_10_TAG')), EqualTo_string(Localize('AI_MIND_10_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -6940,7 +6940,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_11_TAG')), EqualTo_string(Localize('AI_MIND_11_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -7022,7 +7022,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_11_TAG')), EqualTo_string(Localize('AI_MIND_11_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -7104,7 +7104,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_11_TAG')), EqualTo_string(Localize('AI_MIND_11_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -7186,7 +7186,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_11_TAG')), EqualTo_string(Localize('AI_MIND_11_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -7268,7 +7268,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_11_TAG')), EqualTo_string(Localize('AI_MIND_11_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -7350,7 +7350,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_11_TAG')), EqualTo_string(Localize('AI_MIND_11_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -7613,7 +7613,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_12_TAG')), EqualTo_string(Localize('AI_MIND_12_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -7695,7 +7695,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_12_TAG')), EqualTo_string(Localize('AI_MIND_12_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -7777,7 +7777,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_12_TAG')), EqualTo_string(Localize('AI_MIND_12_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -7859,7 +7859,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_12_TAG')), EqualTo_string(Localize('AI_MIND_12_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -7941,7 +7941,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_12_TAG')), EqualTo_string(Localize('AI_MIND_12_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -8023,7 +8023,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_12_TAG')), EqualTo_string(Localize('AI_MIND_12_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -8286,7 +8286,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_13_TAG')), EqualTo_string(Localize('AI_MIND_13_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -8368,7 +8368,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_13_TAG')), EqualTo_string(Localize('AI_MIND_13_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -8450,7 +8450,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_13_TAG')), EqualTo_string(Localize('AI_MIND_13_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -8532,7 +8532,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_13_TAG')), EqualTo_string(Localize('AI_MIND_13_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -8614,7 +8614,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_13_TAG')), EqualTo_string(Localize('AI_MIND_13_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -8696,7 +8696,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_13_TAG')), EqualTo_string(Localize('AI_MIND_13_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -8959,7 +8959,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_14_TAG')), EqualTo_string(Localize('AI_MIND_14_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -9041,7 +9041,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_14_TAG')), EqualTo_string(Localize('AI_MIND_14_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -9123,7 +9123,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_14_TAG')), EqualTo_string(Localize('AI_MIND_14_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -9205,7 +9205,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_14_TAG')), EqualTo_string(Localize('AI_MIND_14_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -9287,7 +9287,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_14_TAG')), EqualTo_string(Localize('AI_MIND_14_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -9369,7 +9369,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_14_TAG')), EqualTo_string(Localize('AI_MIND_14_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -9632,7 +9632,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_15_TAG')), EqualTo_string(Localize('AI_MIND_15_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -9714,7 +9714,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_15_TAG')), EqualTo_string(Localize('AI_MIND_15_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -9796,7 +9796,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_15_TAG')), EqualTo_string(Localize('AI_MIND_15_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -9878,7 +9878,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_15_TAG')), EqualTo_string(Localize('AI_MIND_15_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -9960,7 +9960,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_15_TAG')), EqualTo_string(Localize('AI_MIND_15_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -10042,7 +10042,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_15_TAG')), EqualTo_string(Localize('AI_MIND_15_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -10305,7 +10305,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_16_TAG')), EqualTo_string(Localize('AI_MIND_16_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -10387,7 +10387,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_16_TAG')), EqualTo_string(Localize('AI_MIND_16_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -10469,7 +10469,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_16_TAG')), EqualTo_string(Localize('AI_MIND_16_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -10551,7 +10551,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_16_TAG')), EqualTo_string(Localize('AI_MIND_16_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -10633,7 +10633,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_16_TAG')), EqualTo_string(Localize('AI_MIND_16_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -10715,7 +10715,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_16_TAG')), EqualTo_string(Localize('AI_MIND_16_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -10978,7 +10978,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_17_TAG')), EqualTo_string(Localize('AI_MIND_17_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -11060,7 +11060,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_17_TAG')), EqualTo_string(Localize('AI_MIND_17_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -11142,7 +11142,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_17_TAG')), EqualTo_string(Localize('AI_MIND_17_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -11224,7 +11224,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_17_TAG')), EqualTo_string(Localize('AI_MIND_17_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -11306,7 +11306,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_17_TAG')), EqualTo_string(Localize('AI_MIND_17_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -11388,7 +11388,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_17_TAG')), EqualTo_string(Localize('AI_MIND_17_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -11651,7 +11651,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_18_TAG')), EqualTo_string(Localize('AI_MIND_18_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -11733,7 +11733,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_18_TAG')), EqualTo_string(Localize('AI_MIND_18_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -11815,7 +11815,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_18_TAG')), EqualTo_string(Localize('AI_MIND_18_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -11897,7 +11897,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_18_TAG')), EqualTo_string(Localize('AI_MIND_18_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -11979,7 +11979,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_18_TAG')), EqualTo_string(Localize('AI_MIND_18_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -12061,7 +12061,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_18_TAG')), EqualTo_string(Localize('AI_MIND_18_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -12324,7 +12324,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_19_TAG')), EqualTo_string(Localize('AI_MIND_19_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -12406,7 +12406,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_19_TAG')), EqualTo_string(Localize('AI_MIND_19_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -12488,7 +12488,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_19_TAG')), EqualTo_string(Localize('AI_MIND_19_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -12570,7 +12570,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_19_TAG')), EqualTo_string(Localize('AI_MIND_19_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -12652,7 +12652,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_19_TAG')), EqualTo_string(Localize('AI_MIND_19_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -12734,7 +12734,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_19_TAG')), EqualTo_string(Localize('AI_MIND_19_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -12997,7 +12997,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_20_TAG')), EqualTo_string(Localize('AI_MIND_20_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -13079,7 +13079,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_20_TAG')), EqualTo_string(Localize('AI_MIND_20_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -13161,7 +13161,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_20_TAG')), EqualTo_string(Localize('AI_MIND_20_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -13243,7 +13243,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_20_TAG')), EqualTo_string(Localize('AI_MIND_20_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -13325,7 +13325,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_20_TAG')), EqualTo_string(Localize('AI_MIND_20_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -13407,7 +13407,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_20_TAG')), EqualTo_string(Localize('AI_MIND_20_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -13670,7 +13670,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_21_TAG')), EqualTo_string(Localize('AI_MIND_21_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -13752,7 +13752,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_21_TAG')), EqualTo_string(Localize('AI_MIND_21_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -13834,7 +13834,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_21_TAG')), EqualTo_string(Localize('AI_MIND_21_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -13916,7 +13916,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_21_TAG')), EqualTo_string(Localize('AI_MIND_21_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -13998,7 +13998,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_21_TAG')), EqualTo_string(Localize('AI_MIND_21_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -14080,7 +14080,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_21_TAG')), EqualTo_string(Localize('AI_MIND_21_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -14343,7 +14343,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_22_TAG')), EqualTo_string(Localize('AI_MIND_22_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -14425,7 +14425,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_22_TAG')), EqualTo_string(Localize('AI_MIND_22_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -14507,7 +14507,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_22_TAG')), EqualTo_string(Localize('AI_MIND_22_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -14589,7 +14589,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_22_TAG')), EqualTo_string(Localize('AI_MIND_22_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -14671,7 +14671,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_22_TAG')), EqualTo_string(Localize('AI_MIND_22_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -14753,7 +14753,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_22_TAG')), EqualTo_string(Localize('AI_MIND_22_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -15016,7 +15016,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_23_TAG')), EqualTo_string(Localize('AI_MIND_23_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -15098,7 +15098,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_23_TAG')), EqualTo_string(Localize('AI_MIND_23_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -15180,7 +15180,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_23_TAG')), EqualTo_string(Localize('AI_MIND_23_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -15262,7 +15262,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_23_TAG')), EqualTo_string(Localize('AI_MIND_23_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -15344,7 +15344,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_23_TAG')), EqualTo_string(Localize('AI_MIND_23_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -15426,7 +15426,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_23_TAG')), EqualTo_string(Localize('AI_MIND_23_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -15689,7 +15689,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_24_TAG')), EqualTo_string(Localize('AI_MIND_24_S1_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -15771,7 +15771,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_24_TAG')), EqualTo_string(Localize('AI_MIND_24_S2_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -15853,7 +15853,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_24_TAG')), EqualTo_string(Localize('AI_MIND_24_S3_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -15935,7 +15935,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_24_TAG')), EqualTo_string(Localize('AI_MIND_24_S4_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -16017,7 +16017,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_24_TAG')), EqualTo_string(Localize('AI_MIND_24_S5_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
@@ -16099,7 +16099,7 @@ types country_panel_types
 									}
 
 									state = {
-										trigger_on_create = yes
+										trigger_when = "[And(EqualTo_string(Country.GetTagName, Localize('AI_MIND_24_TAG')), EqualTo_string(Localize('AI_MIND_24_S6_ST'), 'active'))]"
 										name = s1
 										next = s2
 										duration = 0
