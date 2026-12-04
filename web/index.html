@@ -12530,7 +12530,77 @@ function qrSanitize(arr) {
   }
   return out;
 }
-function qrFallback(t) {
+// [FRENTE:deal_balance] Dicas em 11 idiomas para propostas de tratado, recuperação do botão Negociar e respostas rápidas de contraproposta
+const TREATY_OFFER_HINT_11 = {
+  l_english: "Sent to top diplomatic letter — click Accept as-is. To counter-offer, reply here in chat (don't use Vic 3's Negotiate button)",
+  l_braz_por: "Enviada na carta do topo — clique Aceitar direto. Para contrapropor, responda aqui no chat (não clique Negociar no jogo)",
+  l_spanish: "Enviada en la carta superior: pulsa Aceptar tal cual. Para contraofertar, responde aquí en el chat (no uses Negociar en Vic 3)",
+  l_french: "Envoyée en haut : cliquez Accepter tel quel. Pour contre-proposer, répondez ici dans le chat (n'utilisez pas Négocier)",
+  l_german: "Oben als Brief gesendet: direkt Akzeptieren klicken. Für Gegenangebote hier im Chat antworten (nicht Verhandeln im Spiel)",
+  l_polish: "Wysłano w liście u góry — kliknij Akceptuj. Aby złożyć kontrofertę, odpisz tutaj na czacie (nie klikaj Negocjuj w grze)",
+  l_russian: "Отправлено в письме сверху — нажмите Принять. Для встречного предложения ответьте здесь в чате (не нажимайте Переговоры)",
+  l_turkish: "Üstteki mektuba gönderildi — doğrudan Kabul Et deyin. Karşı teklif için buradan yazın (oyundaki Müzakere Et'e basmayın)",
+  l_japanese: "上部の外交書簡に送信済み：そのまま承諾してください。条件変更はゲームの交渉ではなくこのチャットで返信してください",
+  l_korean: "상단 외교 서신으로 전송됨 — 그대로 수락하세요. 조건 변경은 게임의 협상 대신 이 채팅에서 답장하세요",
+  l_simp_chinese: "已发至顶部外交信件，请直接点击接受。如需还价请在此聊天回复，勿点游戏内谈判按钮"
+};
+const TREATY_NEGOTIATE_RECOVERY_11 = {
+  l_english: "Vic 3's Negotiate screen rejected that edit (vanilla AI math). Reply here in chat for new terms, then click Accept on the new letter",
+  l_braz_por: "A tela Negociar do Vic 3 rejeitou a alteração (IA padrão). Responda aqui no chat por novos termos e clique Aceitar na nova carta",
+  l_spanish: "La pantalla Negociar de Vic 3 rechazó el cambio (IA base). Responde aquí en el chat por nuevos términos y pulsa Aceptar",
+  l_french: "L'écran Négocier de Vic 3 a rejeté la modification (IA de base). Répondez ici dans le chat puis cliquez Accepter sur la nouvelle offre",
+  l_german: "Vic 3s Verhandeln-Menü lehnte die Änderung ab (Basis-KI). Antworte hier im Chat für neue Konditionen und klicke dann Akzeptieren",
+  l_polish: "Ekran Negocjuj w Vic 3 odrzucił zmianę (bazowa SI). Odpisz tutaj na czacie po nowe warunki, a potem kliknij Akceptuj",
+  l_russian: "Экран переговоров Vic 3 отклонил правку (базовый ИИ). Ответьте здесь в чате для новых условий, затем нажмите Принять",
+  l_turkish: "Vic 3 Müzakere ekranı değişikliği reddetti (temel YZ). Yeni şartlar için buradan yazın, sonra yeni teklifi Kabul Et deyin",
+  l_japanese: "Vic 3の交渉画面が修正を拒否しました(標準AI判定)。このチャットで条件変更を返信し、新しい書簡を承諾してください",
+  l_korean: "Vic 3 협상 화면이 수정을 거절했습니다(기본 AI 계산). 이 채팅으로 조건을 변경한 뒤 새 서신을 수락하세요",
+  l_simp_chinese: "Vic 3谈判界面拒绝了修改(原版AI判定)。请在此聊天商议新条款，再点击接受新信件"
+};
+const QR_COUNTER_OFFER_11 = {
+  l_english: ["Change the terms", "Lower the price", "Decline — new offer"],
+  l_braz_por: ["Mudar os termos", "Abaixa o preço", "Recuso, outra oferta"],
+  l_spanish: ["Cambiar los términos", "Baja el precio", "Otra oferta"],
+  l_french: ["Changer les termes", "Baissez le prix", "Autre offre"],
+  l_german: ["Bedingungen ändern", "Preis senken", "Anderes Angebot"],
+  l_polish: ["Zmień warunki", "Obniż cenę", "Inna oferta"],
+  l_russian: ["Изменить условия", "Снизить цену", "Другое предложение"],
+  l_turkish: ["Şartları değiştir", "Fiyatı düşür", "Başka teklif"],
+  l_japanese: ["条件を変えたい", "値下げしてほしい", "別の提案を"],
+  l_korean: ["조건을 바꾸자", "가격을 낮춰줘", "다른 제안을 줘"],
+  l_simp_chinese: ["修改条款", "降低价格", "换个提议"]
+};
+const QR_RECOVERY_11 = {
+  l_english: ["Resend the offer", "Change the terms", "Propose a new deal"],
+  l_braz_por: ["Reenvia a proposta", "Mudar os termos", "Outra proposta"],
+  l_spanish: ["Reenvía la oferta", "Cambiar los términos", "Otra oferta"],
+  l_french: ["Renvoyez l'offre", "Changer les termes", "Autre offre"],
+  l_german: ["Neu senden", "Bedingungen ändern", "Anderes Angebot"],
+  l_polish: ["Wyślij ponownie", "Zmień warunki", "Inna oferta"],
+  l_russian: ["Пришлите снова", "Изменить условия", "Другое предложение"],
+  l_turkish: ["Teklifi yeniden at", "Şartları değiştir", "Başka teklif"],
+  l_japanese: ["もう一度送って", "条件を変えたい", "別の提案を"],
+  l_korean: ["다시 보내줘", "조건을 바꾸자", "다른 제안을 줘"],
+  l_simp_chinese: ["重发提议", "修改条款", "换个提议"]
+};
+function _pickLoc11(map) {
+  const code = typeof getGameLangCode === "function" ? getGameLangCode() : (isGameEn() ? "l_english" : "l_braz_por");
+  if (code && map[code]) return map[code];
+  return isGameEn() ? map.l_english : map.l_braz_por;
+}
+function getTreatyOfferHintLoc() { return _pickLoc11(TREATY_OFFER_HINT_11); }
+function getTreatyNegotiateRecoveryLoc() { return _pickLoc11(TREATY_NEGOTIATE_RECOVERY_11); }
+function getQrCounterOfferLoc() { return _pickLoc11(QR_COUNTER_OFFER_11).slice(); }
+function getQrRecoveryLoc() { return _pickLoc11(QR_RECOVERY_11).slice(); }
+function getOpenTreatyProposalFrom(tag) {
+  const t = String(tag || "").trim().toUpperCase();
+  if (!t || typeof proposalQueueGet !== "function") return null;
+  const mi = typeof gmNow === "function" ? gmNow() : 0;
+  const list = proposalQueueGet().filter(p => p && p.fromTag === t && p.article && p.article !== "audience_decree" && !(Number.isFinite(p.month) && (mi - p.month) >= 2));
+  return list.length ? list[list.length - 1] : null;
+}
+function qrFallback(t, hasOpenProposal = false) {
+  if (hasOpenProposal) return getQrCounterOfferLoc();
   const s = String(t || "").toLowerCase();
   if (isGameEn()) {
     if (/war|attack|invad|army|armies|fleet|troop|front|guerra|atac|exercit|tropa/.test(s)) return ["Count me in", "What's your plan?", "I'm staying out"];
@@ -12543,11 +12613,11 @@ function qrFallback(t) {
   if (s.includes("?")) return ["Sim", "Depende", "Não"];
   return ["Conte mais", "O que você quer?", "Entendido"];
 }
-function qrPublish(tag, opts) {
+function qrPublish(tag, opts, meta = null) {
   if (!dynamicFields.dmQr) dynamicFields.dmQr = {};
   qrSeqN = (qrSeqN + 1) % 1000;
   const seq = `qr_${Date.now()}_${qrSeqN}`;
-  const q = { seq, opts: opts.slice(0, 3) };
+  const q = { seq, opts: opts.slice(0, 3), ...(meta && meta.proposalAware ? { proposalAware: true } : {}) };
   dynamicFields.dmQr[tag] = q;
   qrHist.push({ seq, tag, opts: q.opts });
   if (qrHist.length > 40) qrHist.splice(0, qrHist.length - 40);
@@ -12570,25 +12640,31 @@ async function qrGenerate(tag, gen) {
   const cName = (c && c.name) || tag;
   try { if (c && typeof noite27WarmthTier === "function") tier = noite27WarmthTier(c, agentGet(tag), snap, pk); } catch {}
   const isEn = isGameEn();
+  const openProp = getOpenTreatyProposalFrom(tag);
+  const propSummary = openProp ? String(openProp.articleLabel || openProp.title || openProp.label || "").slice(0, 80) : "";
   const conv = th.map(m => m.who === "PLAYER" ? `${isEn ? "You" : "Você"}: ${m.text}` : m.who === "SYS" ? `(${isEn ? "card" : "cartão"}: ${String(m.text || "").slice(0, 90)})` : `${cName}: ${m.text}`).join("\n");
   const sys = isEn ? [
     `You suggest quick replies for the human Victoria 3 player, ruling ${pName}, in a private chat with ${cName}.`,
     `Write 3 replies THEY would send right now to ${cName}'s latest line: first person, natural English, multiplayer diplomacy chat tone (direct; casual is fine).`,
     `Each reply: at most ${QR_MAX_CHARS - 2} characters, no quotes, no emoji.`,
-    `All 3 must be DISTINCT: 1st accepts, agrees, or moves forward; 2nd negotiates, asks the price, condition, or detail; 3rd refuses, pushes back, or changes topic.`,
+    openProp
+      ? `A formal treaty proposal from ${cName} is ALREADY in the player's top diplomatic letter (${propSummary || "treaty"}). NEVER suggest "Send the offer". Make the 3 replies DISTINCT: 1st says they'll accept/sign or asks a quick detail; 2nd counter-offers or asks to change terms/lower price in chat; 3rd declines and asks for a different offer.`
+      : `All 3 must be DISTINCT: 1st accepts, agrees, or moves forward; 2nd negotiates, asks the price, condition, or detail; 3rd refuses, pushes back, or changes topic.`,
     `Reference the concrete topic of the latest message (good, country, treaty, war) when relevant. Do not invent facts or numbers.`,
     `Reply ONLY JSON: {"r":["...","...","..."]}`
   ].join("\n") : [
     `Você sugere respostas rápidas para o jogador humano de Victoria 3, que governa ${pName}, numa conversa privada com ${cName}.`,
     `Escreva 3 respostas que ELE mandaria agora para a última fala de ${cName}: na voz dele (1ª pessoa), português do Brasil, tom de chat de multiplayer entre governantes (direto; pode ser informal).`,
     `Cada resposta: no máximo ${QR_MAX_CHARS - 2} caracteres, sem aspas, sem emoji.`,
-    `As 3 devem ser DIFERENTES: a 1ª aceita, concorda ou pede para seguir; a 2ª negocia, pergunta o preço, a condição ou um detalhe; a 3ª recusa, desconfia ou muda de assunto.`,
+    openProp
+      ? `Uma proposta formal de tratado de ${cName} JÁ foi enviada à carta diplomática do topo (${propSummary || "tratado"}). NUNCA sugira "Manda a proposta". As 3 devem ser DIFERENTES: 1ª diz que vai assinar ou pergunta um detalhe; 2ª contrapropõe/pede para mudar os termos ou abaixar o preço aqui no chat; 3ª recusa e pede outra oferta.`
+      : `As 3 devem ser DIFERENTES: a 1ª aceita, concorda ou pede para seguir; a 2ª negocia, pergunta o preço, a condição ou um detalhe; a 3ª recusa, desconfia ou muda de assunto.`,
     `Use o assunto concreto da última fala (bem, país, tratado, guerra) quando couber. Não invente fatos nem números.`,
     `Responda APENAS JSON: {"r":["...","...","..."]}`
   ].join("\n");
   const usr = isEn
-    ? `${tier ? `Current relationship: ${tier}.\n` : ""}Conversation (latest last):\n${conv}\n\nLatest line from ${cName}: ${lastAi.text}`
-    : `${tier ? `Relação atual: ${tier}.\n` : ""}Conversa (mais recente por último):\n${conv}\n\nÚltima fala de ${cName}: ${lastAi.text}`;
+    ? `${tier ? `Current relationship: ${tier}.\n` : ""}${openProp ? `Open treaty offer on table: ${propSummary || "treaty"}.\n` : ""}Conversation (latest last):\n${conv}\n\nLatest line from ${cName}: ${lastAi.text}`
+    : `${tier ? `Relação atual: ${tier}.\n` : ""}${openProp ? `Proposta formal já na mesa: ${propSummary || "tratado"}.\n` : ""}Conversa (mais recente por último):\n${conv}\n\nÚltima fala de ${cName}: ${lastAi.text}`;
   let opts = [], why = "";
   try {
     const res = await callAiJson(sys, usr, { temperature: 0.7, reasoningEffort: "instant", maxTokens: 200, callKind: "dm", geminiForDm: true, noRace: true, timeoutMs: 7000, maxLiveAttempts: 1 });
@@ -12597,9 +12673,9 @@ async function qrGenerate(tag, gen) {
   if (gen !== qrGen[tag]) return;   // o jogador já respondeu, ou chegou fala nova
   if (opts.length < 3) {
     if (why || !opts.length) { try { ponteLogAppend(`[QR] tag=${tag} reserva (${why || "vazio"})`).catch(() => {}); } catch {} }
-    for (const f of qrFallback(lastAi.text)) { if (opts.length >= 3) break; if (!opts.some(o => o.toLowerCase() === f.toLowerCase())) opts.push(f); }
+    for (const f of qrFallback(lastAi.text, !!openProp)) { if (opts.length >= 3) break; if (!opts.some(o => o.toLowerCase() === f.toLowerCase())) opts.push(f); }
   }
-  qrPublish(tag, opts);
+  qrPublish(tag, opts, { proposalAware: !!openProp });
 }
 function qrNote(tag, who) {
   tag = String(tag || "").toUpperCase();
@@ -12627,7 +12703,10 @@ function qrNote(tag, who) {
       if (useModel) { qrGenerate(tag, gen).catch(() => {}).finally(res); return; }
       try {
         const last = dmThread(tag).slice().reverse().find(m => m && m.who === tag && m.text);
-        if (last && gen === qrGen[tag]) qrPublish(tag, qrFallback(last.text));
+        if (last && gen === qrGen[tag]) {
+          const openP = getOpenTreatyProposalFrom(tag);
+          qrPublish(tag, qrFallback(last.text, !!openP), { proposalAware: !!openP });
+        }
       } catch {}
       res();
     }, 150);
@@ -22124,7 +22203,7 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
         return `ESTATURA RELATIVA: ${pName} é ${tierPt} (#${ps.playerRank || "?"} mundial, PIB ${(snap && snap.gdp) || "?"}) e você tem apenas ${Math.round(ps.gdpRatio * 100)}% do PIB e ${Math.round(ps.armyRatio * 100)}% do exército dele. Tenha realismo de país pequeno diante de um gigante (prudência, sobrevivência ou cautela — sem pose arrogante de igual para igual, salvo desespero ou revolta real).`;
       }
       if (ps.scaleClass === "peer_or_above") {
-        return `ESTATURA RELATIVA (GRANDE JOGO): ambos são potências globais (${pName} é ${tierPt} #${ps.playerRank || "?"}, PIB ${(snap && snap.gdp) || "?"}; você #${ps.actorRank || "?"}, PIB ${c.gdp || "?"}). Trate em pautas de grande porte (blocos de poder, esferas/colônias, coalizões, garantias sobre terceiros, súditos/estados ou transferências proporcionais £15k–£50k/sem via money_transfer_xl/xxl/max — evite troco miúdo de £1k).`;
+        return `ESTATURA RELATIVA (GRANDE JOGO): ambos são potências globais (${pName} é ${tierPt} #${ps.playerRank || "?"}, PIB ${(snap && snap.gdp) || "?"}; você #${ps.actorRank || "?"}, PIB ${c.gdp || "?"}). Trate em pautas de grande porte (blocos de poder, esferas/colônias, coalizões, garantias sobre terceiros, súditos/estados). Transferências grandes (£15k–£50k/sem via money_transfer_xl/xxl/max) SÓ valem em concessões estratégicas/soberanas proporcionais (estados, súditos, bloco de poder, financiamento de guerra) e dentro do seu saldo semanal — nunca por mercadorias miúdas ou elogios.`;
       }
       return "";
     })(),
@@ -22150,6 +22229,15 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
     validGetTreaties,
     validMutualTreaties,
     blockedTreaties,
+    aiMaxMoneyGive: (() => {
+      try {
+        if (typeof computeAiMoneyAffordability !== "function") return 50000;
+        const warAlly = typeof canAgentSendDirectMoneyTransferToPlayer === "function"
+          && canAgentSendDirectMoneyTransferToPlayer(c.tag, playerTag, { directToPlayer: false, snap, countries });
+        const aff = computeAiMoneyAffordability(c.tag, snap, countries, { country: c, warAlly });
+        return aff.ok ? aff.maxAllowed : 0;
+      } catch { return 50000; }
+    })(),
     _snap: snap || null,
     _countries: Array.isArray(countries) ? countries : [],
     suggestedKits: pickRelevantKitsV2(c, snap, effectivePlayerMsg || opts.topic || ""),
@@ -22475,7 +22563,7 @@ function buildPlayerDealOpportunities(c, snap, countries, playerTag, opts = {}) 
     const getG = (!sameMktDeal && !isoDeal) ? hisS.find(g => myN.includes(g) && hasGoodsArt(g)) : "";
     if (giveG && getG) out.push({ kind: "troca", score: 55, text: `Troca sob medida: você tem sobra de ${gpt(giveG)}, que falta a ${pName}; ele tem sobra de ${gpt(getG)}, que falta a você → goods_transfer_${giveG} (você dá) ↔ goods_transfer_${getG} (ele dá).` });
     else if (giveG) out.push({ kind: "troca", score: 40, text: `Venda: você tem sobra de ${gpt(giveG)}, que falta a ${pName} → oferecer goods_transfer_${giveG} em troca de dinheiro ou de um privilégio comercial.` });
-    else if (getG) out.push({ kind: "troca", score: 35, text: `Compra: ${pName} tem sobra de ${gpt(getG)}, que falta a você → pedir goods_transfer_${getG} oferecendo dinheiro ou outra mercadoria.` });
+    else if (getG) out.push({ kind: "troca", score: 35, text: `Compra: ${pName} tem sobra de ${gpt(getG)}, que falta a você → pedir goods_transfer_${getG} oferecendo outra mercadoria ou subsídio modesto (money_transfer_low, £1k/sem; nunca £7,5k+ só por bens comuns).` });
     // 5) proteção: IA ameaçada × jogador forte
     const myArmy = num(c.army) || (num(c.batt) + num(c.consc));
     const pArmy = num(snap.army) || (num(snap.batt) + num(snap.consc));
@@ -22677,8 +22765,8 @@ function buildDmPromptV2(ctx) {
     .filter(k => AGENT_TREATIES[k] && (validGetSet ? validGetSet.has(k) : (!validSet.size || validSet.has(k))) && !blockedSet.has(k));
   const mutualKeys = (validMutualSet ? [...validMutualSet] : (ctx.validTreaties || []))
     .filter(k => AGENT_TREATIES[k] && AGENT_TREATIES[k].kind === "mutual" && !blockedSet.has(k));
-  // [FRENTE:chat_mp_completo] formata cardápio de trocas de forma compacta (bens agrupados + dinheiro até £50k/sem + artigos estratégicos)
-  const fmtExchangeSide = (keys) => {
+  // [FRENTE:chat_mp_completo] + [FRENTE:deal_balance] cardápio separado give vs get (filtra faixas que a IA realmente pode pagar + regra de valor proporcional)
+  const fmtExchangeSide = (keys, side, maxMoneyQty = 50000) => {
     const goods = [], money = [], other = [];
     for (const k of keys) {
       if (k.startsWith("goods_transfer_")) goods.push(k);
@@ -22687,12 +22775,22 @@ function buildDmPromptV2(ctx) {
     }
     const out = [];
     if (other.length) out.push(other.join(", "));
-    if (money.length) out.push("money_transfer_low|med|high|xl|xxl|max (£1k/£3k/£7,5k/£15k/£30k/£50k/sem; cobre do jogador no máximo 1/4 do saldo semanal dele, e garantia/acesso/privilégio valem no máximo £3k)");   // [FRENTE:preco_justo 27/11]
+    if (money.length) {
+      if (side === "give") {
+        const cap = Number.isFinite(Number(maxMoneyQty)) ? Number(maxMoneyQty) : 50000;
+        const tiers = [["low", 1000, "£1k"], ["med", 3000, "£3k"], ["high", 7500, "£7,5k"], ["xl", 15000, "£15k"], ["xxl", 30000, "£30k"], ["max", 50000, "£50k"]].filter(t => t[1] <= cap);
+        if (tiers.length) {
+          out.push(`money_transfer_${tiers.map(t => t[0]).join("|")} (${tiers.map(t => t[2]).join("/")}/sem; SEU DINHEIRO: seja generoso com aliado confiável, mas sempre proporcional ao seu saldo semanal e ao que recebe — elogios/promessas vagas não compram dinheiro, bens comuns como madeira/grãos valem no máx £1k/sem, e £7,5k+/sem SÓ por concessões estratégicas grandes como investimento, abolição, porto, bloco, estado ou guerra)`);
+        }
+      } else {
+        out.push("money_transfer_low|med|high|xl|xxl|max (£1k/£3k/£7,5k/£15k/£30k/£50k/sem; cobre do jogador no máximo 1/4 do saldo semanal dele, e garantia/acesso/privilégio valem no máximo £3k)");   // [FRENTE:preco_justo 27/11]
+      }
+    }
     if (goods.length) out.push(`bens: ${goods.join(", ")}`);
     return out.join(" | ");
   };
-  const giveStr = fmtExchangeSide(giveKeys);
-  const getStr = fmtExchangeSide(getKeys);
+  const giveStr = fmtExchangeSide(giveKeys, "give", ctx.aiMaxMoneyGive);
+  const getStr = fmtExchangeSide(getKeys, "get", 50000);
   const mutualStr = mutualKeys.map(k => `${k} (${AGENT_TREATIES[k].label})`).join(", ");
   const thirdPartyStr = (Array.isArray(ctx.thirdPartyTags) && ctx.thirdPartyTags.length)
     ? ctx.thirdPartyTags.map(x => `${x.tag}=${x.name}`).join(", ")
@@ -22887,16 +22985,37 @@ function buildDispatchPromptV2(ctx) {
   return { system: sys, user };
 }
 
-// [FRENTE:dm_contrato_fix] início — detecta negociação recente de pagamento por guerra na DM e libera money_transfer_* quando há contrapartida militar real
-function hasRecentWarPaymentDealInDm(agentTag) {
+// [FRENTE:dm_contrato_fix] + [FRENTE:deal_balance] detecta negociação recente de pagamento por guerra na DM (PT + EN; exige guerra/jogada ativa da IA!)
+function isCountryInActiveWarOrPlay(agentTag, snap = null, countries = null) {
+  const aTag = String(agentTag || "").trim().toUpperCase();
+  if (!aTag) return false;
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null);
+  const pTag = String((s && s.tag) || (typeof councilState !== "undefined" && councilState && councilState.playerTag) || "").trim().toUpperCase();
+  const cList = Array.isArray(countries) && countries.length
+    ? countries
+    : (typeof lobbyCountries === "function" && s ? lobbyCountries(s) : ((s && Array.isArray(s.gps)) ? s.gps : []));
+  if (s && typeof getActiveWarsList === "function") {
+    const wars = getActiveWarsList(s, cList, pTag);
+    if (wars.some(w => w && ((Array.isArray(w.sideA) && w.sideA.includes(aTag)) || (Array.isArray(w.sideB) && w.sideB.includes(aTag))))) return true;
+  }
+  const cObj = cList.find(x => x && String(x.tag || "").toUpperCase() === aTag) || null;
+  if (cObj && ((Array.isArray(cObj.wars) && cObj.wars.length > 0) || (Array.isArray(cObj.warEnemies) && cObj.warEnemies.length > 0))) return true;
+  if (s && typeof isTargetInActivePlay === "function" && isTargetInActivePlay(aTag, s, pTag)) return true;
+  const rps = (typeof councilState !== "undefined" && councilState && Array.isArray(councilState.regionalPlays)) ? councilState.regionalPlays : [];
+  const mi = typeof gmNow === "function" ? gmNow() : 0;
+  if (rps.some(pl => pl && (mi - (pl.month || 0) <= 6) && (String(pl.init || "").toUpperCase() === aTag || String(pl.tgt || "").toUpperCase() === aTag))) return true;
+  return false;
+}
+function hasRecentWarPaymentDealInDm(agentTag, opts = {}) {
   const aTag = String(agentTag || "").trim().toUpperCase();
   if (!aTag || typeof dmThread !== "function") return false;
+  if (!isCountryInActiveWarOrPlay(aTag, opts && opts.snap, opts && opts.countries)) return false;
   const msgs = dmThread(aTag) || [];
   const recent = msgs.filter(m => m && (m.who === "PLAYER" || m.who === aTag)).slice(-8);
   if (!recent.length) return false;
   const blob = recent.map(m => String(m.text || "")).join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const hasMoney = /\b(\d+\s*k|£\s*\d|mil\s+por|dinheiro|pagar|pago|pagamento|subsidi|financ|recompensa|preco|custo|contrato)\b/.test(blob);
-  const hasWar = /\b(guerra|exercit|batalh|entrar|entro|entrei|salvo|salvar|ajudar|ajuda\s+militar|lado\s+de|jogada|argentina|peru|frente)\b/.test(blob);
+  const hasMoney = /(?:\b\d+(?:[.,]\d+)?\s*(?:k|mil|thousand)\b|[£$]\s*\d|\b(?:dinheiro|pagar|pago|pagamento|subsidi\w*|financ\w*|recompensa|preco|custo|contrato|money|pay|payment|paid|subsid\w*|fund\w*|reward|price|cost|contract|pounds?)\b)/.test(blob);
+  const hasWar = /\b(guerra|exercit\w*|batalh\w*|ajuda\s+militar|lado\s+de|jogada\s+diplom\w*|frente|war|army|armies|battle|military\s+aid|join\s+(?:your|the|my)\s+war|enter\s+(?:your|the|my)\s+war|fight\s+(?:with|for|alongside)|frontline|diplomatic\s+play)\b/.test(blob);
   return hasMoney && hasWar;
 }
 
@@ -22915,7 +23034,7 @@ function canAgentSendDirectMoneyTransferToPlayer(agentTag, playerTag, opts = {})
     if (wars.some(w => (w.sideA.includes(aTag) && w.sideA.includes(pTag)) || (w.sideB.includes(aTag) && w.sideB.includes(pTag)))) return true;
   }
   // 3) Em conversa direta na DM onde negociaram pagamento por entrada na guerra/jogada ativa da IA
-  if (opts.directToPlayer && hasRecentWarPaymentDealInDm(aTag)) return true;
+  if (opts.directToPlayer && hasRecentWarPaymentDealInDm(aTag, opts)) return true;
   return false;
 }
 // [FRENTE:dm_contrato_fix] fim
@@ -23054,7 +23173,7 @@ function validateAndSanitizeDmV2(parsed, ctx) {
         const va = validateTreatyArticlePreconditions(art, giverTag, recvTag, { ...dmValOpts, isUnilateral: true });
         issues.push(`tratado bloqueado pelas regras do motor (${va.code}): ${va.reason}`);
         clean.treaty = null;
-      } else if (/^money_transfer_/.test(art) && giverTag === ctx.tag && !canAgentSendDirectMoneyTransferToPlayer(ctx.tag, ctx.playerTag, { directToPlayer: true })) {
+      } else if (/^money_transfer_/.test(art) && giverTag === ctx.tag && !canAgentSendDirectMoneyTransferToPlayer(ctx.tag, ctx.playerTag, { directToPlayer: true, snap: dmValOpts.snap, countries: dmValOpts.countries })) {
         issues.push(`presente unilateral de dinheiro bloqueado: ${art} (use troca give+get)`);
         clean.treaty = null;
       } else {
@@ -26585,7 +26704,7 @@ function classifyDmEffect(rawText, playerName = "") {
     return { kind: "treaty_signed", text: en ? "Royal marriage celebrated — check the event" : "Casamento real celebrado — veja o evento", val: en ? "Royal marriage" : "Casamento real", prio: 95 };
   }
   m = raw.match(/proposta\s+(?:formal|oficial)\s+enviada\s+(?:ao|pelo)\s+envelope[^:]*:\s*(.+)/i);
-  if (m) return { kind: "treaty_offer", text: en ? "Proposal sent to the top diplomatic letter" : "Proposta enviada na carta diplomática do topo", val: dmCleanVal(m[1]), prio: 92 };
+  if (m) return { kind: "treaty_offer", text: typeof getTreatyOfferHintLoc === "function" ? getTreatyOfferHintLoc() : (en ? "Proposal sent to the top diplomatic letter" : "Proposta enviada na carta diplomática do topo"), val: dmCleanVal(m[1]), prio: 92 };
 
   // 4) Rivalidade e embargo
   m = raw.match(/declara\s+rivalidade\s+com\s+(.+)/i);
@@ -26956,7 +27075,16 @@ function onTreatyProposalConfirmed(fromRaw, articleRaw) {
   }
   proposalQueueSync();
   agentRemember(from, `minha proposta formal de ${artLbl} chegou à mesa do jogador (envelope diplomático)`);
-  dmPush(from, "SYS", isGameEn() ? "Proposal sent to the top diplomatic letter (click Accept to sign directly; Negotiate uses vanilla AI scoring)" : "Proposta enviada na carta diplomática do topo (clique Aceitar para assinar direto; Negociar usa a IA padrão)", { kind: "treaty_offer", val: artLbl });
+  dmPush(from, "SYS", typeof getTreatyOfferHintLoc === "function" ? getTreatyOfferHintLoc() : (isGameEn() ? "Sent to top diplomatic letter — click Accept as-is. To counter-offer, reply here in chat (don't use Vic 3's Negotiate button)" : "Enviada na carta do topo — clique Aceitar direto. Para contrapropor, responda aqui no chat (não clique Negociar no jogo)"), { kind: "treaty_offer", val: artLbl });
+  // [FRENTE:deal_balance] garante respostas rápidas de contraproposta logo abaixo do cartão de tratado (incl. ofertas mensais)
+  try {
+    const curQr = dynamicFields && dynamicFields.dmQr && dynamicFields.dmQr[from];
+    if (!curQr || !curQr.proposalAware) {
+      if (typeof qrPublish === "function" && typeof getQrCounterOfferLoc === "function") {
+        qrPublish(from, getQrCounterOfferLoc(), { proposalAware: true });
+      }
+    }
+  } catch {}
   councilSave();
   try { dmPublish(lobbyCountries(gameState)); writeDynamicYml(); } catch {}
 }
@@ -27058,25 +27186,28 @@ function onTreatyProposalFailed(fromRaw, articleRaw, cause = "AI_TPROP_FAIL", re
 // [FRENTE:prop_dedup] início — trava unificada contra repetição de trocas/propostas (mesma potência 12m, outra potência 6m, ou já pendente na fila)
 const XCH_SAME_ACTOR_COOLDOWN_MONTHS = 12;
 const XCH_OTHER_ACTOR_COOLDOWN_MONTHS = 6;
-const PROPOSAL_QUEUE_MAX_AGE_MONTHS = 4;
+const PROPOSAL_QUEUE_MAX_AGE_MONTHS = 2;   // [FRENTE:deal_balance] Vic 3 draft expira em 30 dias (1 mês)
 const PROPOSAL_PENDING_MAX_AGE_MONTHS = 2;
 
-function checkExchangeDuplicate(actorTag, xchKey, mi = gmNow()) {
+function checkExchangeDuplicate(actorTag, xchKey, mi = gmNow(), opts = {}) {
   const tag = String(actorTag || "").trim().toUpperCase();
   const key = String(xchKey || "").trim();
   if (!tag || !key) return { blocked: false, reason: "" };
-  const offered = (councilState && Array.isArray(councilState.xchOffered)) ? councilState.xchOffered : [];
-  const samePrev = offered.find(o => o && o.key === key && o.from === tag && (mi - (o.month ?? -99)) < XCH_SAME_ACTOR_COOLDOWN_MONTHS);
-  if (samePrev) {
-    const left = XCH_SAME_ACTOR_COOLDOWN_MONTHS - (mi - (samePrev.month ?? mi));
-    return { blocked: true, by: tag, month: samePrev.month, reason: `você já ofereceu essa mesma troca no mês ${samePrev.month} (aguarde ${left}m ou varie a oferta)` };
-  }
-  const otherPrev = offered.find(o => o && o.key === key && o.from !== tag && (mi - (o.month ?? -99)) < XCH_OTHER_ACTOR_COOLDOWN_MONTHS);
-  if (otherPrev) {
-    return { blocked: true, by: otherPrev.from, month: otherPrev.month, reason: `troca idêntica já oferecida por ${otherPrev.from} no mês ${otherPrev.month}; proponha outra coisa` };
+  const isDirect = !!(opts && opts.directToPlayer);
+  if (!isDirect) {
+    const offered = (councilState && Array.isArray(councilState.xchOffered)) ? councilState.xchOffered : [];
+    const samePrev = offered.find(o => o && o.key === key && o.from === tag && (mi - (o.month ?? -99)) < XCH_SAME_ACTOR_COOLDOWN_MONTHS);
+    if (samePrev) {
+      const left = XCH_SAME_ACTOR_COOLDOWN_MONTHS - (mi - (samePrev.month ?? mi));
+      return { blocked: true, by: tag, month: samePrev.month, reason: `você já ofereceu essa mesma troca no mês ${samePrev.month} (aguarde ${left}m ou varie a oferta)` };
+    }
+    const otherPrev = offered.find(o => o && o.key === key && o.from !== tag && (mi - (o.month ?? -99)) < XCH_OTHER_ACTOR_COOLDOWN_MONTHS);
+    if (otherPrev) {
+      return { blocked: true, by: otherPrev.from, month: otherPrev.month, reason: `troca idêntica já oferecida por ${otherPrev.from} no mês ${otherPrev.month}; proponha outra coisa` };
+    }
   }
   const q = proposalQueueGet();
-  const qDup = q.find(p => p && p.article === key && (mi - (p.month ?? mi)) < PROPOSAL_QUEUE_MAX_AGE_MONTHS);
+  const qDup = q.find(p => p && p.article === key && (mi - (p.month ?? mi)) < (isDirect ? 1 : PROPOSAL_QUEUE_MAX_AGE_MONTHS));
   if (qDup) {
     return { blocked: true, by: qDup.fromTag, month: qDup.month, reason: `proposta idêntica já está na mesa do jogador (de ${qDup.fromTag || "?"})` };
   }
@@ -27296,13 +27427,17 @@ function playerPropGate(fromTag, opts = {}) {
   const mi = (typeof gmNow === "function" ? gmNow() : ((councilState && Number.isFinite(councilState.gameMonth) && councilState.gameMonth > 0) ? councilState.gameMonth : ((councilState && councilState.monthIndex) || 0))); // [FRENTE:relogio]
   const gm = mi;   // [junção 22/11] F4 usa gm; com F1 os dois são meses de jogo
   if (playerAtWarWith(f)) return { ok: false, why: "você está em guerra com o jogador: não há tratado nem troca enquanto a guerra durar" };   // [FRENTE:hostil]
-  // [FRENTE:chat_fix 24/11] o jogo não deixa retirar uma proposta já enviada: com uma proposta desta IA ainda no envelope
-  // (vive ~3 meses de jogo), não sai outra com termos diferentes (antes chegavam 2 envelopes: £30 mil/sem e privilégio comercial)
+  // [FRENTE:chat_fix 24/11] + [FRENTE:deal_balance] envelope vanilla do Vic 3 expira em 30 dias (1 mês).
+  // Em negociação direta no chat (PT/EN/11 idiomas), contraproposta do jogador ou novos termos da IA destravam a fila imediatamente.
   {
-    const openMine = proposalQueueGet().filter(p => p && p.fromTag === f && p.article && p.article !== "audience_decree" && !(Number.isFinite(p.month) && mi - p.month >= 3));
+    const openMine = proposalQueueGet().filter(p => p && p.fromTag === f && p.article && p.article !== "audience_decree" && !(Number.isFinite(p.month) && mi - p.month >= 1));
     if (openMine.length) {
       const lastPl = ((typeof dmThread === "function" ? dmThread(f) : []).filter(m => m && m.who === "PLAYER").slice(-1)[0] || {}).text || ((agentGet(f).inbox || []).filter(m => m && (m.from === "PLAYER")).slice(-1)[0] || {}).text || "";   // [FRENTE:chat_fix 24/11 bateria] inbox já esvaziada aqui
-      if (/recus|rejeit|cancel|manda (outra|uma nova)|nova proposta|outra proposta|outra coisa|refaz|caro|delirand|absurd|n[ãa]o (aceito|pago|quero|vou pagar)|abaix|desconto|menos/i.test(String(lastPl))) {
+      const counterRe = /recus|rejeit|cancel|manda (outra|uma nova)|nova proposta|outra proposta|outra oferta|outra coisa|refaz|mudar os termos|caro|delirand|absurd|n[ãa]o (aceito|pago|quero|vou pagar)|abaix|desconto|menos|decline|reject|refuse|counter|renegotiat|different|another|instead|change|adjust|lower|cheaper|less|more|too (much|high|expensive|steep)|no deal|won'?t pay|don'?t want|new (offer|proposal|deal)|resend|send (another|a new)|what about|how about|swap|switch|cambiar|baja el precio|otra oferta|changer|baissez|autre offre|ändern|senken|anderes angebot|zmień|obniż|inna oferta|изменить|снизить|другое предложение|değiştir|düşür|başka teklif|条件を変|値下げ|別の提案|조건을 바|가격을 낮|다른 제안|修改条款|降低价格|换个提议/i;
+      const newArtKey = String((opts && opts.newArticleKey) || "").trim();
+      const lastOpenArt = String(openMine[openMine.length - 1].article || "").trim();
+      const revisedInDirectDm = !!(opts && opts.directToPlayer && newArtKey && lastOpenArt && newArtKey !== lastOpenArt);
+      if (counterRe.test(String(lastPl)) || revisedInDirectDm) {
         councilState.proposalQueue = proposalQueueGet().filter(p => !(p && p.fromTag === f && p.article !== "audience_decree"));
         try { proposalQueueSync(); } catch {}
       } else {
@@ -27415,7 +27550,7 @@ function buildTreatyPropCmds(proposerTag, playerTag, art, giver, opts = {}) {
       }
     }
   }
-  if (!(opts && opts.skipPropGate) && !playerPropCheckAndNote(p, `tratado ${(effArt && effArt.label) || ""}`, opts)) return [];   // [FRENTE:prop_ritmo]
+  if (!(opts && opts.skipPropGate) && !playerPropCheckAndNote(p, `tratado ${(effArt && effArt.label) || ""}`, { ...opts, newArticleKey: artKey })) return [];   // [FRENTE:prop_ritmo]
   const rev = !!(effArt && effArt.kind === "directed" && g === pl);
   const evId = rev ? (100 + effArt.ev) : effArt.ev;
   return [`event ai_sel.${PLAN_TAG_INDEX[p]}`, `event ai_selo.${PLAN_TAG_INDEX[pl]}`, `event ai_tprop.${evId}`];
@@ -27424,7 +27559,15 @@ function buildTreatyPropCmds(proposerTag, playerTag, art, giver, opts = {}) {
 // fixos no gerador). O jogo recebe os valores por sguis ai_sg_xqa_/xqb_/xy_ (tools/gen_sgui_actions.py) antes do ai_txch.
 const XCH_QTY_TIERS = [5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 200];
 const XCH_YEAR_TIERS = [2, 5, 10, 20];   // uma copia do tratado por faixa no gerador (o motor nao le prazo de variavel)
-const GOODS_BASE_PRICE = { grain: 20, iron: 40, coal: 30, wood: 20, fabric: 20, tools: 40, steel: 50, clothes: 30, coffee: 50, sugar: 30, small_arms: 60, artillery: 70, ammunition: 50, oil: 40, rubber: 40, engines: 60, sulfur: 50, opium: 50 };
+// [FRENTE:deal_balance] todos os 39 bens negociáveis de AGENT_TREATIES com preços-base oficiais do Victoria 3 (00_goods.txt)
+const GOODS_BASE_PRICE = {
+  grain: 20, fish: 20, fabric: 20, wood: 20,
+  groceries: 30, clothes: 30, furniture: 30, paper: 30, coal: 30, fertilizer: 30, meat: 30, fruit: 30, liquor: 30, sugar: 30,
+  iron: 40, tools: 40, oil: 40, rubber: 40, silk: 40, tobacco: 40, dye: 40, glass: 40, hardwood: 40, lead: 40, copper: 40,
+  steel: 50, coffee: 50, ammunition: 50, sulfur: 50, opium: 50, tea: 50, wine: 50, explosives: 50,
+  small_arms: 60, engines: 60, luxury_clothes: 60, luxury_furniture: 60,
+  artillery: 70, porcelain: 70
+};
 let lastXchTerms = null;
 function xchTier(v, tiers) { return tiers.reduce((b, t) => (Math.abs(t - v) < Math.abs(b - v) ? t : b), tiers[0]); }
 function xchMarketSide(tag, g, snap = null) {
@@ -27541,7 +27684,8 @@ function buildExchangePropCmds(proposerTag, playerTag, evId, opts = {}) {
     const tLkp = (AGENT_TREATIES[get] && AGENT_TREATIES[get].baseKey) || get;
     if (gLkp && tLkp && pairs[`${gLkp}|${tLkp}`]) effEvId = pairs[`${gLkp}|${tLkp}`];
   }
-  if (!(opts && opts.skipPropGate) && !playerPropCheckAndNote(p, `troca ${give || pairKey}|${get || ""}`, opts)) return [];   // [FRENTE:prop_ritmo]
+  const xchArticleKey = (give && get) ? `xch_${give}__${get}` : "";
+  if (!(opts && opts.skipPropGate) && !playerPropCheckAndNote(p, `troca ${give || pairKey}|${get || ""}`, { ...opts, newArticleKey: xchArticleKey })) return [];   // [FRENTE:prop_ritmo]
   // [FRENTE:txch_limpo] ao propor troca nova direto no chat, remove propostas antigas pendentes do mesmo ator na fila
   if (opts && opts.directToPlayer && dynamicFields && Array.isArray(dynamicFields.planPending) && PLAN_TAG_INDEX[p]) {
     const selTok = `event ai_sel.${PLAN_TAG_INDEX[p]}`;
@@ -28513,7 +28657,7 @@ function agentSystemPrompt(c, playerTag, opts = {}) {
       `DMs: pense frio no thought. IA↔IA: 1–2 frases curtas (12–32 pal., sondagem/isca/cobrança, sem *...*). Se o contexto trouxer NEGÓCIOS COM OUTRAS POTÊNCIAS, a melhor mensagem IA↔IA é UM deles virando pedido ou oferta concreta à IA certa.${incPlayerDm ? ` DM c/ ${playerTag}: 1–3 frases (15–52 pal., direto, informe stance e relations delta -30..+20). DM ESPONTÂNEA ao jogador só com motivo concreto do SEU lado: proposta, pedido, aviso sobre um terceiro, bastidor/fofoca real, convite para um plano ou reação a algo que ELE fez com você. PROIBIDO mandar DM só para comentar problemas internos dele (dívida, déficit, radicais, revoltas, escassez, reformas, instabilidade): isso é sermão e irrita. Fale de você, dos seus rivais e do que acontece na sua região; varie o assunto. Se o contexto trouxer NEGÓCIOS POSSÍVEIS COM o jogador, sua DM a ele deve ser UM deles virando pedido ou oferta concreta (o que você quer + o que dá em troca), nunca comentário. Não abra com “Notamos”, “Observamos”, “Vejo que”, “Percebemos” ou “Vossa/Sua economia” (vício de chancelaria).` : ` NÃO envie DM para PLAYER.`}${allowPublic ? ` "public" (raro, 1 frase, de preferência a outra potência, nunca "<país> observa/nota").` : ` Deixe "public":"".`}`,
       `FERRAMENTAS (use apenas opções liberadas no CARDÁPIO do turno):`,
       `- action (1/turno, varie): *_play (open_market_play/regime_change_play/ban_slavery_play/conquest_play/dominion_play/annex_*) são JOGADAS HOSTIS DE GUERRA (nunca p/ comércio amigável). join_war/join_play_side entram do lado de target; send_troops manda um exército SEU ao front de um aliado que JÁ está na mesma guerra, do seu lado; seek_peace (-25 apoio) e press_war (+20) só em guerra; official_truce só em paz.${hasBlocCreateC ? ` bloc_create={"type":"bloc_create","identity":"identity_trade_league|identity_sovereign_empire|identity_ideological_union|identity_military_treaty_organization|identity_religious","principle":"principle_*_1","name":"..."}.` : ""}`,
-      `- treaty (5a, IA↔IA ou PLAYER; embargo bloqueia -> lift_embargo antes): troca {"op":"propose|accept|reject","with":"TAG|PLAYER","give":"<você dá>","get":"<outro dá>"} ou simples {"op":"...","with":"...","article":"...","giver":"TAG"} (mútuos ${mutualTrC} usam "article", nunca give=get). Dir:${dirNonGoodsC},money_transfer_{low|med|high|xl|xxl|max},goods_transfer_<bem> (bens:${goodsSuffixC}).`,
+      `- treaty (5a, IA↔IA ou PLAYER; embargo bloqueia -> lift_embargo antes): troca {"op":"propose|accept|reject","with":"TAG|PLAYER","give":"<você dá>","get":"<outro dá>"} ou simples {"op":"...","with":"...","article":"...","giver":"TAG"} (mútuos ${mutualTrC} usam "article", nunca give=get). Dir:${dirNonGoodsC},money_transfer_{low|med|high|xl|xxl|max},goods_transfer_<bem> (bens:${goodsSuffixC}). Dinheiro dado por você deve caber no seu saldo semanal e ser proporcional ao que recebe (bens comuns <= £1k/sem; £7,5k+ só por concessão estratégica real ou guerra).`,
       incNat
         ? `- national (máx 2 chaves simples): conscript:true|mobilize:true|subsidize(war_industry|railways|none)|queue_build(barracks|arms_industry|construction|railway|iron_mine|university)|build(railway|university|govt_admin|construction|barracks|arms_industry)|cabinet_add/remove(ig_*)|push_law:true|cancel_law:true|strategy(chave exata)|secret_goal{target,goal}|tax/gov_wage/mil_wage(very_low..very_high)|fiscal(m200k..p200k)|institution{id,delta:1|-1}|decree|boost(industrial_boom|agrarian_boom|public_works|fiscal_reform|scientific_vanguard|literacy_campaign|army_offensive|martial_order)|tariff(protectionism|free_trade|export_push|food_security|war_arms)${incLaws ? "|law" : ""}.`
         : `- national: null (turno diplomático).`,
@@ -28572,7 +28716,7 @@ function agentSystemPrompt(c, playerTag, opts = {}) {
     `- plan: 1 operação — create (você lidera e convida aliados por DM), join, advance (só líder; exige 2 meses entre etapas), leave, betray (entrega plano ao alvo), done. Crie ou entre em planos contra rivais quando fizer sentido estratégico!`,
     // [FRENTE:prompt_enxuto] ações e tratados enxutos no modo completo (cardápio no user traz a lista exata)
     `- action (1/turno, use só do CARDÁPIO, varie): *_play (open_market_play/regime_change_play/ban_slavery_play/conquest_play/dominion_play/annex_*) são JOGADAS HOSTIS DE GUERRA (nunca p/ comércio amigável). seek_peace (-25 apoio, p/ paz) e press_war (+20) só em guerra; join_war/join_play_side entram do lado de target; send_troops manda um exército SEU ao front de um aliado que JÁ está na mesma guerra, do seu lado; official_truce só em paz. Blocos: bloc_leverage_low/med/high e bloc_invite (líder, alav≥200); bloc_join/bloc_leave; bloc_create={"type":"bloc_create","identity":"...","principle":"principle_*_1","name":"..."}.`,
-    `- treaty (5a, IA↔IA ou ${incPlayerDm ? "PLAYER" : "IA"}; se embargo, lift_embargo antes): troca {"op":"propose|accept|reject","with":"${incPlayerDm ? "TAG|PLAYER" : "TAG"}","give":"<dá>","get":"<recebe>"} (com PLAYER, dinheiro/bens só como contrapartida) ou simples {"op":"...","with":"...","article":"...","giver":"TAG"} (mútuos ${mutualTr} usam "article", nunca give=get). Dir:${dirTr},money_transfer_{low|med|high|xl|xxl|max},goods_transfer_<bem> (bens:${goodsSuffixFull})${allowLawCommit ? ",law_commitment_<lei>" : ""}.`,
+    `- treaty (5a, IA↔IA ou ${incPlayerDm ? "PLAYER" : "IA"}; se embargo, lift_embargo antes): troca {"op":"propose|accept|reject","with":"${incPlayerDm ? "TAG|PLAYER" : "TAG"}","give":"<dá>","get":"<recebe>"} (com PLAYER, dinheiro/bens só como contrapartida proporcional ao seu saldo semanal: bens comuns <= £1k/sem; £7,5k+ só por concessão estratégica real ou guerra) ou simples {"op":"...","with":"...","article":"...","giver":"TAG"} (mútuos ${mutualTr} usam "article", nunca give=get). Dir:${dirTr},money_transfer_{low|med|high|xl|xxl|max},goods_transfer_<bem> (bens:${goodsSuffixFull})${allowLawCommit ? ",law_commitment_<lei>" : ""}.`,
     allowPublic
       ? `- public: raramente 1 frase curta no chat público (máscara diplomática, meia-verdade ou provocação indireta — pode contrastar com a DM secreta). NUNCA revele segredos ou nomes de planos no público. Prefira falar com OUTRA potência pelo nome (pergunta, resposta, oferta, ultimato); PROIBIDO abrir com "<país> observa/nota/registra/toma nota (que)". Sem jargão técnico (cooldown/slot/sgui/json/prompt/token).`
       : `- public: "" (vaga pública do mês já usada — NÃO escreva fala pública neste turno).` // [FRENTE:pack16_neon3] itens 4, 8, 11
@@ -31772,6 +31916,27 @@ function onPlayerDiplomaticAction(ev, snapIn = null, countriesIn = []) {
       try { councilSave(); } catch {}
       try { if (typeof writeDynamicYml === "function") writeDynamicYml(); } catch {}
       return { applied: false, why: "recent_tprop_fail", kind: actKind, targetTag: aiTag, queueCleared: hadQueued };
+    }
+    // [FRENTE:deal_balance] Recuperação automática quando o jogador clicou em Negociar no Vic 3 e a IA base rejeitou a contraproposta
+    if (!playerIsActor && hadQueued) {
+      try {
+        dmPush(
+          aiTag,
+          "SYS",
+          typeof getTreatyNegotiateRecoveryLoc === "function"
+            ? getTreatyNegotiateRecoveryLoc()
+            : (isGameEn() ? "Vic 3's Negotiate screen rejected that edit (vanilla AI math). Reply here in chat for new terms, then click Accept on the new letter" : "A tela Negociar do Vic 3 rejeitou a alteração (IA padrão). Responda aqui no chat por novos termos e clique Aceitar na nova carta"),
+          { kind: "info", val: isGameEn() ? "Negotiate in chat" : "Negocie no chat" }
+        );
+        if (typeof qrPublish === "function" && typeof getQrRecoveryLoc === "function") {
+          qrPublish(aiTag, getQrRecoveryLoc(), { proposalAware: true });
+        }
+        try { ponteLogAppend(`[PROP] action=VANILLA_NEGOTIATE_REJECTED from=${aiTag} -> recovery card + QR`).catch(() => {}); } catch {}
+        councilSave();
+        if (typeof dmPublish === "function") dmPublish(cList);
+        if (typeof writeDynamicYml === "function") writeDynamicYml();
+      } catch {}
+      return { applied: true, why: "vanilla_negotiate_recovery", kind: actKind, targetTag: aiTag, queueCleared: hadQueued, trustDelta: 0 };
     }
   }
 
@@ -37338,7 +37503,14 @@ function storyCompile(fx, agentTag, playerTag, optText = "", evMeta = null) {
     if (tone === "reject") {
       console.warn(`[storyCoherence] descartado tratado "${tr.article || (tr.give + "↔" + tr.get)}" em opção de recusa "${optText}" (${agentTag})`);
     } else if (tr.give && tr.get && typeof resolveTreatyExchange === "function") {
-      const xch = resolveTreatyExchange(tr);
+      // [FRENTE:deal_balance] garante teto fiscal/proporcional também em trocas embutidas em eventos
+      let trXchIn = { ...tr, with: "PLAYER" };
+      if (typeof clampAiMoneyOffer === "function" && /^money_transfer_/.test(String(trXchIn.give || ""))) {
+        const tmpRes = { treaty: trXchIn, messages: [] };
+        clampAiMoneyOffer(tmpRes, { tag: agentTag }, snapFx, evMeta && evMeta.countries, playerTag);
+        trXchIn = tmpRes.treaty;
+      }
+      const xch = trXchIn ? resolveTreatyExchange(trXchIn) : null;
       if (xch && !xch.error && xch.evId > 0) {
         const xCmds = typeof buildExchangePropCmds === "function"
           ? buildExchangePropCmds(agentTag, playerTag, xch.evId, {
@@ -37359,7 +37531,21 @@ function storyCompile(fx, agentTag, playerTag, optText = "", evMeta = null) {
         }
       }
     } else {
-      const nativeTr = storyOfficialTreatySpec(tr, agentTag, playerTag);
+      let nativeTr = storyOfficialTreatySpec(tr, agentTag, playerTag);
+      // [FRENTE:deal_balance] limita money_transfer_* unilateral em eventos nativos (STORY_OFFICIAL_FX) pelo caixa real da IA
+      if (nativeTr && nativeTr.giverRole === "me" && /^money_transfer_/.test(String(nativeTr.key || "")) && typeof computeAiMoneyAffordability === "function") {
+        const warAllyEv = typeof canAgentSendDirectMoneyTransferToPlayer === "function"
+          && canAgentSendDirectMoneyTransferToPlayer(agentTag, playerTag, { directToPlayer: false, snap: snapFx, countries: evMeta && evMeta.countries });
+        const affEv = computeAiMoneyAffordability(agentTag, snapFx, evMeta && evMeta.countries, { warAlly: warAllyEv });
+        const evCap = Math.min(affEv.ok ? affEv.maxAllowed : 0, (fx.treaty2 || warAllyEv) ? 7500 : 3000);
+        const curEvQty = (typeof TREATY_MONEY_TIER_QTY === "object" && TREATY_MONEY_TIER_QTY[nativeTr.key]) || 0;
+        if (!affEv.ok || evCap < 1000) {
+          nativeTr = null;
+        } else if (curEvQty > evCap) {
+          const bestEv = [["money_transfer_low", 1000], ["money_transfer_med", 3000], ["money_transfer_high", 7500]].filter(t => t[1] <= evCap).pop();
+          nativeTr = bestEv ? storyOfficialTreatySpec({ ...tr, article: bestEv[0] }, agentTag, playerTag) : null;
+        }
+      }
       if (nativeTr) {
         // Roda nativamente na própria opção do evento (tooltip nativo do Victoria 3; NÃO vai para o.cmds nem o.tips)
         officialTreaty = {
@@ -37375,8 +37561,13 @@ function storyCompile(fx, agentTag, playerTag, optText = "", evMeta = null) {
         const art = AGENT_TREATIES[tr.article];
         const giver = art.kind === "mutual" || tr.giver !== "player" ? agentTag : playerTag;
         const recv = giver === agentTag ? playerTag : agentTag;
-        const preOk = typeof validateTreatyArticlePreconditions !== "function"
-          || validateTreatyArticlePreconditions(tr.article, giver, recv, { snap: snapFx, countries: evMeta && evMeta.countries, playerTag, proposerTag: agentTag, isUnilateral: true }).ok;
+        let allowEventArt = true;
+        if (/^money_transfer_/.test(String(tr.article || "")) && giver === agentTag && typeof computeAiMoneyAffordability === "function") {
+          const affEv2 = computeAiMoneyAffordability(agentTag, snapFx, evMeta && evMeta.countries);
+          if (!affEv2.ok || affEv2.maxAllowed < ((typeof TREATY_MONEY_TIER_QTY === "object" && TREATY_MONEY_TIER_QTY[tr.article]) || 1000)) allowEventArt = false;
+        }
+        const preOk = allowEventArt && (typeof validateTreatyArticlePreconditions !== "function"
+          || validateTreatyArticlePreconditions(tr.article, giver, recv, { snap: snapFx, countries: evMeta && evMeta.countries, playerTag, proposerTag: agentTag, isUnilateral: true }).ok);
         if (preOk) {
           cmds.push(`event ai_sel.${PLAN_TAG_INDEX[giver]}`, `event ai_selo.${PLAN_TAG_INDEX[recv]}`, `event ai_treaty.${art.ev}`);
           tips.push(`tratado: ${art.label}`);
@@ -39641,6 +39832,9 @@ async function runDeferredPromiseRetry(ctx) {
   const bgPrompt = `${userPrompt}\n\nSEGUIMENTO FORMAL (sua fala já foi entregue ao jogador):\nVocê acabou de responder ao jogador: “${gap.text.slice(0, 260)}”, prometendo algo formal (${gap.categories.join(", ")}), mas deixou treaty e event vazios ou inválidos.\nAgora escolha UMA opção neste JSON:\n1) CUMPRIR a promessa agora: ${gap.hint}, deixando "messages":[] (NÃO repita a fala que já foi enviada); OU\n2) SE NÃO VAI AGIR FORMALMENTE AGORA: deixe treaty:null e event:null e envie em "messages" apenas 1 frase curta para to:"PLAYER" esclarecendo com franqueza que ainda não enviará proposta formal hoje.`;
   try {
     const retryRes = await callAiJson(sys, bgPrompt, { temperature: 0.65, timeoutMs: 12000, maxLiveAttempts: 1, meta: pMeta });
+    if (retryRes && typeof finalizeTreatyMoneyAndSpeech === "function") {
+      try { finalizeTreatyMoneyAndSpeech(retryRes, c, snap, countries, playerTag, { directToPlayer: true }); } catch {}
+    }
     const mi = gmNow(); // [FRENTE:relogio]
     const notesBg = [];
     let changed = false;
@@ -39656,8 +39850,8 @@ async function runDeferredPromiseRetry(ctx) {
         } else if (isTreatyArticleBlockedForAgent(a, trXchBg.key, mi) || isTreatyArticleBlockedForAgent(a, trXchBg.give, mi) || isTreatyArticleBlockedForAgent(a, trXchBg.get, mi)) {
           agentRemember(c.tag, `proposta de ${trXchBg.label} bloqueada por 12 meses após falha anterior`);
         // [FRENTE:prop_dedup] início — DM bg retry também respeita trava de duplicata e registra xchOffered
-        } else if (checkExchangeDuplicate(c.tag, trXchBg.key, mi).blocked) {
-          agentRemember(c.tag, `proposta duplicada de ${trXchBg.label} bloqueada (${checkExchangeDuplicate(c.tag, trXchBg.key, mi).reason})`);
+        } else if (checkExchangeDuplicate(c.tag, trXchBg.key, mi, { directToPlayer: true }).blocked) {
+          agentRemember(c.tag, `proposta duplicada de ${trXchBg.label} bloqueada (${checkExchangeDuplicate(c.tag, trXchBg.key, mi, { directToPlayer: true }).reason})`);
         } else if (typeof validateTreatyExchangePreconditions === "function" && !validateTreatyExchangePreconditions(c.tag, playerTag, trXchBg.give, trXchBg.get, { snap, countries, playerTag }).ok) {
           const vxBg = validateTreatyExchangePreconditions(c.tag, playerTag, trXchBg.give, trXchBg.get, { snap, countries, playerTag });
           agentRemember(c.tag, `proposta de ${trXchBg.label} bloqueada pelas regras do motor (${vxBg.reason})`);
@@ -39972,16 +40166,182 @@ const MONEY_TIERS_CHAT = [["money_transfer_low", 1000], ["money_transfer_med", 3
 // [FRENTE:preco_justo 27/11] teto do dinheiro que a IA cobra do jogador (pelo caixa dele e pelo que ela dá)
 const MONEY_VALUE_CAP = { guarantee_independence: 3000, military_access: 3000, transit_rights: 3000, trade_privilege: 3000, no_tariffs: 3000,
   embassy: 3000, investment_rights: 3000, foreign_investment_rights: 3000, alliance: 7500, defensive_pact: 7500, military_assistance: 7500 };
+// [FRENTE:deal_balance] teto base do dinheiro que a IA OFERECE ao jogador (escalado pelo multiplicador de diplomacia + limitado pelo saldo/PIB da IA)
+const AI_GIVE_MONEY_VALUE_CAP = {
+  transit_rights: 1500, military_access: 1500, strait_access: 1500, offer_embassy: 1500, non_colonization_agreement: 1500,
+  trade_privilege: 3500, no_tariffs: 3500, toll_exemption: 3500, no_tolls: 3500,
+  foreign_investment_rights: 7500, law_commitment_free_trade: 7500, law_commitment_no_slavery: 7500, law_commitment_legacy_slavery: 7500,
+  guarantee_independence: 7500, military_assistance: 7500, ship_transfer: 7500, treaty_port: 7500, support_independence: 7500, recognize_independence: 7500,
+  join_power_bloc: 50000, transfer_subject: 50000, state_transfer: 50000, take_on_debt: 50000
+};
+const WARMTH_MONEY_MULT = { hostil: 0.85, frio: 0.85, neutro: 1.25, cordial: 1.75, aliado: 2.25, guerra: 0.85 };
+
+function formatMoneyTierLoc(v) {
+  const k = v / 1000;
+  if (typeof isGameEn === "function" && isGameEn()) {
+    return `£${v % 1000 ? String(k) : String(Math.round(k))}k`;
+  }
+  return `£${v % 1000 ? String(k).replace(".", ",") : String(Math.round(k))} mil`;
+}
+// [FRENTE:deal_balance] parser bilíngue (PT/EN) de valores monetários na fala (£7.5k, $7.5k, £7,500, £7.500, £15 mil, 7.5 thousand pounds, 15 mil libras)
+const SPOKEN_MONEY_SCALED_RE = /(?:[£$]\s?(\d{1,3}(?:[.,]\d{1,3})?)\s*(k|milh[õo]es|milh[ãa]o|million|thousand|mil)\b|\b(\d{1,3}(?:[.,]\d{1,3})?)\s*(k|milh[õo]es|milh[ãa]o|million|thousand|mil)(?:\s*(?:libras|pounds?))?(?=\s*(?:\/(?:wk|week|sem|semana)|(?:libras|pounds?|por semana|per week|weekly|semanais|a week)\b)))/gi;
+const SPOKEN_MONEY_FULL_RE = /(?:[£$]\s?(\d{1,3}(?:[.,]\d{3})+|\d{4,6})\b|\b(\d{1,3}(?:[.,]\d{3})+|\d{4,6})(?:\s*(?:libras|pounds?))(?=\s*(?:\/(?:wk|week|sem|semana)|(?:por semana|per week|weekly|semanais|a week)\b|[,.;:!?)\s]|$))|\b(\d{1,3}(?:[.,]\d{3})+|\d{4,6})(?=\s*(?:\/(?:wk|week|sem|semana)|(?:por semana|per week|weekly|semanais|a week)\b)))/gi;
+
+function _parseScaledMoneyVal(numRaw, unitRaw) {
+  const num = parseFloat(String(numRaw || "").replace(",", "."));
+  const unit = String(unitRaw || "").toLowerCase();
+  if (!Number.isFinite(num) || num <= 0) return NaN;
+  return num * (/milh|million/.test(unit) ? 1000000 : 1000);
+}
+function _parseFullMoneyVal(numRaw) {
+  const digits = String(numRaw || "").replace(/[.,]/g, "");
+  const n = parseInt(digits, 10);
+  return (Number.isFinite(n) && n >= 500) ? n : NaN;
+}
+function _findFirstSpokenMoney(texts) {
+  for (const raw of texts) {
+    const t = String(raw || "");
+    SPOKEN_MONEY_SCALED_RE.lastIndex = 0;
+    const ms = SPOKEN_MONEY_SCALED_RE.exec(t);
+    if (ms) {
+      const v = _parseScaledMoneyVal(ms[1] || ms[3], ms[2] || ms[4]);
+      if (Number.isFinite(v) && v > 0) return { v, kind: "scaled" };
+    }
+    SPOKEN_MONEY_FULL_RE.lastIndex = 0;
+    const mf = SPOKEN_MONEY_FULL_RE.exec(t);
+    if (mf) {
+      const v = _parseFullMoneyVal(mf[1] || mf[2] || mf[3]);
+      if (Number.isFinite(v) && v > 0) return { v, kind: "full" };
+    }
+  }
+  return null;
+}
+function _replaceSpokenMoneyInText(text, targetVal, fromVal = NaN) {
+  const fmt = formatMoneyTierLoc(targetVal);
+  let replaced = false;
+  const shouldSwap = (v) => {
+    if (!Number.isFinite(v) || v <= 0) return false;
+    if (!Number.isFinite(fromVal)) return true;
+    const tol = Math.max(1000, fromVal * 0.35);
+    return Math.abs(v - fromVal) <= tol || (targetVal < fromVal && v > targetVal && v <= fromVal * 1.6);
+  };
+  let out = String(text || "").replace(SPOKEN_MONEY_SCALED_RE, (m, n1, u1, n2, u2) => {
+    const v = _parseScaledMoneyVal(n1 || n2, u1 || u2);
+    if (!shouldSwap(v)) return m;
+    replaced = true;
+    return fmt;
+  });
+  out = out.replace(SPOKEN_MONEY_FULL_RE, (m, n1, n2, n3) => {
+    const v = _parseFullMoneyVal(n1 || n2 || n3);
+    if (!shouldSwap(v)) return m;
+    replaced = true;
+    return fmt;
+  });
+  return { text: out, replaced };
+}
+function rewriteSpokenMoneyTier(res, fromVal, toVal, playerTag) {
+  if (!res || typeof res !== "object") return false;
+  const pTag = String(playerTag || "").toUpperCase();
+  const msgs = (Array.isArray(res.messages) ? res.messages : []).filter(m => m && m.text && (String(m.to || "").toUpperCase() === "PLAYER" || String(m.to || "").toUpperCase() === pTag));
+  let anyReplaced = false;
+  for (const m of msgs) {
+    const r = _replaceSpokenMoneyInText(m.text, toVal, fromVal);
+    if (r.replaced) { m.text = r.text; anyReplaced = true; }
+  }
+  if (typeof res.reply === "string" && res.reply) {
+    const r = _replaceSpokenMoneyInText(res.reply, toVal, fromVal);
+    if (r.replaced) { res.reply = r.text; anyReplaced = true; }
+  }
+  if (!anyReplaced && Number.isFinite(fromVal) && toVal < fromVal) {
+    const fmt = formatMoneyTierLoc(toVal);
+    const note = (typeof isGameEn === "function" && isGameEn()) ? `(On paper: ${fmt}/wk.)` : `(No papel: ${fmt}/sem.)`;
+    const appendNote = (s) => (/On paper:|No papel:/i.test(String(s || "")) ? s : `${String(s || "").trim()} ${note}`);
+    if (msgs.length) msgs[msgs.length - 1].text = appendNote(msgs[msgs.length - 1].text);
+    if (typeof res.reply === "string" && res.reply.trim()) res.reply = appendNote(res.reply);
+  }
+  return anyReplaced;
+}
+
+function computeAiMoneyAffordability(agentTag, snap = null, countries = null, opts = {}) {
+  const aTag = String(agentTag || "").trim().toUpperCase();
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null);
+  const cList = Array.isArray(countries) && countries.length
+    ? countries
+    : ((s && Array.isArray(s.gps)) ? s.gps : []);
+  const c = (opts && opts.country) || cList.find(x => x && String(x.tag || "").toUpperCase() === aTag)
+    || ((typeof gpCache === "object" && gpCache && gpCache[aTag]) || null);
+  const tc = typeof getCountryTcap === "function" ? getCountryTcap(aTag, s) : null;
+  const warAlly = !!(opts && opts.warAlly);
+  if (tc) {
+    if (tc.fl & TCAP_FL.IN_DEFAULT) return { ok: false, maxAllowed: 0, code: "default", why: "país em calote (default)" };
+    if (!(tc.tech & TCAP_TECH.CENTRAL_BANKING)) return { ok: false, maxAllowed: 0, code: "notech", why: "sem tecnologia central_banking" };
+    const mmax = Number.isFinite(tc.mmax) ? tc.mmax : Math.floor((Number(tc.inc) || 0) / 4);
+    if (mmax < 1000) return { ok: false, maxAllowed: mmax, code: "qty", why: `teto do motor mmax=£${mmax}/sem` };
+  }
+  let afford = Infinity;
+  if (tc) {
+    const mmax = Number.isFinite(tc.mmax) ? tc.mmax : Math.floor((Number(tc.inc) || 0) / 4);
+    afford = Math.min(afford, mmax);
+  }
+  const hasVal = (v) => v !== undefined && v !== null && String(v).trim() !== "" && String(v).trim() !== "?";
+  const parseN = (v) => (typeof agentNum === "function" ? agentNum(v) : Number(String(v ?? "").replace(/[^\d.-]/g, "")));
+  const bal = (c && hasVal(c.balance)) ? parseN(c.balance) : NaN;
+  const gold = (c && hasVal(c.gold)) ? parseN(c.gold) : NaN;
+  const debt = (c && hasVal(c.debt)) ? parseN(c.debt) : 0;
+  const gdp = (c && hasVal(c.gdp)) ? parseN(c.gdp) : NaN;
+  const hasDebtFlag = !!(tc && (tc.fl & TCAP_FL.HAS_DEBT));
+  const inDebt = (Number.isFinite(debt) && debt > 0) || hasDebtFlag;
+
+  if (Number.isFinite(gdp) && gdp > 0) {
+    const gdpCap = Math.max(1000, (gdp * (warAlly ? 0.02 : 0.015)) / 52);
+    afford = Math.min(afford, gdpCap);
+  }
+  if (Number.isFinite(bal)) {
+    if (bal > 0) {
+      const surplusCap = bal * (warAlly ? 0.70 : 0.55);
+      const reserveCushion = (!inDebt && Number.isFinite(gold) && gold > 0) ? (gold / 260) : 0;
+      afford = Math.min(afford, Math.max(surplusCap, Math.min(surplusCap + reserveCushion * 0.5, bal * 0.85)));
+    } else if (inDebt) {
+      afford = Math.min(afford, warAlly ? 1000 : 0);
+    } else if (Number.isFinite(gold) && gold > 0) {
+      const resCap = gold / 260;
+      afford = Math.min(afford, tc && Number.isFinite(tc.mmax) ? Math.min(resCap, tc.mmax * 0.35) : resCap);
+    } else {
+      afford = Math.min(afford, warAlly ? 1000 : 0);
+    }
+  } else if (inDebt && !warAlly) {
+    afford = Math.min(afford, tc && Number.isFinite(tc.mmax) ? Math.min(3000, tc.mmax * 0.25) : 3000);
+  }
+  if (!Number.isFinite(afford)) afford = 50000;
+  const finalMax = Math.max(0, Math.floor(afford));
+  return {
+    ok: finalMax >= 1000,
+    maxAllowed: finalMax,
+    code: finalMax >= 1000 ? "" : "afford",
+    why: finalMax >= 1000 ? "" : `caixa/saldo semanal insuficiente (máx £${finalMax}/sem; saldo ${Number.isFinite(bal) ? bal : "?"}${inDebt ? ", em dívida" : ""})`,
+    bal, gold, debt, gdp, inDebt
+  };
+}
+
 function clampPlayerMoneyDemand(res, playerTag, agentTag) {
   const tr = res && res.treaty;
-  if (!tr || typeof tr !== "object" || !/^money_transfer_/.test(String(tr.get || ""))) return;
+  if (!tr || typeof tr !== "object") return { changed: false, dropped: false, issue: "" };
   const pk = String(playerTag || "").toUpperCase();
+  const aTag = String(agentTag || "").toUpperCase();
   const w = String(tr.with || "PLAYER").toUpperCase();
-  if (w !== "PLAYER" && w !== pk) return;
-  const cur = MONEY_TIERS_CHAT.find(t => t[0] === tr.get);
-  if (!cur) return;
+  if (w !== "PLAYER" && w !== pk) return { changed: false, dropped: false, issue: "" };
+  let field = "";
+  if (/^money_transfer_/.test(String(tr.get || ""))) field = "get";
+  else if (!tr.give && !tr.get && /^money_transfer_/.test(String(tr.article || ""))) {
+    const gRaw = String(tr.giver || "").toUpperCase();
+    if (gRaw === "PLAYER" || (pk && gRaw === pk)) field = "article";
+  }
+  if (!field) return { changed: false, dropped: false, issue: "" };
+  const cur = MONEY_TIERS_CHAT.find(t => t[0] === tr[field]);
+  if (!cur) return { changed: false, dropped: false, issue: "" };
   const g = (typeof gameState !== "undefined" && gameState) || {};
-  const num = (x) => { const n = Number(String(x ?? "").replace(/[^\d.-]/g, "")); return Number.isFinite(n) ? n : NaN; };
+  const hasVal = (x) => x !== undefined && x !== null && String(x).trim() !== "" && String(x).trim() !== "?";
+  const num = (x) => { if (!hasVal(x)) return NaN; const n = typeof agentNum === "function" ? agentNum(x) : Number(String(x).replace(/[^\d.-]/g, "")); return Number.isFinite(n) ? n : NaN; };
   const bal = num(g.balance), gold = num(g.gold), gdp = num(g.gdp);
   let afford = Infinity;
   if (typeof getCountryTcap === "function") {
@@ -39989,60 +40349,162 @@ function clampPlayerMoneyDemand(res, playerTag, agentTag) {
     if (tcPl) {
       if ((tcPl.fl & TCAP_FL.IN_DEFAULT) || !(tcPl.tech & TCAP_TECH.CENTRAL_BANKING) || tcPl.mmax < 1000) {
         res.treaty = null;
-        try { ponteLogAppend(`[PRECO] ${agentTag}: money get ${tr.get} removido (teto motor mmax=£${tcPl.mmax}/sem)`).catch(() => {}); } catch {}
-        return;
+        try { ponteLogAppend(`[PRECO] ${aTag}: money ${field} ${cur[0]} removido (teto motor mmax=£${tcPl.mmax}/sem)`).catch(() => {}); } catch {}
+        return { changed: true, dropped: true, issue: `cobrança ${cur[0]} removida (motor bloqueia transferência do jogador)` };
       }
       afford = Math.min(afford, tcPl.mmax);
     }
   }
   if (Number.isFinite(bal)) afford = Math.min(afford, bal > 0 ? bal * 0.25 : (Number.isFinite(gold) && gold > 0 ? gold / 520 : 0));
   if (Number.isFinite(gdp) && gdp > 0) afford = Math.min(afford, gdp * 0.01 / 52);
-  const giveKey = (typeof normalizeTreatyArticleKey === "function") ? normalizeTreatyArticleKey(tr.give || tr.article || "") : String(tr.give || "");
-  const valueCap = MONEY_VALUE_CAP[giveKey] || Infinity;
+  const giveKey = field === "get" ? ((typeof normalizeTreatyArticleKey === "function") ? normalizeTreatyArticleKey(tr.give || "") : String(tr.give || "")) : "";
+  const valueCap = (giveKey && MONEY_VALUE_CAP[giveKey]) || Infinity;
   const cap = Math.min(afford, valueCap);
-  if (!(cur[1] > cap)) return;
+  if (!(cur[1] > cap)) return { changed: false, dropped: false, issue: "" };
+  const maxTier = field === "article" ? 7500 : 50000;
+  const effCap = Math.min(cap, maxTier);
+  let best = MONEY_TIERS_CHAT[0];
+  for (const t of MONEY_TIERS_CHAT) if (t[1] <= effCap && t[1] > best[1]) best = t;
+  if (best[0] === tr[field]) return { changed: false, dropped: false, issue: "" };
+  if (typeof AGENT_TREATIES === "object" && !AGENT_TREATIES[best[0]]) return { changed: false, dropped: false, issue: "" };
+  const before = tr[field];
+  tr[field] = best[0];
+  rewriteSpokenMoneyTier(res, cur[1], best[1], pk);
+  try { ponteLogAppend(`[PRECO] ${aTag}: ${before} -> ${best[0]} (teto £${Math.round(cap)}/sem; saldo ${Number.isFinite(bal) ? bal : "?"}, dá ${giveKey || "-"})`).catch(() => {}); } catch {}
+  return { changed: true, dropped: false, before, after: best[0], cap };
+}
+
+function clampAiMoneyOffer(res, c, snap, countries, playerTag, opts = {}) {
+  const tr = res && res.treaty;
+  if (!tr || typeof tr !== "object") return { changed: false, dropped: false, issue: "" };
+  const aTag = String((c && c.tag) || opts.agentTag || "").trim().toUpperCase();
+  const pk = String(playerTag || (snap && snap.tag) || (typeof gameState !== "undefined" && gameState && gameState.tag) || "").trim().toUpperCase();
+  const w = String(tr.with || "PLAYER").toUpperCase();
+  if (!aTag || !pk || (w !== "PLAYER" && w !== pk)) return { changed: false, dropped: false, issue: "" };
+  let field = "";
+  if (/^money_transfer_/.test(String(tr.give || ""))) field = "give";
+  else if (!tr.give && !tr.get && /^money_transfer_/.test(String(tr.article || ""))) {
+    const gRaw = String(tr.giver || "ME").toUpperCase();
+    if (gRaw !== "PLAYER" && gRaw !== pk) field = "article";
+  }
+  if (!field) return { changed: false, dropped: false, issue: "" };
+  const cur = MONEY_TIERS_CHAT.find(t => t[0] === tr[field]);
+  if (!cur) return { changed: false, dropped: false, issue: "" };
+
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null);
+  const cList = Array.isArray(countries) && countries.length ? countries : ((s && Array.isArray(s.gps)) ? s.gps : []);
+  const cObj = (c && (c.balance !== undefined || c.gdp !== undefined || c.gold !== undefined))
+    ? c
+    : (cList.find(x => x && String(x.tag || "").toUpperCase() === aTag) || c || { tag: aTag });
+  const ag = typeof agentGet === "function" ? agentGet(aTag) : null;
+  const warAlly = typeof canAgentSendDirectMoneyTransferToPlayer === "function"
+    && canAgentSendDirectMoneyTransferToPlayer(aTag, pk, { directToPlayer: false, snap: s, countries: cList });
+  const aff = computeAiMoneyAffordability(aTag, s, cList, { country: cObj, warAlly });
+  const warmthTier = (typeof noite27WarmthTier === "function" && ag) ? noite27WarmthTier(cObj, ag, s, pk) : "neutro";
+  const warmthMult = WARMTH_MONEY_MULT[warmthTier] || 1.25;
+
+  let valueCap = 7500;
+  let getKey = "";
+  if (field === "give") {
+    getKey = (typeof normalizeTreatyArticleKey === "function") ? normalizeTreatyArticleKey(tr.get || "") : String(tr.get || "");
+    const getDef = (typeof AGENT_TREATIES === "object" && AGENT_TREATIES && AGENT_TREATIES[getKey]) || null;
+    if (getDef && getDef.goods) {
+      const gName = getDef.goods;
+      let qb = 20;
+      if (typeof xchSizeGoods === "function") {
+        const sz = xchSizeGoods(pk, aTag, gName, s);
+        if (sz && !sz.blocked && sz.q > 0) qb = sz.q;
+      }
+      const aiMkt = typeof xchMarketSide === "function" ? xchMarketSide(aTag, gName, s) : { short: 0 };
+      const shortageMult = (aiMkt && aiMkt.short > 0) ? 1.5 : 1.0;
+      const basePrice = (typeof GOODS_BASE_PRICE === "object" && GOODS_BASE_PRICE[gName]) || 30;
+      const generous = qb * basePrice * shortageMult * warmthMult;
+      valueCap = Math.min(7500, generous >= 700 ? Math.max(1000, generous) : generous);
+    } else {
+      const baseVal = AI_GIVE_MONEY_VALUE_CAP[getKey] || 3000;
+      valueCap = baseVal >= 50000 ? 50000 : Math.min(15000, baseVal * warmthMult);
+    }
+  } else {
+    // Unilateral (ai_tprop suporta apenas low/med/high = máx £7.5k)
+    valueCap = 7500;
+  }
+
+  const maxTier = field === "article" ? 7500 : 50000;
+  const cap = Math.min(aff.ok ? aff.maxAllowed : 0, valueCap, maxTier);
+  if (!aff.ok || cap < 1000) {
+    res.treaty = null;
+    const why = !aff.ok
+      ? `seu tesouro/saldo não comporta ${cur[0]} (${aff.why})`
+      : `o que o jogador oferece (${getKey || "nada"}) não justifica pagar ${cur[0]} (teto £${Math.round(cap)}/sem; peça concessão maior ou proponha troca de bens)`;
+    try { ponteLogAppend(`[PRECO-IA] ${aTag}: ${cur[0]} descartado (${why})`).catch(() => {}); } catch {}
+    return { changed: true, dropped: true, issue: `subsídio ${cur[0]} descartado: ${why}`, cap };
+  }
+  if (!(cur[1] > cap)) return { changed: false, dropped: false, issue: "" };
   let best = MONEY_TIERS_CHAT[0];
   for (const t of MONEY_TIERS_CHAT) if (t[1] <= cap && t[1] > best[1]) best = t;
-  if (best[0] === tr.get) return;
-  if (typeof AGENT_TREATIES === "object" && !AGENT_TREATIES[best[0]]) return;
-  const before = tr.get;
-  tr.get = best[0];
-  const fmt = (v) => `£${v % 1000 ? String(v / 1000).replace(".", ",") : v / 1000} mil`;
-  const oldRe = new RegExp(`£\\s?${String(cur[1] / 1000).replace(".", "[.,]")}\\s*(mil|k)\\b`, "gi");
-  for (const m of (Array.isArray(res.messages) ? res.messages : [])) if (m && m.text) m.text = String(m.text).replace(oldRe, fmt(best[1]));
-  if (typeof res.reply === "string") res.reply = res.reply.replace(oldRe, fmt(best[1]));
-  try { ponteLogAppend(`[PRECO] ${agentTag}: ${before} -> ${best[0]} (teto £${Math.round(cap)}/sem; saldo ${Number.isFinite(bal) ? bal : "?"}, dá ${giveKey || "-"})`).catch(() => {}); } catch {}
+  if (typeof AGENT_TREATIES === "object" && !AGENT_TREATIES[best[0]]) return { changed: false, dropped: false, issue: "" };
+  if (best[0] === tr[field]) return { changed: false, dropped: false, issue: "" };
+  const before = tr[field];
+  tr[field] = best[0];
+  rewriteSpokenMoneyTier(res, cur[1], best[1], pk);
+  try { ponteLogAppend(`[PRECO-IA] ${aTag}: ${before} -> ${best[0]} (teto £${Math.round(cap)}/sem; afford=£${aff.maxAllowed}, val=£${Math.round(valueCap)}, tier=${warmthTier}, get=${getKey || "unilateral"})`).catch(() => {}); } catch {}
+  return { changed: true, dropped: false, before, after: best[0], cap };
 }
+
 function alignSpokenMoneyWithTreaty(res, playerTag, agentTag) {
   const tr = res && res.treaty;
   if (!tr || typeof tr !== "object") return;
-  const side = /^money_transfer_/.test(String(tr.get || "")) ? "get" : (/^money_transfer_/.test(String(tr.give || "")) ? "give" : "");
+  const side = /^money_transfer_/.test(String(tr.get || ""))
+    ? "get"
+    : (/^money_transfer_/.test(String(tr.give || ""))
+      ? "give"
+      : (!tr.give && !tr.get && /^money_transfer_/.test(String(tr.article || "")) ? "article" : ""));
   if (!side) return;
   const pTag = String(playerTag || "").toUpperCase();
   const msgs = (Array.isArray(res.messages) ? res.messages : []).filter(m => m && m.text && (String(m.to || "").toUpperCase() === "PLAYER" || String(m.to || "").toUpperCase() === pTag));
   const texts = msgs.map(m => m.text).concat(typeof res.reply === "string" ? [res.reply] : []);
-  // £15 mil | 15 mil libras | 15 mil por semana | £2 milhões (fora do cardápio -> faixa máxima)
-  const re = /(?:£\s?(\d{1,3}(?:[.,]\d{1,3})?)\s*(mil|k|milh[õo]es|milh[ãa]o)\b|\b(\d{1,3}(?:[.,]\d{1,3})?)\s*(mil|milh[õo]es|milh[ãa]o)\s+(?:libras|por semana|\/sem|semanais))/i;
-  let hit = null;
-  for (const t of texts) { const m = String(t).match(re); if (m) { hit = m; break; } }
+  const hit = _findFirstSpokenMoney(texts);
   if (!hit) return;
-  const num = parseFloat(String(hit[1] || hit[3]).replace(",", "."));
-  const unit = String(hit[2] || hit[4] || "").toLowerCase();
-  const v = num * (/milh/.test(unit) ? 1000000 : 1000);
-  if (!Number.isFinite(v) || v <= 0) return;
-  let best = MONEY_TIERS_CHAT[0];
-  for (const tier of MONEY_TIERS_CHAT) if (Math.abs(tier[1] - v) < Math.abs(best[1] - v)) best = tier;
+  const v = hit.v;
+  const allowedTiers = side === "article" ? MONEY_TIERS_CHAT.filter(t => t[1] <= 7500) : MONEY_TIERS_CHAT;
+  let best = allowedTiers[0];
+  for (const tier of allowedTiers) if (Math.abs(tier[1] - v) < Math.abs(best[1] - v)) best = tier;
   if (typeof AGENT_TREATIES === "object" && !AGENT_TREATIES[best[0]]) return;
   const before = tr[side];
   tr[side] = best[0];
   if (best[1] !== v) {
-    const fmt = `£${best[1] % 1000 ? String(best[1] / 1000).replace(".", ",") : best[1] / 1000} mil`;
-    for (const m of msgs) m.text = String(m.text).replace(re, fmt);
-    if (typeof res.reply === "string") res.reply = res.reply.replace(re, fmt);
+    rewriteSpokenMoneyTier(res, v, best[1], pTag);
   }
   if (before !== tr[side] || best[1] !== v) {
     try { ponteLogAppend(`[CHAT-DINHEIRO] ${agentTag}: fala £${v} -> tratado ${best[0]} (£${best[1]}/sem; antes ${before})`).catch(() => {}); } catch {}
   }
+}
+
+// [FRENTE:deal_balance] ordem determinística segura: 1) alinha fala -> tratado, 2) clamps de demanda (jogador) e oferta (IA) com reescrita no idioma do jogo, 3) confere bens
+function finalizeTreatyMoneyAndSpeech(res, c, snap, countries, playerTag, opts = {}) {
+  const issues = [];
+  if (!res || typeof res !== "object") return { issues };
+  const aTag = String((c && c.tag) || opts.agentTag || "").trim().toUpperCase();
+  const direct = !!(opts && opts.directToPlayer);
+  if (direct && typeof alignSpokenMoneyWithTreaty === "function") {
+    try { alignSpokenMoneyWithTreaty(res, playerTag, aTag); } catch (e) { console.warn("[chat_fix] dinheiro:", e && e.message); }
+  }
+  if (typeof clampPlayerMoneyDemand === "function") {
+    try {
+      const rPl = clampPlayerMoneyDemand(res, playerTag, aTag);
+      if (rPl && rPl.dropped && rPl.issue) issues.push(rPl.issue);
+    } catch (e) { console.warn("[preco] teto jogador:", e && e.message); }
+  }
+  if (typeof clampAiMoneyOffer === "function") {
+    try {
+      const rAi = clampAiMoneyOffer(res, c, snap, countries, playerTag, opts);
+      if (rAi && rAi.dropped && rAi.issue) issues.push(rAi.issue);
+    } catch (e) { console.warn("[preco] teto IA:", e && e.message); }
+  }
+  if (direct && typeof noteTreatyTermsIfSpeechDiverges === "function") {
+    try { noteTreatyTermsIfSpeechDiverges(res, playerTag, aTag); } catch (e) { console.warn("[chat_fix] termos:", e && e.message); }
+  }
+  return { issues };
 }
 
 // [FRENTE:chat_fix 24/11] a troca do jogo tem só 1 item de cada lado; se a fala cita mercadoria que não está no tratado
@@ -43967,9 +44429,10 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
     if (dmSanIssues.length) dmWarn("[roleplay_v2 sanitize]", c.tag, dmSanIssues.join("; "));
     if (preDry.errors && preDry.errors.length) res.action = null;
   }
-  if (directToPlayer && res && typeof alignSpokenMoneyWithTreaty === "function") { try { alignSpokenMoneyWithTreaty(res, playerTag, c.tag); } catch (e) { console.warn("[chat_fix] dinheiro:", e && e.message); } }   // [FRENTE:chat_fix 24/11]
-  if (res && typeof clampPlayerMoneyDemand === "function") { try { clampPlayerMoneyDemand(res, playerTag, c.tag); } catch (e) { console.warn("[preco] teto:", e && e.message); } }   // [FRENTE:preco_justo 27/11]
-  if (directToPlayer && res && typeof noteTreatyTermsIfSpeechDiverges === "function") { try { noteTreatyTermsIfSpeechDiverges(res, playerTag, c.tag); } catch (e) { console.warn("[chat_fix] termos:", e && e.message); } }   // [FRENTE:chat_fix 24/11]
+  if (res && typeof finalizeTreatyMoneyAndSpeech === "function") {
+    const finM = finalizeTreatyMoneyAndSpeech(res, c, snap, countries, playerTag, { directToPlayer });
+    if (finM && Array.isArray(finM.issues) && finM.issues.length) dmSanIssues = dmSanIssues.concat(finM.issues);
+  }
   const turnCallMs = Number.isFinite(callMeta.ms) ? callMeta.ms : (Date.now() - turnCallT0);
   const turnCallModel = callMeta.model || dynamicFields.bridgeModel || "";
   if (directToPlayer && res && !turnOpts.skipPromiseCheck) {
@@ -43993,6 +44456,9 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
             const reSan = rpCtxV2 ? validateAndSanitizeDmV2(retryRes, rpCtxV2) : { parsed: retryRes, issues: [] };
             if (reSan.parsed && extractPlayerMessages(reSan.parsed, playerTag).length) {
               res = reSan.parsed;
+              if (typeof finalizeTreatyMoneyAndSpeech === "function") {
+                finalizeTreatyMoneyAndSpeech(res, c, snap, countries, playerTag, { directToPlayer: true });
+              }
               if (callMeta && typeof callMeta === "object") callMeta.dmVerifiedRetry = true;
             }
           }
@@ -44931,8 +45397,8 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
         } else if (mi - (a.lastTreaty ?? -99) < 6 && !directToPlayer && !isOutreach) {
           reject(`treaty:${tr.op}`, `cooldown de 6 meses para propor tratado (último no mês ${a.lastTreaty})`);
         // [FRENTE:prop_dedup] início — bloqueia repetição da mesma troca pela MESMA potência (12m), por OUTRA potência (6m) ou já na mesa (vale para propose E accept)
-        } else if (checkExchangeDuplicate(c.tag, xch.key, mi).blocked) {
-          const dup = checkExchangeDuplicate(c.tag, xch.key, mi);
+        } else if (checkExchangeDuplicate(c.tag, xch.key, mi, { directToPlayer }).blocked) {
+          const dup = checkExchangeDuplicate(c.tag, xch.key, mi, { directToPlayer });
           reject(`treaty:${tr.op}`, `${xch.label}: ${dup.reason}`);
         } else if (typeof validateTreatyExchangePreconditions === "function" && !validateTreatyExchangePreconditions(c.tag, playerTag, xch.give, xch.get, { snap, countries, playerTag }).ok) {
           const vxTurn = validateTreatyExchangePreconditions(c.tag, playerTag, xch.give, xch.get, { snap, countries, playerTag });
