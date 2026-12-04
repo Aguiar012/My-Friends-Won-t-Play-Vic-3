@@ -2254,6 +2254,715 @@ widget = {
 	# (Gazeta Imperial removida do mod em 25/11/2026)
 
 	# ==========================================================
+	# 5Z. [FRENTE:diplomatic_inbox] CORREIO DIPLOMATICO IN-GAME (discreto; so aparece quando ha conversas/DMs)
+	# ==========================================================
+	flowcontainer = {
+		name = "ai_inbox_btn"
+		visible = "[And5(IsInGame, Not(IsPauseMenuShown), GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, And(Not(InformationPanelBar.IsAnyPanelOpen), Not(Or(GetVariableSystem.Exists('ai_chat_open'), GetVariableSystem.Exists('ai_ltyping')))), And3(Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_count'), Localize('AI_INBOX_COUNT')))), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_count'), Localize('AI_INBOX_COUNT')), '0')), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_count'), Localize('AI_INBOX_COUNT')), 'AI_INBOX_COUNT'))))]"
+		parentanchor = bottom|left
+		position = { 70 -14 }
+		direction = horizontal
+		margin = { 6 5 }
+		alwaystransparent = no
+		using = clickthrough_blocker
+		using = entry_bg_fancy_solid_bg
+		blockoverride "entry_bg_fancy_bg_alpha" { alpha = 0.94 }
+
+		button = {
+			name = "ai_inbox_toggle_btn"
+			size = { 214 32 }
+			parentanchor = vcenter
+			using = clean_button
+			using = confirm_button_sound
+			raw_tooltip = "[Localize('AI_UI_INBOX_BTN_TT')]"
+			onclick = "[GetVariableSystem.Toggle('ai_inbox_open')]"
+
+			flowcontainer = {
+				parentanchor = left|vcenter
+				position = { 6 0 }
+				direction = horizontal
+				spacing = 7
+
+				icon = {
+					size = { 20 20 }
+					parentanchor = vcenter
+					texture = "gfx/interface/icons/ai_gabinete/ai_chat.dds"
+				}
+				textbox = {
+					autoresize = yes
+					max_width = 148
+					elide = right
+					parentanchor = vcenter
+					align = left|nobaseline
+					using = header_font
+					fontsize = 14
+					raw_text = "#gold [Localize('AI_UI_INBOX_TITLE')]#!"
+				}
+				widget = {
+					size = { 22 22 }
+					parentanchor = vcenter
+					visible = "[And3(Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_unread'), GetVariableSystem.Get('ai_inb_unread'), Localize('AI_INBOX_UNREAD')))), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_unread'), GetVariableSystem.Get('ai_inb_unread'), Localize('AI_INBOX_UNREAD')), '0')), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_unread'), GetVariableSystem.Get('ai_inb_unread'), Localize('AI_INBOX_UNREAD')), 'AI_INBOX_UNREAD')))]"
+					icon = {
+						parentanchor = center
+						size = { 22 22 }
+						texture = "gfx/interface/icons/ai_gabinete/ai_badge_red.dds"
+					}
+					textbox = {
+						parentanchor = center
+						autoresize = yes
+						align = center|nobaseline
+						using = header_font
+						fontsize = 12
+						raw_text = "#bold [Select_CString(GetVariableSystem.Exists('ai_inb_unread'), GetVariableSystem.Get('ai_inb_unread'), Localize('AI_INBOX_UNREAD'))]#!"
+					}
+				}
+			}
+		}
+	}
+
+	flowcontainer = {
+		name = "ai_inbox_drawer"
+		visible = "[And5(IsInGame, Not(IsPauseMenuShown), GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, And(GetVariableSystem.Exists('ai_inbox_open'), Not(InformationPanelBar.IsAnyPanelOpen)), And(Not(Or(GetVariableSystem.Exists('ai_chat_open'), GetVariableSystem.Exists('ai_ltyping'))), And3(Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_count'), Localize('AI_INBOX_COUNT')))), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_count'), Localize('AI_INBOX_COUNT')), '0')), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_count'), Localize('AI_INBOX_COUNT')), 'AI_INBOX_COUNT')))))]"
+		parentanchor = bottom|left
+		position = { 70 -62 }
+		direction = vertical
+		spacing = 6
+		margin = { 10 10 }
+		minimumsize = { 364 -1 }
+		alwaystransparent = no
+		using = clickthrough_blocker
+		using = entry_bg_fancy_solid_bg
+		blockoverride "entry_bg_fancy_bg_alpha" { alpha = 0.96 }
+
+		flowcontainer = {
+			direction = horizontal
+			spacing = 6
+			margin = { 8 4 }
+			minimumsize = { 344 34 }
+			background = { using = default_header_bg }
+
+			icon = {
+				size = { 20 20 }
+				parentanchor = vcenter
+				texture = "gfx/interface/icons/ai_gabinete/ai_chat.dds"
+			}
+			textbox = {
+				autoresize = yes
+				max_width = 186
+				elide = right
+				parentanchor = vcenter
+				align = left|nobaseline
+				using = header_font
+				fontsize = 15
+				raw_text = "#gold [Localize('AI_UI_INBOX_TITLE')]#!"
+			}
+			textbox = {
+				autoresize = yes
+				max_width = 92
+				elide = right
+				parentanchor = vcenter
+				align = left|nobaseline
+				using = tooltip_font
+				fontsize = 12
+				visible = "[And3(Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_unread'), GetVariableSystem.Get('ai_inb_unread'), Localize('AI_INBOX_UNREAD')))), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_unread'), GetVariableSystem.Get('ai_inb_unread'), Localize('AI_INBOX_UNREAD')), '0')), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_unread'), GetVariableSystem.Get('ai_inb_unread'), Localize('AI_INBOX_UNREAD')), 'AI_INBOX_UNREAD')))]"
+				raw_text = "#Y ([Select_CString(GetVariableSystem.Exists('ai_inb_unread'), GetVariableSystem.Get('ai_inb_unread'), Localize('AI_INBOX_UNREAD'))] [Localize('AI_UI_INBOX_UNREAD_FMT')])#!"
+			}
+			widget = {
+				size = { 4 1 }
+			}
+			close_button = {
+				size = { 22 22 }
+				parentanchor = vcenter
+				raw_tooltip = "[Localize('AI_UI_CLOSE')]"
+				onclick = "[GetVariableSystem.Clear('ai_inbox_open')]"
+			}
+		}
+
+		divider_decorative = { blockoverride "size" { size = { 344 4 } } }
+
+		button = {
+			name = "ai_inbox_row_1"
+			size = { 344 48 }
+			visible = "[And3(Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_tag'), Localize('AI_INBOX_1_TAG')))), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_tag'), Localize('AI_INBOX_1_TAG')), 'AI_INBOX_1_TAG')), Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_name'), Localize('AI_INBOX_1_NAME')))))]"
+			using = clean_button
+			using = confirm_button_sound
+			raw_tooltip = "[Localize('AI_UI_INBOX_ROW_TT')]"
+			background = { using = entry_bg_simple alpha = 0.90 }
+			onclick = "[GetVariableSystem.Clear('ai_inbox_open')]"
+			onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]"
+			onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]"
+			onclick = "[GetVariableSystem.Clear('ai_pick_leader')]"
+			onclick = "[GetVariableSystem.Clear('ai_mode_aud')]"
+			onclick = "[GetVariableSystem.Clear('ai_chat_hist')]"
+			onclick = "[GetVariableSystem.Clear('ai_await')]"
+			onclick = "[GetVariableSystem.Clear('ai_send_failed')]"
+			onclick = "[GetVariableSystem.Clear('ai_echo_target')]"
+			onclick = "[GetVariableSystem.Clear('ai_lhas_text')]"
+			onclick = "[GetVariableSystem.Clear('ai_anim_bridge')]"
+			onclick = "[GetVariableSystem.Clear('ai_anim_fading')]"
+			onclick = "[GetVariableSystem.Clear('ai_dm_sync_tried')]"
+			onclick = "[GetVariableSystem.Clear('ai_dm_idx')]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_gp_idx'), Localize('AI_INBOX_1_GP_IDX')))), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_gp_idx'), Localize('AI_INBOX_1_GP_IDX')), 'AI_INBOX_1_GP_IDX'))), 'ai_dm_idx', 'ai_inbox_noop'), Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_gp_idx'), Localize('AI_INBOX_1_GP_IDX')))]"
+			onclick = "[GetVariableSystem.Set('ai_lobby_target', Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_tag'), Localize('AI_INBOX_1_TAG')))]"
+			onclick = "[GetVariableSystem.Set('ai_lobby_target_name', Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_name'), Localize('AI_INBOX_1_NAME')))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_1_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_1_full')))), 'ai_ldm_tag', 'ai_inbox_noop'), Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_tag'), Localize('AI_INBOX_1_TAG')))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_1_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_1_full')))), 'ai_ldm_full', 'ai_inbox_noop'), GetVariableSystem.Get('ai_inb_1_full'))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_1_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_1_full')))), 'ai_ldm_seq', 'ai_inbox_noop'), GetVariableSystem.Get('ai_inb_1_seq'))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_1_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_1_full')))), 'ai_ldm_player', 'ai_inbox_noop'), '')]"
+			onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
+			onclick = "[GetVariableSystem.Set('ai_chat_open', 'yes')]"
+			onclick = "[GetVariableSystem.Set('ai_ltyping', 'yes')]"
+			onclick = "[InformationPanelBar.ClosePanel]"
+			onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_tag'), Localize('AI_INBOX_1_TAG')), '|'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+
+			flowcontainer = {
+				parentanchor = left|vcenter
+				position = { 8 0 }
+				direction = horizontal
+				spacing = 8
+
+				icon = {
+					size = { 12 12 }
+					parentanchor = vcenter
+					visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_unread'), Localize('AI_INBOX_1_UNREAD')), '1')]"
+					texture = "gfx/interface/icons/ai_gabinete/ai_dot_yellow.dds"
+				}
+				icon = {
+					size = { 12 12 }
+					parentanchor = vcenter
+					alpha = 0.35
+					visible = "[Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_unread'), Localize('AI_INBOX_1_UNREAD')), '1'))]"
+					texture = "gfx/interface/icons/ai_gabinete/ai_dot_green.dds"
+				}
+				flowcontainer = {
+					direction = vertical
+					spacing = 1
+					parentanchor = vcenter
+
+					flowcontainer = {
+						direction = horizontal
+						spacing = 6
+						textbox = {
+							autoresize = yes
+							max_width = 240
+							elide = right
+							align = left|nobaseline
+							using = header_font
+							fontsize = 14
+							visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_unread'), Localize('AI_INBOX_1_UNREAD')), '1')]"
+							raw_text = "#gold [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_name'), Localize('AI_INBOX_1_NAME'))]#!"
+						}
+						textbox = {
+							autoresize = yes
+							max_width = 290
+							elide = right
+							align = left|nobaseline
+							using = header_font
+							fontsize = 14
+							visible = "[Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_unread'), Localize('AI_INBOX_1_UNREAD')), '1'))]"
+							raw_text = "#V [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_name'), Localize('AI_INBOX_1_NAME'))]#!"
+						}
+						textbox = {
+							autoresize = yes
+							parentanchor = vcenter
+							align = left|nobaseline
+							using = tooltip_font
+							fontsize = 11
+							visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_unread'), Localize('AI_INBOX_1_UNREAD')), '1')]"
+							raw_text = "#Y [Localize('AI_UI_INBOX_NEW')]#!"
+						}
+					}
+					textbox = {
+						autoresize = yes
+						max_width = 304
+						elide = right
+						align = left|nobaseline
+						using = tooltip_font
+						fontsize = 12
+						visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_unread'), Localize('AI_INBOX_1_UNREAD')), '1')]"
+						raw_text = "#high [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_prev'), Localize('AI_INBOX_1_PREV'))]#!"
+					}
+					textbox = {
+						autoresize = yes
+						max_width = 304
+						elide = right
+						align = left|nobaseline
+						using = tooltip_font
+						fontsize = 12
+						visible = "[Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_unread'), Localize('AI_INBOX_1_UNREAD')), '1'))]"
+						raw_text = "#weak [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_prev'), Localize('AI_INBOX_1_PREV'))]#!"
+					}
+				}
+			}
+		}
+		button = {
+			name = "ai_inbox_row_2"
+			size = { 344 48 }
+			visible = "[And3(Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_tag'), Localize('AI_INBOX_2_TAG')))), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_tag'), Localize('AI_INBOX_2_TAG')), 'AI_INBOX_2_TAG')), Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_name'), Localize('AI_INBOX_2_NAME')))))]"
+			using = clean_button
+			using = confirm_button_sound
+			raw_tooltip = "[Localize('AI_UI_INBOX_ROW_TT')]"
+			background = { using = entry_bg_simple alpha = 0.90 }
+			onclick = "[GetVariableSystem.Clear('ai_inbox_open')]"
+			onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]"
+			onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]"
+			onclick = "[GetVariableSystem.Clear('ai_pick_leader')]"
+			onclick = "[GetVariableSystem.Clear('ai_mode_aud')]"
+			onclick = "[GetVariableSystem.Clear('ai_chat_hist')]"
+			onclick = "[GetVariableSystem.Clear('ai_await')]"
+			onclick = "[GetVariableSystem.Clear('ai_send_failed')]"
+			onclick = "[GetVariableSystem.Clear('ai_echo_target')]"
+			onclick = "[GetVariableSystem.Clear('ai_lhas_text')]"
+			onclick = "[GetVariableSystem.Clear('ai_anim_bridge')]"
+			onclick = "[GetVariableSystem.Clear('ai_anim_fading')]"
+			onclick = "[GetVariableSystem.Clear('ai_dm_sync_tried')]"
+			onclick = "[GetVariableSystem.Clear('ai_dm_idx')]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_gp_idx'), Localize('AI_INBOX_2_GP_IDX')))), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_gp_idx'), Localize('AI_INBOX_2_GP_IDX')), 'AI_INBOX_2_GP_IDX'))), 'ai_dm_idx', 'ai_inbox_noop'), Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_gp_idx'), Localize('AI_INBOX_2_GP_IDX')))]"
+			onclick = "[GetVariableSystem.Set('ai_lobby_target', Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_tag'), Localize('AI_INBOX_2_TAG')))]"
+			onclick = "[GetVariableSystem.Set('ai_lobby_target_name', Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_name'), Localize('AI_INBOX_2_NAME')))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_2_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_2_full')))), 'ai_ldm_tag', 'ai_inbox_noop'), Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_tag'), Localize('AI_INBOX_2_TAG')))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_2_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_2_full')))), 'ai_ldm_full', 'ai_inbox_noop'), GetVariableSystem.Get('ai_inb_2_full'))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_2_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_2_full')))), 'ai_ldm_seq', 'ai_inbox_noop'), GetVariableSystem.Get('ai_inb_2_seq'))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_2_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_2_full')))), 'ai_ldm_player', 'ai_inbox_noop'), '')]"
+			onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
+			onclick = "[GetVariableSystem.Set('ai_chat_open', 'yes')]"
+			onclick = "[GetVariableSystem.Set('ai_ltyping', 'yes')]"
+			onclick = "[InformationPanelBar.ClosePanel]"
+			onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_tag'), Localize('AI_INBOX_2_TAG')), '|'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+
+			flowcontainer = {
+				parentanchor = left|vcenter
+				position = { 8 0 }
+				direction = horizontal
+				spacing = 8
+
+				icon = {
+					size = { 12 12 }
+					parentanchor = vcenter
+					visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_unread'), Localize('AI_INBOX_2_UNREAD')), '1')]"
+					texture = "gfx/interface/icons/ai_gabinete/ai_dot_yellow.dds"
+				}
+				icon = {
+					size = { 12 12 }
+					parentanchor = vcenter
+					alpha = 0.35
+					visible = "[Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_unread'), Localize('AI_INBOX_2_UNREAD')), '1'))]"
+					texture = "gfx/interface/icons/ai_gabinete/ai_dot_green.dds"
+				}
+				flowcontainer = {
+					direction = vertical
+					spacing = 1
+					parentanchor = vcenter
+
+					flowcontainer = {
+						direction = horizontal
+						spacing = 6
+						textbox = {
+							autoresize = yes
+							max_width = 240
+							elide = right
+							align = left|nobaseline
+							using = header_font
+							fontsize = 14
+							visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_unread'), Localize('AI_INBOX_2_UNREAD')), '1')]"
+							raw_text = "#gold [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_name'), Localize('AI_INBOX_2_NAME'))]#!"
+						}
+						textbox = {
+							autoresize = yes
+							max_width = 290
+							elide = right
+							align = left|nobaseline
+							using = header_font
+							fontsize = 14
+							visible = "[Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_unread'), Localize('AI_INBOX_2_UNREAD')), '1'))]"
+							raw_text = "#V [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_name'), Localize('AI_INBOX_2_NAME'))]#!"
+						}
+						textbox = {
+							autoresize = yes
+							parentanchor = vcenter
+							align = left|nobaseline
+							using = tooltip_font
+							fontsize = 11
+							visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_unread'), Localize('AI_INBOX_2_UNREAD')), '1')]"
+							raw_text = "#Y [Localize('AI_UI_INBOX_NEW')]#!"
+						}
+					}
+					textbox = {
+						autoresize = yes
+						max_width = 304
+						elide = right
+						align = left|nobaseline
+						using = tooltip_font
+						fontsize = 12
+						visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_unread'), Localize('AI_INBOX_2_UNREAD')), '1')]"
+						raw_text = "#high [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_prev'), Localize('AI_INBOX_2_PREV'))]#!"
+					}
+					textbox = {
+						autoresize = yes
+						max_width = 304
+						elide = right
+						align = left|nobaseline
+						using = tooltip_font
+						fontsize = 12
+						visible = "[Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_unread'), Localize('AI_INBOX_2_UNREAD')), '1'))]"
+						raw_text = "#weak [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_prev'), Localize('AI_INBOX_2_PREV'))]#!"
+					}
+				}
+			}
+		}
+		button = {
+			name = "ai_inbox_row_3"
+			size = { 344 48 }
+			visible = "[And3(Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_tag'), Localize('AI_INBOX_3_TAG')))), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_tag'), Localize('AI_INBOX_3_TAG')), 'AI_INBOX_3_TAG')), Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_name'), Localize('AI_INBOX_3_NAME')))))]"
+			using = clean_button
+			using = confirm_button_sound
+			raw_tooltip = "[Localize('AI_UI_INBOX_ROW_TT')]"
+			background = { using = entry_bg_simple alpha = 0.90 }
+			onclick = "[GetVariableSystem.Clear('ai_inbox_open')]"
+			onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]"
+			onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]"
+			onclick = "[GetVariableSystem.Clear('ai_pick_leader')]"
+			onclick = "[GetVariableSystem.Clear('ai_mode_aud')]"
+			onclick = "[GetVariableSystem.Clear('ai_chat_hist')]"
+			onclick = "[GetVariableSystem.Clear('ai_await')]"
+			onclick = "[GetVariableSystem.Clear('ai_send_failed')]"
+			onclick = "[GetVariableSystem.Clear('ai_echo_target')]"
+			onclick = "[GetVariableSystem.Clear('ai_lhas_text')]"
+			onclick = "[GetVariableSystem.Clear('ai_anim_bridge')]"
+			onclick = "[GetVariableSystem.Clear('ai_anim_fading')]"
+			onclick = "[GetVariableSystem.Clear('ai_dm_sync_tried')]"
+			onclick = "[GetVariableSystem.Clear('ai_dm_idx')]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_gp_idx'), Localize('AI_INBOX_3_GP_IDX')))), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_gp_idx'), Localize('AI_INBOX_3_GP_IDX')), 'AI_INBOX_3_GP_IDX'))), 'ai_dm_idx', 'ai_inbox_noop'), Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_gp_idx'), Localize('AI_INBOX_3_GP_IDX')))]"
+			onclick = "[GetVariableSystem.Set('ai_lobby_target', Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_tag'), Localize('AI_INBOX_3_TAG')))]"
+			onclick = "[GetVariableSystem.Set('ai_lobby_target_name', Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_name'), Localize('AI_INBOX_3_NAME')))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_3_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_3_full')))), 'ai_ldm_tag', 'ai_inbox_noop'), Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_tag'), Localize('AI_INBOX_3_TAG')))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_3_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_3_full')))), 'ai_ldm_full', 'ai_inbox_noop'), GetVariableSystem.Get('ai_inb_3_full'))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_3_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_3_full')))), 'ai_ldm_seq', 'ai_inbox_noop'), GetVariableSystem.Get('ai_inb_3_seq'))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_3_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_3_full')))), 'ai_ldm_player', 'ai_inbox_noop'), '')]"
+			onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
+			onclick = "[GetVariableSystem.Set('ai_chat_open', 'yes')]"
+			onclick = "[GetVariableSystem.Set('ai_ltyping', 'yes')]"
+			onclick = "[InformationPanelBar.ClosePanel]"
+			onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_tag'), Localize('AI_INBOX_3_TAG')), '|'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+
+			flowcontainer = {
+				parentanchor = left|vcenter
+				position = { 8 0 }
+				direction = horizontal
+				spacing = 8
+
+				icon = {
+					size = { 12 12 }
+					parentanchor = vcenter
+					visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_unread'), Localize('AI_INBOX_3_UNREAD')), '1')]"
+					texture = "gfx/interface/icons/ai_gabinete/ai_dot_yellow.dds"
+				}
+				icon = {
+					size = { 12 12 }
+					parentanchor = vcenter
+					alpha = 0.35
+					visible = "[Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_unread'), Localize('AI_INBOX_3_UNREAD')), '1'))]"
+					texture = "gfx/interface/icons/ai_gabinete/ai_dot_green.dds"
+				}
+				flowcontainer = {
+					direction = vertical
+					spacing = 1
+					parentanchor = vcenter
+
+					flowcontainer = {
+						direction = horizontal
+						spacing = 6
+						textbox = {
+							autoresize = yes
+							max_width = 240
+							elide = right
+							align = left|nobaseline
+							using = header_font
+							fontsize = 14
+							visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_unread'), Localize('AI_INBOX_3_UNREAD')), '1')]"
+							raw_text = "#gold [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_name'), Localize('AI_INBOX_3_NAME'))]#!"
+						}
+						textbox = {
+							autoresize = yes
+							max_width = 290
+							elide = right
+							align = left|nobaseline
+							using = header_font
+							fontsize = 14
+							visible = "[Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_unread'), Localize('AI_INBOX_3_UNREAD')), '1'))]"
+							raw_text = "#V [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_name'), Localize('AI_INBOX_3_NAME'))]#!"
+						}
+						textbox = {
+							autoresize = yes
+							parentanchor = vcenter
+							align = left|nobaseline
+							using = tooltip_font
+							fontsize = 11
+							visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_unread'), Localize('AI_INBOX_3_UNREAD')), '1')]"
+							raw_text = "#Y [Localize('AI_UI_INBOX_NEW')]#!"
+						}
+					}
+					textbox = {
+						autoresize = yes
+						max_width = 304
+						elide = right
+						align = left|nobaseline
+						using = tooltip_font
+						fontsize = 12
+						visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_unread'), Localize('AI_INBOX_3_UNREAD')), '1')]"
+						raw_text = "#high [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_prev'), Localize('AI_INBOX_3_PREV'))]#!"
+					}
+					textbox = {
+						autoresize = yes
+						max_width = 304
+						elide = right
+						align = left|nobaseline
+						using = tooltip_font
+						fontsize = 12
+						visible = "[Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_unread'), Localize('AI_INBOX_3_UNREAD')), '1'))]"
+						raw_text = "#weak [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_prev'), Localize('AI_INBOX_3_PREV'))]#!"
+					}
+				}
+			}
+		}
+		button = {
+			name = "ai_inbox_row_4"
+			size = { 344 48 }
+			visible = "[And3(Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_tag'), Localize('AI_INBOX_4_TAG')))), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_tag'), Localize('AI_INBOX_4_TAG')), 'AI_INBOX_4_TAG')), Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_name'), Localize('AI_INBOX_4_NAME')))))]"
+			using = clean_button
+			using = confirm_button_sound
+			raw_tooltip = "[Localize('AI_UI_INBOX_ROW_TT')]"
+			background = { using = entry_bg_simple alpha = 0.90 }
+			onclick = "[GetVariableSystem.Clear('ai_inbox_open')]"
+			onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]"
+			onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]"
+			onclick = "[GetVariableSystem.Clear('ai_pick_leader')]"
+			onclick = "[GetVariableSystem.Clear('ai_mode_aud')]"
+			onclick = "[GetVariableSystem.Clear('ai_chat_hist')]"
+			onclick = "[GetVariableSystem.Clear('ai_await')]"
+			onclick = "[GetVariableSystem.Clear('ai_send_failed')]"
+			onclick = "[GetVariableSystem.Clear('ai_echo_target')]"
+			onclick = "[GetVariableSystem.Clear('ai_lhas_text')]"
+			onclick = "[GetVariableSystem.Clear('ai_anim_bridge')]"
+			onclick = "[GetVariableSystem.Clear('ai_anim_fading')]"
+			onclick = "[GetVariableSystem.Clear('ai_dm_sync_tried')]"
+			onclick = "[GetVariableSystem.Clear('ai_dm_idx')]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_gp_idx'), Localize('AI_INBOX_4_GP_IDX')))), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_gp_idx'), Localize('AI_INBOX_4_GP_IDX')), 'AI_INBOX_4_GP_IDX'))), 'ai_dm_idx', 'ai_inbox_noop'), Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_gp_idx'), Localize('AI_INBOX_4_GP_IDX')))]"
+			onclick = "[GetVariableSystem.Set('ai_lobby_target', Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_tag'), Localize('AI_INBOX_4_TAG')))]"
+			onclick = "[GetVariableSystem.Set('ai_lobby_target_name', Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_name'), Localize('AI_INBOX_4_NAME')))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_4_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_4_full')))), 'ai_ldm_tag', 'ai_inbox_noop'), Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_tag'), Localize('AI_INBOX_4_TAG')))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_4_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_4_full')))), 'ai_ldm_full', 'ai_inbox_noop'), GetVariableSystem.Get('ai_inb_4_full'))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_4_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_4_full')))), 'ai_ldm_seq', 'ai_inbox_noop'), GetVariableSystem.Get('ai_inb_4_seq'))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_4_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_4_full')))), 'ai_ldm_player', 'ai_inbox_noop'), '')]"
+			onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
+			onclick = "[GetVariableSystem.Set('ai_chat_open', 'yes')]"
+			onclick = "[GetVariableSystem.Set('ai_ltyping', 'yes')]"
+			onclick = "[InformationPanelBar.ClosePanel]"
+			onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_tag'), Localize('AI_INBOX_4_TAG')), '|'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+
+			flowcontainer = {
+				parentanchor = left|vcenter
+				position = { 8 0 }
+				direction = horizontal
+				spacing = 8
+
+				icon = {
+					size = { 12 12 }
+					parentanchor = vcenter
+					visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_unread'), Localize('AI_INBOX_4_UNREAD')), '1')]"
+					texture = "gfx/interface/icons/ai_gabinete/ai_dot_yellow.dds"
+				}
+				icon = {
+					size = { 12 12 }
+					parentanchor = vcenter
+					alpha = 0.35
+					visible = "[Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_unread'), Localize('AI_INBOX_4_UNREAD')), '1'))]"
+					texture = "gfx/interface/icons/ai_gabinete/ai_dot_green.dds"
+				}
+				flowcontainer = {
+					direction = vertical
+					spacing = 1
+					parentanchor = vcenter
+
+					flowcontainer = {
+						direction = horizontal
+						spacing = 6
+						textbox = {
+							autoresize = yes
+							max_width = 240
+							elide = right
+							align = left|nobaseline
+							using = header_font
+							fontsize = 14
+							visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_unread'), Localize('AI_INBOX_4_UNREAD')), '1')]"
+							raw_text = "#gold [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_name'), Localize('AI_INBOX_4_NAME'))]#!"
+						}
+						textbox = {
+							autoresize = yes
+							max_width = 290
+							elide = right
+							align = left|nobaseline
+							using = header_font
+							fontsize = 14
+							visible = "[Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_unread'), Localize('AI_INBOX_4_UNREAD')), '1'))]"
+							raw_text = "#V [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_name'), Localize('AI_INBOX_4_NAME'))]#!"
+						}
+						textbox = {
+							autoresize = yes
+							parentanchor = vcenter
+							align = left|nobaseline
+							using = tooltip_font
+							fontsize = 11
+							visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_unread'), Localize('AI_INBOX_4_UNREAD')), '1')]"
+							raw_text = "#Y [Localize('AI_UI_INBOX_NEW')]#!"
+						}
+					}
+					textbox = {
+						autoresize = yes
+						max_width = 304
+						elide = right
+						align = left|nobaseline
+						using = tooltip_font
+						fontsize = 12
+						visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_unread'), Localize('AI_INBOX_4_UNREAD')), '1')]"
+						raw_text = "#high [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_prev'), Localize('AI_INBOX_4_PREV'))]#!"
+					}
+					textbox = {
+						autoresize = yes
+						max_width = 304
+						elide = right
+						align = left|nobaseline
+						using = tooltip_font
+						fontsize = 12
+						visible = "[Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_unread'), Localize('AI_INBOX_4_UNREAD')), '1'))]"
+						raw_text = "#weak [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_prev'), Localize('AI_INBOX_4_PREV'))]#!"
+					}
+				}
+			}
+		}
+		button = {
+			name = "ai_inbox_row_5"
+			size = { 344 48 }
+			visible = "[And3(Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_tag'), Localize('AI_INBOX_5_TAG')))), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_tag'), Localize('AI_INBOX_5_TAG')), 'AI_INBOX_5_TAG')), Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_name'), Localize('AI_INBOX_5_NAME')))))]"
+			using = clean_button
+			using = confirm_button_sound
+			raw_tooltip = "[Localize('AI_UI_INBOX_ROW_TT')]"
+			background = { using = entry_bg_simple alpha = 0.90 }
+			onclick = "[GetVariableSystem.Clear('ai_inbox_open')]"
+			onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]"
+			onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]"
+			onclick = "[GetVariableSystem.Clear('ai_pick_leader')]"
+			onclick = "[GetVariableSystem.Clear('ai_mode_aud')]"
+			onclick = "[GetVariableSystem.Clear('ai_chat_hist')]"
+			onclick = "[GetVariableSystem.Clear('ai_await')]"
+			onclick = "[GetVariableSystem.Clear('ai_send_failed')]"
+			onclick = "[GetVariableSystem.Clear('ai_echo_target')]"
+			onclick = "[GetVariableSystem.Clear('ai_lhas_text')]"
+			onclick = "[GetVariableSystem.Clear('ai_anim_bridge')]"
+			onclick = "[GetVariableSystem.Clear('ai_anim_fading')]"
+			onclick = "[GetVariableSystem.Clear('ai_dm_sync_tried')]"
+			onclick = "[GetVariableSystem.Clear('ai_dm_idx')]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_gp_idx'), Localize('AI_INBOX_5_GP_IDX')))), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_gp_idx'), Localize('AI_INBOX_5_GP_IDX')), 'AI_INBOX_5_GP_IDX'))), 'ai_dm_idx', 'ai_inbox_noop'), Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_gp_idx'), Localize('AI_INBOX_5_GP_IDX')))]"
+			onclick = "[GetVariableSystem.Set('ai_lobby_target', Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_tag'), Localize('AI_INBOX_5_TAG')))]"
+			onclick = "[GetVariableSystem.Set('ai_lobby_target_name', Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_name'), Localize('AI_INBOX_5_NAME')))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_5_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_5_full')))), 'ai_ldm_tag', 'ai_inbox_noop'), Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_tag'), Localize('AI_INBOX_5_TAG')))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_5_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_5_full')))), 'ai_ldm_full', 'ai_inbox_noop'), GetVariableSystem.Get('ai_inb_5_full'))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_5_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_5_full')))), 'ai_ldm_seq', 'ai_inbox_noop'), GetVariableSystem.Get('ai_inb_5_seq'))]"
+			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_inb_5_full'), Not(StringIsEmpty(GetVariableSystem.Get('ai_inb_5_full')))), 'ai_ldm_player', 'ai_inbox_noop'), '')]"
+			onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
+			onclick = "[GetVariableSystem.Set('ai_chat_open', 'yes')]"
+			onclick = "[GetVariableSystem.Set('ai_ltyping', 'yes')]"
+			onclick = "[InformationPanelBar.ClosePanel]"
+			onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_tag'), Localize('AI_INBOX_5_TAG')), '|'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+
+			flowcontainer = {
+				parentanchor = left|vcenter
+				position = { 8 0 }
+				direction = horizontal
+				spacing = 8
+
+				icon = {
+					size = { 12 12 }
+					parentanchor = vcenter
+					visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_unread'), Localize('AI_INBOX_5_UNREAD')), '1')]"
+					texture = "gfx/interface/icons/ai_gabinete/ai_dot_yellow.dds"
+				}
+				icon = {
+					size = { 12 12 }
+					parentanchor = vcenter
+					alpha = 0.35
+					visible = "[Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_unread'), Localize('AI_INBOX_5_UNREAD')), '1'))]"
+					texture = "gfx/interface/icons/ai_gabinete/ai_dot_green.dds"
+				}
+				flowcontainer = {
+					direction = vertical
+					spacing = 1
+					parentanchor = vcenter
+
+					flowcontainer = {
+						direction = horizontal
+						spacing = 6
+						textbox = {
+							autoresize = yes
+							max_width = 240
+							elide = right
+							align = left|nobaseline
+							using = header_font
+							fontsize = 14
+							visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_unread'), Localize('AI_INBOX_5_UNREAD')), '1')]"
+							raw_text = "#gold [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_name'), Localize('AI_INBOX_5_NAME'))]#!"
+						}
+						textbox = {
+							autoresize = yes
+							max_width = 290
+							elide = right
+							align = left|nobaseline
+							using = header_font
+							fontsize = 14
+							visible = "[Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_unread'), Localize('AI_INBOX_5_UNREAD')), '1'))]"
+							raw_text = "#V [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_name'), Localize('AI_INBOX_5_NAME'))]#!"
+						}
+						textbox = {
+							autoresize = yes
+							parentanchor = vcenter
+							align = left|nobaseline
+							using = tooltip_font
+							fontsize = 11
+							visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_unread'), Localize('AI_INBOX_5_UNREAD')), '1')]"
+							raw_text = "#Y [Localize('AI_UI_INBOX_NEW')]#!"
+						}
+					}
+					textbox = {
+						autoresize = yes
+						max_width = 304
+						elide = right
+						align = left|nobaseline
+						using = tooltip_font
+						fontsize = 12
+						visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_unread'), Localize('AI_INBOX_5_UNREAD')), '1')]"
+						raw_text = "#high [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_prev'), Localize('AI_INBOX_5_PREV'))]#!"
+					}
+					textbox = {
+						autoresize = yes
+						max_width = 304
+						elide = right
+						align = left|nobaseline
+						using = tooltip_font
+						fontsize = 12
+						visible = "[Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_unread'), Localize('AI_INBOX_5_UNREAD')), '1'))]"
+						raw_text = "#weak [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_prev'), Localize('AI_INBOX_5_PREV'))]#!"
+					}
+				}
+			}
+		}
+	}
+
+	# ==========================================================
 	# 6A. PILULA DE RETOMADA DO CHAT (ao dar play sem -filewatcher, esconde chat + retrato 3D e deixa so esta barra discreta)
 	# ==========================================================
 	flowcontainer = {
@@ -2330,6 +3039,7 @@ widget = {
 			onclick = "[GetVariableSystem.Clear('ai_pick_leader')]"
 			onclick = "[GetVariableSystem.Clear('ai_mode_aud')]"
 			onclick = "[GetVariableSystem.Clear('ai_chat_hist')]"
+			onclick = "[GetVariableSystem.Clear('ai_inbox_open')]"
 			onclick = "[GetVariableSystem.Set('ai_chat_hidden', 'yes')]"
 		}
 	}
@@ -2497,6 +3207,29 @@ widget = {
 						}
 					}
 
+					# [FRENTE:diplomatic_inbox] atalho no cabecalho do chat para abrir o Correio Diplomático e trocar de conversa
+					widget = {
+						size = { 28 28 }
+						parentanchor = vcenter
+						visible = "[And3(Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_count'), Localize('AI_INBOX_COUNT')))), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_count'), Localize('AI_INBOX_COUNT')), '0')), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_count'), Localize('AI_INBOX_COUNT')), 'AI_INBOX_COUNT')))]"
+						button_icon_round = {
+							size = { 28 28 }
+							parentanchor = center
+							blockoverride "icon" { texture = "gfx/interface/icons/ai_gabinete/ai_chat.dds" }
+							blockoverride "icon_size" { size = { 76% 76% } }
+							raw_tooltip = "[Localize('AI_UI_INBOX_SWITCH_TT')]"
+							onclick = "[GetVariableSystem.Clear('ai_chat_open')]"
+							onclick = "[GetVariableSystem.Clear('ai_ltyping')]"
+							onclick = "[GetVariableSystem.Clear('ai_lhas_text')]"
+							onclick = "[GetVariableSystem.Set('ai_inbox_open', 'yes')]"
+						}
+						icon = {
+							size = { 12 12 }
+							parentanchor = top|right
+							visible = "[And3(Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_inb_unread'), GetVariableSystem.Get('ai_inb_unread'), Localize('AI_INBOX_UNREAD')))), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_unread'), GetVariableSystem.Get('ai_inb_unread'), Localize('AI_INBOX_UNREAD')), '0')), Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_unread'), GetVariableSystem.Get('ai_inb_unread'), Localize('AI_INBOX_UNREAD')), 'AI_INBOX_UNREAD')))]"
+							texture = "gfx/interface/icons/ai_gabinete/ai_badge_red.dds"
+						}
+					}
 					button_icon_round = {
 						size = { 28 28 }
 						parentanchor = vcenter
@@ -2528,6 +3261,7 @@ widget = {
 						onclick = "[GetVariableSystem.Clear('ai_pick_leader')]"
 						onclick = "[GetVariableSystem.Clear('ai_mode_aud')]"
 						onclick = "[GetVariableSystem.Clear('ai_chat_hist')]"
+						onclick = "[GetVariableSystem.Clear('ai_inbox_open')]"
 						onclick = "[GetVariableSystem.Set('ai_chat_hidden', 'yes')]"
 					}
 				}

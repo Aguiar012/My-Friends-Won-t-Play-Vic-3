@@ -11904,6 +11904,329 @@ function mindCardsYml(snapIn, countriesIn, playerTagIn) {
 }
 // [FRENTE:ui_nativa_3camadas] fim
 
+// [FRENTE:diplomatic_inbox] início — Correio Diplomático In-Game determinístico (0 chamadas LLM, checkpoint/rewind seguro)
+const DIPLOMATIC_INBOX_SLOTS = 5;
+const DIPLOMATIC_INBOX_PREV_MAX = 65;
+
+function nextDiplomaticInboxSeq() {
+  if (typeof councilState === "undefined" || !councilState) return 1;
+  councilState.inboxSeq = (Number(councilState.inboxSeq) || 0) + 1;
+  return councilState.inboxSeq;
+}
+
+function inboxCleanPreview(rawText, maxLen = DIPLOMATIC_INBOX_PREV_MAX) {
+  let s = String(rawText || "");
+  s = s.replace(/@[A-Za-z0-9_]+!/g, " ");
+  s = s.replace(/#(?:bold|weak|gold|inactive|italic|high|low|medium|blue|white|black|v|p|n|g|r|y|V|P|N|G|R|Y)\s+/g, "");
+  s = s.replace(/#!/g, "");
+  s = s.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "");
+  s = s.replace(/[\r\n\t\x00-\x1F\x7F]+/g, " ");
+  s = s.replace(/[\[\]#@$\\|]/g, "");
+  s = s.replace(/"/g, "\u201d").replace(/'/g, "\u2019");
+  s = s.replace(/\s+/g, " ").trim();
+  if (s.length <= maxLen) return s;
+  const cut = s.slice(0, Math.max(1, maxLen - 1));
+  const sp = cut.lastIndexOf(" ");
+  const base = (sp >= Math.floor(maxLen * 0.55) ? cut.slice(0, sp) : cut).replace(/[,;:\-–—]+$/, "").trim();
+  return (base || cut.trim()).slice(0, Math.max(1, maxLen - 1)) + "…";
+}
+
+function inboxCountryName(tag, snap, countries) {
+  const t = String(tag || "").trim().toUpperCase();
+  if (!t) return "";
+  const list = Array.isArray(countries) ? countries : (snap && typeof lobbyCountries === "function" ? lobbyCountries(snap) : []);
+  const hit = list.find(x => x && String(x.tag || "").toUpperCase() === t);
+  if (hit && hit.name) return inboxCleanPreview(hit.name, 40);
+  if (typeof findCountryByTag === "function") {
+    const fc = findCountryByTag(t, snap, list);
+    if (fc && fc.name) return inboxCleanPreview(fc.name, 40);
+  }
+  const cache = (typeof gpCache !== "undefined" && gpCache && gpCache[t]) ? gpCache[t] : null;
+  if (cache && cache.name) return inboxCleanPreview(cache.name, 40);
+  const g = (typeof dynamicFields !== "undefined" && dynamicFields && Array.isArray(dynamicFields.lobbyGps))
+    ? dynamicFields.lobbyGps.find(x => x && String(x.tag || "").toUpperCase() === t)
+    : null;
+  if (g && g.label) {
+    const stripped = String(g.label).replace(/@[^!]*!/g, "").trim();
+    if (stripped) return inboxCleanPreview(stripped, 40);
+  }
+  const bub = (typeof councilState !== "undefined" && councilState && Array.isArray(councilState.bubbles))
+    ? councilState.bubbles.slice().reverse().find(b => b && String(b.tag || "").toUpperCase() === t && b.name)
+    : null;
+  if (bub && bub.name) return inboxCleanPreview(bub.name, 40);
+  return t;
+}
+
+function inboxTagStats(tag, snap, countries) {
+  const t = String(tag || "").trim().toUpperCase();
+  const empty = { hasEntry: false, unread: false, sortSeq: 0, lastSeq: 0, lastAiSeq: 0, lastPlayerSeq: 0, lastAt: 0, lastGM: -1, preview: "", full: "", seqStr: "" };
+  if (!t || typeof councilState === "undefined" || !councilState) return empty;
+  const th = (councilState.dms && Array.isArray(councilState.dms[t])) ? councilState.dms[t] : [];
+  const bubs = Array.isArray(councilState.bubbles)
+    ? councilState.bubbles.filter(b => b && b.dmBubble === true && String(b.tag || "").toUpperCase() === t && (b.dm || b.text))
+    : [];
+  if (!th.length && !bubs.length) return empty;
+
+  const hasExplicitSeq = th.some(m => m && Number.isFinite(Number(m.inboxSeq)) && Number(m.inboxSeq) > 0)
+    || bubs.some(b => b && Number.isFinite(Number(b.inboxSeq)) && Number(b.inboxSeq) > 0);
+
+  let lastSeq = 0;
+  let lastAiSeq = 0;
+  let lastPlayerSeq = 0;
+  let lastAt = 0;
+  let lastGM = -1;
+  let latestSpeech = null; // { seq, who, text }
+  let latestAiSpeech = null; // { seq, text }
+  let latestSys = null; // { seq, text }
+
+  for (let idx = 0; idx < th.length; idx++) {
+    const m = th[idx];
+    if (!m || !String(m.text || "").trim()) continue;
+    const seq = (Number.isFinite(Number(m.inboxSeq)) && Number(m.inboxSeq) > 0) ? Number(m.inboxSeq) : (idx + 1);
+    const at = Number(m.inboxAt) || Number(m.at) || 0;
+    const gm = Number.isFinite(Number(m.inboxGM)) ? Number(m.inboxGM) : (Number.isFinite(Number(m.gm)) ? Number(m.gm) : -1);
+    if (seq > lastSeq) lastSeq = seq;
+    if (at > lastAt) lastAt = at;
+    if (gm > lastGM) lastGM = gm;
+    const who = String(m.who || "").toUpperCase();
+    if (who === "PLAYER") {
+      if (seq > lastPlayerSeq) lastPlayerSeq = seq;
+      if (!latestSpeech || seq >= latestSpeech.seq) latestSpeech = { seq, who: "PLAYER", text: String(m.text) };
+    } else if (who === "SYS") {
+      if (!latestSys || seq >= latestSys.seq) latestSys = { seq, text: String(m.text) };
+    } else if (who) {
+      if (seq > lastAiSeq) lastAiSeq = seq;
+      if (!latestSpeech || seq >= latestSpeech.seq) latestSpeech = { seq, who, text: String(m.text) };
+      if (!latestAiSpeech || seq >= latestAiSpeech.seq) latestAiSpeech = { seq, text: String(m.text) };
+    }
+  }
+
+  let hasUnopenedBubble = false;
+  let latestBubble = null;
+  for (let bi = 0; bi < bubs.length; bi++) {
+    const b = bubs[bi];
+    const bText = String(b.dm || b.text || "").trim();
+    if (!bText) continue;
+    const seq = (Number.isFinite(Number(b.inboxSeq)) && Number(b.inboxSeq) > 0)
+      ? Number(b.inboxSeq)
+      : (hasExplicitSeq ? (lastSeq + 1) : (th.length + bi + 1));
+    const at = Number(b.inboxAt) || Number(b.at) || 0;
+    const gm = Number.isFinite(Number(b.gm)) ? Number(b.gm) : (Number.isFinite(Number(b.month)) ? Number(b.month) : -1);
+    if (seq > lastSeq) lastSeq = seq;
+    if (at > lastAt) lastAt = at;
+    if (gm > lastGM) lastGM = gm;
+    if (!b.opened) {
+      hasUnopenedBubble = true;
+      if (seq > lastAiSeq) lastAiSeq = seq;
+    }
+    if (!latestBubble || seq >= latestBubble.seq) {
+      latestBubble = { seq, text: bText, opened: !!b.opened, bubSeq: String(b.seq || "") };
+    }
+    if (!latestAiSpeech || seq >= latestAiSpeech.seq) {
+      latestAiSpeech = { seq, text: bText };
+    }
+  }
+
+  const seenMap = (councilState.inboxSeenSeq && typeof councilState.inboxSeenSeq === "object") ? councilState.inboxSeenSeq : {};
+  const seenSeqRaw = Number(seenMap[t]) || 0;
+  // Rewind guard: se seenSeq excede o maior seq realmente presente nas mensagens atuais, limita ao máximo real
+  const seenSeq = Math.min(seenSeqRaw, lastSeq);
+  const effectiveReadFloor = Math.max(seenSeq, lastPlayerSeq);
+  const unread = (lastAiSeq > effectiveReadFloor) || (hasUnopenedBubble && seenSeq < lastSeq);
+
+  const en = typeof isGameEn === "function" ? isGameEn() : false;
+  const humanize = (txt) => typeof humanizeCountryTags === "function" ? humanizeCountryTags(txt, snap, countries) : String(txt || "");
+  let rawPrev = "";
+  if (latestBubble && !latestBubble.opened && (!latestSpeech || latestBubble.seq >= latestSpeech.seq)) {
+    rawPrev = humanize(latestBubble.text);
+  } else if (latestSpeech) {
+    rawPrev = latestSpeech.who === "PLAYER"
+      ? `${en ? "You" : "Você"}: ${latestSpeech.text}`
+      : humanize(latestSpeech.text);
+  } else if (latestBubble) {
+    rawPrev = humanize(latestBubble.text);
+  } else if (latestSys) {
+    rawPrev = humanize(latestSys.text);
+  }
+  const preview = inboxCleanPreview(rawPrev, DIPLOMATIC_INBOX_PREV_MAX);
+  const fullAiRaw = latestAiSpeech ? humanize(latestAiSpeech.text) : rawPrev;
+  const cName = inboxCountryName(t, snap, countries);
+  const full = fullAiRaw ? inboxCleanPreview(`${cName}: ${fullAiRaw}`, 360) : "";
+  const sortSeq = unread ? Math.max(lastAiSeq, lastSeq) : lastSeq;
+  const dmSeqTag = (typeof dynamicFields !== "undefined" && dynamicFields && dynamicFields.dmSeq && dynamicFields.dmSeq[t]) || "";
+  const seqStr = (th.length > 0 && dmSeqTag)
+    || (latestBubble && latestBubble.bubSeq)
+    || `inb_${t}_${lastSeq}`;
+
+  return { hasEntry: !!preview, unread, sortSeq, lastSeq, lastAiSeq, lastPlayerSeq, lastAt, lastGM, preview, full, seqStr };
+}
+
+function reconcileDiplomaticInboxOnRewind() {
+  if (typeof councilState === "undefined" || !councilState) return;
+  if (!councilState.inboxSeenSeq || typeof councilState.inboxSeenSeq !== "object") {
+    councilState.inboxSeenSeq = {};
+  }
+  const deadFn = typeof isDeadTag === "function" ? isDeadTag : () => false;
+  let maxObservedSeq = 0;
+  for (const [rawTag, th] of Object.entries(councilState.dms || {})) {
+    const t = String(rawTag || "").trim().toUpperCase();
+    if (!t || !Array.isArray(th)) continue;
+    for (const m of th) {
+      const s = Number(m && m.inboxSeq) || 0;
+      if (s > maxObservedSeq) maxObservedSeq = s;
+    }
+  }
+  for (const b of (Array.isArray(councilState.bubbles) ? councilState.bubbles : [])) {
+    const s = Number(b && b.inboxSeq) || 0;
+    if (s > maxObservedSeq) maxObservedSeq = s;
+  }
+  if ((Number(councilState.inboxSeq) || 0) < maxObservedSeq) {
+    councilState.inboxSeq = maxObservedSeq;
+  }
+  for (const rawTag of Object.keys(councilState.inboxSeenSeq)) {
+    const t = String(rawTag || "").trim().toUpperCase();
+    if (!t || deadFn(t)) { delete councilState.inboxSeenSeq[rawTag]; continue; }
+    const st = inboxTagStats(t);
+    if (!st.hasEntry) {
+      delete councilState.inboxSeenSeq[rawTag];
+    } else if (Number(councilState.inboxSeenSeq[rawTag]) > st.lastSeq) {
+      councilState.inboxSeenSeq[rawTag] = st.lastSeq;
+    }
+  }
+}
+
+function markDiplomaticInboxRead(tag, opts = {}) {
+  const t = String(tag || "").trim().toUpperCase();
+  if (!t || typeof councilState === "undefined" || !councilState) return false;
+  if (!councilState.inboxSeenSeq || typeof councilState.inboxSeenSeq !== "object") {
+    councilState.inboxSeenSeq = {};
+  }
+  const st = inboxTagStats(t);
+  const nextSeen = Math.max(Number(councilState.inboxSeenSeq[t]) || 0, st.lastSeq, st.lastAiSeq);
+  const prevSeen = Number(councilState.inboxSeenSeq[t]) || 0;
+  if (nextSeen > 0) councilState.inboxSeenSeq[t] = nextSeen;
+  if (!opts.skipBubbleDismiss && typeof dismissProactiveDmBubble === "function") {
+    try { dismissProactiveDmBubble(t); } catch {}
+  } else if (!opts.skipBubbleDismiss && Array.isArray(councilState.bubbles)) {
+    for (const b of councilState.bubbles) {
+      if (b && b.dmBubble && String(b.tag || "").toUpperCase() === t && !b.opened) b.opened = true;
+    }
+  }
+  if (typeof dynamicFields !== "undefined" && dynamicFields) {
+    const snapNow = typeof gameState !== "undefined" ? gameState : null;
+    const cList = (snapNow && typeof lobbyCountries === "function") ? lobbyCountries(snapNow) : [];
+    dynamicFields.inbox = buildDiplomaticInboxSlots(snapNow, cList);
+  }
+  if (opts.refreshLive && typeof writeLiveBubblesGui === "function") {
+    try { writeLiveBubblesGui(); } catch {}
+  }
+  return nextSeen !== prevSeen || st.unread;
+}
+
+function buildDiplomaticInboxSlots(snap, countries, playerTag) {
+  if (typeof councilState === "undefined" || !councilState) {
+    return { count: 0, unreadCount: 0, slots: [] };
+  }
+  const snapEff = snap || (typeof gameState !== "undefined" ? gameState : null);
+  const cList = Array.isArray(countries) ? countries : (snapEff && typeof lobbyCountries === "function" ? lobbyCountries(snapEff) : []);
+  const pTag = String(playerTag || (snapEff && snapEff.tag) || councilState.playerTag || "").trim().toUpperCase();
+  const deadFn = typeof isDeadTag === "function" ? isDeadTag : () => false;
+
+  const tagSet = new Set();
+  for (const k of Object.keys(councilState.dms || {})) {
+    const t = String(k || "").trim().toUpperCase();
+    if (t) tagSet.add(t);
+  }
+  for (const b of (Array.isArray(councilState.bubbles) ? councilState.bubbles : [])) {
+    if (!b || b.dmBubble !== true) continue;
+    const t = String(b.tag || "").trim().toUpperCase();
+    if (t) tagSet.add(t);
+  }
+
+  const gps = (typeof dynamicFields !== "undefined" && dynamicFields && Array.isArray(dynamicFields.lobbyGps))
+    ? dynamicFields.lobbyGps
+    : [];
+  const gpIdxOf = (t) => {
+    const idx = gps.findIndex(g => g && String(g.tag || "").toUpperCase() === t);
+    return (idx >= 0 && idx < 8) ? String(idx + 1) : "";
+  };
+
+  const items = [];
+  for (const t of tagSet) {
+    if (!t || t === pTag || deadFn(t)) continue;
+    const st = inboxTagStats(t, snapEff, cList);
+    if (!st.hasEntry) continue;
+    items.push({
+      tag: t,
+      name: inboxCountryName(t, snapEff, cList),
+      prev: st.preview,
+      full: st.full,
+      unread: st.unread,
+      gpIdx: gpIdxOf(t),
+      seq: st.sortSeq,
+      seqStr: st.seqStr,
+      lastAt: st.lastAt,
+      lastGM: st.lastGM
+    });
+  }
+
+  items.sort((a, b) =>
+    (Number(b.unread) - Number(a.unread)) ||
+    (b.seq - a.seq) ||
+    (b.lastAt - a.lastAt) ||
+    (b.lastGM - a.lastGM) ||
+    a.tag.localeCompare(b.tag)
+  );
+
+  const unreadCount = Math.min(99, items.filter(x => x.unread).length);
+  const slots = items.slice(0, DIPLOMATIC_INBOX_SLOTS);
+  return { count: slots.length, unreadCount, slots };
+}
+
+function syncDiplomaticInboxSlots(snap, countries, playerTag, opts = {}) {
+  const snapEff = snap || (typeof gameState !== "undefined" ? gameState : null);
+  const cList = Array.isArray(countries) ? countries : (snapEff && typeof lobbyCountries === "function" ? lobbyCountries(snapEff) : []);
+  let inbox = buildDiplomaticInboxSlots(snapEff, cList, playerTag);
+  if (opts.ensureSlots !== false && typeof ensureDiploSlot === "function" && inbox.slots.length) {
+    let promoted = false;
+    for (const sl of inbox.slots) {
+      if (!sl || sl.gpIdx || !sl.unread) continue;
+      const cObj = cList.find(x => x && String(x.tag || "").toUpperCase() === sl.tag)
+        || (typeof findCountryByTag === "function" ? findCountryByTag(sl.tag, snapEff, cList) : null)
+        || { tag: sl.tag, name: sl.name || sl.tag, role: "diplo", flagIcon: (typeof gpCache !== "undefined" && gpCache && gpCache[sl.tag] && gpCache[sl.tag].flag) || "" };
+      ensureDiploSlot(cObj, { skipMetaPlan: true });
+      promoted = true;
+    }
+    if (promoted) inbox = buildDiplomaticInboxSlots(snapEff, cList, playerTag);
+  }
+  if (typeof dynamicFields !== "undefined" && dynamicFields) {
+    dynamicFields.inbox = inbox;
+  }
+  return inbox;
+}
+
+function buildDiplomaticInboxYmlLines(snap, countries, playerTag) {
+  const inbox = buildDiplomaticInboxSlots(snap, countries, playerTag);
+  if (typeof dynamicFields !== "undefined" && dynamicFields) dynamicFields.inbox = inbox;
+  const lines = [
+    ` AI_INBOX_COUNT:0 "${inbox.count}"`,
+    ` AI_INBOX_UNREAD:0 "${inbox.unreadCount}"`
+  ];
+  for (let i = 0; i < DIPLOMATIC_INBOX_SLOTS; i++) {
+    const sl = inbox.slots[i] || null;
+    const n = i + 1;
+    lines.push(
+      ` AI_INBOX_${n}_TAG:0 "${escYml(sl ? sl.tag : "")}"`,
+      ` AI_INBOX_${n}_NAME:0 "${escYml(sl ? sl.name : "")}"`,
+      ` AI_INBOX_${n}_PREV:0 "${escYml(sl ? sl.prev : "")}"`,
+      ` AI_INBOX_${n}_UNREAD:0 "${sl && sl.unread ? "1" : ""}"`,
+      ` AI_INBOX_${n}_GP_IDX:0 "${escYml(sl ? sl.gpIdx : "")}"`
+    );
+  }
+  return lines.join("\n");
+}
+// [FRENTE:diplomatic_inbox] fim
+
 function buildDynamicYmlContent(langHeader) {
   const isLegacy = chatHistoryMode === "legacy";
   const allLobbyLines = normalizeLobbyLines(dynamicFields.lobbyLines);
@@ -12071,6 +12394,7 @@ ${Array.from({ length: PLAN_SLOTS }, (_, i) => i).map(i => ` AI_PLAN_C${i + 1}:0
  AI_DM_OPEN_SEQ:0 "${escYml(dynamicFields.dmOpenSeq || "0")}"
 ${dmYml}
 ${grpYml}
+${/* [FRENTE:diplomatic_inbox] início */ typeof buildDiplomaticInboxYmlLines === "function" ? buildDiplomaticInboxYmlLines() : "" /* [FRENTE:diplomatic_inbox] fim */}
 ${(() => { const intelBoxes = typeof buildIntelDossierNotes === "function" ? buildIntelDossierNotes() : (dynamicFields.notes || []); return [0,1,2].map(i => ` AI_NOTE_${i + 1}:0 "${escYml(intelBoxes[i] || "")}"`).join("\n"); })()}
 ${mindCardsYml()}
  AI_BRIDGE_BEAT:0 "b${dynamicFields.beat}"
@@ -12490,6 +12814,40 @@ function writeLiveBubblesGui(opts = {}) {
             );
           }
         }
+        // [FRENTE:diplomatic_inbox] início — espelha Correio Diplomático ao vivo (funciona despausado com 0 flags!)
+        if (typeof buildDiplomaticInboxSlots === "function") {
+          const liveInbox = buildDiplomaticInboxSlots(liveSnap, liveCountries, livePTag);
+          cmds.push(
+            `\t\ton_start = "[GetVariableSystem.Set('ai_inb_count', '${liveInbox.count}')]"`,
+            `\t\ton_start = "[GetVariableSystem.Set('ai_inb_unread', '${liveInbox.unreadCount}')]"`
+          );
+          for (let ii = 0; ii < 5; ii++) {
+            const ni = ii + 1;
+            const sl = liveInbox.slots[ii] || null;
+            if (sl) {
+              cmds.push(
+                `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_tag', '${escLiveGuiStr(sl.tag, 8)}')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_name', '${escLiveGuiStr(sl.name, 40)}')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_prev', '${escLiveGuiStr(sl.prev, 65)}')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_unread', '${sl.unread ? "1" : ""}')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_gp_idx', '${escLiveGuiStr(sl.gpIdx, 4)}')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_full', '${escLiveGuiStr(sl.full, 360)}')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_seq', '${escLiveGuiStr(sl.seqStr, 36)}')]"`
+              );
+            } else {
+              cmds.push(
+                `\t\ton_start = "[GetVariableSystem.Clear('ai_inb_${ni}_tag')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Clear('ai_inb_${ni}_name')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Clear('ai_inb_${ni}_prev')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Clear('ai_inb_${ni}_unread')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Clear('ai_inb_${ni}_gp_idx')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Clear('ai_inb_${ni}_full')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Clear('ai_inb_${ni}_seq')]"`
+              );
+            }
+          }
+        }
+        // [FRENTE:diplomatic_inbox] fim
         const bodySig = cmds.join("\n");
         if (!forceNew && bodySig === lastLiveBubblesBodySig && lastLiveBubblesSeq !== "bub_disk_0") continue;
         liveBubblesSeqNum = (liveBubblesSeqNum + 1) % 1000000;
@@ -15354,6 +15712,7 @@ async function pollDebugLog(initialScan) {
           const _okTail = line.split("AI_REQ|LIVE_DM_OK|")[1] || "";
           const _okTag = (_okTail.split("|")[0] || "").trim().toUpperCase();
           if (typeof flushPendingFunnyVoice === "function") flushPendingFunnyVoice("live_dm", _okTag);
+          if (_okTag && typeof markDiplomaticInboxRead === "function") markDiplomaticInboxRead(_okTag, { refreshLive: true }); // [FRENTE:diplomatic_inbox]
         }
       } else if (line.includes("AI_REQ|FW_PROBE|")) {
         if (!initialScan) {
@@ -16951,7 +17310,7 @@ let councilState = { plans: [], secretLog: [], monthIndex: 0, lastPlayMonth: -99
 let councilKey = "";
 
 // ---------- memoria por PARTIDA (identificador gravado no save pelo mod) + pontos de restauracao por mes ----------
-const COUNCIL_FRESH = () => ({ playerTag: "", campaign: "", clockVersion: 2, gameMonth: null, startGameMonth: null, lastClockAuditGM: null, arcs: [], plans: [], dilemmas: [], groups: [], groupIntelLog: [], story2Pending: null, secretLog: [], monthIndex: 0, lastPlayMonth: -999, lastSpontaneousEventMonth: -99, lastOpinionEventMonth: -99, lastFeedNotifMonth: -99, lastRumorNotifMonth: -99, lastFreshStartDmGM: -99, playerRulerTrack: null, playerSuccession: null, lastKingmakerBidGM: -999, done: [], deadTags: [], worldFeed: [], proposalQueue: [], regionalPlays: [], kingmakerBids: [], markets: {}, tcap: {}, activeTreaties: [], extraMetaRequested: {}, initialWarTags: [], initialWarNames: [], initialKnownTags: [], initialWarsCaptured: false, rebelWarTags: [], knownWarNames: [] }); // [FRENTE:dilemas] [FRENTE:grupos] [FRENTE:relogio] [FRENTE:treaty_valid] [FRENTE:sucessao] [FRENTE:kingmaker]
+const COUNCIL_FRESH = () => ({ playerTag: "", campaign: "", clockVersion: 2, gameMonth: null, startGameMonth: null, lastClockAuditGM: null, arcs: [], plans: [], dilemmas: [], groups: [], groupIntelLog: [], story2Pending: null, secretLog: [], monthIndex: 0, lastPlayMonth: -999, lastSpontaneousEventMonth: -99, lastOpinionEventMonth: -99, lastFeedNotifMonth: -99, lastRumorNotifMonth: -99, lastFreshStartDmGM: -99, playerRulerTrack: null, playerSuccession: null, lastKingmakerBidGM: -999, inboxSeq: 0, inboxSeenSeq: {}, done: [], deadTags: [], worldFeed: [], proposalQueue: [], regionalPlays: [], kingmakerBids: [], markets: {}, tcap: {}, activeTreaties: [], extraMetaRequested: {}, initialWarTags: [], initialWarNames: [], initialKnownTags: [], initialWarsCaptured: false, rebelWarTags: [], knownWarNames: [] }); // [FRENTE:dilemas] [FRENTE:grupos] [FRENTE:relogio] [FRENTE:treaty_valid] [FRENTE:sucessao] [FRENTE:kingmaker] [FRENTE:diplomatic_inbox]
 function recordWorldEvent({ kind, actor, actorName, target, targetName, text, isRumor = false, date = "", isInternalRevolt = false }) {
   if (!text) return null;
   if (!councilState) councilState = COUNCIL_FRESH();
@@ -17425,6 +17784,7 @@ function councilResetUi(clearStoryStorage = false, opts = {}) {
   dynamicFields.dmOpenTag = "";
   dynamicFields.dmOpenSeq = "0";
   dynamicFields.dmKeys = [0,1,2,3,4,5,6,7].map(() => ({ seq: "dm_0", mood: "idle", lines: Array(DM_MAX_LINES).fill(""), kinds: Array(DM_MAX_LINES).fill(""), vals: Array(DM_MAX_LINES).fill("") }));
+  dynamicFields.inbox = { count: 0, unreadCount: 0, slots: [] }; // [FRENTE:diplomatic_inbox]
   dynamicFields.notes = [];
   dynamicFields.noteSeq = "note_0";
   dynamicFields.planQueue = [];
@@ -17513,6 +17873,7 @@ function councilUnpackExtras() {
     dynamicFields.lobbyDly = normalizeLobbyDly(dynamicFields.lobbyDly);
     try { if (Array.isArray(x.lobbyHistory)) lobbyHistory = x.lobbyHistory; } catch {}
   }
+  if (typeof reconcileDiplomaticInboxOnRewind === "function") reconcileDiplomaticInboxOnRewind(); // [FRENTE:diplomatic_inbox]
   if (typeof proposalQueueSync === "function") proposalQueueSync();
 }
 function councilInferTag(state, key) {
@@ -26005,7 +26366,9 @@ function pushProactiveDmBubble(c, a, rawHook, dmText, miNow, playerTag) {
     seenGM: null,
     source: "proactive_dm",
     scope: "world",
-    seq: `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 4)}`
+    seq: `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 4)}`,
+    inboxSeq: typeof nextDiplomaticInboxSeq === "function" ? nextDiplomaticInboxSeq() : 0, // [FRENTE:diplomatic_inbox]
+    inboxAt: Date.now()
   };
   councilState.bubbles = (councilState.bubbles || [])
     .filter(b => b && b.tag !== c.tag && (gm - (Number.isFinite(b.gm) ? b.gm : (b.month || 0))) <= 12)
@@ -28170,6 +28533,9 @@ function dmPush(tag, who, text, meta = null) {
     if (last && last.who === "SYS" && !last.effects && !entry.effects && last.kind === "treaty_offer" && entry.kind === "treaty_offer" && last.val === entry.val) {
       last.text = entry.text;
     } else {
+      entry.inboxSeq = typeof nextDiplomaticInboxSeq === "function" ? nextDiplomaticInboxSeq() : 0; // [FRENTE:diplomatic_inbox]
+      entry.inboxAt = Date.now();
+      entry.inboxGM = typeof gmNow === "function" ? gmNow() : 0;
       t.push(entry);
     }
   } else {
@@ -28180,11 +28546,20 @@ function dmPush(tag, who, text, meta = null) {
     // Evita duplicar a mesma fala do mesmo remetente nas últimas 3 entradas (ex.: reaction + bubbleOffer com o mesmo dm)
     const isRecentDup = cleanKey && t.slice(-3).some(prev => prev && prev.who === who && normDup(prev.text) === cleanKey);
     if (isRecentDup) return null;
-    t.push({ who, text: cleanMsg, kind: "", val: "", ...(meta && meta.fromEvent ? { fromEvent: true } : {}) });
+    const inbSeq = typeof nextDiplomaticInboxSeq === "function" ? nextDiplomaticInboxSeq() : 0; // [FRENTE:diplomatic_inbox]
+    const inbGM = typeof gmNow === "function" ? gmNow() : 0;
+    t.push({ who, text: cleanMsg, kind: "", val: "", inboxSeq: inbSeq, inboxAt: Date.now(), inboxGM: inbGM, ...(meta && meta.fromEvent ? { fromEvent: true } : {}) });
   }
   councilState.dms[tag] = t.slice(-40);
   if (!dynamicFields.dmSeq) dynamicFields.dmSeq = {};
   dynamicFields.dmSeq[tag] = `dm_${Date.now()}`;
+  // [FRENTE:diplomatic_inbox] início — atualiza leitura/espelho ao vivo do Correio Diplomático
+  if (who === "PLAYER") {
+    if (typeof markDiplomaticInboxRead === "function") markDiplomaticInboxRead(tag, { refreshLive: true });
+  } else if (who !== "SYS") {
+    if (typeof writeLiveBubblesGui === "function") writeLiveBubblesGui();
+  }
+  // [FRENTE:diplomatic_inbox] fim
   // [FRENTE:baloes_mundo] início — balão comum não enfileira planEnqueue só para pedir meta extra
   if (!(meta && meta.skipMetaPlan)) requestExtraCountryMeta(tag);
   // [FRENTE:baloes_mundo] fim
@@ -49279,6 +49654,11 @@ function inferDefaultCountryPortraitMood(tag, countries) {
 
 // Publica as conversas privadas do jogador nas chaves AI_DM_GPn_* (mesma ordem das bandeiras do chat)
 function dmPublish(countries) {
+  // [FRENTE:diplomatic_inbox] início — garante prioridade de slot GP1..8 para DMs não lidas antes de gerar dmKeys
+  if (typeof syncDiplomaticInboxSlots === "function") {
+    try { syncDiplomaticInboxSlots(typeof gameState !== "undefined" ? gameState : null, countries); } catch {}
+  }
+  // [FRENTE:diplomatic_inbox] fim
   const names = Object.fromEntries((countries || []).map(x => [x.tag, x.name]));
   dynamicFields.dmKeys = [0,1,2,3,4,5,6,7].map(idx => { const g = (dynamicFields.lobbyGps || [])[idx];
     if (!g || !g.tag) {
@@ -49485,6 +49865,7 @@ function markCountryDead(tag, dateStr) {
     dynamicFields.lobbyGps = dynamicFields.lobbyGps.map(g => (g && g.tag === t) ? null : g);
   }
   if (councilState.agents && councilState.agents[t]) delete councilState.agents[t];
+  if (councilState.inboxSeenSeq && councilState.inboxSeenSeq[t] !== undefined) delete councilState.inboxSeenSeq[t]; // [FRENTE:diplomatic_inbox]
   pruneDeadPlans();
   // Remove eventos de historia pendentes desse pais extinto (planPending + storyQueue) para nunca disparar evento fantasma
   if (Array.isArray(dynamicFields.planPending) && dynamicFields.planPending.length) {
@@ -50861,6 +51242,7 @@ function onInGameRequest(payload) {
       const cObj = (typeof findCountryByTag === "function" ? findCountryByTag(rawTag, snapNow, cList) : null)
         || { tag: rawTag, name: (gpCache && gpCache[rawTag] && gpCache[rawTag].name) || rawTag, role: "diplo", flagIcon: (gpCache && gpCache[rawTag] && gpCache[rawTag].flag) || "" };
       ensureDiploSlot(cObj, { pin: true });
+      if (typeof markDiplomaticInboxRead === "function") markDiplomaticInboxRead(rawTag, { refreshLive: true }); // [FRENTE:diplomatic_inbox]
       if (!cList.some(x => x && x.tag === rawTag)) requestExtraCountryMeta(rawTag, { force: true });
       const extList = cList.some(x => x && x.tag === rawTag) ? cList : cList.concat([cObj]);
       try { dmPublish(extList); } catch {}
@@ -50897,6 +51279,7 @@ function onInGameRequest(payload) {
       const cObj = (typeof findCountryByTag === "function" ? findCountryByTag(rawTag, snapNow, cList) : null)
         || { tag: rawTag, name: (gpCache && gpCache[rawTag] && gpCache[rawTag].name) || rawTag, role: "diplo", flagIcon: (gpCache && gpCache[rawTag] && gpCache[rawTag].flag) || "" };
       ensureDiploSlot(cObj, { pin: true });
+      if (typeof markDiplomaticInboxRead === "function") markDiplomaticInboxRead(rawTag, { refreshLive: true }); // [FRENTE:diplomatic_inbox]
       if (!cList.some(x => x && x.tag === rawTag)) requestExtraCountryMeta(rawTag, { force: true });
       playerQueue.push({ kind: "dm", target: rawTag, text: msg });
       flushPlayer();
