@@ -14709,9 +14709,39 @@ function enqueueWorldEvent(ev) {
     } else if (finalEv.kind === "war_end" || finalEv.kind === "back_down" || finalEv.kind === "annex" || finalEv.kind === "war_won") {
       resolveRegionalCrisis(finalEv.actor, finalEv.target);
     }
+    // [FRENTE:kingmaker] início — resolve disputas abertas no desfecho da jogada/guerra
+    if (typeof resolveKingmakerBid === "function" && !involvesPlayer && finalEv.actor && finalEv.target) {
+      const kmPair = [finalEv.actor, finalEv.target].sort().join("-");
+      const kmCs = typeof lobbyCountries === "function" ? lobbyCountries(gameState) : [];
+      if (finalEv.kind === "war_start") {
+        const plBk = (finalEv.backers || []).find(b => b && String(b.tag || "").toUpperCase() === dispPlayer);
+        if (plBk) {
+          const wTag = plBk.side === "initiator" ? finalEv.actor : finalEv.target;
+          resolveKingmakerBid({ pairKey: kmPair, winnerTag: wTag, via: "war_start_backed", snap: gameState, countries: kmCs, playerTag: dispPlayer });
+        } else {
+          resolveKingmakerBid({ pairKey: kmPair, outcome: "neutral", via: "war_start_neutral", snap: gameState, countries: kmCs, playerTag: dispPlayer });
+        }
+      } else if (finalEv.kind === "back_down" || finalEv.kind === "war_end" || finalEv.kind === "war_won" || finalEv.kind === "annex") {
+        resolveKingmakerBid({ pairKey: kmPair, outcome: "neutral", via: finalEv.kind, snap: gameState, countries: kmCs, playerTag: dispPlayer });
+      }
+    }
+    const kmCountriesNow = (!involvesPlayer && (finalEv.kind === "diplo_play" || finalEv.kind === "play_sway") && typeof lobbyCountries === "function")
+      ? lobbyCountries(gameState)
+      : [];
+    const kmQual = (!involvesPlayer && (finalEv.kind === "diplo_play" || finalEv.kind === "play_sway") && typeof evaluateKingmakerQualification === "function")
+      ? evaluateKingmakerQualification(finalEv, crisisEntry, gameState, kmCountriesNow, dispPlayer)
+      : null;
+    // [FRENTE:kingmaker] fim
     if (involvesPlayer && finalEv.kind !== "treaty_signed") {
       playerQueue.push({ kind: "world_react", world: finalEv, summary: txt });
       flushPlayer();
+    } else if (kmQual && kmQual.ok && typeof triggerKingmakerBidding === "function") {
+      // [FRENTE:kingmaker] Os dois lados disputam o jogador em DMs concorrentes (2 chamadas noRace)
+      pushNotes([txt], { notify: true });
+      councilSave();
+      renderWorldPulse();
+      writeDynamicYml();
+      triggerKingmakerBidding(finalEv, crisisEntry, gameState, kmCountriesNow, dispPlayer).catch(e => console.warn("[kingmaker]", e && e.message));
     } else if (crisisEntry && (finalEv.kind === "diplo_play" || finalEv.kind === "war_start" || finalEv.kind === "play_sway")) {
       // Crise regional ou Crise Mundial GP x GP: fura fila e acorda GPs relevantes nos balões durante as Manobras Diplomáticas!
       pushNotes([txt], { notify: true });
@@ -17078,7 +17108,7 @@ let councilState = { plans: [], secretLog: [], monthIndex: 0, lastPlayMonth: -99
 let councilKey = "";
 
 // ---------- memoria por PARTIDA (identificador gravado no save pelo mod) + pontos de restauracao por mes ----------
-const COUNCIL_FRESH = () => ({ playerTag: "", campaign: "", clockVersion: 2, gameMonth: null, startGameMonth: null, lastClockAuditGM: null, arcs: [], plans: [], dilemmas: [], groups: [], groupIntelLog: [], story2Pending: null, secretLog: [], monthIndex: 0, lastPlayMonth: -999, lastSpontaneousEventMonth: -99, lastOpinionEventMonth: -99, lastFeedNotifMonth: -99, lastRumorNotifMonth: -99, lastFreshStartDmGM: -99, playerRulerTrack: null, playerSuccession: null, done: [], deadTags: [], worldFeed: [], proposalQueue: [], regionalPlays: [], markets: {}, tcap: {}, activeTreaties: [], extraMetaRequested: {}, initialWarTags: [], initialWarNames: [], initialKnownTags: [], initialWarsCaptured: false, rebelWarTags: [], knownWarNames: [] }); // [FRENTE:dilemas] [FRENTE:grupos] [FRENTE:relogio] [FRENTE:treaty_valid] [FRENTE:sucessao]
+const COUNCIL_FRESH = () => ({ playerTag: "", campaign: "", clockVersion: 2, gameMonth: null, startGameMonth: null, lastClockAuditGM: null, arcs: [], plans: [], dilemmas: [], groups: [], groupIntelLog: [], story2Pending: null, secretLog: [], monthIndex: 0, lastPlayMonth: -999, lastSpontaneousEventMonth: -99, lastOpinionEventMonth: -99, lastFeedNotifMonth: -99, lastRumorNotifMonth: -99, lastFreshStartDmGM: -99, playerRulerTrack: null, playerSuccession: null, lastKingmakerBidGM: -999, done: [], deadTags: [], worldFeed: [], proposalQueue: [], regionalPlays: [], kingmakerBids: [], markets: {}, tcap: {}, activeTreaties: [], extraMetaRequested: {}, initialWarTags: [], initialWarNames: [], initialKnownTags: [], initialWarsCaptured: false, rebelWarTags: [], knownWarNames: [] }); // [FRENTE:dilemas] [FRENTE:grupos] [FRENTE:relogio] [FRENTE:treaty_valid] [FRENTE:sucessao] [FRENTE:kingmaker]
 function recordWorldEvent({ kind, actor, actorName, target, targetName, text, isRumor = false, date = "", isInternalRevolt = false }) {
   if (!text) return null;
   if (!councilState) councilState = COUNCIL_FRESH();
@@ -17227,7 +17257,8 @@ function migrateCouncilClockToGameMonth(state, curGM) {
     "lastPlayMonth", "lastSpontaneousEventMonth", "lastOpinionEventMonth",
     "lastFeedNotifMonth", "lastRumorNotifMonth", "lastCrisisOutreach",
     "lastOutreachStoryMonth", "lastUnsolicited", "lastAgentPublic",
-    "lastRumorMonth", "lastJeMonth", "lastBlocCreatedMonth", "lastClockAuditGM", "lastFreshStartDmGM"
+    "lastRumorMonth", "lastJeMonth", "lastBlocCreatedMonth", "lastClockAuditGM", "lastFreshStartDmGM",
+    "lastKingmakerBidGM"
   ]) shiftField(state, k);
   if (state.playerRulerTrack && typeof state.playerRulerTrack === "object") shiftField(state.playerRulerTrack, "updatedGM");
   if (state.playerSuccession && typeof state.playerSuccession === "object") shiftField(state.playerSuccession, "gm");
@@ -17247,6 +17278,19 @@ function migrateCouncilClockToGameMonth(state, curGM) {
   }
   if (Array.isArray(state.regionalPlays)) {
     for (const pl of state.regionalPlays) { shiftField(pl, "month"); if (pl && pl.lastSway) shiftField(pl.lastSway, "month"); }
+  }
+  if (Array.isArray(state.kingmakerBids)) {
+    for (const kb of state.kingmakerBids) {
+      if (!kb) continue;
+      shiftField(kb, "month");
+      shiftField(kb, "resolvedMonth");
+      if (kb.bids && typeof kb.bids === "object") {
+        for (const b of Object.values(kb.bids)) {
+          shiftField(b, "month");
+          shiftField(b, "neutralityAcceptedMonth");
+        }
+      }
+    }
   }
   if (Array.isArray(state.plans)) {
     for (const p of state.plans) { shiftField(p, "born"); shiftField(p, "lastAdvance"); }
@@ -17387,6 +17431,17 @@ function advanceGameClockSync(snap, countries, playerTag, opts = {}) {
   }
   if (Array.isArray(councilState.bubbles)) {
     councilState.bubbles = councilState.bubbles.filter(b => b && Number.isFinite(b.month) && (curGM - b.month) <= 12);
+  }
+  if (Array.isArray(councilState.kingmakerBids)) {
+    for (const kb of councilState.kingmakerBids) {
+      if (!kb || kb.status !== "open") continue;
+      if ((curGM - (kb.month || 0)) > 12 || (typeof isDeadTag === "function" && (isDeadTag(kb.init) || isDeadTag(kb.tgt)))) {
+        kb.status = "expired";
+        kb.resolvedMonth = curGM;
+        kb.resolvedVia = kb.resolvedVia || "expired";
+      }
+    }
+    councilState.kingmakerBids = councilState.kingmakerBids.slice(-16);
   }
 
   // Esfria humores proporcionalmente aos meses de jogo passados (se pularam N meses, decai N-1 extras aqui)
@@ -22768,6 +22823,7 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
     warAidBanner: typeof buildPlayerWarAidBanner === "function" ? buildPlayerWarAidBanner(c.tag, playerTag, snap, countries) : "", // [FRENTE:3b_war_aid]
     playerActsBlock: typeof buildPlayerActionsPromptBlock === "function" ? buildPlayerActionsPromptBlock(c.tag, playerTag, { maxItems: 3, compact: false, snap }) : "", // [FRENTE:player_act_bus]
     secretIntelBlock: typeof buildDmSecretIntelBlock === "function" ? buildDmSecretIntelBlock(c, snap, countries, playerTag, effectivePlayerMsg) : "", // [FRENTE:vazamentos]
+    kingmakerBlock: typeof buildKingmakerDmBlock === "function" ? buildKingmakerDmBlock(c, snap, countries, playerTag) : "", // [FRENTE:kingmaker]
     milBalanceNote: (() => { // [FRENTE:4g_dm_mil_awareness]
       if (typeof getCountryMilitaryStrength !== "function") return "";
       const myM = getCountryMilitaryStrength(c.tag, snap, countries);
@@ -23562,6 +23618,7 @@ function buildDmPromptV2(ctx) {
     ctx.warAidBanner ? ctx.warAidBanner : "",
     ctx.playerActsBlock ? ctx.playerActsBlock : "",
     ctx.secretIntelBlock ? ctx.secretIntelBlock : "", // [FRENTE:vazamentos]
+    ctx.kingmakerBlock ? ctx.kingmakerBlock : "", // [FRENTE:kingmaker]
     `ESTADO DO MAPA (${ctx.date}) — referência silenciosa (só cite algo daqui se fizer sentido natural na conversa):`,
     `- Você (${ctx.tag}): PIB ${ctx.gdp}, prestígio ${ctx.prestige}${ctx.myArmy ? `, forças ${ctx.myArmy}` : ""}, tesouro ${ctx.gold}, saldo ${ctx.balance}, guerras: ${ctx.wars || "nenhuma"}.`,
     `- ${ctx.playerName} (${ctx.playerTag}): PIB ${ctx.playerGdp}, prestígio ${ctx.playerPrestige}${ctx.playerArmy ? `, forças ${ctx.playerArmy}` : ""}${ctx.playerAllies ? `, aliados/súditos: ${ctx.playerAllies}` : ""}, relação ${ctx.rel} (${ctx.attitude}), guerras: ${ctx.playerWars || "nenhuma"}.`,
@@ -23843,7 +23900,9 @@ function validateAndSanitizeDmV2(parsed, ctx) {
         const va = validateTreatyArticlePreconditions(art, giverTag, recvTag, { ...dmValOpts, isUnilateral: true });
         issues.push(`tratado bloqueado pelas regras do motor (${va.code}): ${va.reason}`);
         clean.treaty = null;
-      } else if (/^money_transfer_/.test(art) && giverTag === ctx.tag && !canAgentSendDirectMoneyTransferToPlayer(ctx.tag, ctx.playerTag, { directToPlayer: true, snap: dmValOpts.snap, countries: dmValOpts.countries })) {
+      } else if (/^money_transfer_/.test(art) && giverTag === ctx.tag
+        && !(clean.action && clean.action.type === "join_play_side" && (String(clean.action.actor || "").toUpperCase() === "PLAYER" || String(clean.action.actor || "").toUpperCase() === ctx.playerTag) && typeof isCountryInActiveWarOrPlay === "function" && isCountryInActiveWarOrPlay(ctx.tag, dmValOpts.snap, dmValOpts.countries))
+        && !canAgentSendDirectMoneyTransferToPlayer(ctx.tag, ctx.playerTag, { directToPlayer: true, snap: dmValOpts.snap, countries: dmValOpts.countries })) {
         issues.push(`presente unilateral de dinheiro bloqueado: ${art} (use troca give+get)`);
         clean.treaty = null;
       } else {
@@ -23957,20 +24016,24 @@ function dryRunDmProposal(c, snap, countries, playerTag, rpCtxV2, proposal) {
   const act = proposal && proposal.action && proposal.action.type ? proposal.action : null;
   if (act) {
     const actType = String(act.type || "").trim();
+    const actActorRaw = String(act.actor || "").trim().toUpperCase();
+    const isPlayerJoinPlay = actType === "join_play_side" && !!pTag && (actActorRaw === "PLAYER" || actActorRaw === pTag);
     let target = String(act.target || "").trim().toUpperCase();
     if (target === "PLAYER") target = pTag;
+    if (isPlayerJoinPlay && (!target || target === pTag)) target = String(c.tag || "").toUpperCase();
     const def = AGENT_ACTIONS[actType];
     if (!def) {
       errors.push(`action "${actType}" NÃO existe no motor.`);
     } else {
-      if (!PLAN_TAG_INDEX[c.tag]) errors.push(`país ${c.tag} sem índice de execução no motor.`);
+      const execActor = isPlayerJoinPlay ? pTag : String(c.tag || "").toUpperCase();
+      if (!PLAN_TAG_INDEX[execActor]) errors.push(`país ${execActor} sem índice de execução no motor.`);
       if (def.needs === "other") {
-        if (!target || target === c.tag) errors.push(`action "${actType}" exige target válido (PLAYER ou TAG de 3 letras diferente de ${c.tag}).`);
+        if (!target || target === execActor) errors.push(`action "${actType}" exige target válido (PLAYER ou TAG de 3 letras diferente de ${execActor}).`);
         else if (!validTags.has(target) || !PLAN_TAG_INDEX[target]) errors.push(`alvo "${target}" inválido ou ausente no mapa.`);
       }
       if (!errors.length) {
         if (typeof WAR_OFFICIAL_ACTS !== "undefined" && WAR_OFFICIAL_ACTS.has(actType) && typeof validateWarAction === "function") {
-          const wr = validateWarAction(c, a, actType, target, snap, countries, pTag);
+          const wr = validateWarAction(c, a, actType, target, snap, countries, pTag, isPlayerJoinPlay ? { actorTag: pTag, dryRun: true } : { dryRun: true });
           if (!wr.ok) errors.push(`action "${actType}" bloqueada: ${wr.why}`);
         } else if (actType.startsWith("bloc_") && typeof validateBlocAction === "function") {
           const br = validateBlocAction(c.tag, actType, target, snap, countries, pTag, { identity: act.identity, principle: act.principle, name: act.name });
@@ -26730,6 +26793,959 @@ async function triggerWorldGpCrisisBubbles(crisis, ev, snap, playerTag) {
   writeDynamicYml();
 }
 // [FRENTE:crise_mundial] fim
+// [FRENTE:kingmaker] início — Feature #2 "Os dois lados disputam você" (Kingmaker Bidding)
+// Quando duas IAs entram em jogada diplomática e o jogador é um fiel da balança plausível,
+// os dois lados (iniciador e alvo) enviam DMs concorrentes via pipeline proativo (noRace: true),
+// com ofertas mecanicamente reais (join_play_side + compensação sob clamps PR #8, OU promessa
+// honesta de neutralidade paga em tratado somente APÓS o desfecho da jogada no Livro de Promessas).
+const KINGMAKER_COOLDOWN_MONTHS = 3;
+const KINGMAKER_PLAY_DEDUP_MONTHS = 12;
+const KINGMAKER_WALL_BUDGET_MS = 16000;
+
+const KINGMAKER_JOIN_CARD_11 = {
+  l_english: "Bid: Join their side in the play for {offer}. Reply to accept, counter, or play rival offers.",
+  l_braz_por: "Oferta: entre ao lado deles na jogada por {offer}. Responda para aceitar, negociar ou blefar.",
+  l_spanish: "Oferta: únete a su bando en la jugada por {offer}. Responde para aceptar o negociar más.",
+  l_french: "Offre : rejoignez leur camp dans le jeu pour {offer}. Répondez pour accepter ou négocier.",
+  l_german: "Gebot: Tritt ihrer Seite im Spiel bei für {offer}. Antworte zum Annehmen oder Verhandeln.",
+  l_polish: "Oferta: dołącz do ich strony w rozgrywce za {offer}. Odpisz, by przyjąć lub negocjować.",
+  l_russian: "Ставка: поддержите их сторону в игре за {offer}. Ответьте, чтобы принять или торговаться.",
+  l_turkish: "Teklif: {offer} karşılığı oyunda yanlarında dur. Kabul etmek veya pazarlık için yaz.",
+  l_japanese: "提案：{offer}を条件に陣営へ参加。受諾や条件交渉はこのチャットで返信してください。",
+  l_korean: "제안: {offer} 조건으로 외교전 참전. 수락하거나 더 나은 조건을 채팅으로 협상하세요.",
+  l_simp_chinese: "出价：加入其阵营换取{offer}。回复即可接受、还价或借敌方出价抬价。"
+};
+const KINGMAKER_NEUTRAL_CARD_11 = {
+  l_english: "Neutrality bid: stay out of the play and they pledge to propose {offer} after it resolves.",
+  l_braz_por: "Oferta de neutralidade: fique fora da jogada e eles prometem propor {offer} após o desfecho.",
+  l_spanish: "Oferta neutral: quédate fuera de la jugada y prometen proponer {offer} tras resolverse.",
+  l_french: "Offre de neutralité : restez neutre et ils promettent de proposer {offer} après l'issue.",
+  l_german: "Neutralitätsgebot: Bleib raus, sie versprechen {offer} erst nach Ausgang der Krise.",
+  l_polish: "Neutralność: nie wchodź do rozgrywki, a po jej zakończeniu obiecują zaproponować {offer}.",
+  l_russian: "Нейтралитет: не вмешивайтесь, и после исхода игры они обещают предложить {offer}.",
+  l_turkish: "Tarafsızlık: oyuna girme, kriz bitince {offer} teklif etmeyi taahhüt ediyorlar.",
+  l_japanese: "中立提案：この外交戦に不介入なら、決着後に{offer}を提案すると約束しています。",
+  l_korean: "중립 제안: 외교전에 불참하면 결착 후 {offer}을(를) 제안하겠다고 약속했습니다.",
+  l_simp_chinese: "中立出价：若在此次博弈中保持中立，事后将提议{offer}（已记入承诺簿）。"
+};
+const KINGMAKER_NEUTRAL_ACCEPTED_11 = {
+  l_english: "Neutrality pledge logged: stay out until the play resolves to receive the promised {offer}.",
+  l_braz_por: "Promessa de neutralidade registrada: fique fora até o desfecho para receber {offer}.",
+  l_spanish: "Promesa neutral registrada: quédate fuera hasta el fin de la jugada para recibir {offer}.",
+  l_french: "Promesse de neutralité notée : restez neutre jusqu'à l'issue pour recevoir {offer}.",
+  l_german: "Neutralitätszusage vermerkt: Bleib bis zum Ausgang raus für das versprochene {offer}.",
+  l_polish: "Obietnica neutralności zapisana: pozostań poza rozgrywką do finału, by dostać {offer}.",
+  l_russian: "Обещание нейтралитета записано: не вмешивайтесь до исхода, чтобы получить {offer}.",
+  l_turkish: "Tarafsızlık sözü kaydedildi: {offer} için kriz bitene dek dışarıda kal.",
+  l_japanese: "中立の約束を記録：決着まで不介入を守れば、約束の{offer}が提案されます。",
+  l_korean: "중립 약속 기록됨: 결착까지 불참을 유지하면 약속된 {offer} 제안을 받습니다.",
+  l_simp_chinese: "已记录中立承诺：保持中立直至博弈结束，即可收到对方承诺的{offer}。"
+};
+const KINGMAKER_NEUTRAL_PAID_11 = {
+  l_english: "Neutrality honored: the play resolved, so they sent the promised {offer} proposal.",
+  l_braz_por: "Neutralidade honrada: a jogada terminou e eles enviaram a proposta de {offer}.",
+  l_spanish: "Neutralidad cumplida: la jugada acabó y enviaron la propuesta prometida de {offer}.",
+  l_french: "Neutralité honorée : le jeu est clos, ils ont envoyé la proposition de {offer}.",
+  l_german: "Neutralität geehrt: Die Krise endete, der versprochene Vorschlag ({offer}) kam an.",
+  l_polish: "Neutralność dotrzymana: rozgrywka zakończona, wysłano obiecaną propozycję {offer}.",
+  l_russian: "Нейтралитет соблюдён: игра завершена, вам отправлено обещанное предложение {offer}.",
+  l_turkish: "Tarafsızlık tutuldu: kriz bitti, söz verilen {offer} teklifi gönderildi.",
+  l_japanese: "中立達成：外交戦が決着し、約束通り{offer}の提案が送られました。",
+  l_korean: "중립 이행: 외교전이 끝나 약속한 {offer} 제안이 도착했습니다.",
+  l_simp_chinese: "中立履约：博弈已结束，对方按约发来了{offer}条约提议。"
+};
+const KINGMAKER_BADGE_11 = {
+  l_english: "Kingmaker bid",
+  l_braz_por: "Disputa diplomática",
+  l_spanish: "Puja diplomática",
+  l_french: "Enchère diplomatique",
+  l_german: "Bündnisgebot",
+  l_polish: "Licytacja stron",
+  l_russian: "Торг за сторону",
+  l_turkish: "Taraf teklifi",
+  l_japanese: "陣営の勧誘",
+  l_korean: "진영 영입 제안",
+  l_simp_chinese: "双方竞价"
+};
+const QR_KINGMAKER_JOIN_11 = {
+  l_english: ["Join your side", "Rival offered more", "Better offer?"],
+  l_braz_por: ["Entro do seu lado", "Outro lado deu mais", "Melhora a oferta"],
+  l_spanish: ["Me uno a ustedes", "El rival dio más", "Mejora la oferta"],
+  l_french: ["Je vous rejoins", "Le rival offre plus", "Meilleure offre ?"],
+  l_german: ["Ich trete euch bei", "Rivale bot mehr", "Besseres Angebot?"],
+  l_polish: ["Dołączę do was", "Rywal dał więcej", "Lepsza oferta?"],
+  l_russian: ["Встану на вашу", "Соперник дал больше", "Улучшите ставку"],
+  l_turkish: ["Yanınızdayım", "Rakip daha çok verdi", "Teklifi artır"],
+  l_japanese: ["味方につこう", "向こうが好条件だ", "もっと色をつけろ"],
+  l_korean: ["당신 편에 서겠소", "상대가 더 불렀소", "조건을 더 올려줘"],
+  l_simp_chinese: ["我加入你们", "对方出价更高", "加码再谈"]
+};
+const QR_KINGMAKER_NEUTRAL_11 = {
+  l_english: ["I'll stay neutral", "Rival offered more", "Better offer?"],
+  l_braz_por: ["Fico neutro", "Outro lado deu mais", "Melhora a oferta"],
+  l_spanish: ["Me quedo neutral", "El rival dio más", "Mejora la oferta"],
+  l_french: ["Je reste neutre", "Le rival offre plus", "Meilleure offre ?"],
+  l_german: ["Ich bleibe neutral", "Rivale bot mehr", "Besseres Angebot?"],
+  l_polish: ["Zostanę neutralny", "Rywal dał więcej", "Lepsza oferta?"],
+  l_russian: ["Останусь нейтрален", "Соперник дал больше", "Улучшите ставку"],
+  l_turkish: ["Tarafsız kalırım", "Rakip daha çok verdi", "Teklifi artır"],
+  l_japanese: ["中立を守ろう", "向こうが好条件だ", "もっと色をつけろ"],
+  l_korean: ["중립을 지키겠소", "상대가 더 불렀소", "조건을 더 올려줘"],
+  l_simp_chinese: ["我保持中立", "对方出价更高", "加码再谈"]
+};
+
+function _kingmakerPick11(map) {
+  if (typeof _pickLoc11 === "function") return _pickLoc11(map);
+  const code = typeof getGameLangCode === "function" ? getGameLangCode() : ((typeof isGameEn === "function" && isGameEn()) ? "l_english" : "l_braz_por");
+  return (code && map[code]) || ((typeof isGameEn === "function" && isGameEn()) ? map.l_english : map.l_braz_por);
+}
+function formatKingmakerCard11(map, offerText) {
+  const tpl = String(_kingmakerPick11(map) || "");
+  const cleanOff = String(offerText || "").replace(/\s+/g, " ").trim().slice(0, 36);
+  const out = tpl.replace(/\{offer\}/g, cleanOff || (typeof isGameEn === "function" && isGameEn() ? "diplomatic terms" : "termos diplomáticos"));
+  return out.length <= 150 ? out : (out.slice(0, 149) + "…");
+}
+function getKingmakerBadge11() {
+  return String(_kingmakerPick11(KINGMAKER_BADGE_11) || "Kingmaker bid").slice(0, 32);
+}
+function getQrKingmakerLoc(offerKind) {
+  const arr = _kingmakerPick11(offerKind === "neutrality" ? QR_KINGMAKER_NEUTRAL_11 : QR_KINGMAKER_JOIN_11);
+  return Array.isArray(arr) ? arr.slice(0, 3) : ["Join your side", "Rival offered more", "Better offer?"];
+}
+function ensureKingmakerState() {
+  if (typeof councilState === "undefined" || !councilState) return { bids: [], lastGM: -999 };
+  if (!Array.isArray(councilState.kingmakerBids)) councilState.kingmakerBids = [];
+  if (!Number.isFinite(councilState.lastKingmakerBidGM)) councilState.lastKingmakerBidGM = -999;
+  return { bids: councilState.kingmakerBids, lastGM: councilState.lastKingmakerBidGM };
+}
+function _kingmakerYearFromDate(dateStr, fallbackYear = "") {
+  const m = String(dateStr || "").match(/\b(18\d\d|19\d\d|20\d\d)\b/);
+  return m ? m[1] : (fallbackYear || "");
+}
+function _kingmakerCountryObj(tag, name, snap, countries) {
+  const t = String(tag || "").trim().toUpperCase();
+  if (!t) return null;
+  const cList = Array.isArray(countries) ? countries : [];
+  let obj = cList.find(x => x && String(x.tag || "").toUpperCase() === t)
+    || ((snap && Array.isArray(snap.gps)) ? snap.gps.find(x => x && String(x.tag || "").toUpperCase() === t) : null)
+    || ((snap && Array.isArray(snap.neighbors)) ? snap.neighbors.find(x => x && String(x.tag || "").toUpperCase() === t) : null)
+    || (typeof buildOutreachCountry === "function" ? buildOutreachCountry(t, snap, cList) : null);
+  if (!obj) {
+    const cache = (typeof gpCache === "object" && gpCache && gpCache[t]) || {};
+    obj = { tag: t, name: name || cache.name || t, role: "diplo", flagIcon: cache.flag || "", prestige: cache.prestige ?? "?", gdp: cache.gdp ?? "?", ruler: cache.ruler || "" };
+  }
+  if (name && (!obj.name || obj.name === t)) obj = { ...obj, name };
+  return obj;
+}
+function _kingmakerArticleLabel(artKey) {
+  const k = String(artKey || "").trim();
+  const en = typeof isGameEn === "function" && isGameEn();
+  if (k === "official_truce") return en ? "3-year official truce" : "trégua oficial (3 anos)";
+  if (k === "diplomatic_favor") return en ? "diplomatic favor & backing" : "favor diplomático";
+  const moneyMap = {
+    money_transfer_low: en ? "£1k/wk subsidy" : "£1 mil/sem",
+    money_transfer_med: en ? "£3k/wk subsidy" : "£3 mil/sem",
+    money_transfer_high: en ? "£7.5k/wk subsidy" : "£7,5 mil/sem"
+  };
+  if (moneyMap[k]) return moneyMap[k];
+  if (typeof treatyLabelLoc === "function" && typeof AGENT_TREATIES === "object" && AGENT_TREATIES[k]) {
+    return String(treatyLabelLoc(k) || AGENT_TREATIES[k].label || k).slice(0, 36);
+  }
+  if (typeof AGENT_TREATIES === "object" && AGENT_TREATIES[k] && AGENT_TREATIES[k].label) {
+    return String(AGENT_TREATIES[k].label).slice(0, 36);
+  }
+  return k.replace(/_/g, " ").slice(0, 36);
+}
+function _kingmakerHasTieWithPlayer(tag, obj, snap, playerTag) {
+  const t = String(tag || "").trim().toUpperCase();
+  const pTag = String(playerTag || "").trim().toUpperCase();
+  if (!t || !pTag || t === pTag) return false;
+  if (obj && (obj.role === "ally" || obj.role === "subject" || obj.role === "overlord")) return true;
+  if (obj && Number.isFinite(Number(obj.rel)) && Number(obj.rel) >= 20) return true;
+  const ag = (typeof councilState === "object" && councilState && councilState.agents && councilState.agents[t]) || null;
+  const relP = ag && ag.relationsBook && ag.relationsBook[pTag];
+  if (relP && Number.isFinite(Number(relP.trust)) && Number(relP.trust) >= 20) return true;
+  for (const p of ((snap && Array.isArray(snap.pacts)) ? snap.pacts : [])) {
+    if (!p) continue;
+    const a = String(p.a || "").toUpperCase(), b = String(p.b || "").toUpperCase();
+    if ((a === t && b === pTag) || (a === pTag && b === t)) return true;
+  }
+  for (const tr of ((snap && Array.isArray(snap.activeTreaties)) ? snap.activeTreaties : [])) {
+    if (!tr) continue;
+    const a = String(tr.a || tr.first || "").toUpperCase(), b = String(tr.b || tr.second || "").toUpperCase();
+    if ((a === t && b === pTag) || (a === pTag && b === t)) return true;
+  }
+  if (typeof getCountryBloc === "function" && snap) {
+    const pb = getCountryBloc(pTag, snap);
+    const tb = getCountryBloc(t, snap);
+    const pLead = pb ? String(pb.isLeader ? pTag : (pb.leader || "")).toUpperCase() : "";
+    const tLead = tb ? String(tb.isLeader ? t : (tb.leader || "")).toUpperCase() : "";
+    if (pLead && tLead && pLead === tLead) return true;
+  }
+  return false;
+}
+
+function evaluateKingmakerQualification(ev, crisisEntry, snap, countries, playerTag, opts = {}) {
+  const deny = (why) => ({ ok: false, why });
+  if (!ev || (ev.kind !== "diplo_play" && ev.kind !== "play_sway")) return deny("not_diplo_play");
+  if (ev.isInternalRevolt || ev.isRevolt || ev.isSecession || ev.isCivilWar) return deny("internal_revolt");
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const pTag = String(playerTag || s.tag || (councilState && councilState.playerTag) || "").trim().toUpperCase();
+  const init = String(ev.actor || (crisisEntry && crisisEntry.init) || "").trim().toUpperCase();
+  const tgt = String(ev.target || (crisisEntry && crisisEntry.tgt) || "").trim().toUpperCase();
+  if (!pTag || !init || !tgt || init === tgt) return deny("missing_tags");
+  if (init === pTag || tgt === pTag) return deny("player_is_party");
+  const backers = Array.isArray(ev.backers) ? ev.backers : ((crisisEntry && Array.isArray(crisisEntry.backers)) ? crisisEntry.backers : []);
+  if (backers.some(b => b && String(b.tag || b).toUpperCase() === pTag)) return deny("player_already_backer");
+  if (typeof isDeadTag === "function" && (isDeadTag(init) || isDeadTag(tgt))) return deny("dead_party");
+  if (typeof PLAN_TAG_INDEX === "object" && PLAN_TAG_INDEX && (!PLAN_TAG_INDEX[init] || !PLAN_TAG_INDEX[tgt] || !PLAN_TAG_INDEX[pTag])) return deny("missing_tag_index");
+  if (typeof playerAtWarWith === "function" && (playerAtWarWith(init, s) || playerAtWarWith(tgt, s))) return deny("player_at_war_with_side");
+  if (typeof isInternalRevoltTarget === "function" && isInternalRevoltTarget(init, tgt, ev.targetName || "", s, ev)) return deny("internal_revolt");
+  if (crisisEntry && crisisEntry.kind === "war_start") return deny("already_open_war");
+
+  const mi = typeof gmNow === "function" ? gmNow(s) : (Number(councilState && councilState.gameMonth) || 0);
+  const pairKey = [init, tgt].sort().join("-");
+  const kmState = ensureKingmakerState();
+  const existing = kmState.bids.find(b => b && b.pairKey === pairKey && (b.status === "open" || (mi - (b.month || 0)) < KINGMAKER_PLAY_DEDUP_MONTHS));
+  if (existing) return deny("already_bid_on_play");
+  if (!opts.ignoreCooldown && (mi - kmState.lastGM) < KINGMAKER_COOLDOWN_MONTHS) {
+    return deny(`global_cooldown(${mi - kmState.lastGM}/${KINGMAKER_COOLDOWN_MONTHS})`);
+  }
+
+  const cList = Array.isArray(countries) && countries.length ? countries : (typeof lobbyCountries === "function" ? lobbyCountries(s) : (Array.isArray(s.gps) ? s.gps : []));
+  const initObj = _kingmakerCountryObj(init, ev.actorName || (crisisEntry && crisisEntry.initName) || init, s, cList);
+  const tgtObj = _kingmakerCountryObj(tgt, ev.targetName || (crisisEntry && crisisEntry.tgtName) || tgt, s, cList);
+  if (!initObj || !tgtObj) return deny("missing_country_obj");
+  if (typeof isColonialOrSubjectAgent === "function" && (isColonialOrSubjectAgent(initObj, s) || isColonialOrSubjectAgent(tgtObj, s))) return deny("colonial_or_subject_side");
+  if (typeof isDecentralizedCountry === "function" && (isDecentralizedCountry(initObj, s) || isDecentralizedCountry(tgtObj, s))) return deny("decentralized_side");
+
+  // Respeita aiScopeSelect (gp_only exige os dois lados no escopo; balanced/expanded exige pelo menos um)
+  const scopeMode = typeof getAiScopeMode === "function" ? getAiScopeMode() : "balanced";
+  const inScopeInit = typeof isCountryInAiScope === "function" ? isCountryInAiScope(initObj, s, { playerTag: pTag, countries: cList, mode: scopeMode }) : true;
+  const inScopeTgt = typeof isCountryInAiScope === "function" ? isCountryInAiScope(tgtObj, s, { playerTag: pTag, countries: cList, mode: scopeMode }) : true;
+  if (scopeMode === "gp_only" && (!inScopeInit || !inScopeTgt)) return deny("outside_ai_scope_gp_only");
+  if (!inScopeInit && !inScopeTgt) return deny("outside_ai_scope");
+
+  const psInit = typeof evalPowerScale === "function" ? evalPowerScale(initObj, s, cList, pTag) : null;
+  const psTgt = typeof evalPowerScale === "function" ? evalPowerScale(tgtObj, s, cList, pTag) : null;
+  const pTcap = typeof getCountryTcap === "function" ? getCountryTcap(pTag, s) : null;
+  const pRkKnown = !!(pTcap && Number(pTcap.rk) > 0);
+  const playerTier = (pRkKnown && Number(pTcap.rk) < 6) ? "regional" : ((psInit && psInit.playerTier) || "regional");
+  const playerRank = (psInit && psInit.playerRank) || 0;
+  const isPlayerGpOrTop = pRkKnown
+    ? Number(pTcap.rk) >= 6
+    : !!(playerTier !== "regional" || (playerRank > 0 && playerRank <= 8 && (Number(psInit && psInit.playerGdp) >= 5000000 || cList.length >= 10)));
+
+  const nbSet = new Set((s.neighbors || []).map(n => String((n && n.tag) || "").toUpperCase()).filter(Boolean));
+  const touchesNeighbor = nbSet.has(init) || nbSet.has(tgt) || !!(crisisEntry && crisisEntry.touchesNeighbor);
+  const regionRelevant = !!(touchesNeighbor || (crisisEntry && (crisisEntry.sameContinentInterest || crisisEntry.touchesArc || crisisEntry.isWorldGpCrisis)));
+  const tieInit = _kingmakerHasTieWithPlayer(init, initObj, s, pTag);
+  const tieTgt = _kingmakerHasTieWithPlayer(tgt, tgtObj, s, pTag);
+  const hasTie = tieInit || tieTgt;
+
+  // Filtra brigas minúsculas irrelevantes
+  const sideSignificant = (tg, obj, ps, tie) => {
+    if (tie) return true;
+    if (obj && (obj.role === "gp" || obj.role === "ally" || obj.role === "subject" || obj.role === "overlord")) return true;
+    const tc = typeof getCountryTcap === "function" ? getCountryTcap(tg, s) : null;
+    const confirmedMinorRk = !!(tc && Number(tc.rk) > 0 && Number(tc.rk) < 5);
+    const tinyVsPlayer = !!(ps && ps.gdpRatio < 0.18 && ps.armyRatio < 0.25);
+    if (confirmedMinorRk && tinyVsPlayer) return false;
+    return !!(ps && (ps.isPeerGp || ps.gdpRatio >= 0.18 || ps.armyRatio >= 0.25));
+  };
+  if (playerTier !== "regional" && !sideSignificant(init, initObj, psInit, tieInit) && !sideSignificant(tgt, tgtObj, psTgt, tieTgt)) {
+    return deny("irrelevant_tiny_play");
+  }
+  if (!isPlayerGpOrTop && !regionRelevant && !hasTie) {
+    return deny("player_not_relevant");
+  }
+
+  // Verifica que o jogador tem peso mínimo para ser fiel da balança
+  const plArmy = (psInit && Number(psInit.playerArmy)) || 0;
+  const initArmy = (psInit && Number(psInit.actorArmy)) || 0;
+  const tgtArmy = (psTgt && Number(psTgt.actorArmy)) || 0;
+  const maxSideArmy = Math.max(initArmy, tgtArmy);
+  if (plArmy > 0 && maxSideArmy > 0 && plArmy < maxSideArmy * 0.12 && !isPlayerGpOrTop && !hasTie) {
+    return deny("player_too_weak_to_kingmake");
+  }
+
+  const reasons = [];
+  if (isPlayerGpOrTop) reasons.push(playerTier);
+  if (touchesNeighbor) reasons.push("neighbor");
+  else if (regionRelevant) reasons.push("region");
+  if (hasTie) reasons.push("relations_or_treaty");
+  return { ok: true, why: "", pairKey, init, tgt, initObj, tgtObj, reasons, mi };
+}
+
+function buildKingmakerSideOffer(sideTag, oppTag, sideObj, oppObj, snap, countries, playerTag, opts = {}) {
+  const aTag = String(sideTag || "").trim().toUpperCase();
+  const pTag = String(playerTag || (snap && snap.tag) || "").trim().toUpperCase();
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const cList = Array.isArray(countries) ? countries : [];
+  const ag = typeof agentGet === "function" ? agentGet(aTag) : null;
+  const relP = ag && ag.relationsBook && ag.relationsBook[pTag];
+  const trustP = (relP && Number.isFinite(Number(relP.trust))) ? Number(relP.trust) : 0;
+  const relVal = Number(sideObj && sideObj.rel) || 0;
+  const getArm = (tg, obj) => {
+    if (typeof getCountryMilitaryStrength === "function") {
+      const m = getCountryMilitaryStrength(tg, s, cList);
+      if (m && m.total > 0) return m.total;
+    }
+    const n = (v) => (typeof agentNum === "function" ? Number(agentNum(v)) || 0 : Number(v) || 0);
+    return (n(obj && obj.batt) + n(obj && obj.consc)) || n(obj && obj.army) || 0;
+  };
+  const myArmy = getArm(aTag, sideObj);
+  const oppArmy = getArm(oppTag, oppObj);
+
+  const preOpts = { snap: s, countries: cList, playerTag: pTag, proposerTag: aTag, isUnilateral: true };
+  const isValidUnilateral = (artKey) => {
+    if (!(typeof AGENT_TREATIES === "object" && AGENT_TREATIES && AGENT_TREATIES[artKey])) return false;
+    if (typeof isTreatyArticleBlockedForAgent === "function" && ag && isTreatyArticleBlockedForAgent(ag, artKey, typeof gmNow === "function" ? gmNow(s) : 0)) return false;
+    if (typeof validateTreatyArticlePreconditions === "function") {
+      return validateTreatyArticlePreconditions(artKey, aTag, pTag, preOpts).ok;
+    }
+    return true;
+  };
+
+  // Escolhe oferta de neutralidade APENAS quando honesta (tratado prometido pós-jogada se o jogador ficar fora)
+  const neutralArtCandidates = ["trade_privilege", "no_tariffs", "foreign_investment_rights", "military_assistance", "defensive_pact"];
+  const pickNeutralArticle = () => neutralArtCandidates.find(isValidUnilateral) || "";
+  const canTruce = typeof validateWarAction === "function" && ag && validateWarAction(sideObj, ag, "official_truce", pTag, s, cList, pTag, { dryRun: true }).ok;
+
+  let offerKind = opts.forceOfferKind || "join";
+  if (!opts.forceOfferKind) {
+    const strongFavored = myArmy > 0 && oppArmy > 0 && myArmy >= oppArmy * 1.35;
+    const coolToPlayer = relVal < 25 && trustP < 25;
+    if (opts.side === "initiator" && strongFavored && coolToPlayer && (pickNeutralArticle() || canTruce)) {
+      offerKind = "neutrality";
+    }
+  }
+
+  const rpCtx = (typeof buildRoleplayCtxV2 === "function")
+    ? buildRoleplayCtxV2(sideObj, s, cList, pTag, { topic: "kingmaker" })
+    : { tag: aTag, playerTag: pTag, validTreaties: [], blockedTreaties: [], _snap: s, _countries: cList };
+
+  if (offerKind === "neutrality") {
+    const nArt = pickNeutralArticle();
+    const nAct = !nArt && canTruce ? "official_truce" : "";
+    if (nArt || nAct) {
+      const postProposal = nArt
+        ? { action: null, treaty: { op: "propose", with: "PLAYER", article: nArt, giver: aTag } }
+        : { action: { type: "official_truce", target: "PLAYER" }, treaty: null };
+      const chk = typeof dryRunDmProposal === "function"
+        ? dryRunDmProposal(sideObj, s, cList, pTag, rpCtx, postProposal)
+        : { ok: true, errors: [] };
+      if (chk.ok) {
+        const keyForLbl = nArt || nAct;
+        return {
+          tag: aTag,
+          name: (sideObj && sideObj.name) || aTag,
+          side: opts.side || "initiator",
+          offerKind: "neutrality",
+          joinAction: null,
+          treaty: null, // HONESTIDADE MECÂNICA: nenhum pagamento/tratado adiantado antes da jogada resolver
+          neutralityArticle: nArt,
+          neutralityActionType: nAct,
+          deferredUntilResolved: true,
+          offerLabel: _kingmakerArticleLabel(keyForLbl),
+          dryRunOk: true,
+          dryRunErrors: []
+        };
+      }
+    }
+    offerKind = "join";
+  }
+
+  // Oferta "Join my side": join_play_side (actor=PLAYER, target=sideTag) + compensação real sob clamps PR #8
+  const joinAction = { type: "join_play_side", actor: "PLAYER", target: aTag };
+  let chosenTreaty = null;
+  let chosenLabel = "";
+  let dryRunRes = { ok: false, errors: [] };
+
+  // 1) Tenta subsídio em dinheiro proporcional (clamped por computeAiMoneyAffordability + clampAiMoneyOffer + finalizeTreatyMoneyAndSpeech)
+  const aff = typeof computeAiMoneyAffordability === "function"
+    ? computeAiMoneyAffordability(aTag, s, cList, { country: sideObj, warAlly: false })
+    : { ok: false, maxAllowed: 0 };
+  if (aff && aff.ok && aff.maxAllowed >= 1000) {
+    const moneyTiers = [["money_transfer_high", 7500], ["money_transfer_med", 3000], ["money_transfer_low", 1000]];
+    const picked = moneyTiers.find(t => t[1] <= aff.maxAllowed && isValidUnilateral(t[0]));
+    if (picked) {
+      const tmpRes = {
+        treaty: { op: "propose", with: "PLAYER", article: picked[0], giver: aTag },
+        messages: []
+      };
+      if (typeof clampAiMoneyOffer === "function") {
+        clampAiMoneyOffer(tmpRes, sideObj, s, cList, pTag, { directToPlayer: false });
+      }
+      if (tmpRes.treaty && typeof finalizeTreatyMoneyAndSpeech === "function") {
+        finalizeTreatyMoneyAndSpeech(tmpRes, sideObj, s, cList, pTag, { directToPlayer: false });
+      }
+      if (tmpRes.treaty && tmpRes.treaty.article) {
+        const chkM = typeof dryRunDmProposal === "function"
+          ? dryRunDmProposal(sideObj, s, cList, pTag, rpCtx, { action: joinAction, treaty: tmpRes.treaty })
+          : { ok: true, errors: [] };
+        if (chkM.ok) {
+          chosenTreaty = tmpRes.treaty;
+          chosenLabel = _kingmakerArticleLabel(tmpRes.treaty.article);
+          dryRunRes = chkM;
+        }
+      }
+    }
+  }
+
+  // 2) Fallback honesto não-monetário (se sem central_banking, em dívida/déficit ou sem caixa)
+  if (!chosenTreaty) {
+    const nonCashArts = ["defensive_pact", "trade_privilege", "no_tariffs", "foreign_investment_rights", "military_assistance", "guarantee_independence"];
+    for (const artKey of nonCashArts) {
+      if (!isValidUnilateral(artKey)) continue;
+      const candTr = { op: "propose", with: "PLAYER", article: artKey, giver: aTag };
+      const chkN = typeof dryRunDmProposal === "function"
+        ? dryRunDmProposal(sideObj, s, cList, pTag, rpCtx, { action: joinAction, treaty: candTr })
+        : { ok: true, errors: [] };
+      if (chkN.ok) {
+        chosenTreaty = candTr;
+        chosenLabel = _kingmakerArticleLabel(artKey);
+        dryRunRes = chkN;
+        break;
+      }
+    }
+  }
+
+  // 3) Se até tratados estiverem bloqueados (ex.: embargo), valida apenas join_play_side + favor diplomático honesto
+  if (!chosenTreaty) {
+    dryRunRes = typeof dryRunDmProposal === "function"
+      ? dryRunDmProposal(sideObj, s, cList, pTag, rpCtx, { action: joinAction, treaty: null })
+      : { ok: true, errors: [] };
+    chosenLabel = _kingmakerArticleLabel("diplomatic_favor");
+  }
+
+  return {
+    tag: aTag,
+    name: (sideObj && sideObj.name) || aTag,
+    side: opts.side || "initiator",
+    offerKind: "join",
+    joinAction,
+    treaty: chosenTreaty,
+    neutralityArticle: "",
+    neutralityActionType: "",
+    deferredUntilResolved: false,
+    offerLabel: chosenLabel,
+    dryRunOk: !!dryRunRes.ok,
+    dryRunErrors: Array.isArray(dryRunRes.errors) ? dryRunRes.errors.slice() : []
+  };
+}
+
+// IMPORTANTE (privacidade): oppMeta contém APENAS { tag, name, side } — NUNCA os termos privados do rival!
+function buildKingmakerOfferPrompt(sideSpec, sideObj, oppMeta, playMeta, snap, playerTag) {
+  const s = snap || {};
+  const pTag = String(playerTag || s.tag || "").toUpperCase();
+  const pName = s.name || pTag;
+  const pRuler = (s.ruler && (s.ruler.name || s.ruler)) || `o governante de ${pName}`;
+  const a = typeof agentGet === "function" ? agentGet(sideSpec.tag) : null;
+  const tier = (typeof noite27WarmthTier === "function" && a) ? noite27WarmthTier(sideObj, a, s, pTag) : "neutro";
+  const vp = typeof getVoiceProfileV2 === "function" ? getVoiceProfileV2(sideObj, typeof agentSoul === "function" ? agentSoul(sideObj) : null) : {};
+  const rolePt = sideSpec.side === "initiator" ? "INICIADOR" : "ALVO";
+  const regionTxt = playMeta && playMeta.region ? ` em ${playMeta.region}` : "";
+  const offerInstruction = sideSpec.offerKind === "neutrality"
+    ? `SUA OFERTA HONESTA DE NEUTRALIDADE: peça a ${pName} para FICAR DE FORA desta jogada diplomática (neutralidade). Prometa honestamente que, SOMENTE APÓS a jogada terminar sem intervenção dele contra você, você proporá ${sideSpec.offerLabel}. PROIBIDO afirmar que já enviou dinheiro ou tratado agora.`
+    : `SUA OFERTA CONCRETA DE APOIO: convide ${pName} a ENTRAR DO SEU LADO na jogada diplomática (join_play_side) em troca de ${sideSpec.offerLabel}. Diga esse termo com clareza — PROIBIDO inventar valores maiores, quantias extras ou promessas fora deste termo. Convide-o a fechar ou negociar aqui no chat.`;
+
+  const sys = [
+    `Você É ${(sideObj && sideObj.ruler) || "o chefe de Estado"} de ${sideSpec.name} (${sideSpec.tag}) em ${s.date || ""}.`,
+    `ARQUÉTIPO: ${vp.archetype || "Líder Pragmático"}. VOZ: ${vp.habit || vp.voice || "direto e digno"}.`,
+    `RELAÇÃO COM ${pName}: ${tier}. ${(typeof DM_WARMTH_GUIDE === "object" && DM_WARMTH_GUIDE[tier]) || ""}`,
+    `CRISE DIPLOMÁTICA AGORA: ${playMeta.initName} × ${playMeta.tgtName}${regionTxt} — você é o ${rolePt}.`,
+    `DISPUTA PELO FIEL DA BALANÇA: você SABE que ${oppMeta.name} TAMBÉM está procurando ${pName} agora para comprar apoio ou neutralidade, mas você NÃO conhece os termos privados que ${oppMeta.name} vai oferecer. Tente superar a abordagem de ${oppMeta.name} ou expor por que apostar em ${oppMeta.name} é mau negócio para ${pName}.`,
+    offerInstruction,
+    `Mensagem privada a ${pRuler}: 1–2 frases (18–50 palavras), tom vivo de diplomacia MP, sem asteriscos, sem siglas de 3 letras, sem vocativo no início ("Excelência...", "${pName}, ..."), sem comentar problemas internos de ${pName}.`,
+    `Responda APENAS JSON: {"reply":"...","hook":"4 a 8 palavras curtas para o balão no mapa","mood":"scheming|proud|happy|cold|urgent|greedy"}`
+  ].join("\n");
+  const usr = `Escreva a mensagem de disputa diplomática de ${sideSpec.name} para ${pName} na crise contra ${oppMeta.name}.`;
+  return { sys, usr };
+}
+
+function _kingmakerFallbackDmText(sideSpec, oppMeta, snap) {
+  const en = typeof isGameEn === "function" && isGameEn();
+  if (sideSpec.offerKind === "neutrality") {
+    return en
+      ? `${oppMeta.name} will try to drag you into our crisis. Stay out until it settles, and we pledge to propose ${sideSpec.offerLabel} right afterward.`
+      : `${oppMeta.name} vai tentar te arrastar para essa crise. Fique de fora até resolver, e prometemos propor ${sideSpec.offerLabel} logo em seguida.`;
+  }
+  return en
+    ? `${oppMeta.name} is surely courting you too, so let's be direct: back our side in this diplomatic play for ${sideSpec.offerLabel}. Name your counter-offer if you want more.`
+    : `${oppMeta.name} certamente também está batendo à sua porta, então vou direto ao ponto: entre do nosso lado nesta jogada por ${sideSpec.offerLabel}. Se quiser negociar, mande sua contraproposta.`;
+}
+
+async function triggerKingmakerBidding(ev, crisisEntry, snap, countries, playerTag, opts = {}) {
+  const t0 = Date.now();
+  if (typeof dynamicFields !== "undefined" && dynamicFields && dynamicFields.aiPaused) return { triggered: false, why: "paused" };
+  if (typeof aiCooldownUntil !== "undefined" && Date.now() < aiCooldownUntil) return { triggered: false, why: "api_cooldown" };
+  if (!opts.skipKeyCheck && typeof document !== "undefined" && document && document.getElementById) {
+    const k1 = ((document.getElementById("apiKeyInput") || {}).value || "").trim();
+    const k2 = ((document.getElementById("backupGeminiKeyInput") || {}).value || "").trim();
+    const k3 = ((document.getElementById("inceptionKeyInput") || {}).value || "").trim();
+    const k4 = ((document.getElementById("openaiCompatKeyInput") || {}).value || "").trim();
+    if (!k1 && !k2 && !k3 && !k4) return { triggered: false, why: "no_api_key" };
+  }
+
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const pTag = String(playerTag || s.tag || (councilState && councilState.playerTag) || "").trim().toUpperCase();
+  const extCountries = Array.isArray(countries) ? countries.slice() : (typeof lobbyCountries === "function" ? lobbyCountries(s) : []);
+  const qual = evaluateKingmakerQualification(ev, crisisEntry, s, extCountries, pTag, opts);
+  if (!qual.ok) return { triggered: false, why: qual.why };
+
+  const { pairKey, init, tgt, initObj, tgtObj, mi } = qual;
+  if (!extCountries.some(x => x && x.tag === init)) extCountries.push(initObj);
+  if (!extCountries.some(x => x && x.tag === tgt)) extCountries.push(tgtObj);
+
+  // Garante entrada ativa em regionalPlays para que resolveJoinSideAction / dryRunDmProposal enxerguem a jogada
+  if (councilState) {
+    councilState.regionalPlays = Array.isArray(councilState.regionalPlays) ? councilState.regionalPlays : [];
+    if (!councilState.regionalPlays.some(pl => pl && pl.pairKey === pairKey)) {
+      councilState.regionalPlays.push({
+        pairKey,
+        kind: "diplo_play",
+        init,
+        initName: initObj.name || init,
+        tgt,
+        tgtName: tgtObj.name || tgt,
+        region: ev.region || (crisisEntry && crisisEntry.region) || "",
+        playType: ev.playType || (crisisEntry && crisisEntry.playType) || "",
+        backers: Array.isArray(ev.backers) ? ev.backers.slice() : [],
+        lastSway: null,
+        near: !!ev.near,
+        isKingmaker: true,
+        month: mi
+      });
+    }
+  }
+
+  const initOffer = buildKingmakerSideOffer(init, tgt, initObj, tgtObj, s, extCountries, pTag, { side: "initiator" });
+  const tgtOffer = buildKingmakerSideOffer(tgt, init, tgtObj, initObj, s, extCountries, pTag, {
+    side: "target",
+    forceOfferKind: initOffer.offerKind === "neutrality" ? "join" : undefined
+  });
+
+  const playMeta = {
+    pairKey,
+    init,
+    initName: initObj.name || init,
+    tgt,
+    tgtName: tgtObj.name || tgt,
+    region: ev.region || (crisisEntry && crisisEntry.region) || "",
+    playType: ev.playType || (crisisEntry && crisisEntry.playType) || ""
+  };
+
+  // Reserva o slot e o cooldown global ANTES das chamadas assíncronas (evita disparo duplo)
+  const kmState = ensureKingmakerState();
+  councilState.lastKingmakerBidGM = mi;
+  const kbEntry = {
+    id: `km_${mi}_${pairKey}`,
+    pairKey,
+    init,
+    initName: playMeta.initName,
+    tgt,
+    tgtName: playMeta.tgtName,
+    region: playMeta.region,
+    playType: playMeta.playType,
+    month: mi,
+    date: String(s.date || "").slice(0, 28),
+    year: _kingmakerYearFromDate(s.date),
+    status: "open",
+    winner: "",
+    loser: "",
+    playerDeclaredNeutrality: false,
+    resolvedMonth: null,
+    resolvedVia: "",
+    memoryWritten: false,
+    bids: {
+      [init]: { ...initOffer, sent: false, month: mi, neutralityAccepted: false, neutralityPromiseId: "" },
+      [tgt]: { ...tgtOffer, sent: false, month: mi, neutralityAccepted: false, neutralityPromiseId: "" }
+    }
+  };
+  kmState.bids.push(kbEntry);
+  if (kmState.bids.length > 16) councilState.kingmakerBids = kmState.bids.slice(-16);
+
+  const pairsToCall = [
+    { spec: initOffer, obj: initObj, oppMeta: { tag: tgt, name: playMeta.tgtName, side: "target" } },
+    { spec: tgtOffer, obj: tgtObj, oppMeta: { tag: init, name: playMeta.initName, side: "initiator" } }
+  ];
+  const sentTags = [];
+  const callRecords = [];
+
+  const runSide = async (item) => {
+    if (typeof dynamicFields !== "undefined" && dynamicFields && dynamicFields.aiPaused) return;
+    if (typeof aiCooldownUntil !== "undefined" && Date.now() < aiCooldownUntil) return;
+    if ((Date.now() - t0) >= KINGMAKER_WALL_BUDGET_MS) return;
+    const { spec, obj, oppMeta } = item;
+    const { sys, usr } = buildKingmakerOfferPrompt(spec, obj, oppMeta, playMeta, s, pTag);
+    let dmText = "";
+    let hookText = "";
+    let moodRaw = "scheming";
+    const aiOpts = {
+      temperature: 0.82,
+      reasoningEffort: "instant",
+      maxTokens: 320,
+      callKind: "dm",
+      geminiForDm: true,
+      noRace: true,
+      timeoutMs: 8000,
+      maxLiveAttempts: 1
+    };
+    callRecords.push({ tag: spec.tag, noRace: aiOpts.noRace, callKind: aiOpts.callKind, geminiForDm: aiOpts.geminiForDm });
+    try {
+      const llmRes = await callAiJson(sys, usr, aiOpts);
+      if (llmRes && llmRes.reply) {
+        const tmp = {
+          reply: String(llmRes.reply),
+          messages: [{ to: "PLAYER", text: String(llmRes.reply) }],
+          treaty: spec.treaty ? { ...spec.treaty } : null
+        };
+        if (tmp.treaty && typeof finalizeTreatyMoneyAndSpeech === "function") {
+          finalizeTreatyMoneyAndSpeech(tmp, obj, s, extCountries, pTag, { directToPlayer: true });
+          spec.treaty = tmp.treaty;
+          if (spec.treaty && spec.treaty.article) spec.offerLabel = _kingmakerArticleLabel(spec.treaty.article);
+        }
+        let cand = (tmp.messages && tmp.messages[0] && tmp.messages[0].text) || tmp.reply || "";
+        if (typeof stripMechanicsJargon === "function") cand = stripMechanicsJargon(cand);
+        if (typeof sanitizeProactiveHumanDm === "function") cand = sanitizeProactiveHumanDm(cand, s.name);
+        if (typeof playerFacingClean === "function") cand = playerFacingClean(cand, pTag, s).text;
+        cand = typeof lobbyClean === "function" ? lobbyClean(cand, 340) : String(cand).slice(0, 340);
+        const rej = typeof proactiveDmRejectReason === "function" ? proactiveDmRejectReason(cand, spec.tag) : "";
+        if (cand && !rej) dmText = cand;
+        if (llmRes.hook) hookText = typeof lobbyClean === "function" ? lobbyClean(llmRes.hook, 72) : String(llmRes.hook).slice(0, 72);
+        if (llmRes.mood) moodRaw = String(llmRes.mood).toLowerCase();
+      }
+    } catch (e) {
+      console.warn("[kingmaker LLM]", spec.tag, e && e.message);
+      if (String(e && e.message).includes("429") && typeof aiCooldownUntil !== "undefined") {
+        aiCooldownUntil = Date.now() + 60000;
+      }
+    }
+    if (!dmText) dmText = _kingmakerFallbackDmText(spec, oppMeta, s);
+    if (!hookText) {
+      hookText = (typeof isGameEn === "function" && isGameEn())
+        ? `${spec.name} bids for your side`
+        : `${spec.name} disputa seu apoio`;
+    }
+
+    if (typeof ensureDiploSlot === "function") ensureDiploSlot(obj);
+    const ag = typeof agentGet === "function" ? agentGet(spec.tag) : null;
+    if (typeof agentSend === "function") agentSend(spec.tag, "PLAYER", dmText, pTag);
+    if (typeof pushProactiveDmBubble === "function") {
+      const bub = pushProactiveDmBubble(obj, ag, hookText, dmText, mi, pTag);
+      if (bub) bub.isKingmaker = true;
+    }
+    const cardMap = spec.offerKind === "neutrality" ? KINGMAKER_NEUTRAL_CARD_11 : KINGMAKER_JOIN_CARD_11;
+    if (typeof dmPush === "function") {
+      dmPush(spec.tag, "SYS", formatKingmakerCard11(cardMap, spec.offerLabel), { kind: "info", val: getKingmakerBadge11() });
+    }
+    if (typeof qrPublish === "function") {
+      qrPublish(spec.tag, getQrKingmakerLoc(spec.offerKind), { proposalAware: true });
+    }
+    if (ag) {
+      ag.lastPlayerMsg = mi;
+      ag.waitingPlayer = true;
+    }
+    if (typeof dynamicFields !== "undefined" && dynamicFields) {
+      dynamicFields.dmMood = dynamicFields.dmMood || {};
+      dynamicFields.dmMood[spec.tag] = typeof resolveExpressiveDmMood === "function"
+        ? resolveExpressiveDmMood(moodRaw, dmText, "", 0)
+        : "ai_scheming";
+    }
+    if (typeof agentRemember === "function") {
+      agentRemember(spec.tag, `disputei o apoio de ${s.name || pTag} contra ${oppMeta.name} (${spec.offerKind === "neutrality" ? "neutralidade pós-jogada" : "entrar do meu lado"}: ${spec.offerLabel})`);
+    }
+    kbEntry.bids[spec.tag].sent = true;
+    kbEntry.bids[spec.tag].treaty = spec.treaty || null;
+    kbEntry.bids[spec.tag].offerLabel = spec.offerLabel;
+    sentTags.push(spec.tag);
+  };
+
+  if (typeof runWithConcurrency === "function") {
+    await runWithConcurrency(pairsToCall, 2, runSide);
+  } else {
+    await Promise.all(pairsToCall.map(runSide));
+  }
+
+  try {
+    if (typeof ponteLogAppend === "function") {
+      ponteLogAppend(`[KINGMAKER-BID] gm=${mi} pair=${pairKey} sent=${sentTags.join(",") || "none"} init=${init}:${initOffer.offerKind}(${initOffer.offerLabel}) tgt=${tgt}:${tgtOffer.offerKind}(${tgtOffer.offerLabel}) ms=${Date.now() - t0}`).catch(() => {});
+    }
+  } catch {}
+  if (typeof councilSave === "function") councilSave();
+  if (typeof dmPublish === "function") dmPublish(extCountries);
+  if (typeof writeDynamicYml === "function") writeDynamicYml();
+  return { triggered: true, bid: kbEntry, sentTags, callRecords };
+}
+
+function isPlayerConfirmingJoinPlay(text) {
+  const norm = String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (!norm.trim()) return false;
+  if (/\b(n[aã]o\s+(?:vou|entro|aceito|apoio|quero)|recuso|rejeito|fico\s+(?:de\s+)?fora|neutr|won'?t\s+join|no\s+deal|decline|refuse|stay(?:ing)?\s+(?:out|neutral))\b/i.test(norm)) return false;
+  return /\b(entro\s+(?:do\s+seu\s+lado|com\s+voc[eê]|na\s+jogada)|conte\s+comigo|fechado|aceito\s+(?:entrar|apoiar|a\s+oferta)|vou\s+apoiar|apoio\s+voc[eê]s|join\s+your\s+side|count\s+me\s+in|i'?ll\s+join|i\s+join\s+you|deal\b|me\s+uno|je\s+vous\s+rejoins|ich\s+trete\s+euch\s+bei|do[łl][ąa]cz[ęe]|встану\s+на\s+вашу|yan[ıi]n[ıi]zday[ıi]m|味方につこう|편에\s*서겠소|我加入你们)\b/i.test(norm);
+}
+
+function isPlayerAcceptingNeutrality(text) {
+  const norm = String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (!norm.trim()) return false;
+  if (/\b(n[aã]o\s+(?:fico|vou\s+ficar)\s+neutr|won'?t\s+stay\s+neutral|not\s+staying\s+neutral)\b/i.test(norm)) return false;
+  return /\b(fico\s+(?:neutr|de\s+fora)|manter\w*\s+neutralidade|fique\s+tranquil\w*.*fora|stay\s+neutral|staying\s+out|i'?ll\s+stay\s+neutral|keep\s+out\s+of\s+it|me\s+quedo\s+neutral|je\s+reste\s+neutre|ich\s+bleibe\s+neutral|zostan[ęe]\s+neutral|останусь\s+нейтрал|tarafs[ıi]z\s+kal[ıi]r[ıi]m|中立を守ろう|중립을\s*지키겠소|我保持中立)\b/i.test(norm);
+}
+
+function _recordKingmakerNeutralityPromises(kb, sideTag, snap, playerTag) {
+  const bid = kb && kb.bids && kb.bids[sideTag];
+  if (!bid || bid.offerKind !== "neutrality" || bid.neutralityAccepted) return false;
+  const pTag = String(playerTag || (snap && snap.tag) || (councilState && councilState.playerTag) || "").toUpperCase();
+  const mi = typeof gmNow === "function" ? gmNow(snap) : (Number(councilState && councilState.gameMonth) || 0);
+  bid.neutralityAccepted = true;
+  bid.neutralityAcceptedMonth = mi;
+  if (typeof recordPromise === "function" && pTag) {
+    const p1 = recordPromise({
+      from: pTag,
+      to: sideTag,
+      summary: `Manter neutralidade na jogada ${kb.initName} × ${kb.tgtName}`,
+      category: "peace",
+      param: sideTag.toLowerCase(),
+      deadlineMonths: 6,
+      source: "kingmaker_neutrality"
+    });
+    if (p1) bid.neutralityPromiseId = p1.id;
+    if (bid.neutralityArticle) {
+      const p2 = recordPromise({
+        from: sideTag,
+        to: pTag,
+        summary: `Propor ${bid.offerLabel} após desfecho da jogada se ${pTag} ficar neutro`,
+        category: "treaty",
+        param: bid.neutralityArticle,
+        deadlineMonths: 9,
+        source: "kingmaker_neutrality"
+      });
+      if (p2) bid.rewardPromiseId = p2.id;
+    }
+  }
+  if (typeof dmPush === "function") {
+    dmPush(sideTag, "SYS", formatKingmakerCard11(KINGMAKER_NEUTRAL_ACCEPTED_11, bid.offerLabel), { kind: "info", val: getKingmakerBadge11() });
+  }
+  return true;
+}
+
+function maybeRecordKingmakerNeutralityAccept(tag, playerText, snap, countries, playerTag) {
+  const aTag = String(tag || "").trim().toUpperCase();
+  if (!aTag || !isPlayerAcceptingNeutrality(playerText)) return false;
+  const kmState = ensureKingmakerState();
+  const kb = kmState.bids.slice().reverse().find(b => b && b.status === "open" && b.bids && b.bids[aTag] && b.bids[aTag].offerKind === "neutrality");
+  if (!kb) return false;
+  return _recordKingmakerNeutralityPromises(kb, aTag, snap, playerTag);
+}
+
+function onKingmakerDeclareNeutrality(aiTag, snap, countries, playerTag) {
+  const t = String(aiTag || "").trim().toUpperCase();
+  if (!t) return false;
+  const kmState = ensureKingmakerState();
+  const kb = kmState.bids.slice().reverse().find(b => b && b.status === "open" && (b.init === t || b.tgt === t));
+  if (!kb) return false;
+  kb.playerDeclaredNeutrality = true;
+  for (const sTag of [kb.init, kb.tgt]) {
+    if (kb.bids && kb.bids[sTag] && kb.bids[sTag].offerKind === "neutrality" && !kb.bids[sTag].neutralityAccepted) {
+      _recordKingmakerNeutralityPromises(kb, sTag, snap, playerTag);
+    }
+  }
+  return true;
+}
+
+function buildKingmakerDmBlock(c, snap, countries, playerTag) {
+  try {
+    const aTag = String((c && c.tag) || "").trim().toUpperCase();
+    if (!aTag || typeof councilState === "undefined" || !councilState || !Array.isArray(councilState.kingmakerBids)) return "";
+    const mi = typeof gmNow === "function" ? gmNow(snap) : (Number(councilState.gameMonth) || 0);
+    const kb = councilState.kingmakerBids.slice().reverse().find(b => b && b.status === "open" && (mi - (b.month || 0)) <= 12 && (b.init === aTag || b.tgt === aTag));
+    if (!kb || !kb.bids || !kb.bids[aTag]) return "";
+    const myBid = kb.bids[aTag];
+    const rivalName = aTag === kb.init ? kb.tgtName : kb.initName;
+    const pName = (snap && snap.name) || playerTag || "o jogador";
+    const ownOfferDesc = myBid.offerKind === "neutrality"
+      ? `neutralidade (promessa honesta de propor ${myBid.offerLabel} SOMENTE após a jogada resolver sem intervenção dele)`
+      : `entrar do seu lado na jogada (join_play_side) em troca de ${myBid.offerLabel}`;
+    return [
+      `[DISPUTA PELO FIEL DA BALANÇA — JOGADA ATIVA: ${kb.initName} × ${kb.tgtName}]`,
+      `- Você ofereceu a ${pName}: ${ownOfferDesc}.`,
+      `- Você sabe que ${rivalName} TAMBÉM está disputando ${pName}, mas NÃO conhece os termos privados de ${rivalName} (só o que ${pName} disser agora).`,
+      `- Se ${pName} disser que ${rivalName} ofereceu mais ou pedir oferta melhor: decida se cobre o lance dentro do seu teto fiscal real (ou desmascara o blefe). Nunca prometa dinheiro fora do seu teto.`,
+      `- Se ${pName} CONFIRMAR agora que entra do seu lado: emita "action":{"type":"join_play_side","actor":"PLAYER","target":"${aTag}","why":"acordo na disputa"} e o "treaty" combinado no mesmo JSON.`,
+      `- Se ${pName} concordar em ficar neutro: reconheça a promessa (o tratado só sai após o desfecho da jogada; não mande dinheiro grátis antes).`
+    ].join("\n");
+  } catch { return ""; }
+}
+
+function resolveKingmakerBid({ pairKey = "", winnerTag = "", sideTags = [], outcome = "", via = "play_resolved", snap = null, countries = [], playerTag = "" } = {}) {
+  const kmState = ensureKingmakerState();
+  const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
+  const pTag = String(playerTag || s.tag || (councilState && councilState.playerTag) || "").trim().toUpperCase();
+  const wTag = String(winnerTag || "").trim().toUpperCase();
+  const sTags = new Set((sideTags || []).map(x => String(x || "").trim().toUpperCase()).filter(Boolean));
+  if (wTag) sTags.add(wTag);
+
+  let kb = null;
+  if (pairKey) {
+    kb = kmState.bids.find(b => b && b.pairKey === pairKey && b.status === "open");
+  }
+  if (!kb && wTag) {
+    kb = kmState.bids.slice().reverse().find(b => b && b.status === "open" && (b.init === wTag || b.tgt === wTag));
+  }
+  if (!kb && sTags.size) {
+    kb = kmState.bids.slice().reverse().find(b => b && b.status === "open" && (sTags.has(b.init) || sTags.has(b.tgt)));
+  }
+  if (!kb || kb.status !== "open" || kb.memoryWritten) return { resolved: false, why: kb && kb.memoryWritten ? "already_written" : "not_found" };
+
+  const mi = typeof gmNow === "function" ? gmNow(s) : (Number(councilState && councilState.gameMonth) || 0);
+  const dateStr = String(s.date || kb.date || "").slice(0, 28);
+  const yr = _kingmakerYearFromDate(dateStr, kb.year);
+  const en = typeof isGameEn === "function" && isGameEn();
+  const cList = Array.isArray(countries) && countries.length ? countries : (typeof lobbyCountries === "function" ? lobbyCountries(s) : (Array.isArray(s.gps) ? s.gps : []));
+  const pName = s.name || pTag;
+
+  const settleNeutralPromise = (promiseId, status, note) => {
+    if (!promiseId || !councilState || !Array.isArray(councilState.promises)) return;
+    const pr = councilState.promises.find(p => p && p.id === promiseId && p.status === "open");
+    if (pr) { pr.status = status; pr.resolvedMonth = mi; pr.resolvedNote = note; }
+  };
+
+  if (wTag && (wTag === kb.init || wTag === kb.tgt)) {
+    const lTag = wTag === kb.init ? kb.tgt : kb.init;
+    const wName = wTag === kb.init ? kb.initName : kb.tgtName;
+    const lName = lTag === kb.init ? kb.initName : kb.tgtName;
+    const yrTxt = yr || (en ? "that crisis" : "aquela crise");
+
+    const loserBelief = en
+      ? `Chose ${wName} over us in ${yrTxt}`
+      : `Escolheu ${wName} em vez de nós em ${yrTxt}`;
+    const winnerBelief = en
+      ? `Backed us over ${lName} in ${yrTxt}`
+      : `Nos apoiou contra ${lName} em ${yrTxt}`;
+
+    if (typeof agentAdjustTrust === "function") {
+      agentAdjustTrust(lTag, pTag, -10, loserBelief, { date: dateStr, belief: loserBelief, realAct: true });
+      agentAdjustTrust(wTag, pTag, +8, winnerBelief, { date: dateStr, belief: winnerBelief, realAct: true });
+    }
+    if (typeof agentRemember === "function") {
+      agentRemember(lTag, `${pName} (${pTag}): ${loserBelief}.`);
+      agentRemember(wTag, `${pName} (${pTag}): ${winnerBelief}.`);
+    }
+    const loserBid = kb.bids && kb.bids[lTag];
+    if (loserBid && loserBid.neutralityPromiseId) {
+      settleNeutralPromise(loserBid.neutralityPromiseId, "broken", loserBelief);
+    }
+    if (loserBid && loserBid.rewardPromiseId) {
+      settleNeutralPromise(loserBid.rewardPromiseId, "void", loserBelief);
+    }
+
+    kb.status = "resolved";
+    kb.winner = wTag;
+    kb.loser = lTag;
+    kb.resolvedMonth = mi;
+    kb.resolvedVia = via;
+    kb.memoryWritten = true;
+    try {
+      if (typeof ponteLogAppend === "function") {
+        ponteLogAppend(`[KINGMAKER-RESOLVED] pair=${kb.pairKey} winner=${wTag} loser=${lTag} year=${yr || "?"} via=${via}`).catch(() => {});
+      }
+    } catch {}
+    if (typeof councilSave === "function") councilSave();
+    return { resolved: true, outcome: "chosen", winner: wTag, loser: lTag, year: yr, bid: kb };
+  }
+
+  // Desfecho por neutralidade (jogada terminou sem o jogador entrar em nenhum lado)
+  const yrTxt = yr || (en ? "that crisis" : "aquela crise");
+  const paidNeutralTags = [];
+  for (const sideTag of [kb.init, kb.tgt]) {
+    const bid = kb.bids && kb.bids[sideTag];
+    if (!bid) continue;
+    const oppName = sideTag === kb.init ? kb.tgtName : kb.initName;
+    if (bid.offerKind === "neutrality" && (bid.neutralityAccepted || kb.playerDeclaredNeutrality)) {
+      const sideAlive = !(typeof isDeadTag === "function" && isDeadTag(sideTag));
+      const atWarPl = typeof playerAtWarWith === "function" && playerAtWarWith(sideTag, s);
+      let proposedNow = false;
+      if (sideAlive && !atWarPl) {
+        if (bid.neutralityArticle && typeof AGENT_TREATIES === "object" && AGENT_TREATIES[bid.neutralityArticle] && typeof buildTreatyPropCmds === "function") {
+          const tCmds = buildTreatyPropCmds(sideTag, pTag, AGENT_TREATIES[bid.neutralityArticle], sideTag, {
+            directToPlayer: true,
+            articleKey: bid.neutralityArticle,
+            snap: s,
+            countries: cList
+          });
+          if (tCmds && tCmds.length && typeof planEnqueue === "function") {
+            planEnqueue(tCmds);
+            if (typeof markBridgeTreatyProposalSent === "function") markBridgeTreatyProposalSent(sideTag, bid.neutralityArticle);
+            if (typeof proposalEnqueue === "function") {
+              const artDefN = AGENT_TREATIES[bid.neutralityArticle];
+              const aLblN = _kingmakerArticleLabel(bid.neutralityArticle);
+              proposalEnqueue({
+                fromTag: sideTag,
+                fromName: bid.name || sideTag,
+                article: bid.neutralityArticle,
+                articleLabel: aLblN,
+                cmd: tCmds.join("; "),
+                label: en ? `treaty with ${bid.name || sideTag}: ${aLblN}, 5 years` : `tratado com ${bid.name || sideTag}: ${aLblN}, 5 anos`,
+                title: en ? `${bid.name || sideTag} honors neutrality: ${aLblN}` : `${bid.name || sideTag} honra neutralidade: ${aLblN}`,
+                desc: en ? `Promised post-play treaty (${aLblN}) for staying neutral.` : `Tratado prometido após a jogada (${aLblN}) por manter neutralidade.`,
+                pendingTprop: true,
+                tpropEv: artDefN.ev
+              });
+            }
+            proposedNow = true;
+          }
+        } else if (bid.neutralityActionType === "official_truce" && typeof validateWarAction === "function") {
+          const sObj = _kingmakerCountryObj(sideTag, bid.name, s, cList);
+          const sAg = typeof agentGet === "function" ? agentGet(sideTag) : null;
+          const trChk = validateWarAction(sObj, sAg, "official_truce", pTag, s, cList, pTag);
+          if (trChk && trChk.ok && Array.isArray(trChk.cmds) && typeof planEnqueue === "function") {
+            planEnqueue(trChk.cmds);
+            proposedNow = true;
+          }
+        }
+      }
+      if (proposedNow) {
+        paidNeutralTags.push(sideTag);
+        if (typeof dmPush === "function") {
+          dmPush(sideTag, "SYS", formatKingmakerCard11(KINGMAKER_NEUTRAL_PAID_11, bid.offerLabel), { kind: "info", val: getKingmakerBadge11() });
+        }
+      }
+      const keptBelief = en
+        ? `Kept neutrality in the ${yrTxt} crisis against ${oppName}`
+        : `Manteve neutralidade na crise de ${yrTxt} contra ${oppName}`;
+      if (typeof agentAdjustTrust === "function") {
+        agentAdjustTrust(sideTag, pTag, +6, keptBelief, { date: dateStr, belief: keptBelief, realAct: true });
+      }
+      if (typeof agentRemember === "function") agentRemember(sideTag, `${pName} (${pTag}): ${keptBelief}.`);
+      settleNeutralPromise(bid.neutralityPromiseId, "kept", keptBelief);
+      settleNeutralPromise(bid.rewardPromiseId, proposedNow ? "kept" : "blocked_engine", proposedNow ? "proposta enviada após desfecho" : "bloqueado pelo motor pós-desfecho");
+    } else if (bid.offerKind === "join") {
+      const coolBelief = en
+        ? `Stayed neutral when we sought backing against ${oppName} in ${yrTxt}`
+        : `Ficou neutro quando pedimos apoio contra ${oppName} em ${yrTxt}`;
+      if (typeof agentAdjustTrust === "function") {
+        agentAdjustTrust(sideTag, pTag, -4, coolBelief, { date: dateStr, belief: coolBelief, realAct: true });
+      }
+      if (typeof agentRemember === "function") agentRemember(sideTag, `${pName} (${pTag}): ${coolBelief}.`);
+    }
+  }
+
+  kb.status = "resolved";
+  kb.winner = "NEUTRAL";
+  kb.loser = "";
+  kb.resolvedMonth = mi;
+  kb.resolvedVia = via || outcome || "neutral";
+  kb.memoryWritten = true;
+  try {
+    if (typeof ponteLogAppend === "function") {
+      ponteLogAppend(`[KINGMAKER-RESOLVED] pair=${kb.pairKey} outcome=NEUTRAL paid=${paidNeutralTags.join(",") || "none"} year=${yr || "?"} via=${kb.resolvedVia}`).catch(() => {});
+    }
+  } catch {}
+  if (typeof councilSave === "function") councilSave();
+  return { resolved: true, outcome: "neutral", paidNeutralTags, year: yr, bid: kb };
+}
+// [FRENTE:kingmaker] fim
 function dismissProactiveDmBubble(tag) {
   const tg = String(tag || "").trim().toUpperCase();
   if (!tg || typeof councilState === "undefined" || !councilState || !Array.isArray(councilState.bubbles)) return;
@@ -26752,7 +27768,7 @@ function bubbleYml() {
     .filter(b => {
       if (!b || b.eventPending || !(b.kind === "despacho" || b.pendingDesp || b.dmBubble === true)) return false;
       if (!gps.some(g => g && g.tag === b.tag) && !b.dmBubble) return false;
-      if (b.dmBubble === true && !b.isIntelLeak && !b.isConsequence && typeof evalPowerScale === "function" && liveSnapB && livePTagB) { // [FRENTE:vazamentos]
+      if (b.dmBubble === true && !b.isIntelLeak && !b.isConsequence && !b.isKingmaker && typeof evalPowerScale === "function" && liveSnapB && livePTagB) { // [FRENTE:vazamentos] [FRENTE:kingmaker]
         if (!evalPowerScale(b.tag, liveSnapB, liveCountriesB, livePTagB).canInterruptPlayer) return false;
       }
       return true;
@@ -28131,7 +29147,7 @@ function playerPropGate(fromTag, opts = {}) {
     const openMine = proposalQueueGet().filter(p => p && p.fromTag === f && p.article && p.article !== "audience_decree" && !(Number.isFinite(p.month) && mi - p.month >= 1));
     if (openMine.length) {
       const lastPl = ((typeof dmThread === "function" ? dmThread(f) : []).filter(m => m && m.who === "PLAYER").slice(-1)[0] || {}).text || ((agentGet(f).inbox || []).filter(m => m && (m.from === "PLAYER")).slice(-1)[0] || {}).text || "";   // [FRENTE:chat_fix 24/11 bateria] inbox já esvaziada aqui
-      const counterRe = /recus|rejeit|cancel|manda (outra|uma nova)|nova proposta|outra proposta|outra oferta|outra coisa|refaz|mudar os termos|caro|delirand|absurd|n[ãa]o (aceito|pago|quero|vou pagar)|abaix|desconto|menos|decline|reject|refuse|counter|renegotiat|different|another|instead|change|adjust|lower|cheaper|less|more|too (much|high|expensive|steep)|no deal|won'?t pay|don'?t want|new (offer|proposal|deal)|resend|send (another|a new)|what about|how about|swap|switch|cambiar|baja el precio|otra oferta|changer|baissez|autre offre|ändern|senken|anderes angebot|zmień|obniż|inna oferta|изменить|снизить|другое предложение|değiştir|düşür|başka teklif|条件を変|値下げ|別の提案|조건을 바|가격을 낮|다른 제안|修改条款|降低价格|换个提议/i;
+      const counterRe = /recus|rejeit|cancel|manda (outra|uma nova)|nova proposta|outra proposta|outra oferta|outra coisa|refaz|mudar os termos|melhor(a|ar)? (a )?oferta|outro lado|caro|delirand|absurd|n[ãa]o (aceito|pago|quero|vou pagar)|abaix|desconto|menos|decline|reject|refuse|counter|renegotiat|different|another|instead|change|adjust|lower|cheaper|less|more|better offer|outbid|rival|too (much|high|expensive|steep)|no deal|won'?t pay|don'?t want|new (offer|proposal|deal)|resend|send (another|a new)|what about|how about|swap|switch|cambiar|baja el precio|otra oferta|mejora la oferta|dio m[aá]s|changer|baissez|autre offre|meilleure offre|offre plus|[äa]ndern|senken|anderes angebot|besseres angebot|bot mehr|zmie[ńn]|obni[żz]|inna oferta|lepsza oferta|da[łl] wi[ęe]cej|изменить|снизить|другое предложение|улучшите ставку|дал больше|de[ğg]i[şs]tir|d[üu][şs][üu]r|ba[şs]ka teklif|teklifi art[ıi]r|daha [çc]ok|条件を変|値下げ|別の提案|向こうが好条件|もっと色をつけ|조건을 바|가격을 낮|다른 제안|상대가 더|조건을 더 올려|修改条款|降低价格|换个提议|出价更高|加码/i;
       const newArtKey = String((opts && opts.newArticleKey) || "").trim();
       const lastOpenArt = String(openMine[openMine.length - 1].article || "").trim();
       const revisedInDirectDm = !!(opts && opts.directToPlayer && newArtKey && lastOpenArt && newArtKey !== lastOpenArt);
@@ -31812,6 +32828,12 @@ function onPlayerWarAidDetected({ allyTag, allyName, enemies = [], enemyNames = 
   if (Array.isArray(councilState.nemeses)) {
     councilState.nemeses = councilState.nemeses.filter(n => !n || String(n.tag || "").toUpperCase() !== aTag);
   }
+  // [FRENTE:kingmaker] resolve disputa aberta quando o jogador entra em um lado pelo jogo
+  if (typeof resolveKingmakerBid === "function") {
+    try {
+      resolveKingmakerBid({ winnerTag: aTag, sideTags: [aTag, ...cleanEnemies], via: source || "war_aid", snap: s, countries: cList, playerTag: pTag });
+    } catch (eKm) { console.warn("[kingmaker war_aid]", eKm && eKm.message); }
+  }
   try {
     if (typeof recordWorldEvent === "function") {
       recordWorldEvent({
@@ -32617,6 +33639,10 @@ function onPlayerDiplomaticAction(ev, snapIn = null, countriesIn = []) {
   const aiName = (playerIsActor ? (ev.tgtName || ev.targetName) : ev.actorName) || (aiObj && aiObj.name) || (gpCache && gpCache[aiTag] && gpCache[aiTag].name) || aiTag;
   const ag = agentGet(aiTag);
   const gratActive = !!(ag.warGratitude && ag.warGratitude[effPlayerTag] && ag.warGratitude[effPlayerTag].status === "active");
+  // [FRENTE:kingmaker] jogador declarou neutralidade formal no motor em jogada disputada
+  if (actKind === "declare_neutrality" && playerIsActor && typeof onKingmakerDeclareNeutrality === "function") {
+    try { onKingmakerDeclareNeutrality(aiTag, s, cList, effPlayerTag); } catch (eKmN) { console.warn("[kingmaker neutral]", eKmN && eKmN.message); }
+  }
 
   // [FRENTE:treaty_valid] Recusa nativa de proposta de tratado SEMPRE limpa proposalQueue + sync + dynamicYml;
   // se a proposta acabou de falhar por AI_TPROP_FAIL, não aplica penalidade de confiança ao jogador.
@@ -32823,7 +33849,7 @@ function buildPlayerActionsPromptBlock(agentTag, playerTag, { maxItems = 3, comp
 // [FRENTE:player_act_bus] fim
 
 function validateWarAction(c, a, actType, targetTag, snap, countries, playerTag, opts = {}) {
-  const aTag = String((c && c.tag) || "").trim().toUpperCase();
+  const aTag = String((opts && opts.actorTag) || (c && c.tag) || "").trim().toUpperCase();
   const tTag = String(targetTag || "").trim().toUpperCase();
   const pTag = String(playerTag || (snap && snap.tag) || "").trim().toUpperCase();
   const gm = warGmNow(snap);
@@ -32883,7 +33909,7 @@ function validateWarAction(c, a, actType, targetTag, snap, countries, playerTag,
 
   if (actType === "join_war" || actType === "join_play_side") {
     // [FRENTE:dm_join_war] súdito não entra sozinho em guerra externa de terceiros, MAS PODE entrar na guerra/jogada do próprio suserano (alinhado a ai_war.4)
-    if (c && c.role === "subject" && tTag !== pTag) {
+    if (aTag !== pTag && c && c.role === "subject" && tTag !== pTag) {
       return { ok: false, why: "súdito não entra sozinho em guerra/jogada externa de terceiros" };
     }
     const route = resolveJoinSideAction(aTag, tTag, snap, countries, pTag);
@@ -40316,6 +41342,12 @@ function onStoryChoice(seq, opt) {
     }
     if (o.officialAction) {
       councilState.secretLog.push({ from: o.officialAction.actor || st.from, to: o.officialAction.target || pTagLog, action: o.officialAction.type, text: `${st.from} evento “${st.title || ""}” → ${o.officialAction.label || o.officialAction.type}`, month: gmNow() });
+      // [FRENTE:kingmaker] escolha oficial de entrar na jogada ao lado do remetente resolve disputa aberta
+      if ((o.officialAction.execType === "join_play_sender" || o.officialAction.type === "join_play_side") && typeof resolveKingmakerBid === "function") {
+        try {
+          resolveKingmakerBid({ winnerTag: st.from, via: "story_join_play", snap: gameState, countries: typeof lobbyCountries === "function" ? lobbyCountries(gameState) : [], playerTag: pTagLog });
+        } catch (eKmSt) { console.warn("[kingmaker story]", eKmSt && eKmSt.message); }
+      }
     }
   }
   // [FRENTE:despacho_oficial] fim
@@ -45756,11 +46788,16 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
     res.action = null;
   }
   const act = res.action;
+  let dmPlayerJoinedSideNow = false; // [FRENTE:kingmaker] permite compensação em tratado no mesmo turno após join_play_side confirmado pelo jogador
   if (act && act.type) {
     const def = AGENT_ACTIONS[act.type];
+    const actActorRaw = String(act.actor || "").trim().toUpperCase();
+    const isPlayerJoinPlayAct = act.type === "join_play_side" && !!playerTag && (actActorRaw === "PLAYER" || actActorRaw === playerTag);
     let target = String(act.target || "").toUpperCase();
     if (target === "PLAYER") target = playerTag;
+    if (isPlayerJoinPlayAct && (!target || target === playerTag)) target = c.tag;
     if (target && !valid(target) && !PLAN_TAG_INDEX[target] && typeof noite27TagByName === "function") { const t2 = noite27TagByName(act.target, countries, snap, playerTag); if (t2) target = t2; }   // [NOITE27:utilidade]
+    const lastPlayerJoinMsg = (inboxSnapshot || []).slice().reverse().find(x => x && (x.from === "PLAYER" || x.from === playerTag));
     const lastAct = (a.lastActs && a.lastActs.length) ? a.lastActs[a.lastActs.length - 1] : "";
     const consecutiveSame = !!lastAct && lastAct === act.type && !["humiliation_play", "conquest_play", "seek_peace", "press_war", "send_troops"].includes(act.type); // [FRENTE:guerra] seek_peace/press_war têm cooldown próprio de 6m de jogo
     const tgtObj = countries.find(x => x.tag === target) || (target === playerTag ? { tag: playerTag, gdp: snap && snap.gdp, role: "player" } : null);
@@ -45773,6 +46810,9 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
     let warResolved = null; // [FRENTE:guerra]
     if (budget.left <= 0) actWhy = "limite mensal de ações globais já foi usado neste mês";
     else if (!def) actWhy = `tipo de ação desconhecido (${act.type})`;
+    else if (isPlayerJoinPlayAct && (!directToPlayer || (typeof isPlayerConfirmingJoinPlay === "function" && !isPlayerConfirmingJoinPlay(lastPlayerJoinMsg ? lastPlayerJoinMsg.text : "")))) {
+      actWhy = "join_play_side pelo jogador exige confirmação explícita dele no chat";
+    }
     else if (consecutiveSame) actWhy = `diversidade: você acabou de fazer ${act.type} no turno anterior — varie a ação`;
     else if (annexTooBig) actWhy = `annex_war_play só contra país minúsculo (alvo tem ${Math.round(tgtGdpN / myGdpN * 100)}% do seu PIB; máximo 20%)`; // [FRENTE:jogadas]
     else if (["annex_subject_play", "reduce_autonomy_play"].includes(act.type) && typeof diploIsSubjectOfActor === "function" && diploIsSubjectOfActor(c.tag, target, tgtObj, snap, playerTag) !== true) {
@@ -45785,12 +46825,13 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
     } else if (target && ["improve_relations", "back_ally"].includes(act.type) && typeof areCountriesAtWar === "function" && areCountriesAtWar(c, target, snap, countries, playerTag)) {
       actWhy = `${act.type} contra ${target} é absurda durante guerra ativa`; // [FRENTE:3a_mil_realismo]
     }
-    else if (!PLAN_TAG_INDEX[c.tag]) actWhy = `país ${c.tag} sem índice de evento`;
-    else if (def.needs === "other" && target === c.tag) actWhy = `não pode mirar em si mesmo (${c.tag})`;
+    else if (!PLAN_TAG_INDEX[isPlayerJoinPlayAct ? playerTag : c.tag]) actWhy = `país ${isPlayerJoinPlayAct ? playerTag : c.tag} sem índice de evento`;
+    else if (def.needs === "other" && !isPlayerJoinPlayAct && target === c.tag) actWhy = `não pode mirar em si mesmo (${c.tag})`;
+    else if (def.needs === "other" && isPlayerJoinPlayAct && target === playerTag) actWhy = `não pode mirar em si mesmo (${playerTag})`;
     else if (def.needs === "other" && (!(valid(target) || (NOITE27_EXT_TARGET_ACTS.has(act.type) && !(typeof isDeadTag === "function" && isDeadTag(target)))) || !PLAN_TAG_INDEX[target])) actWhy = `alvo inválido (${act.target || "?"})`;   // [NOITE27:utilidade] ações simples aceitam qualquer país com seletor
     // [FRENTE:guerra] início — ações de guerra/paz/trégua: valida e roteia automaticamente join_play_side <-> join_war (inclui playerHostilityBlock)
     else if (typeof WAR_OFFICIAL_ACTS !== "undefined" && WAR_OFFICIAL_ACTS.has(act.type) && typeof validateWarAction === "function") {
-      warResolved = validateWarAction(c, a, act.type, target, snap, countries, playerTag);
+      warResolved = validateWarAction(c, a, act.type, target, snap, countries, playerTag, isPlayerJoinPlayAct ? { actorTag: playerTag } : {});
       if (!warResolved.ok) actWhy = warResolved.why;
     }
     // [FRENTE:guerra] fim
@@ -45866,6 +46907,12 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
       if (!cmds) { /* rejeitado acima */ } else {
       // [FRENTE:bloc] fim
       trackAct(`${effLabel}${actLabelSuffix}`, cmds, effActType, { type: effActType, target: realTarget, params: lobbyClean(act.why || "", 120) });
+      if (isPlayerJoinPlayAct) {
+        dmPlayerJoinedSideNow = true;
+        if (typeof resolveKingmakerBid === "function") {
+          try { resolveKingmakerBid({ winnerTag: target || c.tag, via: "dm_join_play_side", snap, countries, playerTag }); } catch {}
+        }
+      }
       if (directToPlayer) a.lastDmActionAt = Date.now(); // [FRENTE:dm_agente_verificado] rastreia ação de DM para feedback de AI_GOV_FAIL
       // [FRENTE:dm_agente_verificado] início — ao retirar proteção militar de 3º país, limpa registro interno e opcionalmente sela trégua oficial com PLAYER
       if (effActType === "withdraw_protection" && realTarget) {
@@ -46286,7 +47333,7 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
         } else if (tr.article.startsWith("law_commitment_") && !canOfferLawCommitment(snap, c.tag)) {
           a.failedTreatyAt = a.failedTreatyAt || {}; a.failedTreatyAt[tr.article] = mi;
           reject(`treaty:${tr.op}`, `${art.label} exige a tecnologia international_relations no proponente (não disponível antes de ~1850)`);
-        } else if (/^money_transfer_/.test(tr.article) && giver === c.tag && !canAgentSendDirectMoneyTransferToPlayer(c.tag, playerTag, { directToPlayer, snap, countries })) {
+        } else if (/^money_transfer_/.test(tr.article) && giver === c.tag && !dmPlayerJoinedSideNow && !canAgentSendDirectMoneyTransferToPlayer(c.tag, playerTag, { directToPlayer, snap, countries })) {
           // 20/11: dinheiro não sai de graça sem contrapartida — EXCETO quando o jogador já entrou/fechou apoio militar na guerra da IA
           reject(`treaty:${tr.op}`, `${art.label} de graça para ${nm(other)} não faz sentido: dinheiro só como contrapartida. Proponha uma troca (give + get)`);
         } else if (isTreatyArticleBlockedForAgent(a, tr.article, mi)) {
@@ -48408,6 +49455,7 @@ async function runPlayerDm(tag, text, snap, countries) {
   if (typeof dismissProactiveDmBubble === "function") dismissProactiveDmBubble(tag);
   const playerPromises = extractPromisesFromText(playerTag, tag, cleanPlayerText, "player_dm");
   if (typeof noteIntelMentionInPlayerDm === "function") { try { noteIntelMentionInPlayerDm(tag, cleanPlayerText, snap, countries, playerTag); } catch {} } // [FRENTE:vazamentos]
+  if (typeof maybeRecordKingmakerNeutralityAccept === "function") { try { maybeRecordKingmakerNeutralityAccept(tag, cleanPlayerText, snap, countries, playerTag); } catch {} } // [FRENTE:kingmaker]
   for (const pp of playerPromises) {
     agentRemember(tag, `o jogador (${playerTag}) prometeu: “${pp.summary}” (prazo mês #${pp.dueMonth})`);
   }
