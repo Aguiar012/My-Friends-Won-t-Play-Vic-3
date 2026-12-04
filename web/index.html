@@ -12231,6 +12231,272 @@ function buildDiplomaticInboxYmlLines(snap, countries, playerTag) {
 }
 // [FRENTE:diplomatic_inbox] fim
 
+// [FRENTE:general_chat_dock] início — Feed Geral Diplomático determinístico (0 chamadas LLM, checkpoint/rewind seguro)
+const GENERAL_CHAT_MAX_LINES = 8;
+const GENERAL_CHAT_TEXT_MAX = 95;
+const GENERAL_CHAT_PREV_MAX = 55;
+
+function gchatResolveTag(rawLine, senderName, snap, countries) {
+  const mFlag = String(rawLine || "").match(/@([A-Za-z0-9_]{3})!/);
+  if (mFlag) return mFlag[1].toUpperCase();
+  const nm = String(senderName || "").trim().toLowerCase();
+  if (!nm || /^(você|voce|you|inteligência|inteligencia|intelligence|gabinete|cabinet|sistema|system)$/.test(nm)) return "";
+  const list = Array.isArray(countries) ? countries : (snap && typeof lobbyCountries === "function" ? lobbyCountries(snap) : []);
+  for (const c of list) {
+    if (!c || !c.tag) continue;
+    const cn = String(c.name || "").trim().toLowerCase();
+    if (cn && cn === nm) return String(c.tag).trim().toUpperCase();
+  }
+  const gps = (typeof dynamicFields !== "undefined" && dynamicFields && Array.isArray(dynamicFields.lobbyGps))
+    ? dynamicFields.lobbyGps
+    : [];
+  for (const g of gps) {
+    if (!g || !g.tag) continue;
+    const lbl = String(g.label || "").replace(/@[^!]*!/g, "").trim().toLowerCase();
+    if (lbl && lbl === nm) return String(g.tag).trim().toUpperCase();
+  }
+  if (typeof gpCache !== "undefined" && gpCache) {
+    for (const [t, v] of Object.entries(gpCache)) {
+      if (v && v.name && String(v.name).trim().toLowerCase() === nm) return String(t).trim().toUpperCase();
+    }
+  }
+  return "";
+}
+
+function buildGeneralChatFeed(snap, countries, playerTag) {
+  const snapEff = snap || (typeof gameState !== "undefined" ? gameState : null);
+  const cList = Array.isArray(countries) ? countries : (snapEff && typeof lobbyCountries === "function" ? lobbyCountries(snapEff) : []);
+  const cs = (typeof councilState !== "undefined" && councilState) ? councilState : null;
+  const pTag = String(playerTag || (snapEff && snapEff.tag) || (cs && cs.playerTag) || "").trim().toUpperCase();
+  const deadFn = typeof isDeadTag === "function" ? isDeadTag : () => false;
+  const en = typeof isGameEn === "function" ? isGameEn() : false;
+  const humanize = (txt) => typeof humanizeCountryTags === "function" ? humanizeCountryTags(txt, snapEff, cList) : String(txt || "");
+  const cleanFn = (txt, max) => typeof inboxCleanPreview === "function"
+    ? inboxCleanPreview(txt, max)
+    : String(txt || "").replace(/[\r\n\t]+/g, " ").trim().slice(0, max);
+
+  const gps = (typeof dynamicFields !== "undefined" && dynamicFields && Array.isArray(dynamicFields.lobbyGps))
+    ? dynamicFields.lobbyGps
+    : [];
+  const gpIdxOf = (t) => {
+    if (!t) return "";
+    const idx = gps.findIndex(g => g && String(g.tag || "").toUpperCase() === t);
+    return (idx >= 0 && idx < 8) ? String(idx + 1) : "";
+  };
+
+  const seenMap = (cs && cs.inboxSeenSeq && typeof cs.inboxSeenSeq === "object") ? cs.inboxSeenSeq : {};
+  const rawEntries = [];
+  let ordCounter = 0;
+
+  // 1) DMs (AI + Player messages across all alive, non-player threads)
+  const dmDedupKeys = new Set();
+  if (cs && cs.dms && typeof cs.dms === "object") {
+    for (const [rawTag, th] of Object.entries(cs.dms)) {
+      const t = String(rawTag || "").trim().toUpperCase();
+      if (!t || t === pTag || deadFn(t) || !Array.isArray(th) || !th.length) continue;
+      let lastSeq = 0;
+      let lastPlayerSeq = 0;
+      for (let i = 0; i < th.length; i++) {
+        const m = th[i];
+        if (!m || !String(m.text || "").trim()) continue;
+        const sq = (Number.isFinite(Number(m.inboxSeq)) && Number(m.inboxSeq) > 0) ? Number(m.inboxSeq) : (i + 1);
+        if (sq > lastSeq) lastSeq = sq;
+        if (String(m.who || "").toUpperCase() === "PLAYER" && sq > lastPlayerSeq) lastPlayerSeq = sq;
+      }
+      const seenSeq = Math.min(Number(seenMap[t]) || 0, lastSeq);
+      const readFloor = Math.max(seenSeq, lastPlayerSeq);
+      const cName = typeof inboxCountryName === "function" ? inboxCountryName(t, snapEff, cList) : t;
+      const gpIdx = gpIdxOf(t);
+      const dmSeqStr = (typeof dynamicFields !== "undefined" && dynamicFields && dynamicFields.dmSeq && dynamicFields.dmSeq[t]) || `dm_${t}_${lastSeq}`;
+
+      for (let i = 0; i < th.length; i++) {
+        const m = th[i];
+        if (!m) continue;
+        const who = String(m.who || "").toUpperCase();
+        if (!who || who === "SYS") continue;
+        const rawTxt = String(m.text || "").trim();
+        if (!rawTxt) continue;
+        const isPlayer = who === "PLAYER";
+        const explicitSeq = (Number.isFinite(Number(m.inboxSeq)) && Number(m.inboxSeq) > 0) ? Number(m.inboxSeq) : 0;
+        const effSeq = explicitSeq || (i + 1);
+        const at = Number(m.inboxAt) || Number(m.at) || 0;
+        const cleanTxt = cleanFn(humanize(rawTxt), GENERAL_CHAT_TEXT_MAX);
+        if (!cleanTxt) continue;
+        const sender = isPlayer
+          ? cleanFn(`${en ? "You" : "Você"} -> ${cName}`, 28)
+          : cleanFn(cName, 28);
+        const unread = !isPlayer && (effSeq > readFloor);
+        const full = cleanFn(`${cName}: ${humanize(rawTxt)}`, 360);
+        dmDedupKeys.add(`${t}|${cleanTxt.slice(0, 40).toLowerCase()}`);
+        rawEntries.push({
+          tag: t,
+          name: cName,
+          sender,
+          text: cleanTxt,
+          unread,
+          gpIdx,
+          isPlayer,
+          full,
+          seqStr: dmSeqStr,
+          _seq: explicitSeq,
+          _at: at,
+          _ord: ++ordCounter
+        });
+      }
+    }
+  }
+
+  // 2) Proactive bubbles (alive, non-player, deduplicated against existing DM lines)
+  if (cs && Array.isArray(cs.bubbles)) {
+    for (const b of cs.bubbles) {
+      if (!b || b.dmBubble !== true) continue;
+      const t = String(b.tag || "").trim().toUpperCase();
+      if (!t || t === pTag || deadFn(t)) continue;
+      const rawTxt = String(b.dm || b.text || "").trim();
+      if (!rawTxt) continue;
+      const cleanTxt = cleanFn(humanize(rawTxt), GENERAL_CHAT_TEXT_MAX);
+      if (!cleanTxt) continue;
+      const dKey = `${t}|${cleanTxt.slice(0, 40).toLowerCase()}`;
+      if (dmDedupKeys.has(dKey)) continue;
+      dmDedupKeys.add(dKey);
+      const cName = typeof inboxCountryName === "function" ? inboxCountryName(t, snapEff, cList) : (b.name || t);
+      const explicitSeq = (Number.isFinite(Number(b.inboxSeq)) && Number(b.inboxSeq) > 0) ? Number(b.inboxSeq) : 0;
+      const at = Number(b.inboxAt) || Number(b.at) || 0;
+      const seenSeq = Number(seenMap[t]) || 0;
+      const unread = !b.opened && !(explicitSeq > 0 && seenSeq >= explicitSeq);
+      const sender = cleanFn(b.isIntelLeak ? `Intel · ${cName}` : cName, 28);
+      rawEntries.push({
+        tag: t,
+        name: cName,
+        sender,
+        text: cleanTxt,
+        unread,
+        gpIdx: gpIdxOf(t),
+        isPlayer: false,
+        full: cleanFn(`${cName}: ${humanize(rawTxt)}`, 360),
+        seqStr: String(b.seq || `b_${t}_${explicitSeq || ordCounter}`),
+        _seq: explicitSeq,
+        _at: at,
+        _ord: ++ordCounter
+      });
+    }
+  }
+
+  // 3) Public diplomatic chatter (lobbyHistory primary, dynamicFields.lobbyLines fallback)
+  const histArr = (typeof lobbyHistory !== "undefined" && Array.isArray(lobbyHistory) && lobbyHistory.length)
+    ? lobbyHistory
+    : null;
+  if (histArr) {
+    for (const h of histArr) {
+      if (!h || !String(h.text || "").trim()) continue;
+      const isPlayer = !!h.isPlayer || /^(Você|Voce|You)$/i.test(String(h.who || "").trim());
+      const rawWho = String(h.who || "").trim();
+      let t = isPlayer ? "" : String(h.tag || "").trim().toUpperCase();
+      if (!isPlayer && !t) t = gchatResolveTag("", rawWho, snapEff, cList);
+      if (t && (t === pTag || deadFn(t))) continue;
+      const cleanTxt = cleanFn(humanize(h.text), GENERAL_CHAT_TEXT_MAX);
+      if (!cleanTxt) continue;
+      const sender = isPlayer
+        ? (en ? "You" : "Você")
+        : cleanFn(t ? (typeof inboxCountryName === "function" ? inboxCountryName(t, snapEff, cList) : rawWho) : rawWho, 28);
+      if (!sender) continue;
+      const explicitSeq = (Number.isFinite(Number(h.inboxSeq)) && Number(h.inboxSeq) > 0) ? Number(h.inboxSeq) : 0;
+      const at = Number(h.inboxAt) || Number(h.at) || 0;
+      rawEntries.push({
+        tag: t,
+        name: t ? sender : "",
+        sender,
+        text: cleanTxt,
+        unread: false,
+        gpIdx: t ? gpIdxOf(t) : "",
+        isPlayer,
+        full: "",
+        seqStr: "",
+        _seq: explicitSeq,
+        _at: at,
+        _ord: ++ordCounter
+      });
+    }
+  } else if (typeof dynamicFields !== "undefined" && dynamicFields && Array.isArray(dynamicFields.lobbyLines)) {
+    for (const rawLine of dynamicFields.lobbyLines) {
+      const s = String(rawLine || "").trim();
+      if (!s) continue;
+      const stripped = s
+        .replace(/@[A-Za-z0-9_]+!/g, " ")
+        .replace(/#(?:bold|weak|gold|inactive|italic|high|low|medium|blue|white|black|v|p|n|g|r|y|V|P|N|G|R|Y)\s+/g, "")
+        .replace(/#!/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      const colonIdx = stripped.indexOf(":");
+      if (colonIdx <= 0) continue;
+      const rawWho = stripped.slice(0, colonIdx).trim();
+      const rawBody = stripped.slice(colonIdx + 1).trim();
+      if (!rawWho || !rawBody) continue;
+      const isPlayer = /^(Você|Voce|You)$/i.test(rawWho);
+      const t = isPlayer ? "" : gchatResolveTag(s, rawWho, snapEff, cList);
+      if (t && (t === pTag || deadFn(t))) continue;
+      const cleanTxt = cleanFn(humanize(rawBody), GENERAL_CHAT_TEXT_MAX);
+      if (!cleanTxt) continue;
+      const sender = isPlayer
+        ? (en ? "You" : "Você")
+        : cleanFn(t ? (typeof inboxCountryName === "function" ? inboxCountryName(t, snapEff, cList) : rawWho) : rawWho, 28);
+      rawEntries.push({
+        tag: t,
+        name: t ? sender : "",
+        sender,
+        text: cleanTxt,
+        unread: false,
+        gpIdx: t ? gpIdxOf(t) : "",
+        isPlayer,
+        full: "",
+        seqStr: "",
+        _seq: 0,
+        _at: 0,
+        _ord: ++ordCounter
+      });
+    }
+  }
+
+  // Chronological sort (oldest first -> newest last like a real chat; strictly transitive)
+  const allHaveSeq = rawEntries.length > 0 && rawEntries.every(x => x._seq > 0);
+  const allHaveAt = rawEntries.length > 0 && rawEntries.every(x => x._at > 0);
+  rawEntries.sort((a, b) => {
+    if (allHaveSeq) return (a._seq - b._seq) || (a._at - b._at) || (a._ord - b._ord);
+    if (allHaveAt) return (a._at - b._at) || (a._seq - b._seq) || (a._ord - b._ord);
+    const aHas = a._seq > 0 ? 1 : 0;
+    const bHas = b._seq > 0 ? 1 : 0;
+    if (aHas !== bHas) return aHas - bHas;
+    return (a._seq - b._seq) || (a._at - b._at) || (a._ord - b._ord);
+  });
+
+  const lines = rawEntries.slice(-GENERAL_CHAT_MAX_LINES).map(({ _seq, _at, _ord, ...rest }) => rest);
+  const latest = lines.length ? lines[lines.length - 1] : null;
+  const preview = latest ? cleanFn(`${latest.sender}: ${latest.text}`, GENERAL_CHAT_PREV_MAX) : "";
+  return { count: lines.length, preview, lines };
+}
+
+function buildGeneralChatYmlLines(snap, countries, playerTag) {
+  const feed = buildGeneralChatFeed(snap, countries, playerTag);
+  if (typeof dynamicFields !== "undefined" && dynamicFields) dynamicFields.gchat = feed;
+  const out = [
+    ` AI_GCHAT_COUNT:0 "${feed.count}"`,
+    ` AI_GCHAT_PREV:0 "${escYml(feed.preview)}"`
+  ];
+  for (let i = 0; i < GENERAL_CHAT_MAX_LINES; i++) {
+    const ln = feed.lines[i] || null;
+    const n = i + 1;
+    out.push(
+      ` AI_GCHAT_${n}_TAG:0 "${escYml(ln ? ln.tag : "")}"`,
+      ` AI_GCHAT_${n}_SENDER:0 "${escYml(ln ? ln.sender : "")}"`,
+      ` AI_GCHAT_${n}_TEXT:0 "${escYml(ln ? ln.text : "")}"`,
+      ` AI_GCHAT_${n}_GP_IDX:0 "${escYml(ln ? ln.gpIdx : "")}"`,
+      ` AI_GCHAT_${n}_UNREAD:0 "${ln && ln.unread ? "1" : ""}"`
+    );
+  }
+  return out.join("\n");
+}
+// [FRENTE:general_chat_dock] fim
+
 // [FRENTE:story_i18n_11] início — Strings de eventos/tooltips em todos os 11 idiomas oficiais do Victoria 3
 const STORY_OPT_W_11 = {
   l_braz_por: "Responder por escrito...",
@@ -12570,6 +12836,7 @@ ${Array.from({ length: PLAN_SLOTS }, (_, i) => i).map(i => ` AI_PLAN_C${i + 1}:0
 ${dmYml}
 ${grpYml}
 ${/* [FRENTE:diplomatic_inbox] início */ typeof buildDiplomaticInboxYmlLines === "function" ? buildDiplomaticInboxYmlLines() : "" /* [FRENTE:diplomatic_inbox] fim */}
+${/* [FRENTE:general_chat_dock] início */ typeof buildGeneralChatYmlLines === "function" ? buildGeneralChatYmlLines() : "" /* [FRENTE:general_chat_dock] fim */}
 ${(() => { const intelBoxes = typeof buildIntelDossierNotes === "function" ? buildIntelDossierNotes() : (dynamicFields.notes || []); return [0,1,2].map(i => ` AI_NOTE_${i + 1}:0 "${escYml(intelBoxes[i] || "")}"`).join("\n"); })()}
 ${mindCardsYml()}
  AI_BRIDGE_BEAT:0 "b${dynamicFields.beat}"
@@ -13017,8 +13284,8 @@ function writeLiveBubblesGui(opts = {}) {
                 `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_prev', '${escLiveGuiStr(sl.prev, 65)}')]"` ,
                 `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_unread', '${sl.unread ? "1" : ""}')]"` ,
                 `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_gp_idx', '${escLiveGuiStr(sl.gpIdx, 4)}')]"` ,
-                `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_full', '${escLiveGuiStr(sl.full, 360)}')]"` ,
-                `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_seq', '${escLiveGuiStr(sl.seqStr, 36)}')]"`
+                sl.full ? `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_full', '${escLiveGuiStr(sl.full, 360)}')]"` : `\t\ton_start = "[GetVariableSystem.Clear('ai_inb_${ni}_full')]"`,
+                sl.seqStr ? `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_seq', '${escLiveGuiStr(sl.seqStr, 36)}')]"` : `\t\ton_start = "[GetVariableSystem.Clear('ai_inb_${ni}_seq')]"`
               );
             } else {
               cmds.push(
@@ -13034,6 +13301,36 @@ function writeLiveBubblesGui(opts = {}) {
           }
         }
         // [FRENTE:diplomatic_inbox] fim
+        // [FRENTE:general_chat_dock] início — espelha Chat Geral Diplomático ao vivo (0 flags, 0 reloads extras)
+        if (typeof buildGeneralChatFeed === "function") {
+          const liveGchat = buildGeneralChatFeed(liveSnap, liveCountries, livePTag);
+          cmds.push(
+            `\t\ton_start = "[GetVariableSystem.Set('ai_gchat_count', '${liveGchat.count}')]"`,
+            `\t\ton_start = "[GetVariableSystem.Set('ai_gchat_prev', '${escLiveGuiStr(liveGchat.preview, 55)}')]"`
+          );
+          for (let gi = 0; gi < 8; gi++) {
+            const ng = gi + 1;
+            const ln = liveGchat.lines[gi] || null;
+            if (ln) {
+              cmds.push(
+                `\t\ton_start = "[GetVariableSystem.Set('ai_gchat_${ng}_tag', '${escLiveGuiStr(ln.tag, 8)}')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Set('ai_gchat_${ng}_sender', '${escLiveGuiStr(ln.sender, 28)}')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Set('ai_gchat_${ng}_txt', '${escLiveGuiStr(ln.text, 95)}')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Set('ai_gchat_${ng}_gp_idx', '${escLiveGuiStr(ln.gpIdx, 4)}')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Set('ai_gchat_${ng}_unread', '${ln.unread ? "1" : ""}')]"`
+              );
+            } else {
+              cmds.push(
+                `\t\ton_start = "[GetVariableSystem.Clear('ai_gchat_${ng}_tag')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Clear('ai_gchat_${ng}_sender')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Clear('ai_gchat_${ng}_txt')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Clear('ai_gchat_${ng}_gp_idx')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Clear('ai_gchat_${ng}_unread')]"`
+              );
+            }
+          }
+        }
+        // [FRENTE:general_chat_dock] fim
         const bodySig = cmds.join("\n");
         if (!forceNew && bodySig === lastLiveBubblesBodySig && lastLiveBubblesSeq !== "bub_disk_0") continue;
         liveBubblesSeqNum = (liveBubblesSeqNum + 1) % 1000000;
@@ -17973,6 +18270,7 @@ function councilResetUi(clearStoryStorage = false, opts = {}) {
   dynamicFields.dmOpenSeq = "0";
   dynamicFields.dmKeys = [0,1,2,3,4,5,6,7].map(() => ({ seq: "dm_0", mood: "idle", lines: Array(DM_MAX_LINES).fill(""), kinds: Array(DM_MAX_LINES).fill(""), vals: Array(DM_MAX_LINES).fill("") }));
   dynamicFields.inbox = { count: 0, unreadCount: 0, slots: [] }; // [FRENTE:diplomatic_inbox]
+  dynamicFields.gchat = { count: 0, preview: "", lines: [] }; // [FRENTE:general_chat_dock]
   dynamicFields.notes = [];
   dynamicFields.noteSeq = "note_0";
   dynamicFields.planQueue = [];
@@ -52311,9 +52609,13 @@ function lobbyPushLine(who, flagIcon, text, isPlayer) {
   const dly = len < 25 ? (r < 0.7 ? "s" : "m") : len < 90 ? (r < 0.25 ? "s" : r < 0.75 ? "m" : "l") : (r < 0.3 ? "m" : "l");
   dynamicFields.lobbyDly = normalizeLobbyDly(dynamicFields.lobbyDly).slice(1).concat([dly]);
   dynamicFields.lobbyNew = Math.min(6, (dynamicFields.lobbyNew || 0) + 1);
-  lobbyHistory.push({ who, text: cleanText });
+  const _pubTagM = String(flagIcon || "").match(/@([A-Za-z0-9_]{3})!/);
+  const _pubTag = (!isPlayer && _pubTagM) ? _pubTagM[1].toUpperCase() : "";
+  const _pubSeq = typeof nextDiplomaticInboxSeq === "function" ? nextDiplomaticInboxSeq() : 0;
+  lobbyHistory.push({ who, tag: _pubTag, text: cleanText, isPlayer: !!isPlayer, inboxSeq: _pubSeq, inboxAt: Date.now() });
   if (lobbyHistory.length > 24) lobbyHistory = lobbyHistory.slice(-24);
   renderLiveDashboard();
+  if (typeof writeLiveBubblesGui === "function") { try { writeLiveBubblesGui(); } catch {} }
   return true;
 }
 
