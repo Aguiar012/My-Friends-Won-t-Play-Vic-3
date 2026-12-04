@@ -320,6 +320,51 @@ widget = {
 		}
 	}
 
+	# [FRENTE:balao_evento] Despachante unico global de SG1..24 ao clicar num balao de despacho no mapa (substitui 48 linhas por marcador no map_markers.gui)
+	widget = {
+		name = "ai_bub_desp_dispatcher"
+		size = { 1 1 }
+		visible = "[GetPlayer.IsValid]"
+		state = {
+			name = "ai_bub_desp_run"
+			trigger_when = "[And3(GetVariableSystem.Exists('ai_bub_desp_slot'), Not(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot'))), EqualTo_string(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_KIND')), 'despacho'))]"
+			duration = 0.05
+			alpha = 1
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG1'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG2'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG3'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG4'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG5'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG6'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG7'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG8'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG9'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG10'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG11'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG12'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG13'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG14'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG15'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG16'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG17'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG18'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG19'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG20'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG21'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG22'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG23'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[GetScriptedGui(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_SG24'))).Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_finish = "[GetVariableSystem.Clear('ai_bub_desp_slot')]"
+		}
+		state = {
+			name = "ai_bub_desp_noop"
+			trigger_when = "[And(GetVariableSystem.Exists('ai_bub_desp_slot'), Or(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), Not(EqualTo_string(Localize(Concatenate(Concatenate('AI_BUBBLE_', Select_CString(StringIsEmpty(GetVariableSystem.Get('ai_bub_desp_slot')), '1', GetVariableSystem.Get('ai_bub_desp_slot'))), '_KIND')), 'despacho'))))]"
+			duration = 0.05
+			alpha = 1
+			on_start = "[GetVariableSystem.Clear('ai_bub_desp_slot')]"
+		}
+	}
+
 	# [FRENTE:carrossel_hud] Cache leve de visibilidade por slot + auto-foco do carrossel
 		widget = {
 			name = "ai_carousel_v1_gate"
@@ -777,13 +822,14 @@ widget = {
 										ignoreinvisible = yes
 
 										flowcontainer = {
+											visible = "[And3(Not(GetVariableSystem.Exists('ai_bubbles_off')), Not(GetVariableSystem.Exists('ai_chat_open')), Or3(And(Not(Or(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '2'), EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '3'))), GetVariableSystem.Exists('ai_cb_v2')), And(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '2'), GetVariableSystem.Exists('ai_cb_v3')), And(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '3'), GetVariableSystem.Exists('ai_cb_v1'))))]"
 											datamodel = "[GetGlobalList('ai_chat_countries')]"
 											parentanchor = vcenter
 											ignoreinvisible = yes
 											item = {
 												widget = {
 													size = { 28 20 }
-													visible = "[And3(Scope.GetCountry.IsValid, EqualTo_string(Scope.GetCountry.GetTagName, Select_CString(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '2'), Select_CString(And(GetVariableSystem.Exists('ai_lb3_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb3_tag')))), GetVariableSystem.Get('ai_lb3_tag'), Localize('AI_BUBBLE_3_TAG')), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '3'), Select_CString(And(GetVariableSystem.Exists('ai_lb1_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb1_tag')))), GetVariableSystem.Get('ai_lb1_tag'), Localize('AI_BUBBLE_1_TAG')), Select_CString(And(GetVariableSystem.Exists('ai_lb2_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb2_tag')))), GetVariableSystem.Get('ai_lb2_tag'), Localize('AI_BUBBLE_2_TAG'))))), GetScriptedGui('ai_sg_is_normal_country').IsShown(GuiScope.SetRoot(Scope.GetCountry.MakeScope).End))]"
+													visible = "[And(Scope.GetCountry.IsValid, EqualTo_string(Scope.GetCountry.GetTagName, Select_CString(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '2'), Select_CString(And(GetVariableSystem.Exists('ai_lb3_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb3_tag')))), GetVariableSystem.Get('ai_lb3_tag'), Localize('AI_BUBBLE_3_TAG')), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '3'), Select_CString(And(GetVariableSystem.Exists('ai_lb1_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb1_tag')))), GetVariableSystem.Get('ai_lb1_tag'), Localize('AI_BUBBLE_1_TAG')), Select_CString(And(GetVariableSystem.Exists('ai_lb2_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb2_tag')))), GetVariableSystem.Get('ai_lb2_tag'), Localize('AI_BUBBLE_2_TAG'))))))]"
 													datacontext = "[Scope.GetCountry]"
 													tiny_flag_no_interact = {
 														parentanchor = center
@@ -1004,13 +1050,14 @@ widget = {
 										ignoreinvisible = yes
 
 										flowcontainer = {
+											visible = "[And3(Not(GetVariableSystem.Exists('ai_bubbles_off')), Not(GetVariableSystem.Exists('ai_chat_open')), Or3(And(Not(Or(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '2'), EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '3'))), GetVariableSystem.Exists('ai_cb_v1')), And(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '2'), GetVariableSystem.Exists('ai_cb_v2')), And(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '3'), GetVariableSystem.Exists('ai_cb_v3'))))]"
 											datamodel = "[GetGlobalList('ai_chat_countries')]"
 											parentanchor = vcenter
 											ignoreinvisible = yes
 											item = {
 												widget = {
 													size = { 32 22 }
-													visible = "[And3(Scope.GetCountry.IsValid, EqualTo_string(Scope.GetCountry.GetTagName, Select_CString(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '2'), Select_CString(And(GetVariableSystem.Exists('ai_lb2_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb2_tag')))), GetVariableSystem.Get('ai_lb2_tag'), Localize('AI_BUBBLE_2_TAG')), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '3'), Select_CString(And(GetVariableSystem.Exists('ai_lb3_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb3_tag')))), GetVariableSystem.Get('ai_lb3_tag'), Localize('AI_BUBBLE_3_TAG')), Select_CString(And(GetVariableSystem.Exists('ai_lb1_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb1_tag')))), GetVariableSystem.Get('ai_lb1_tag'), Localize('AI_BUBBLE_1_TAG'))))), GetScriptedGui('ai_sg_is_normal_country').IsShown(GuiScope.SetRoot(Scope.GetCountry.MakeScope).End))]"
+													visible = "[And(Scope.GetCountry.IsValid, EqualTo_string(Scope.GetCountry.GetTagName, Select_CString(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '2'), Select_CString(And(GetVariableSystem.Exists('ai_lb2_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb2_tag')))), GetVariableSystem.Get('ai_lb2_tag'), Localize('AI_BUBBLE_2_TAG')), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '3'), Select_CString(And(GetVariableSystem.Exists('ai_lb3_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb3_tag')))), GetVariableSystem.Get('ai_lb3_tag'), Localize('AI_BUBBLE_3_TAG')), Select_CString(And(GetVariableSystem.Exists('ai_lb1_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb1_tag')))), GetVariableSystem.Get('ai_lb1_tag'), Localize('AI_BUBBLE_1_TAG'))))))]"
 													datacontext = "[Scope.GetCountry]"
 													tiny_flag_no_interact = {
 														parentanchor = center
@@ -1252,13 +1299,14 @@ widget = {
 										ignoreinvisible = yes
 
 										flowcontainer = {
+											visible = "[And3(Not(GetVariableSystem.Exists('ai_bubbles_off')), Not(GetVariableSystem.Exists('ai_chat_open')), Or3(And(Not(Or(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '2'), EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '3'))), GetVariableSystem.Exists('ai_cb_v3')), And(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '2'), GetVariableSystem.Exists('ai_cb_v1')), And(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '3'), GetVariableSystem.Exists('ai_cb_v2'))))]"
 											datamodel = "[GetGlobalList('ai_chat_countries')]"
 											parentanchor = vcenter
 											ignoreinvisible = yes
 											item = {
 												widget = {
 													size = { 28 20 }
-													visible = "[And3(Scope.GetCountry.IsValid, EqualTo_string(Scope.GetCountry.GetTagName, Select_CString(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '2'), Select_CString(And(GetVariableSystem.Exists('ai_lb1_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb1_tag')))), GetVariableSystem.Get('ai_lb1_tag'), Localize('AI_BUBBLE_1_TAG')), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '3'), Select_CString(And(GetVariableSystem.Exists('ai_lb2_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb2_tag')))), GetVariableSystem.Get('ai_lb2_tag'), Localize('AI_BUBBLE_2_TAG')), Select_CString(And(GetVariableSystem.Exists('ai_lb3_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb3_tag')))), GetVariableSystem.Get('ai_lb3_tag'), Localize('AI_BUBBLE_3_TAG'))))), GetScriptedGui('ai_sg_is_normal_country').IsShown(GuiScope.SetRoot(Scope.GetCountry.MakeScope).End))]"
+													visible = "[And(Scope.GetCountry.IsValid, EqualTo_string(Scope.GetCountry.GetTagName, Select_CString(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '2'), Select_CString(And(GetVariableSystem.Exists('ai_lb1_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb1_tag')))), GetVariableSystem.Get('ai_lb1_tag'), Localize('AI_BUBBLE_1_TAG')), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_bub_focus'), '3'), Select_CString(And(GetVariableSystem.Exists('ai_lb2_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb2_tag')))), GetVariableSystem.Get('ai_lb2_tag'), Localize('AI_BUBBLE_2_TAG')), Select_CString(And(GetVariableSystem.Exists('ai_lb3_tag'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lb3_tag')))), GetVariableSystem.Get('ai_lb3_tag'), Localize('AI_BUBBLE_3_TAG'))))))]"
 													datacontext = "[Scope.GetCountry]"
 													tiny_flag_no_interact = {
 														parentanchor = center
