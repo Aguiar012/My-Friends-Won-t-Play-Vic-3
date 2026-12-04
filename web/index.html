@@ -12778,7 +12778,7 @@ function qrHandleRequest(rawTag, idx, seq, via) {
 }
 // [FRENTE:respostas_rapidas 27/11] fim
 
-// [FRENTE:sucessao] início — "Morreu o rei, a relação muda": detecção de troca de governante/regime, divisão de memória (nacional vs pessoal), promessas do antecessor e textos em 11 idiomas
+// [FRENTE:sucessao] início — "Morreu o rei, a relação muda": sucessão de governante/regime, memória nacional vs pessoal, promessas do antecessor e 11 idiomas
 const SUCCESSION_FADE_RATIO = 0.5;
 const SUCCESSION_PROMPT_WINDOW_MONTHS = 12;
 const SUCCESSION_DM_WINDOW_MONTHS = 3;
@@ -12812,34 +12812,18 @@ const SUCCESSION_REGIME_NOTICE_11 = {
   l_simp_chinese: "{ruler}领导的新政权已建立。旧政权的个人怨恨已淡化，但国家利益依旧延续。"
 };
 const SUCCESSION_BADGE_11 = {
-  l_english: "New ruler",
-  l_braz_por: "Novo governante",
-  l_spanish: "Nuevo gobernante",
-  l_french: "Nouveau dirigeant",
-  l_german: "Neuer Herrscher",
-  l_polish: "Nowy władca",
-  l_russian: "Новый правитель",
-  l_turkish: "Yeni hükümdar",
-  l_japanese: "新統治者",
-  l_korean: "새 통치자",
-  l_simp_chinese: "新统治者"
+  l_english: "New ruler", l_braz_por: "Novo governante", l_spanish: "Nuevo gobernante", l_french: "Nouveau dirigeant",
+  l_german: "Neuer Herrscher", l_polish: "Nowy władca", l_russian: "Новый правитель", l_turkish: "Yeni hükümdar",
+  l_japanese: "新統治者", l_korean: "새 통치자", l_simp_chinese: "新统治者"
 };
 const SUCCESSION_REGIME_BADGE_11 = {
-  l_english: "New regime",
-  l_braz_por: "Novo regime",
-  l_spanish: "Nuevo régimen",
-  l_french: "Nouveau régime",
-  l_german: "Neues Regime",
-  l_polish: "Nowy ustrój",
-  l_russian: "Новый режим",
-  l_turkish: "Yeni rejim",
-  l_japanese: "新体制",
-  l_korean: "새 정권",
-  l_simp_chinese: "新政权"
+  l_english: "New regime", l_braz_por: "Novo regime", l_spanish: "Nuevo régimen", l_french: "Nouveau régime",
+  l_german: "Neues Regime", l_polish: "Nowy ustrój", l_russian: "Новый режим", l_turkish: "Yeni rejim",
+  l_japanese: "新体制", l_korean: "새 정권", l_simp_chinese: "新政权"
 };
 function formatSuccessionNoticeLoc(rulerName, isRegime = false) {
   const tpl = _pickLoc11(isRegime ? SUCCESSION_REGIME_NOTICE_11 : SUCCESSION_RULER_NOTICE_11);
-  const maxRulerLen = Math.max(12, 150 - (tpl.length - "{ruler}".length));
+  const maxRulerLen = Math.max(12, 150 - (tpl.length - 7));
   const cleanRuler = String(rulerName || "").replace(/\s+/g, " ").trim().slice(0, maxRulerLen) || "—";
   return tpl.replace("{ruler}", cleanRuler).slice(0, 150);
 }
@@ -12848,13 +12832,9 @@ function getSuccessionBadgeLoc(isRegime = false) {
 }
 
 const GOVERNANCE_PRINCIPLE_PT = {
-  monarchy: "Monarquia",
-  presidential_republic: "República Presidencialista",
-  parliamentary_republic: "República Parlamentarista",
-  council_republic: "República de Conselhos",
-  theocracy: "Teocracia",
-  chiefdom: "Chefatura",
-  corporate_state: "Estado Corporativo"
+  monarchy: "Monarquia", presidential_republic: "República Presidencialista",
+  parliamentary_republic: "República Parlamentarista", council_republic: "República de Conselhos",
+  theocracy: "Teocracia", chiefdom: "Chefatura", corporate_state: "Estado Corporativo"
 };
 const GOVERNANCE_PRINCIPLE_PATTERNS = [
   ["council_republic", /\blaw_council_republic\b|council republic|republica de conselhos|republica de consejos|republique des conseils|raterepublik|republika rad|советская республика|konsey cumhuriyeti|評議会共和制|평의회 공화제|委员会共和制/i],
@@ -12867,12 +12847,7 @@ const GOVERNANCE_PRINCIPLE_PATTERNS = [
 ];
 function normalizeRulerName(raw) {
   let s = (raw && typeof raw === "object") ? (raw.name || raw.ruler || "") : raw;
-  s = String(s || "")
-    .replace(/@[a-z0-9_]+!/gi, "")
-    .replace(/#[a-z0-9_]+\s*/gi, "")
-    .replace(/#!/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  s = String(s || "").replace(/@[a-z0-9_]+!/gi, "").replace(/#[a-z0-9_]+\s*/gi, "").replace(/#!/g, "").replace(/\s+/g, " ").trim();
   if (!s || /^(\?|-|n\/a|none|unknown|null|undefined)$/i.test(s)) return "";
   if (/^(?:governante|chefe de estado|chancelaria|ruler|head of state)\s+(?:de|da|do|of)\b/i.test(s)) return "";
   return s;
@@ -12901,27 +12876,64 @@ function isSuccessorRuler(c, tagOverride = "") {
   const ag = (typeof councilState === "object" && councilState && councilState.agents && councilState.agents[tag]) || null;
   if (ag && ag.succession && (ag.succession.newRuler || ag.succession.regimeChange)) return true;
   const curRuler = normalizeRulerName(c && c.ruler);
-  if (!curRuler) return false;
-  const def = (typeof OUTREACH_COUNTRY_DEFAULTS === "object" && OUTREACH_COUNTRY_DEFAULTS && OUTREACH_COUNTRY_DEFAULTS[tag]) || null;
+  const def = curRuler && typeof OUTREACH_COUNTRY_DEFAULTS === "object" && OUTREACH_COUNTRY_DEFAULTS && OUTREACH_COUNTRY_DEFAULTS[tag];
   const defRuler = def ? normalizeRulerName(def.ruler) : "";
-  if (defRuler && curRuler.toLowerCase() !== defRuler.toLowerCase()) return true;
-  return false;
+  return !!(defRuler && curRuler.toLowerCase() !== defRuler.toLowerCase());
 }
 function getPostSuccessionDmThread(tag, limit = 8) {
   const t = String(tag || "").trim().toUpperCase();
-  if (!t || typeof dmThread !== "function") return [];
-  const all = dmThread(t);
+  const all = (t && typeof dmThread === "function") ? dmThread(t) : [];
   if (!Array.isArray(all) || !all.length) return [];
   let cutIdx = -1;
   for (let i = all.length - 1; i >= 0; i--) {
     if (all[i] && all[i].successionCut) { cutIdx = i; break; }
   }
-  const sliced = cutIdx >= 0 ? all.slice(cutIdx + 1) : all;
-  return sliced.filter(m => m && !m.prevRuler).slice(-Math.max(1, limit));
+  return (cutIdx >= 0 ? all.slice(cutIdx + 1) : all).filter(m => m && !m.prevRuler).slice(-Math.max(1, limit));
+}
+function formatPromisePrevRulerNote(p, selfTag = "", compact = false) {
+  if (!p) return "";
+  if (p.madeByPrevRuler) {
+    if (compact) return p.from === selfTag ? ` [antecessor ${p.madeByPrevRuler}: honre ou renegocie]` : ` [antecessor de ${p.from}]`;
+    return p.from === selfTag ? ` [feita pelo antecessor ${p.madeByPrevRuler} — você pode honrar ou renegociar]` : ` [feita pelo antecessor de ${p.from}: ${p.madeByPrevRuler}]`;
+  }
+  return p.toPrevRuler ? ` [${compact ? "ao antecessor" : "feita ao antecessor"} ${p.toPrevRuler}]` : "";
 }
 
 const SUCCESSION_PERSONAL_MEM_RE = /rancor|ressent|insult|ofend|ofens|vexame|humilh|trai[çc]|traiu|quebrou\s+a\s+promessa|quebrou\s+o\s+contrato|n[ãa]o\s+confie|cantada|palha[çc]ada|mentiu|broke\s+the\s+promise|betray|grudge/i;
 const SUCCESSION_NATIONAL_MEM_RE = /\b(guerra|war|tratado|treaty|alian[çc]a|alliance|pacto|pact|bloco|bloc|mercado|market|fronteira|border|s[úu]dito|subject|overlord|suserano|anex|conquist)\b/i;
+
+function _fadeRelEntry(r, gm, isPlayerSide, prevRuler) {
+  if (!r || typeof r !== "object") return;
+  r.trust = fadeHalfTowardZero(r.trust);
+  r._regGM = gm;
+  r.updatedMonth = gm;
+  r._negSum = 0;
+  if (r.belief) r.belief = "";
+  const attr = isPlayerSide ? (x => ({ aboutPrevPlayerRuler: x.aboutPrevPlayerRuler || prevRuler })) : (x => ({ fromPrevRuler: true, prevRuler: x.prevRuler || prevRuler }));
+  const fadeList = (arr) => {
+    if (!Array.isArray(arr) || !arr.length) return arr;
+    const keep = Math.floor(arr.length * SUCCESSION_FADE_RATIO);
+    const tail = keep > 0 ? arr.slice(-keep) : [];
+    const kmExtra = arr.filter(x => x && x.km && !tail.includes(x));
+    return kmExtra.concat(tail).map(x => ({ ...x, delta: fadeHalfTowardZero(x.delta), ...attr(x) }));
+  };
+  r.grievances = fadeList(r.grievances);
+  r.favors = fadeList(r.favors);
+}
+function _fadeMood(a, regimeChanged) {
+  if (!a || !a.mood || typeof a.mood !== "object") return;
+  const nl = regimeChanged ? 0 : Math.floor((Number(a.mood.level) || 0) * SUCCESSION_FADE_RATIO);
+  if (nl <= 0) a.mood = null;
+  else a.mood.level = nl;
+}
+function _fadePlayerActs(a, isPlayerSide, prevRuler) {
+  if (!a || !Array.isArray(a.playerActions) || !a.playerActions.length) return;
+  a.playerActions = a.playerActions.map(pa => pa ? {
+    ...pa,
+    trustDelta: fadeHalfTowardZero(pa.trustDelta),
+    ...(isPlayerSide ? { aboutPrevPlayerRuler: pa.aboutPrevPlayerRuler || prevRuler } : { fromPrevRuler: true, prevRuler: pa.prevRuler || prevRuler })
+  } : pa);
+}
 
 function applyAiSuccessionFade(c, tag, prevRuler, newRuler, prevGov, newGov, regimeChanged, gm, snap, playerTag) {
   const a = agentGet(tag);
@@ -12930,47 +12942,15 @@ function applyAiSuccessionFade(c, tag, prevRuler, newRuler, prevGov, newGov, reg
   const effNewRuler = newRuler || prevRuler || (c && c.name) || tag;
   const dateStr = String((snap && snap.date) || "").slice(0, 32);
 
-  // 1) Registra o governante/regime processado (impede dupla aplicação em snapshots repetidos)
   a.rulerTrack = { ruler: effNewRuler, gov: newGov || prevGov || "", updatedGM: gm };
   if (newRuler) a.lastRuler = newRuler;
 
-  // 2) Camada pessoal: reduz confiança em ~50% rumo ao neutro (0), atenua ressentimentos/favores e limpa crença pessoal antiga
+  // Camada pessoal: confiança, ressentimentos/favores, humor, rancores pessoais e promessas (interesses nacionais permanecem)
   const rb = a.relationsBook || (a.relationsBook = {});
-  const relPBefore = (pTag && rb[pTag]) ? rb[pTag] : null;
-  const preFadeTrustP = relPBefore && Number.isFinite(Number(relPBefore.trust)) ? Number(relPBefore.trust) : 0;
-  for (const r of Object.values(rb)) {
-    if (!r || typeof r !== "object") continue;
-    r.trust = fadeHalfTowardZero(r.trust);
-    r._regGM = gm;
-    r.updatedMonth = gm;
-    r._negSum = 0;
-    if (r.belief) {
-      r.prevRulerBelief = r.belief;
-      r.belief = "";
-    }
-    if (Array.isArray(r.grievances) && r.grievances.length) {
-      const keepG = Math.floor(r.grievances.length * SUCCESSION_FADE_RATIO);
-      r.grievances = keepG > 0
-        ? r.grievances.slice(-keepG).map(g => ({ ...g, delta: fadeHalfTowardZero(g.delta), fromPrevRuler: true, prevRuler: g.prevRuler || effPrevRuler }))
-        : [];
-    }
-    if (Array.isArray(r.favors) && r.favors.length) {
-      const keepF = Math.floor(r.favors.length * SUCCESSION_FADE_RATIO);
-      r.favors = keepF > 0
-        ? r.favors.slice(-keepF).map(f => ({ ...f, delta: fadeHalfTowardZero(f.delta), fromPrevRuler: true, prevRuler: f.prevRuler || effPrevRuler }))
-        : [];
-    }
-  }
+  const preFadeTrustP = (pTag && rb[pTag] && Number.isFinite(Number(rb[pTag].trust))) ? Number(rb[pTag].trust) : 0;
+  for (const r of Object.values(rb)) _fadeRelEntry(r, gm, false, effPrevRuler);
   const postFadeTrustP = (pTag && rb[pTag] && Number.isFinite(Number(rb[pTag].trust))) ? Number(rb[pTag].trust) : 0;
-
-  // 3) Humor pessoal do antecessor esfria pela metade (ou zera em troca de regime)
-  if (a.mood && typeof a.mood === "object") {
-    const nl = regimeChanged ? 0 : Math.floor((Number(a.mood.level) || 0) * SUCCESSION_FADE_RATIO);
-    if (nl <= 0) a.mood = null;
-    else a.mood.level = nl;
-  }
-
-  // 4) Memória pessoal: remove rancores/insultos/vexames puramente pessoais preservando fatos nacionais (guerras, tratados, blocos)
+  _fadeMood(a, regimeChanged);
   if (Array.isArray(a.memory) && a.memory.length) {
     a.memory = a.memory.filter(m => {
       const txt = String(m || "");
@@ -12979,105 +12959,41 @@ function applyAiSuccessionFade(c, tag, prevRuler, newRuler, prevGov, newGov, reg
     });
   }
   a.agentThread = [];
-  if (Array.isArray(a.playerActions) && a.playerActions.length) {
-    a.playerActions = a.playerActions.map(pa => pa ? {
-      ...pa,
-      trustDelta: fadeHalfTowardZero(pa.trustDelta),
-      fromPrevRuler: true,
-      prevRuler: pa.prevRuler || effPrevRuler
-    } : pa);
-  }
-  if (Array.isArray(councilState.playerBrokenPromises)) {
-    for (const bp of councilState.playerBrokenPromises) {
-      if (bp && String(bp.actor || "").toUpperCase() === tag && !bp.fromPrevRuler) {
-        bp.fromPrevRuler = true;
-        bp.prevRuler = effPrevRuler;
-        bp.faded = true;
-      }
+  _fadePlayerActs(a, false, effPrevRuler);
+  for (const bp of (Array.isArray(councilState.playerBrokenPromises) ? councilState.playerBrokenPromises : [])) {
+    if (bp && String(bp.actor || "").toUpperCase() === tag && !bp.fromPrevRuler) {
+      bp.fromPrevRuler = true; bp.prevRuler = effPrevRuler; bp.faded = true;
     }
   }
-
-  // 5) Promessas do antecessor: permanecem registradas, mas marcadas como feitas pelo/ao governante anterior
   const proms = typeof getPromisesList === "function" ? getPromisesList() : (Array.isArray(councilState.promises) ? councilState.promises : []);
   for (const pr of proms) {
     if (!pr) continue;
-    if (String(pr.from || "").toUpperCase() === tag && !pr.madeByPrevRuler) {
-      pr.madeByPrevRuler = pr.madeByRuler || effPrevRuler;
-      pr.prevRulerSuccessionGM = gm;
-    }
-    if (String(pr.to || "").toUpperCase() === tag && !pr.toPrevRuler) {
-      pr.toPrevRuler = effPrevRuler;
-      pr.prevRulerSuccessionGM = gm;
-    }
+    if (String(pr.from || "").toUpperCase() === tag && !pr.madeByPrevRuler) { pr.madeByPrevRuler = pr.madeByRuler || effPrevRuler; pr.prevRulerSuccessionGM = gm; }
+    if (String(pr.to || "").toUpperCase() === tag && !pr.toPrevRuler) { pr.toPrevRuler = effPrevRuler; pr.prevRulerSuccessionGM = gm; }
   }
-
-  // 6) Histórico de DM: marca mensagens anteriores como do antecessor e insere cartão divisor em 11 idiomas (se já houve conversa)
+  // Histórico de DM preservado na UI com divisor em 11 idiomas; falas anteriores saem do contexto LLM
   if (councilState.dms && Array.isArray(councilState.dms[tag]) && councilState.dms[tag].length) {
     for (const msg of councilState.dms[tag]) {
       if (msg && !msg.prevRuler && !msg.successionCut) msg.prevRuler = effPrevRuler;
     }
     if (typeof dmPush === "function") {
       dmPush(tag, "SYS", formatSuccessionNoticeLoc(effNewRuler, !!regimeChanged), {
-        kind: "info",
-        val: getSuccessionBadgeLoc(!!regimeChanged),
-        alreadyLocalized: true,
-        successionCut: true,
-        prevRuler: effPrevRuler,
-        newRuler: effNewRuler,
-        gm
+        kind: "info", val: getSuccessionBadgeLoc(!!regimeChanged), alreadyLocalized: true,
+        successionCut: true, prevRuler: effPrevRuler, newRuler: effNewRuler, gm
       });
     }
   }
-
-  // 7) Atualiza cache de governante/traços e registra metadados da sucessão dentro de councilState
   if (typeof gpCache === "object" && gpCache) {
-    const prevC = gpCache[tag] || {};
-    gpCache[tag] = {
-      ...prevC,
-      ruler: effNewRuler,
-      rideo: (c && c.rideo) || "",
-      rtraits: (c && Array.isArray(c.rtraits)) ? c.rtraits.slice() : []
-    };
+    gpCache[tag] = { ...(gpCache[tag] || {}), ruler: effNewRuler, rideo: (c && c.rideo) || "", rtraits: (c && Array.isArray(c.rtraits)) ? c.rtraits.slice() : [] };
   }
   a.succession = {
-    prevRuler: effPrevRuler,
-    newRuler: effNewRuler,
-    prevGov: prevGov || "",
-    newGov: newGov || prevGov || "",
-    regimeChange: !!regimeChanged,
-    gm,
-    date: dateStr,
-    preFadeTrustP,
-    postFadeTrustP,
-    freshStartDmSent: false,
-    freshStartDmGM: null,
-    freshStartDmAttempts: 0,
-    key: `${tag}|${effNewRuler}|${newGov || prevGov || ""}|${gm}`
+    prevRuler: effPrevRuler, newRuler: effNewRuler, prevGov: prevGov || "", newGov: newGov || prevGov || "",
+    regimeChange: !!regimeChanged, gm, date: dateStr, preFadeTrustP, postFadeTrustP,
+    freshStartDmSent: false, freshStartDmGM: null
   };
-  if (typeof buildRulerPersonalityProfile === "function") {
-    try {
-      const freshPers = buildRulerPersonalityProfile(c || { tag, ruler: effNewRuler }, typeof agentSoul === "function" ? agentSoul(c || { tag, ruler: effNewRuler }) : null);
-      if (freshPers) {
-        a.rulerPersona = {
-          ruler: freshPers.rulerName,
-          ideo: freshPers.ideo,
-          traits: freshPers.traits.slice(),
-          badge: freshPers.badge,
-          voiceArchetype: freshPers.voiceArchetype,
-          riskBias: freshPers.riskBias,
-          loyaltyBias: freshPers.loyaltyBias,
-          updatedGM: gm
-        };
-      }
-    } catch {}
-  }
   const govNote = regimeChanged ? ` (regime: ${GOVERNANCE_PRINCIPLE_PT[prevGov] || prevGov} → ${GOVERNANCE_PRINCIPLE_PT[newGov] || newGov})` : "";
   if (typeof agentRemember === "function") agentRemember(tag, `Sucessão: ${effNewRuler} assumiu no lugar de ${effPrevRuler}${govNote}; rancores pessoais anteriores esfriaram, interesses nacionais mantidos.`);
-  try {
-    if (typeof ponteLogAppend === "function") {
-      ponteLogAppend(`[SUCCESSION] tag=${tag} prev="${effPrevRuler}" new="${effNewRuler}" regime=${regimeChanged ? `${prevGov}->${newGov}` : "same"} trustP=${preFadeTrustP}->${postFadeTrustP} gm=${gm}`).catch(() => {});
-    }
-  } catch {}
+  try { if (typeof ponteLogAppend === "function") ponteLogAppend(`[SUCCESSION] tag=${tag} prev="${effPrevRuler}" new="${effNewRuler}" regime=${regimeChanged ? `${prevGov}->${newGov}` : "same"} trustP=${preFadeTrustP}->${postFadeTrustP} gm=${gm}`).catch(() => {}); } catch {}
   return a.succession;
 }
 
@@ -13086,82 +13002,31 @@ function applyPlayerSuccessionFade(prevRuler, newRuler, prevGov, newGov, regimeC
   if (!pTag || !councilState) return null;
   const effPrev = prevRuler || newRuler || pTag;
   const effNew = newRuler || prevRuler || (snap && snap.name) || pTag;
-  const dateStr = String((snap && snap.date) || "").slice(0, 32);
 
   councilState.playerRulerTrack = { ruler: effNew, gov: newGov || prevGov || "", updatedGM: gm };
   councilState.playerSuccession = {
-    prevRuler: effPrev,
-    newRuler: effNew,
-    prevGov: prevGov || "",
-    newGov: newGov || prevGov || "",
-    regimeChange: !!regimeChanged,
-    gm,
-    date: dateStr
+    prevRuler: effPrev, newRuler: effNew, prevGov: prevGov || "", newGov: newGov || prevGov || "",
+    regimeChange: !!regimeChanged, gm, date: String((snap && snap.date) || "").slice(0, 32)
   };
-
   const deadFn = typeof isDeadTag === "function" ? isDeadTag : () => false;
   for (const [agTag, a] of Object.entries(councilState.agents || {})) {
     if (!a || !agTag || agTag === pTag || deadFn(agTag)) continue;
-    const relP = a.relationsBook && a.relationsBook[pTag];
-    if (relP && typeof relP === "object") {
-      relP.trust = fadeHalfTowardZero(relP.trust);
-      relP._regGM = gm;
-      relP.updatedMonth = gm;
-      relP._negSum = 0;
-      if (relP.belief) {
-        relP.prevPlayerRulerBelief = relP.belief;
-        relP.belief = "";
-      }
-      if (Array.isArray(relP.grievances) && relP.grievances.length) {
-        const keepG = Math.floor(relP.grievances.length * SUCCESSION_FADE_RATIO);
-        relP.grievances = keepG > 0
-          ? relP.grievances.slice(-keepG).map(g => ({ ...g, delta: fadeHalfTowardZero(g.delta), aboutPrevPlayerRuler: g.aboutPrevPlayerRuler || effPrev }))
-          : [];
-      }
-      if (Array.isArray(relP.favors) && relP.favors.length) {
-        const keepF = Math.floor(relP.favors.length * SUCCESSION_FADE_RATIO);
-        relP.favors = keepF > 0
-          ? relP.favors.slice(-keepF).map(f => ({ ...f, delta: fadeHalfTowardZero(f.delta), aboutPrevPlayerRuler: f.aboutPrevPlayerRuler || effPrev }))
-          : [];
-      }
-    }
-    if (a.mood && String(a.mood.against || "").toUpperCase() === pTag) {
-      const nl = regimeChanged ? 0 : Math.floor((Number(a.mood.level) || 0) * SUCCESSION_FADE_RATIO);
-      if (nl <= 0) a.mood = null;
-      else a.mood.level = nl;
-    }
-    if (Array.isArray(a.playerActions) && a.playerActions.length) {
-      a.playerActions = a.playerActions.map(pa => pa ? {
-        ...pa,
-        trustDelta: fadeHalfTowardZero(pa.trustDelta),
-        aboutPrevPlayerRuler: pa.aboutPrevPlayerRuler || effPrev
-      } : pa);
-    }
+    _fadeRelEntry(a.relationsBook && a.relationsBook[pTag], gm, true, effPrev);
+    if (a.mood && String(a.mood.against || "").toUpperCase() === pTag) _fadeMood(a, regimeChanged);
+    _fadePlayerActs(a, true, effPrev);
   }
   const proms = typeof getPromisesList === "function" ? getPromisesList() : (Array.isArray(councilState.promises) ? councilState.promises : []);
   for (const pr of proms) {
-    if (pr && String(pr.from || "").toUpperCase() === pTag && !pr.madeByPrevRuler) {
-      pr.madeByPrevRuler = pr.madeByRuler || effPrev;
-      pr.prevRulerSuccessionGM = gm;
-    }
+    if (pr && String(pr.from || "").toUpperCase() === pTag && !pr.madeByPrevRuler) { pr.madeByPrevRuler = pr.madeByRuler || effPrev; pr.prevRulerSuccessionGM = gm; }
   }
-  if (Array.isArray(councilState.playerBrokenPromises)) {
-    for (const bp of councilState.playerBrokenPromises) {
-      if (bp && !bp.byPrevPlayerRuler) {
-        bp.byPrevPlayerRuler = effPrev;
-        bp.faded = true;
-      }
-    }
+  for (const bp of (Array.isArray(councilState.playerBrokenPromises) ? councilState.playerBrokenPromises : [])) {
+    if (bp && !bp.byPrevPlayerRuler) { bp.byPrevPlayerRuler = effPrev; bp.faded = true; }
   }
-  try {
-    if (typeof ponteLogAppend === "function") {
-      ponteLogAppend(`[SUCCESSION-PLAYER] tag=${pTag} prev="${effPrev}" new="${effNew}" regime=${regimeChanged ? `${prevGov}->${newGov}` : "same"} gm=${gm}`).catch(() => {});
-    }
-  } catch {}
+  try { if (typeof ponteLogAppend === "function") ponteLogAppend(`[SUCCESSION-PLAYER] tag=${pTag} prev="${effPrev}" new="${effNew}" regime=${regimeChanged ? `${prevGov}->${newGov}` : "same"} gm=${gm}`).catch(() => {}); } catch {}
   return councilState.playerSuccession;
 }
 
-function processSuccessionChanges(snap, countries = null, playerTag = "", opts = {}) {
+function processSuccessionChanges(snap, countries = null, playerTag = "") {
   if (!councilState || !snap) return { aiChanges: [], playerChange: null };
   const pTag = String(playerTag || snap.tag || councilState.playerTag || "").trim().toUpperCase();
   const gm = typeof gmNow === "function" ? gmNow(snap) : (Number(councilState.gameMonth) || 0);
@@ -13169,7 +13034,6 @@ function processSuccessionChanges(snap, countries = null, playerTag = "", opts =
   const aiChanges = [];
   let playerChange = null;
 
-  // 1) Sucessão simétrica do próprio jogador (suaviza memória pessoal das IAs rumo ao neutro)
   if (pTag) {
     const curPRuler = normalizeRulerName(snap.ruler);
     const curPGov = extractGovernancePrinciple(snap.laws);
@@ -13178,71 +13042,50 @@ function processSuccessionChanges(snap, countries = null, playerTag = "", opts =
       if (!trP) {
         councilState.playerRulerTrack = { ruler: curPRuler, gov: curPGov, updatedGM: gm };
       } else {
-        const prevPRuler = normalizeRulerName(trP.ruler);
-        const prevPGov = String(trP.gov || "");
+        const prevPRuler = normalizeRulerName(trP.ruler), prevPGov = String(trP.gov || "");
         const pRulerChg = !!(prevPRuler && curPRuler && prevPRuler.toLowerCase() !== curPRuler.toLowerCase());
         const pGovChg = !!(prevPGov && curPGov && prevPGov !== curPGov);
         if (!prevPRuler && curPRuler) trP.ruler = curPRuler;
         if (!prevPGov && curPGov) trP.gov = curPGov;
-        if ((pRulerChg || pGovChg) && !opts.baselineOnly) {
-          playerChange = applyPlayerSuccessionFade(prevPRuler, curPRuler, prevPGov, curPGov, pGovChg, gm, snap, pTag);
-        } else if (opts.baselineOnly) {
-          if (curPRuler) trP.ruler = curPRuler;
-          if (curPGov) trP.gov = curPGov;
-          trP.updatedGM = gm;
-        }
+        if (pRulerChg || pGovChg) playerChange = applyPlayerSuccessionFade(prevPRuler, curPRuler, prevPGov, curPGov, pGovChg, gm, snap, pTag);
       }
     }
   }
 
-  // 2) Sucessão de cada país IA presente no snapshot
-  const pool = [];
   const seen = new Set();
-  const addC = (c) => {
-    if (!c || !c.tag) return;
-    const t = String(c.tag).trim().toUpperCase();
-    if (!t || t === pTag || seen.has(t) || deadFn(t)) return;
-    seen.add(t);
-    pool.push({ ...c, tag: t });
-  };
-  if (Array.isArray(countries)) { for (const c of countries) addC(c); }
-  if (Array.isArray(snap.gps)) { for (const g of snap.gps) addC(g); }
+  for (const list of [countries, snap.gps]) {
+    if (!Array.isArray(list)) continue;
+    for (const c of list) {
+      if (!c || !c.tag) continue;
+      const tag = String(c.tag).trim().toUpperCase();
+      if (!tag || tag === pTag || seen.has(tag) || deadFn(tag)) continue;
+      seen.add(tag);
+      const curRuler = normalizeRulerName(c.ruler);
+      const curGov = extractGovernancePrinciple(Array.isArray(c.laws) && c.laws.length ? c.laws : null);
+      if (!curRuler && !curGov) continue;
 
-  for (const c of pool) {
-    const tag = c.tag;
-    const curRuler = normalizeRulerName(c.ruler);
-    const rawLaws = (Array.isArray(c.laws) && c.laws.length) ? c.laws : ((typeof gpCache === "object" && gpCache && gpCache[tag] && Array.isArray(gpCache[tag].laws)) ? gpCache[tag].laws : null);
-    const curGov = extractGovernancePrinciple(rawLaws);
-    if (!curRuler && !curGov) continue;
-
-    const existingAg = (councilState.agents && councilState.agents[tag]) || null;
-    if (!existingAg && !curRuler) continue;
-    const a = existingAg || agentGet(tag);
-    if (!a.rulerTrack) {
-      const legacyPrev = normalizeRulerName(a.lastRuler);
-      if (legacyPrev && curRuler && legacyPrev.toLowerCase() !== curRuler.toLowerCase() && !opts.baselineOnly) {
-        a.rulerTrack = { ruler: legacyPrev, gov: curGov, updatedGM: gm };
-      } else {
-        a.rulerTrack = { ruler: curRuler || legacyPrev, gov: curGov, updatedGM: gm };
-        if (curRuler && !a.lastRuler) a.lastRuler = curRuler;
-        continue;
+      const existingAg = (councilState.agents && councilState.agents[tag]) || null;
+      if (!existingAg && !curRuler) continue;
+      const a = existingAg || agentGet(tag);
+      if (!a.rulerTrack) {
+        const legacyPrev = normalizeRulerName(a.lastRuler);
+        if (legacyPrev && curRuler && legacyPrev.toLowerCase() !== curRuler.toLowerCase()) {
+          a.rulerTrack = { ruler: legacyPrev, gov: curGov, updatedGM: gm };
+        } else {
+          a.rulerTrack = { ruler: curRuler || legacyPrev, gov: curGov, updatedGM: gm };
+          if (curRuler && !a.lastRuler) a.lastRuler = curRuler;
+          continue;
+        }
       }
+      const prevRuler = normalizeRulerName(a.rulerTrack.ruler), prevGov = String(a.rulerTrack.gov || "");
+      const rulerChanged = !!(prevRuler && curRuler && prevRuler.toLowerCase() !== curRuler.toLowerCase());
+      const regimeChanged = !!(prevGov && curGov && prevGov !== curGov);
+      if (!prevRuler && curRuler) a.rulerTrack.ruler = curRuler;
+      if (!prevGov && curGov) a.rulerTrack.gov = curGov;
+      if (!rulerChanged && !regimeChanged) continue;
+      const rec = applyAiSuccessionFade({ ...c, tag }, tag, prevRuler, curRuler, prevGov, curGov, regimeChanged, gm, snap, pTag);
+      if (rec) aiChanges.push({ tag, ...rec });
     }
-    const prevRuler = normalizeRulerName(a.rulerTrack.ruler);
-    const prevGov = String(a.rulerTrack.gov || "");
-    const rulerChanged = !!(prevRuler && curRuler && prevRuler.toLowerCase() !== curRuler.toLowerCase());
-    const regimeChanged = !!(prevGov && curGov && prevGov !== curGov);
-    if (!prevRuler && curRuler) a.rulerTrack.ruler = curRuler;
-    if (!prevGov && curGov) a.rulerTrack.gov = curGov;
-    if (!rulerChanged && !regimeChanged) continue;
-    if (opts.baselineOnly) {
-      if (curRuler) a.rulerTrack.ruler = curRuler;
-      if (curGov) a.rulerTrack.gov = curGov;
-      a.rulerTrack.updatedGM = gm;
-      continue;
-    }
-    const rec = applyAiSuccessionFade(c, tag, prevRuler, curRuler, prevGov, curGov, regimeChanged, gm, snap, pTag);
-    if (rec) aiChanges.push({ tag, ...rec });
   }
   return { aiChanges, playerChange };
 }
@@ -13254,21 +13097,16 @@ function buildSuccessionPromptLine(tag, playerTag, snap = null) {
   const pName = (snap && snap.name) || pTag || "o jogador";
   const gm = typeof gmNow === "function" ? gmNow(snap) : (Number(councilState.gameMonth) || 0);
   const lines = [];
-  const a = (councilState.agents && t) ? councilState.agents[t] : null;
-  const s = a && a.succession;
+  const s = (councilState.agents && t && councilState.agents[t]) ? councilState.agents[t].succession : null;
   if (s && Number.isFinite(s.gm) && (gm - s.gm) >= 0 && (gm - s.gm) <= SUCCESSION_PROMPT_WINDOW_MONTHS) {
     const when = s.date || `mês ${s.gm}`;
-    if (s.regimeChange && s.newGov) {
-      const govPt = GOVERNANCE_PRINCIPLE_PT[s.newGov] || s.newGov;
-      lines.push(`SUCESSÃO (${when}): novo regime (${govPt}) sob ${s.newRuler} no lugar de ${s.prevRuler}; o rancor pessoal do regime anterior contra ${pName} não é seu, mas os interesses do país continuam.`);
-    } else {
-      lines.push(`SUCESSÃO (${when}): você (${s.newRuler}) assumiu o poder no lugar de ${s.prevRuler}; o rancor pessoal do seu antecessor contra ${pName} não é seu, mas os interesses do país continuam.`);
-    }
+    lines.push(s.regimeChange && s.newGov
+      ? `SUCESSÃO (${when}): novo regime (${GOVERNANCE_PRINCIPLE_PT[s.newGov] || s.newGov}) sob ${s.newRuler} no lugar de ${s.prevRuler}; o rancor pessoal do regime anterior contra ${pName} não é seu, mas os interesses do país continuam.`
+      : `SUCESSÃO (${when}): você (${s.newRuler}) assumiu o poder no lugar de ${s.prevRuler}; o rancor pessoal do seu antecessor contra ${pName} não é seu, mas os interesses do país continuam.`);
   }
   const ps = councilState.playerSuccession;
   if (ps && Number.isFinite(ps.gm) && (gm - ps.gm) >= 0 && (gm - ps.gm) <= SUCCESSION_PROMPT_WINDOW_MONTHS) {
-    const pWhen = ps.date || `mês ${ps.gm}`;
-    lines.push(`NOVO GOVERNANTE EM ${pName} (${pWhen}): ${ps.newRuler} sucedeu ${ps.prevRuler}; mágoas pessoais contra o antecessor esfriaram, mas os interesses entre os países continuam.`);
+    lines.push(`NOVO GOVERNANTE EM ${pName} (${ps.date || `mês ${ps.gm}`}): ${ps.newRuler} sucedeu ${ps.prevRuler}; mágoas pessoais contra o antecessor esfriaram, mas os interesses entre os países continuam.`);
   }
   return lines.join("\n");
 }
@@ -14709,26 +14547,22 @@ function enqueueWorldEvent(ev) {
     } else if (finalEv.kind === "war_end" || finalEv.kind === "back_down" || finalEv.kind === "annex" || finalEv.kind === "war_won") {
       resolveRegionalCrisis(finalEv.actor, finalEv.target);
     }
-    // [FRENTE:kingmaker] início — resolve disputas abertas no desfecho da jogada/guerra
-    if (typeof resolveKingmakerBid === "function" && !involvesPlayer && finalEv.actor && finalEv.target) {
-      const kmPair = [finalEv.actor, finalEv.target].sort().join("-");
+    // [FRENTE:kingmaker] início — resolve disputas abertas no desfecho e avalia disparo em jogadas IA×IA
+    const isKmPlayEv = !!(dispPlayer && !involvesPlayer && (finalEv.kind === "diplo_play" || finalEv.kind === "play_sway"));
+    if (dispPlayer && !involvesPlayer && finalEv.actor && finalEv.target && typeof resolveKingmakerBid === "function") {
+      const kmPair = [String(finalEv.actor).toUpperCase(), String(finalEv.target).toUpperCase()].sort().join("-");
       const kmCs = typeof lobbyCountries === "function" ? lobbyCountries(gameState) : [];
       if (finalEv.kind === "war_start") {
         const plBk = (finalEv.backers || []).find(b => b && String(b.tag || "").toUpperCase() === dispPlayer);
-        if (plBk) {
-          const wTag = plBk.side === "initiator" ? finalEv.actor : finalEv.target;
-          resolveKingmakerBid({ pairKey: kmPair, winnerTag: wTag, via: "war_start_backed", snap: gameState, countries: kmCs, playerTag: dispPlayer });
-        } else {
-          resolveKingmakerBid({ pairKey: kmPair, outcome: "neutral", via: "war_start_neutral", snap: gameState, countries: kmCs, playerTag: dispPlayer });
-        }
+        resolveKingmakerBid(plBk
+          ? { pairKey: kmPair, winnerTag: plBk.side === "initiator" ? finalEv.actor : finalEv.target, via: "war_start_backed", snap: gameState, countries: kmCs, playerTag: dispPlayer }
+          : { pairKey: kmPair, outcome: "neutral", via: "war_start_neutral", snap: gameState, countries: kmCs, playerTag: dispPlayer });
       } else if (finalEv.kind === "back_down" || finalEv.kind === "war_end" || finalEv.kind === "war_won" || finalEv.kind === "annex") {
         resolveKingmakerBid({ pairKey: kmPair, outcome: "neutral", via: finalEv.kind, snap: gameState, countries: kmCs, playerTag: dispPlayer });
       }
     }
-    const kmCountriesNow = (!involvesPlayer && (finalEv.kind === "diplo_play" || finalEv.kind === "play_sway") && typeof lobbyCountries === "function")
-      ? lobbyCountries(gameState)
-      : [];
-    const kmQual = (!involvesPlayer && (finalEv.kind === "diplo_play" || finalEv.kind === "play_sway") && typeof evaluateKingmakerQualification === "function")
+    const kmCountriesNow = (isKmPlayEv && typeof lobbyCountries === "function") ? lobbyCountries(gameState) : [];
+    const kmQual = (isKmPlayEv && typeof evaluateKingmakerQualification === "function")
       ? evaluateKingmakerQualification(finalEv, crisisEntry, gameState, kmCountriesNow, dispPlayer)
       : null;
     // [FRENTE:kingmaker] fim
@@ -14741,7 +14575,7 @@ function enqueueWorldEvent(ev) {
       councilSave();
       renderWorldPulse();
       writeDynamicYml();
-      triggerKingmakerBidding(finalEv, crisisEntry, gameState, kmCountriesNow, dispPlayer).catch(e => console.warn("[kingmaker]", e && e.message));
+      triggerKingmakerBidding(finalEv, crisisEntry, gameState, kmCountriesNow, dispPlayer, { preQual: kmQual }).catch(e => console.warn("[kingmaker]", e && e.message));
     } else if (crisisEntry && (finalEv.kind === "diplo_play" || finalEv.kind === "war_start" || finalEv.kind === "play_sway")) {
       // Crise regional ou Crise Mundial GP x GP: fura fila e acorda GPs relevantes nos balões durante as Manobras Diplomáticas!
       pushNotes([txt], { notify: true });
@@ -14985,7 +14819,7 @@ async function pollDebugLog(initialScan) {
       } else if (parsingSnapshot && line.includes("AI_SNAPSHOT_STATE|")) {
         parsingSnapshot.states.push(parseKvPipe(line.split("AI_SNAPSHOT_STATE|")[1]));
       } else if (parsingSnapshot && line.includes("AI_GPS|")) {
-        const lastGp = parsingSnapshot.gps[parsingSnapshot.gps.length - 1];
+        const lastGp = parsingSnapshot._lastGpRef || parsingSnapshot.gps[parsingSnapshot.gps.length - 1];
         if (lastGp) Object.assign(lastGp, parseKvPipe(line.split("AI_GPS|")[1]));
       } else if (parsingSnapshot && line.includes("AI_MILTECH|")) {
         // [FRENTE:8b_mil_tech] telemetria tática real (poder efetivo exército/marinha, reconhecimento, nível de infantaria, desejo de liberdade)
@@ -15104,25 +14938,29 @@ async function pollDebugLog(initialScan) {
           gpCacheDirty = true; // [FRENTE:sem_pausa]
         }
       } else if (parsingSnapshot && line.includes("AI_GPLAW|")) {
-        const lastGp = parsingSnapshot.gps[parsingSnapshot.gps.length - 1];
+        const lastGp = parsingSnapshot._lastGpRef || parsingSnapshot.gps[parsingSnapshot.gps.length - 1];
         const kv = parseKvPipe(line.split("AI_GPLAW|")[1]);
         if (lastGp && kv.name) {
-          (lastGp.laws = lastGp.laws || []).push(kv.name);
+          if (!lastGp._lawsFresh) { lastGp.laws = []; lastGp._lawsFresh = true; }
+          if (!lastGp.laws.includes(kv.name)) lastGp.laws.push(kv.name);
           if (lastGp.tag) { gpCache[lastGp.tag] = gpCache[lastGp.tag] || {}; gpCache[lastGp.tag].laws = lastGp.laws.slice(); }
         }
       } else if (line.includes("AI_GPR|")) {
         // governante da potencia da linha AI_GP anterior (o pulso mensal nao pode ler GetRuler direto: derruba o jogo)
         const kv = parseKvPipe(line.split("AI_GPR|")[1]);
         const last = parsingSnapshot
-          ? parsingSnapshot.gps[parsingSnapshot.gps.length - 1]
+          ? (parsingSnapshot._lastGpRef || parsingSnapshot.gps[parsingSnapshot.gps.length - 1])
           : (gameState && Array.isArray(gameState.gps) && gameState.gps.length ? gameState.gps[gameState.gps.length - 1] : null);
         if (last) {
+          const prevR = (last.tag && gpCache[last.tag]) || {};
+          const _gprChanged = !!(kv.ruler && prevR.ruler && String(kv.ruler).trim().toLowerCase() !== String(prevR.ruler).trim().toLowerCase());
           Object.assign(last, kv);
+          if (_gprChanged && !kv.rideo) last.rideo = "";
           last.rtraits = [];
           if (last.tag) {
             gpCache[last.tag] = Object.assign(gpCache[last.tag] || {}, {
-              ruler: kv.ruler || (gpCache[last.tag] || {}).ruler,
-              rideo: kv.rideo || (gpCache[last.tag] || {}).rideo,
+              ruler: kv.ruler || prevR.ruler,
+              rideo: _gprChanged ? (kv.rideo || "") : (kv.rideo || prevR.rideo),
               rtraits: []
             });
             gpCacheDirty = true; // [FRENTE:sem_pausa]
@@ -15133,7 +14971,7 @@ async function pollDebugLog(initialScan) {
         const kv = parseKvPipe(line.split("AI_GPRT|")[1]);
         const tr = String(kv.t || "").trim().toLowerCase();
         const last = parsingSnapshot
-          ? parsingSnapshot.gps[parsingSnapshot.gps.length - 1]
+          ? (parsingSnapshot._lastGpRef || parsingSnapshot.gps[parsingSnapshot.gps.length - 1])
           : (gameState && Array.isArray(gameState.gps) && gameState.gps.length ? gameState.gps[gameState.gps.length - 1] : null);
         if (last && tr) {
           if (!Array.isArray(last.rtraits)) last.rtraits = [];
@@ -15167,7 +15005,7 @@ async function pollDebugLog(initialScan) {
             gpCacheDirty = true; // [FRENTE:sem_pausa]
           }
           const c = gpCache[gt] || {};
-          const merged = { ...c, ...g, flag: g.flag || c.flag, rel: g.rel ?? c.rel, att: g.att || c.att, ruler: g.ruler || c.ruler, rideo: g.rideo || c.rideo, rtraits: Array.isArray(c.rtraits) ? c.rtraits.slice() : [] };
+          const merged = { ...c, ...g, flag: g.flag || c.flag, rel: g.rel ?? c.rel, att: g.att || c.att, ruler: g.ruler || c.ruler, rideo: g.rideo || c.rideo, rtraits: Array.isArray(c.rtraits) ? c.rtraits.slice() : [], laws: Array.isArray(c.laws) ? c.laws.slice() : [], _lawsFresh: false };
           // [FRENTE:subj_overlord_fix] preserva hierarquia de role (subject/war/ally/overlord/gp NUNCA rebaixados por neighbor/extra!) e vincula overlord do jogador em role=subject
           const roleRank = (r) => ({ war: 6, enemy: 6, subject: 5, overlord: 5, ally: 4, gp: 3, neighbor: 2, extra: 1 }[String(r || "").toLowerCase()] || 0);
           const snapPTag = String((parsingSnapshot && parsingSnapshot.tag) || (gameState && gameState.tag) || "").toUpperCase();
@@ -15186,9 +15024,13 @@ async function pollDebugLog(initialScan) {
               const ex = parsingSnapshot.gps[exIdx];
               const keepRole = roleRank(ex.role) >= roleRank(merged.role) ? ex.role : merged.role;
               const keepOv = ex.overlord || merged.overlord || "";
-              Object.assign(ex, merged, { role: keepRole, ...(keepOv ? { overlord: keepOv } : {}) });
+              const keepLaws = ex._lawsFresh ? ex.laws : merged.laws;
+              const keepLawsFresh = !!ex._lawsFresh;
+              Object.assign(ex, merged, { role: keepRole, laws: keepLaws, _lawsFresh: keepLawsFresh, ...(keepOv ? { overlord: keepOv } : {}) });
+              parsingSnapshot._lastGpRef = ex;
             } else {
               parsingSnapshot.gps.push(merged);
+              parsingSnapshot._lastGpRef = merged;
             }
           } else {
             // Item 45: AI_GP|role=extra|... emitido por event ai_gabinete.5 fora de snapshot -> atualiza bandeira/aba na hora sem destruir role/overlord!
@@ -17257,11 +17099,8 @@ function migrateCouncilClockToGameMonth(state, curGM) {
     "lastPlayMonth", "lastSpontaneousEventMonth", "lastOpinionEventMonth",
     "lastFeedNotifMonth", "lastRumorNotifMonth", "lastCrisisOutreach",
     "lastOutreachStoryMonth", "lastUnsolicited", "lastAgentPublic",
-    "lastRumorMonth", "lastJeMonth", "lastBlocCreatedMonth", "lastClockAuditGM", "lastFreshStartDmGM",
-    "lastKingmakerBidGM"
+    "lastRumorMonth", "lastJeMonth", "lastBlocCreatedMonth", "lastClockAuditGM"
   ]) shiftField(state, k);
-  if (state.playerRulerTrack && typeof state.playerRulerTrack === "object") shiftField(state.playerRulerTrack, "updatedGM");
-  if (state.playerSuccession && typeof state.playerSuccession === "object") shiftField(state.playerSuccession, "gm");
 
   if (state.playerHostility && typeof state.playerHostility === "object") {
     shiftField(state.playerHostility, "month");
@@ -17278,19 +17117,6 @@ function migrateCouncilClockToGameMonth(state, curGM) {
   }
   if (Array.isArray(state.regionalPlays)) {
     for (const pl of state.regionalPlays) { shiftField(pl, "month"); if (pl && pl.lastSway) shiftField(pl.lastSway, "month"); }
-  }
-  if (Array.isArray(state.kingmakerBids)) {
-    for (const kb of state.kingmakerBids) {
-      if (!kb) continue;
-      shiftField(kb, "month");
-      shiftField(kb, "resolvedMonth");
-      if (kb.bids && typeof kb.bids === "object") {
-        for (const b of Object.values(kb.bids)) {
-          shiftField(b, "month");
-          shiftField(b, "neutralityAcceptedMonth");
-        }
-      }
-    }
   }
   if (Array.isArray(state.plans)) {
     for (const p of state.plans) { shiftField(p, "born"); shiftField(p, "lastAdvance"); }
@@ -17355,11 +17181,6 @@ function migrateCouncilClockToGameMonth(state, curGM) {
       }
       if (a.relationsBook && typeof a.relationsBook === "object") {
         for (const r of Object.values(a.relationsBook)) shiftField(r, "updatedMonth");
-      }
-      if (a.rulerTrack && typeof a.rulerTrack === "object") shiftField(a.rulerTrack, "updatedGM");
-      if (a.succession && typeof a.succession === "object") {
-        shiftField(a.succession, "gm");
-        shiftField(a.succession, "freshStartDmGM");
       }
     }
   }
@@ -17436,9 +17257,13 @@ function advanceGameClockSync(snap, countries, playerTag, opts = {}) {
     for (const kb of councilState.kingmakerBids) {
       if (!kb || kb.status !== "open") continue;
       if ((curGM - (kb.month || 0)) > 12 || (typeof isDeadTag === "function" && (isDeadTag(kb.init) || isDeadTag(kb.tgt)))) {
-        kb.status = "expired";
-        kb.resolvedMonth = curGM;
-        kb.resolvedVia = kb.resolvedVia || "expired";
+        kb.status = "expired"; kb.resolvedMonth = curGM; kb.resolvedVia = kb.resolvedVia || "expired";
+        for (const b of Object.values(kb.bids || {})) {
+          for (const pid of [b && b.neutralityPromiseId, b && b.rewardPromiseId]) {
+            const pr = pid && Array.isArray(councilState.promises) && councilState.promises.find(p => p && p.id === pid && p.status === "open");
+            if (pr) { pr.status = "void"; pr.resolvedMonth = curGM; pr.resolvedNote = "jogada expirada"; }
+          }
+        }
       }
     }
     councilState.kingmakerBids = councilState.kingmakerBids.slice(-16);
@@ -18214,34 +18039,26 @@ function councilSync(snap, syncOpts = {}) {
   syncSnapshotTelemetryToCouncil(snap);
   captureCampaignWarContext(snap);
 
+  let monthChanged = false;
   if (Number.isFinite(m)) {
     const lastAfter = councilState.gameMonth;
     // [FRENTE:relogio] início — garante startGameMonth e migração ao atualizar gameMonth
     if (!Number.isFinite(councilState.startGameMonth)) councilState.startGameMonth = m;
     if (councilState.clockVersion !== 2 && m >= CLOCK_GAME_MONTH_MIN) migrateCouncilClockToGameMonth(councilState, m);
     // [FRENTE:relogio] fim
-    const monthChanged = !Number.isFinite(lastAfter) || m !== lastAfter;
+    monthChanged = !Number.isFinite(lastAfter) || m !== lastAfter;
     if (monthChanged) councilState.gameMonth = m;
-    // [FRENTE:sucessao] detecta troca de governante/regime antes do checkpoint mensal (sem LLM; save/rewind seguro)
-    try {
-      if (typeof processSuccessionChanges === "function") {
-        const _succSync = processSuccessionChanges(snap, null, tag);
-        if (_succSync && ((_succSync.aiChanges && _succSync.aiChanges.length) || _succSync.playerChange)) stateChanged = true;
-      }
-    } catch (e) { console.warn("[sucessao] sync:", e && e.message); }
-    if (monthChanged) {
-      councilCheckpoint(m);
-      if (typeof writeLiveBubblesGui === "function" && Array.isArray(councilState.bubbles) && councilState.bubbles.length) {
-        writeLiveBubblesGui();
-      }
+  }
+  // [FRENTE:sucessao] detecta troca de governante/regime antes do checkpoint mensal (sem LLM; save/rewind seguro)
+  try {
+    const _succSync = typeof processSuccessionChanges === "function" ? processSuccessionChanges(snap, null, tag) : null;
+    if (_succSync && ((_succSync.aiChanges && _succSync.aiChanges.length) || _succSync.playerChange)) stateChanged = true;
+  } catch (e) { console.warn("[sucessao] sync:", e && e.message); }
+  if (monthChanged) {
+    councilCheckpoint(m);
+    if (typeof writeLiveBubblesGui === "function" && Array.isArray(councilState.bubbles) && councilState.bubbles.length) {
+      writeLiveBubblesGui();
     }
-  } else {
-    try {
-      if (typeof processSuccessionChanges === "function") {
-        const _succSync = processSuccessionChanges(snap, null, tag);
-        if (_succSync && ((_succSync.aiChanges && _succSync.aiChanges.length) || _succSync.playerChange)) stateChanged = true;
-      }
-    } catch (e) { console.warn("[sucessao] sync:", e && e.message); }
   }
   councilSave();
   if (stateChanged) {
@@ -22681,9 +22498,7 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
   }
   const prP = getPromisesList().filter(p => p && ((p.from === playerTag && p.to === c.tag) || (p.from === c.tag && p.to === playerTag))).slice(-3);
   for (const p of prP) {
-    const prevPrNote = p.madeByPrevRuler
-      ? (p.from === c.tag ? ` [feita pelo antecessor ${p.madeByPrevRuler} — você pode honrar ou renegociar]` : ` [feita pelo antecessor de ${p.from}: ${p.madeByPrevRuler}]`)
-      : (p.toPrevRuler ? ` [feita ao antecessor ${p.toPrevRuler}]` : "");
+    const prevPrNote = typeof formatPromisePrevRulerNote === "function" ? formatPromisePrevRulerNote(p, c.tag, false) : "";
     memLines.push(`Promessa [${p.status.toUpperCase()}] ${p.from}->${p.to} (m#${p.dueMonth}): ${p.summary}${prevPrNote}${p.resolvedNote ? " (" + p.resolvedNote + ")" : ""}`);
   }
   for (const pa of (Array.isArray(a.playerActions) ? a.playerActions.slice(-2) : [])) {
@@ -22787,13 +22602,15 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
   const lastInbox = (a.inbox || []).filter(m => m && (m.from === "PLAYER" || m.from === playerTag)).slice(-1)[0];
   const explicitPlayerMsg = String(opts.playerMsg || "").trim();
   const effectivePlayerMsg = (opts.preferExplicitPlayerMsg && explicitPlayerMsg) ? explicitPlayerMsg : ((lastInbox && lastInbox.text) || explicitPlayerMsg || "");
+  const _gpcV2 = gpCache[c.tag];
+  const _gpcSameRuler = !!(_gpcV2 && (!c.ruler || !_gpcV2.ruler || String(c.ruler).trim().toLowerCase() === String(_gpcV2.ruler).trim().toLowerCase()));
   return {
     tag: c.tag,
     name: c.name || c.tag,
     role: c.role || "",
     ruler: c.ruler || `chefe de Estado de ${c.name || c.tag}`,
-    rideo: c.rideo || (gpCache[c.tag] && gpCache[c.tag].rideo) || "",
-    rtraits: (Array.isArray(c.rtraits) && c.rtraits.length) ? c.rtraits.slice() : ((gpCache[c.tag] && Array.isArray(gpCache[c.tag].rtraits)) ? gpCache[c.tag].rtraits.slice() : []),
+    rideo: c.rideo || (_gpcSameRuler && _gpcV2.rideo) || "",
+    rtraits: (Array.isArray(c.rtraits) && c.rtraits.length) ? c.rtraits.slice() : ((_gpcSameRuler && Array.isArray(_gpcV2.rtraits)) ? _gpcV2.rtraits.slice() : []),
     temper: (soul && soul.temper) || "",
     dreams: (soul && soul.dreams) || [],
     fear: (soul && soul.fear) || "",
@@ -23151,83 +22968,56 @@ async function maybeWorldGossip(snap, countries, playerTag, mi, budget) {
   } catch (e) { try { console.warn("[NOITE27:fofoca]", e && e.message); } catch {} return null; }
 }
 // [NOITE27:fofoca] fim
-// [FRENTE:sucessao] DM opcional de "novo começo" do novo governante (no máx. 1x por sucessão, só se relação anterior era notavelmente ruim ou boa, usa pipeline proativo noite27DirectDm com noRace:true e respeita cooldowns)
+// [FRENTE:sucessao] DM opcional de "novo começo" (no máx. 1x por sucessão, só se trust <= -30 ou >= +35, respeita cooldowns e noRace:true)
 async function maybeSuccessionFreshStartDm(snap, countries, playerTag, mi, budget) {
   try {
     if (!councilState || !playerTag) return null;
-    if (Number(councilState.lastFreshStartDmGM) === mi || Number(councilState.lastAllyWarnGM) === mi || Number(councilState.lastDealPitchGM) === mi || Number(councilState.lastWorldGossipGM) === mi) return null;
+    if ([councilState.lastFreshStartDmGM, councilState.lastAllyWarnGM, councilState.lastDealPitchGM, councilState.lastWorldGossipGM, councilState.lastKingmakerBidGM].some(v => Number(v) === mi)) return null;
     const pk = String(playerTag).toUpperCase();
     const pName = (snap && snap.name) || pk;
+    const openKmTags = new Set((Array.isArray(councilState.kingmakerBids) ? councilState.kingmakerBids : []).filter(b => b && b.status === "open").flatMap(b => [b.init, b.tgt]));
     const cands = [];
     for (const c of (countries || [])) {
-      if (!c || !c.tag || c.tag === pk || (typeof PLAN_TAG_INDEX === "object" && PLAN_TAG_INDEX && !PLAN_TAG_INDEX[c.tag])) continue;
-      if (typeof isDeadTag === "function" && isDeadTag(c.tag)) continue;
-      if (typeof isColonialOrSubjectAgent === "function" && isColonialOrSubjectAgent(c, snap)) continue;
-      if (typeof isCountryInAiScope === "function" && !isCountryInAiScope(c, snap, { playerTag: pk, countries })) continue;
-      if (typeof playerAtWarWith === "function" && playerAtWarWith(c.tag, snap)) continue;
-      const a = agentGet(c.tag);
-      const s = a && a.succession;
-      if (!s || s.freshStartDmSent || (Number(s.freshStartDmAttempts) || 0) >= 1) continue;
+      if (!c || !c.tag || c.tag === pk || openKmTags.has(c.tag) || (typeof PLAN_TAG_INDEX === "object" && PLAN_TAG_INDEX && !PLAN_TAG_INDEX[c.tag])) continue;
+      if ((typeof isDeadTag === "function" && isDeadTag(c.tag)) || (typeof isColonialOrSubjectAgent === "function" && isColonialOrSubjectAgent(c, snap)) || (typeof isCountryInAiScope === "function" && !isCountryInAiScope(c, snap, { playerTag: pk, countries })) || (typeof playerAtWarWith === "function" && playerAtWarWith(c.tag, snap))) continue;
+      const a = agentGet(c.tag), s = a && a.succession;
+      if (!s || s.freshStartDmSent) continue;
       const age = mi - (Number.isFinite(s.gm) ? s.gm : mi);
-      if (age < 0 || age > SUCCESSION_DM_WINDOW_MONTHS) continue;
       const preT = Number(s.preFadeTrustP) || 0;
-      const isBad = preT <= SUCCESSION_DM_BAD_TRUST_THRESHOLD;
-      const isGood = preT >= SUCCESSION_DM_GOOD_TRUST_THRESHOLD;
-      if (!isBad && !isGood) continue;
+      const isBad = preT <= SUCCESSION_DM_BAD_TRUST_THRESHOLD, isGood = preT >= SUCCESSION_DM_GOOD_TRUST_THRESHOLD;
+      if (age < 0 || age > SUCCESSION_DM_WINDOW_MONTHS || (!isBad && !isGood)) continue;
       if (typeof canAgentDmPlayer === "function" && !canAgentDmPlayer(a, false, { country: c, snap, countries, playerTag: pk }).ok) continue;
-      cands.push({ c, a, s, preT, isBad, isGood, score: Math.abs(preT) + (s.regimeChange ? 15 : 0) });
+      cands.push({ c, a, s, preT, isBad, score: Math.abs(preT) + (s.regimeChange ? 15 : 0) });
     }
     if (!cands.length) return null;
     cands.sort((x, y) => y.score - x.score);
-    const pick = cands[0];
-    const { c, a, s, preT, isBad } = pick;
-    s.freshStartDmAttempts = (Number(s.freshStartDmAttempts) || 0) + 1;
+    const { c, a, s, preT, isBad } = cands[0];
     s.freshStartDmSent = true;
     s.freshStartDmGM = mi;
     councilState.lastFreshStartDmGM = mi;
-    a.waitingPlayer = false;
 
-    const pers = typeof buildRulerPersonalityProfile === "function"
-      ? buildRulerPersonalityProfile(c, typeof agentSoul === "function" ? agentSoul(c) : null)
-      : null;
-    const isHawk = !!(pers && (pers.riskBias >= 1 && (pers.loyaltyBias <= -1 || pers.voiceArchetype === "shark_player" || pers.voiceArchetype === "hothead_player")));
-    let tone = "reaffirm_pragmatic";
-    let task = "";
-    if (isBad) {
-      if (!isHawk) {
-        tone = "not_my_predecessor";
-        task = `Escreva UMA mensagem curta apresentando-se como o novo governante (${s.newRuler}): deixe claro que você NÃO é ${s.prevRuler}, que o rancor pessoal dele morreu com ele, e proponha testar um novo começo pragmático com ${pName} — sem abrir mão dos interesses do seu país.`;
-      } else {
-        tone = "harder_than_predecessor";
-        task = `Escreva UMA mensagem curta apresentando-se como o novo governante (${s.newRuler}): deixe claro que não herda as picuinhas de ${s.prevRuler}, mas que você é mais duro e objetivo — diga o que exige de ${pName} para evitar atrito.`;
-      }
-    } else {
-      if (isHawk) {
-        tone = "predecessor_too_soft";
-        task = `Escreva UMA mensagem curta apresentando-se como o novo governante (${s.newRuler}): deixe claro que ${s.prevRuler} foi brando demais com ${pName}, que favores pessoais do passado acabaram, e que daqui pra frente a parceria exige retorno concreto.`;
-      } else {
-        tone = "reaffirm_pragmatic";
-        task = `Escreva UMA mensagem curta apresentando-se como o novo governante (${s.newRuler}): reconheça a boa relação deixada por ${s.prevRuler}, mas deixe claro que quer construir uma parceria nos SEUS próprios termos e pergunte qual é a pauta de ${pName}.`;
-      }
-    }
+    const pers = typeof buildRulerPersonalityProfile === "function" ? buildRulerPersonalityProfile(c, typeof agentSoul === "function" ? agentSoul(c) : null) : null;
+    const isHawk = !!(pers && pers.riskBias >= 1 && (pers.loyaltyBias <= -1 || pers.voiceArchetype === "shark_player" || pers.voiceArchetype === "hothead_player"));
+    const [tone, task] = isBad
+      ? (!isHawk
+        ? ["not_my_predecessor", `Escreva UMA mensagem curta apresentando-se como ${s.newRuler}: deixe claro que você NÃO é ${s.prevRuler}, que o rancor pessoal dele morreu com ele, e proponha testar um novo começo pragmático com ${pName} — sem abrir mão dos interesses do seu país.`]
+        : ["harder_than_predecessor", `Escreva UMA mensagem curta apresentando-se como ${s.newRuler}: deixe claro que não herda as picuinhas de ${s.prevRuler}, mas que você é mais duro e objetivo — diga o que exige de ${pName} para evitar atrito.`])
+      : (isHawk
+        ? ["predecessor_too_soft", `Escreva UMA mensagem curta apresentando-se como ${s.newRuler}: deixe claro que ${s.prevRuler} foi brando demais com ${pName}, que favores pessoais do passado acabaram, e que daqui pra frente a parceria exige retorno concreto.`]
+        : ["reaffirm_pragmatic", `Escreva UMA mensagem curta apresentando-se como ${s.newRuler}: reconheça a boa relação deixada por ${s.prevRuler}, mas deixe claro que quer construir uma parceria nos SEUS próprios termos e pergunte qual é a pauta de ${pName}.`]);
     const regimeTxt = s.regimeChange && s.newGov ? ` (novo regime: ${GOVERNANCE_PRINCIPLE_PT[s.newGov] || s.newGov})` : "";
     const subject = `TRANSIÇÃO DE PODER REAL: você (${s.newRuler}) acabou de assumir ${c.name} no lugar de ${s.prevRuler}${regimeTxt}. A relação anterior com ${pName} era ${isBad ? "tensa/hostil" : "muito próxima"} (confiança antes: ${preT}, agora suavizada para ${s.postFadeTrustP}).`;
     const r = await noite27DirectDm(c, a, snap, playerTag, subject, task);
-    try {
-      if (typeof ponteLogAppend === "function") {
-        ponteLogAppend(`[SUCCESSION-DM] from=${c.tag} tone=${tone} preTrust=${preT} postTrust=${s.postFadeTrustP} tier=${r.tier} ok=${!!r.text}${r.text ? "" : " why=" + r.why}`).catch(() => {});
-      }
-    } catch {}
+    try { if (typeof ponteLogAppend === "function") ponteLogAppend(`[SUCCESSION-DM] from=${c.tag} tone=${tone} preTrust=${preT} postTrust=${s.postFadeTrustP} tier=${r.tier} ok=${!!r.text}${r.text ? "" : " why=" + r.why}`).catch(() => {}); } catch {}
     if (!r.text) return null;
+    if (typeof ensureDiploSlot === "function") ensureDiploSlot(c);
     agentSend(c.tag, "PLAYER", r.text, playerTag);
     a.lastPlayerMsg = mi;
+    a.waitingPlayer = true;
     councilState.lastUnsolicitedPlayerDmMonth = mi;
     if (typeof agentRemember === "function") agentRemember(c.tag, `Enviei saudação inicial de novo governante (${tone}) a ${pName}.`);
     return { tag: c.tag, tone, text: r.text };
-  } catch (e) {
-    try { console.warn("[sucessao] fresh-start dm:", e && e.message); } catch {}
-    return null;
-  }
+  } catch (e) { try { console.warn("[sucessao] fresh-start dm:", e && e.message); } catch {} return null; }
 }
 // [FRENTE:sucessao] fim
 // [NOITE27:negocios] início — negócios possíveis entre uma IA e o jogador, calculados do estado real
@@ -23901,7 +23691,9 @@ function validateAndSanitizeDmV2(parsed, ctx) {
         issues.push(`tratado bloqueado pelas regras do motor (${va.code}): ${va.reason}`);
         clean.treaty = null;
       } else if (/^money_transfer_/.test(art) && giverTag === ctx.tag
-        && !(clean.action && clean.action.type === "join_play_side" && (String(clean.action.actor || "").toUpperCase() === "PLAYER" || String(clean.action.actor || "").toUpperCase() === ctx.playerTag) && typeof isCountryInActiveWarOrPlay === "function" && isCountryInActiveWarOrPlay(ctx.tag, dmValOpts.snap, dmValOpts.countries))
+        && !(clean.action && clean.action.type === "join_play_side" && (String(clean.action.actor || "").toUpperCase() === "PLAYER" || String(clean.action.actor || "").toUpperCase() === ctx.playerTag)
+          && (!ctx.playerMsg || (typeof isPlayerConfirmingJoinPlay === "function" && isPlayerConfirmingJoinPlay(ctx.playerMsg)))
+          && typeof isCountryInActiveWarOrPlay === "function" && isCountryInActiveWarOrPlay(ctx.tag, dmValOpts.snap, dmValOpts.countries))
         && !canAgentSendDirectMoneyTransferToPlayer(ctx.tag, ctx.playerTag, { directToPlayer: true, snap: dmValOpts.snap, countries: dmValOpts.countries })) {
         issues.push(`presente unilateral de dinheiro bloqueado: ${art} (use troca give+get)`);
         clean.treaty = null;
@@ -24005,6 +23797,7 @@ const DM_AGENT_TOOL_DEFS = [
 ];
 
 function dryRunDmProposal(c, snap, countries, playerTag, rpCtxV2, proposal) {
+  const opts = (arguments[6] && typeof arguments[6] === "object") ? arguments[6] : {};
   const errors = [];
   const warnings = [];
   const summaryParts = [];
@@ -24024,6 +23817,10 @@ function dryRunDmProposal(c, snap, countries, playerTag, rpCtxV2, proposal) {
     const def = AGENT_ACTIONS[actType];
     if (!def) {
       errors.push(`action "${actType}" NÃO existe no motor.`);
+    } else if (isPlayerJoinPlay && target !== String(c.tag || "").toUpperCase()) {
+      errors.push(`join_play_side pelo jogador só pode mirar o lado do próprio interlocutor (${c.tag}).`);
+    } else if (isPlayerJoinPlay && opts && opts.requirePlayerConfirm && typeof isPlayerConfirmingJoinPlay === "function" && !isPlayerConfirmingJoinPlay((opts.playerMsg ?? (rpCtxV2 && rpCtxV2.playerMsg)) || "")) {
+      errors.push("join_play_side pelo jogador exige confirmação explícita dele no chat.");
     } else {
       const execActor = isPlayerJoinPlay ? pTag : String(c.tag || "").toUpperCase();
       if (!PLAN_TAG_INDEX[execActor]) errors.push(`país ${execActor} sem índice de execução no motor.`);
@@ -24473,7 +24270,7 @@ function recordPromise({ from, to, summary, category = "general", param = "", de
   list.push(rec);
   if (list.length > 60) councilState.promises = list.slice(-60);
   // [FRENTE:tratados] início — F8 item 3: promessa entre IAs de pacto/aliança/garantia vira proposta oficial em treatyOffers
-  if (cat === "treaty" && typeof promoteAiTreatyPromiseToOffer === "function") {
+  if (cat === "treaty" && source !== "kingmaker_neutrality" && typeof promoteAiTreatyPromiseToOffer === "function") {
     const inferredArt = inferAiTreatyArticleFromText(sum, prm);
     if (inferredArt) {
       const off = promoteAiTreatyPromiseToOffer(f, t, inferredArt, { source: "promise" });
@@ -24573,6 +24370,14 @@ function auditPromisesAgainstGameState(snap, countries = []) {
 
   for (const pr of list) {
     if (!pr || pr.status !== "open") continue;
+    // [FRENTE:kingmaker] promessas de neutralidade diferida são liquidadas por resolveKingmakerBid no desfecho real da jogada
+    if (pr.source === "kingmaker_neutrality") {
+      const openKm = Array.isArray(councilState && councilState.kingmakerBids)
+        && councilState.kingmakerBids.some(kb => kb && kb.status === "open" && Object.values(kb.bids || {}).some(b => b && (b.neutralityPromiseId === pr.id || b.rewardPromiseId === pr.id)));
+      if (openKm) continue;
+      if (mi > pr.dueMonth) { pr.status = "void"; pr.resolvedMonth = mi; pr.resolvedNote = "jogada encerrada"; }
+      continue;
+    }
     const isPlayerPromisor = pr.from === pTag;
     const promisorC = byTag[pr.from];
     const lawsArr = isPlayerPromisor
@@ -26794,10 +26599,6 @@ async function triggerWorldGpCrisisBubbles(crisis, ev, snap, playerTag) {
 }
 // [FRENTE:crise_mundial] fim
 // [FRENTE:kingmaker] início — Feature #2 "Os dois lados disputam você" (Kingmaker Bidding)
-// Quando duas IAs entram em jogada diplomática e o jogador é um fiel da balança plausível,
-// os dois lados (iniciador e alvo) enviam DMs concorrentes via pipeline proativo (noRace: true),
-// com ofertas mecanicamente reais (join_play_side + compensação sob clamps PR #8, OU promessa
-// honesta de neutralidade paga em tratado somente APÓS o desfecho da jogada no Livro de Promessas).
 const KINGMAKER_COOLDOWN_MONTHS = 3;
 const KINGMAKER_PLAY_DEDUP_MONTHS = 12;
 const KINGMAKER_WALL_BUDGET_MS = 16000;
@@ -26855,17 +26656,9 @@ const KINGMAKER_NEUTRAL_PAID_11 = {
   l_simp_chinese: "中立履约：博弈已结束，对方按约发来了{offer}条约提议。"
 };
 const KINGMAKER_BADGE_11 = {
-  l_english: "Kingmaker bid",
-  l_braz_por: "Disputa diplomática",
-  l_spanish: "Puja diplomática",
-  l_french: "Enchère diplomatique",
-  l_german: "Bündnisgebot",
-  l_polish: "Licytacja stron",
-  l_russian: "Торг за сторону",
-  l_turkish: "Taraf teklifi",
-  l_japanese: "陣営の勧誘",
-  l_korean: "진영 영입 제안",
-  l_simp_chinese: "双方竞价"
+  l_english: "Kingmaker bid", l_braz_por: "Disputa diplomática", l_spanish: "Puja diplomática", l_french: "Enchère diplomatique",
+  l_german: "Bündnisgebot", l_polish: "Licytacja stron", l_russian: "Торг за сторону", l_turkish: "Taraf teklifi",
+  l_japanese: "陣営の勧誘", l_korean: "진영 영입 제안", l_simp_chinese: "双方竞价"
 };
 const QR_KINGMAKER_JOIN_11 = {
   l_english: ["Join your side", "Rival offered more", "Better offer?"],
@@ -26880,23 +26673,18 @@ const QR_KINGMAKER_JOIN_11 = {
   l_korean: ["당신 편에 서겠소", "상대가 더 불렀소", "조건을 더 올려줘"],
   l_simp_chinese: ["我加入你们", "对方出价更高", "加码再谈"]
 };
-const QR_KINGMAKER_NEUTRAL_11 = {
-  l_english: ["I'll stay neutral", "Rival offered more", "Better offer?"],
-  l_braz_por: ["Fico neutro", "Outro lado deu mais", "Melhora a oferta"],
-  l_spanish: ["Me quedo neutral", "El rival dio más", "Mejora la oferta"],
-  l_french: ["Je reste neutre", "Le rival offre plus", "Meilleure offre ?"],
-  l_german: ["Ich bleibe neutral", "Rivale bot mehr", "Besseres Angebot?"],
-  l_polish: ["Zostanę neutralny", "Rywal dał więcej", "Lepsza oferta?"],
-  l_russian: ["Останусь нейтрален", "Соперник дал больше", "Улучшите ставку"],
-  l_turkish: ["Tarafsız kalırım", "Rakip daha çok verdi", "Teklifi artır"],
-  l_japanese: ["中立を守ろう", "向こうが好条件だ", "もっと色をつけろ"],
-  l_korean: ["중립을 지키겠소", "상대가 더 불렀소", "조건을 더 올려줘"],
-  l_simp_chinese: ["我保持中立", "对方出价更高", "加码再谈"]
+const _QR_KINGMAKER_NEUTRAL_LEAD_11 = {
+  l_english: "I'll stay neutral", l_braz_por: "Fico neutro", l_spanish: "Me quedo neutral", l_french: "Je reste neutre",
+  l_german: "Ich bleibe neutral", l_polish: "Zostanę neutralny", l_russian: "Останусь нейтрален", l_turkish: "Tarafsız kalırım",
+  l_japanese: "中立を守ろう", l_korean: "중립을 지키겠소", l_simp_chinese: "我保持中立"
 };
+const QR_KINGMAKER_NEUTRAL_11 = Object.fromEntries(
+  Object.entries(QR_KINGMAKER_JOIN_11).map(([lc, arr]) => [lc, [_QR_KINGMAKER_NEUTRAL_LEAD_11[lc] || arr[0], arr[1], arr[2]]])
+);
 
 function _kingmakerPick11(map) {
   if (typeof _pickLoc11 === "function") return _pickLoc11(map);
-  const code = typeof getGameLangCode === "function" ? getGameLangCode() : ((typeof isGameEn === "function" && isGameEn()) ? "l_english" : "l_braz_por");
+  const code = typeof getGameLangCode === "function" ? getGameLangCode() : "";
   return (code && map[code]) || ((typeof isGameEn === "function" && isGameEn()) ? map.l_english : map.l_braz_por);
 }
 function formatKingmakerCard11(map, offerText) {
@@ -26905,12 +26693,10 @@ function formatKingmakerCard11(map, offerText) {
   const out = tpl.replace(/\{offer\}/g, cleanOff || (typeof isGameEn === "function" && isGameEn() ? "diplomatic terms" : "termos diplomáticos"));
   return out.length <= 150 ? out : (out.slice(0, 149) + "…");
 }
-function getKingmakerBadge11() {
-  return String(_kingmakerPick11(KINGMAKER_BADGE_11) || "Kingmaker bid").slice(0, 32);
-}
+function getKingmakerBadge11() { return String(_kingmakerPick11(KINGMAKER_BADGE_11) || "Kingmaker bid").slice(0, 32); }
 function getQrKingmakerLoc(offerKind) {
   const arr = _kingmakerPick11(offerKind === "neutrality" ? QR_KINGMAKER_NEUTRAL_11 : QR_KINGMAKER_JOIN_11);
-  return Array.isArray(arr) ? arr.slice(0, 3) : ["Join your side", "Rival offered more", "Better offer?"];
+  return Array.isArray(arr) ? arr.slice(0, 3) : QR_KINGMAKER_JOIN_11.l_english.slice();
 }
 function ensureKingmakerState() {
   if (typeof councilState === "undefined" || !councilState) return { bids: [], lastGM: -999 };
@@ -26926,58 +26712,42 @@ function _kingmakerCountryObj(tag, name, snap, countries) {
   const t = String(tag || "").trim().toUpperCase();
   if (!t) return null;
   const cList = Array.isArray(countries) ? countries : [];
-  let obj = cList.find(x => x && String(x.tag || "").toUpperCase() === t)
-    || ((snap && Array.isArray(snap.gps)) ? snap.gps.find(x => x && String(x.tag || "").toUpperCase() === t) : null)
-    || ((snap && Array.isArray(snap.neighbors)) ? snap.neighbors.find(x => x && String(x.tag || "").toUpperCase() === t) : null)
+  let obj = (typeof findCountryByTag === "function" ? findCountryByTag(t, snap, cList) : null)
+    || cList.find(x => x && String(x.tag || "").toUpperCase() === t)
     || (typeof buildOutreachCountry === "function" ? buildOutreachCountry(t, snap, cList) : null);
   if (!obj) {
     const cache = (typeof gpCache === "object" && gpCache && gpCache[t]) || {};
     obj = { tag: t, name: name || cache.name || t, role: "diplo", flagIcon: cache.flag || "", prestige: cache.prestige ?? "?", gdp: cache.gdp ?? "?", ruler: cache.ruler || "" };
   }
-  if (name && (!obj.name || obj.name === t)) obj = { ...obj, name };
-  return obj;
+  return (name && (!obj.name || obj.name === t)) ? { ...obj, name } : obj;
 }
 function _kingmakerArticleLabel(artKey) {
-  const k = String(artKey || "").trim();
-  const en = typeof isGameEn === "function" && isGameEn();
-  if (k === "official_truce") return en ? "3-year official truce" : "trégua oficial (3 anos)";
-  if (k === "diplomatic_favor") return en ? "diplomatic favor & backing" : "favor diplomático";
-  const moneyMap = {
+  const k = String(artKey || "").trim(), en = typeof isGameEn === "function" && isGameEn();
+  const special = {
+    official_truce: en ? "3-year official truce" : "trégua oficial (3 anos)",
+    diplomatic_favor: en ? "diplomatic favor & backing" : "favor diplomático",
     money_transfer_low: en ? "£1k/wk subsidy" : "£1 mil/sem",
     money_transfer_med: en ? "£3k/wk subsidy" : "£3 mil/sem",
     money_transfer_high: en ? "£7.5k/wk subsidy" : "£7,5 mil/sem"
   };
-  if (moneyMap[k]) return moneyMap[k];
-  if (typeof treatyLabelLoc === "function" && typeof AGENT_TREATIES === "object" && AGENT_TREATIES[k]) {
-    return String(treatyLabelLoc(k) || AGENT_TREATIES[k].label || k).slice(0, 36);
-  }
-  if (typeof AGENT_TREATIES === "object" && AGENT_TREATIES[k] && AGENT_TREATIES[k].label) {
-    return String(AGENT_TREATIES[k].label).slice(0, 36);
-  }
-  return k.replace(/_/g, " ").slice(0, 36);
+  if (special[k]) return special[k];
+  if (typeof treatyLabelLoc === "function" && typeof AGENT_TREATIES === "object" && AGENT_TREATIES[k]) return String(treatyLabelLoc(k) || AGENT_TREATIES[k].label || k).slice(0, 36);
+  return String((typeof AGENT_TREATIES === "object" && AGENT_TREATIES[k] && AGENT_TREATIES[k].label) || k.replace(/_/g, " ")).slice(0, 36);
 }
 function _kingmakerHasTieWithPlayer(tag, obj, snap, playerTag) {
-  const t = String(tag || "").trim().toUpperCase();
-  const pTag = String(playerTag || "").trim().toUpperCase();
+  const t = String(tag || "").trim().toUpperCase(), pTag = String(playerTag || "").trim().toUpperCase();
   if (!t || !pTag || t === pTag) return false;
-  if (obj && (obj.role === "ally" || obj.role === "subject" || obj.role === "overlord")) return true;
-  if (obj && Number.isFinite(Number(obj.rel)) && Number(obj.rel) >= 20) return true;
-  const ag = (typeof councilState === "object" && councilState && councilState.agents && councilState.agents[t]) || null;
-  const relP = ag && ag.relationsBook && ag.relationsBook[pTag];
+  if (obj && (["ally", "subject", "overlord"].includes(obj.role) || (Number.isFinite(Number(obj.rel)) && Number(obj.rel) >= 20))) return true;
+  const relP = councilState && councilState.agents && councilState.agents[t] && councilState.agents[t].relationsBook && councilState.agents[t].relationsBook[pTag];
   if (relP && Number.isFinite(Number(relP.trust)) && Number(relP.trust) >= 20) return true;
-  for (const p of ((snap && Array.isArray(snap.pacts)) ? snap.pacts : [])) {
-    if (!p) continue;
-    const a = String(p.a || "").toUpperCase(), b = String(p.b || "").toUpperCase();
-    if ((a === t && b === pTag) || (a === pTag && b === t)) return true;
-  }
-  for (const tr of ((snap && Array.isArray(snap.activeTreaties)) ? snap.activeTreaties : [])) {
-    if (!tr) continue;
-    const a = String(tr.a || tr.first || "").toUpperCase(), b = String(tr.b || tr.second || "").toUpperCase();
-    if ((a === t && b === pTag) || (a === pTag && b === t)) return true;
-  }
+  const hasPair = (arr, ka, kb) => (Array.isArray(arr) ? arr : []).some(x => {
+    if (!x) return false;
+    const a = String(x[ka] || x.a || "").toUpperCase(), b = String(x[kb] || x.b || "").toUpperCase();
+    return (a === t && b === pTag) || (a === pTag && b === t);
+  });
+  if (snap && (hasPair(snap.pacts, "a", "b") || hasPair(snap.activeTreaties, "first", "second"))) return true;
   if (typeof getCountryBloc === "function" && snap) {
-    const pb = getCountryBloc(pTag, snap);
-    const tb = getCountryBloc(t, snap);
+    const pb = getCountryBloc(pTag, snap), tb = getCountryBloc(t, snap);
     const pLead = pb ? String(pb.isLeader ? pTag : (pb.leader || "")).toUpperCase() : "";
     const tLead = tb ? String(tb.isLeader ? t : (tb.leader || "")).toUpperCase() : "";
     if (pLead && tLead && pLead === tLead) return true;
@@ -27006,11 +26776,8 @@ function evaluateKingmakerQualification(ev, crisisEntry, snap, countries, player
   const mi = typeof gmNow === "function" ? gmNow(s) : (Number(councilState && councilState.gameMonth) || 0);
   const pairKey = [init, tgt].sort().join("-");
   const kmState = ensureKingmakerState();
-  const existing = kmState.bids.find(b => b && b.pairKey === pairKey && (b.status === "open" || (mi - (b.month || 0)) < KINGMAKER_PLAY_DEDUP_MONTHS));
-  if (existing) return deny("already_bid_on_play");
-  if (!opts.ignoreCooldown && (mi - kmState.lastGM) < KINGMAKER_COOLDOWN_MONTHS) {
-    return deny(`global_cooldown(${mi - kmState.lastGM}/${KINGMAKER_COOLDOWN_MONTHS})`);
-  }
+  if (kmState.bids.some(b => b && b.pairKey === pairKey && (b.status === "open" || (mi - (b.month || 0)) < KINGMAKER_PLAY_DEDUP_MONTHS))) return deny("already_bid_on_play");
+  if (!opts.ignoreCooldown && (mi - kmState.lastGM) < KINGMAKER_COOLDOWN_MONTHS) return deny(`global_cooldown(${mi - kmState.lastGM}/${KINGMAKER_COOLDOWN_MONTHS})`);
 
   const cList = Array.isArray(countries) && countries.length ? countries : (typeof lobbyCountries === "function" ? lobbyCountries(s) : (Array.isArray(s.gps) ? s.gps : []));
   const initObj = _kingmakerCountryObj(init, ev.actorName || (crisisEntry && crisisEntry.initName) || init, s, cList);
@@ -27019,10 +26786,9 @@ function evaluateKingmakerQualification(ev, crisisEntry, snap, countries, player
   if (typeof isColonialOrSubjectAgent === "function" && (isColonialOrSubjectAgent(initObj, s) || isColonialOrSubjectAgent(tgtObj, s))) return deny("colonial_or_subject_side");
   if (typeof isDecentralizedCountry === "function" && (isDecentralizedCountry(initObj, s) || isDecentralizedCountry(tgtObj, s))) return deny("decentralized_side");
 
-  // Respeita aiScopeSelect (gp_only exige os dois lados no escopo; balanced/expanded exige pelo menos um)
   const scopeMode = typeof getAiScopeMode === "function" ? getAiScopeMode() : "balanced";
-  const inScopeInit = typeof isCountryInAiScope === "function" ? isCountryInAiScope(initObj, s, { playerTag: pTag, countries: cList, mode: scopeMode }) : true;
-  const inScopeTgt = typeof isCountryInAiScope === "function" ? isCountryInAiScope(tgtObj, s, { playerTag: pTag, countries: cList, mode: scopeMode }) : true;
+  const inScope = (o) => typeof isCountryInAiScope !== "function" || isCountryInAiScope(o, s, { playerTag: pTag, countries: cList, mode: scopeMode });
+  const inScopeInit = inScope(initObj), inScopeTgt = inScope(tgtObj);
   if (scopeMode === "gp_only" && (!inScopeInit || !inScopeTgt)) return deny("outside_ai_scope_gp_only");
   if (!inScopeInit && !inScopeTgt) return deny("outside_ai_scope");
 
@@ -27032,48 +26798,28 @@ function evaluateKingmakerQualification(ev, crisisEntry, snap, countries, player
   const pRkKnown = !!(pTcap && Number(pTcap.rk) > 0);
   const playerTier = (pRkKnown && Number(pTcap.rk) < 6) ? "regional" : ((psInit && psInit.playerTier) || "regional");
   const playerRank = (psInit && psInit.playerRank) || 0;
-  const isPlayerGpOrTop = pRkKnown
-    ? Number(pTcap.rk) >= 6
-    : !!(playerTier !== "regional" || (playerRank > 0 && playerRank <= 8 && (Number(psInit && psInit.playerGdp) >= 5000000 || cList.length >= 10)));
+  const isPlayerGpOrTop = pRkKnown ? Number(pTcap.rk) >= 6 : !!(playerTier !== "regional" || (playerRank > 0 && playerRank <= 8 && (Number(psInit && psInit.playerGdp) >= 5000000 || cList.length >= 10)));
 
   const nbSet = new Set((s.neighbors || []).map(n => String((n && n.tag) || "").toUpperCase()).filter(Boolean));
   const touchesNeighbor = nbSet.has(init) || nbSet.has(tgt) || !!(crisisEntry && crisisEntry.touchesNeighbor);
   const regionRelevant = !!(touchesNeighbor || (crisisEntry && (crisisEntry.sameContinentInterest || crisisEntry.touchesArc || crisisEntry.isWorldGpCrisis)));
-  const tieInit = _kingmakerHasTieWithPlayer(init, initObj, s, pTag);
-  const tieTgt = _kingmakerHasTieWithPlayer(tgt, tgtObj, s, pTag);
+  const tieInit = _kingmakerHasTieWithPlayer(init, initObj, s, pTag), tieTgt = _kingmakerHasTieWithPlayer(tgt, tgtObj, s, pTag);
   const hasTie = tieInit || tieTgt;
 
-  // Filtra brigas minúsculas irrelevantes
   const sideSignificant = (tg, obj, ps, tie) => {
-    if (tie) return true;
-    if (obj && (obj.role === "gp" || obj.role === "ally" || obj.role === "subject" || obj.role === "overlord")) return true;
+    if (tie || (obj && ["gp", "ally", "subject", "overlord"].includes(obj.role))) return true;
     const tc = typeof getCountryTcap === "function" ? getCountryTcap(tg, s) : null;
-    const confirmedMinorRk = !!(tc && Number(tc.rk) > 0 && Number(tc.rk) < 5);
-    const tinyVsPlayer = !!(ps && ps.gdpRatio < 0.18 && ps.armyRatio < 0.25);
-    if (confirmedMinorRk && tinyVsPlayer) return false;
+    if (tc && Number(tc.rk) > 0 && Number(tc.rk) < 5 && ps && ps.gdpRatio < 0.18 && ps.armyRatio < 0.25) return false;
     return !!(ps && (ps.isPeerGp || ps.gdpRatio >= 0.18 || ps.armyRatio >= 0.25));
   };
-  if (playerTier !== "regional" && !sideSignificant(init, initObj, psInit, tieInit) && !sideSignificant(tgt, tgtObj, psTgt, tieTgt)) {
-    return deny("irrelevant_tiny_play");
-  }
-  if (!isPlayerGpOrTop && !regionRelevant && !hasTie) {
-    return deny("player_not_relevant");
-  }
+  if (playerTier !== "regional" && !sideSignificant(init, initObj, psInit, tieInit) && !sideSignificant(tgt, tgtObj, psTgt, tieTgt)) return deny("irrelevant_tiny_play");
+  if (!isPlayerGpOrTop && !regionRelevant && !hasTie) return deny("player_not_relevant");
 
-  // Verifica que o jogador tem peso mínimo para ser fiel da balança
   const plArmy = (psInit && Number(psInit.playerArmy)) || 0;
-  const initArmy = (psInit && Number(psInit.actorArmy)) || 0;
-  const tgtArmy = (psTgt && Number(psTgt.actorArmy)) || 0;
-  const maxSideArmy = Math.max(initArmy, tgtArmy);
-  if (plArmy > 0 && maxSideArmy > 0 && plArmy < maxSideArmy * 0.12 && !isPlayerGpOrTop && !hasTie) {
-    return deny("player_too_weak_to_kingmake");
-  }
+  const maxSideArmy = Math.max((psInit && Number(psInit.actorArmy)) || 0, (psTgt && Number(psTgt.actorArmy)) || 0);
+  if (plArmy > 0 && maxSideArmy > 0 && plArmy < maxSideArmy * 0.12 && !isPlayerGpOrTop && !hasTie) return deny("player_too_weak_to_kingmake");
 
-  const reasons = [];
-  if (isPlayerGpOrTop) reasons.push(playerTier);
-  if (touchesNeighbor) reasons.push("neighbor");
-  else if (regionRelevant) reasons.push("region");
-  if (hasTie) reasons.push("relations_or_treaty");
+  const reasons = [isPlayerGpOrTop ? playerTier : "", touchesNeighbor ? "neighbor" : (regionRelevant ? "region" : ""), hasTie ? "relations_or_treaty" : ""].filter(Boolean);
   return { ok: true, why: "", pairKey, init, tgt, initObj, tgtObj, reasons, mi };
 }
 
@@ -27085,186 +26831,108 @@ function buildKingmakerSideOffer(sideTag, oppTag, sideObj, oppObj, snap, countri
   const ag = typeof agentGet === "function" ? agentGet(aTag) : null;
   const relP = ag && ag.relationsBook && ag.relationsBook[pTag];
   const trustP = (relP && Number.isFinite(Number(relP.trust))) ? Number(relP.trust) : 0;
-  const relVal = Number(sideObj && sideObj.rel) || 0;
   const getArm = (tg, obj) => {
-    if (typeof getCountryMilitaryStrength === "function") {
-      const m = getCountryMilitaryStrength(tg, s, cList);
-      if (m && m.total > 0) return m.total;
-    }
+    const m = typeof getCountryMilitaryStrength === "function" ? getCountryMilitaryStrength(tg, s, cList) : null;
+    if (m && m.total > 0) return m.total;
     const n = (v) => (typeof agentNum === "function" ? Number(agentNum(v)) || 0 : Number(v) || 0);
     return (n(obj && obj.batt) + n(obj && obj.consc)) || n(obj && obj.army) || 0;
   };
-  const myArmy = getArm(aTag, sideObj);
-  const oppArmy = getArm(oppTag, oppObj);
-
   const preOpts = { snap: s, countries: cList, playerTag: pTag, proposerTag: aTag, isUnilateral: true };
-  const isValidUnilateral = (artKey) => {
-    if (!(typeof AGENT_TREATIES === "object" && AGENT_TREATIES && AGENT_TREATIES[artKey])) return false;
-    if (typeof isTreatyArticleBlockedForAgent === "function" && ag && isTreatyArticleBlockedForAgent(ag, artKey, typeof gmNow === "function" ? gmNow(s) : 0)) return false;
-    if (typeof validateTreatyArticlePreconditions === "function") {
-      return validateTreatyArticlePreconditions(artKey, aTag, pTag, preOpts).ok;
-    }
-    return true;
-  };
-
-  // Escolhe oferta de neutralidade APENAS quando honesta (tratado prometido pós-jogada se o jogador ficar fora)
-  const neutralArtCandidates = ["trade_privilege", "no_tariffs", "foreign_investment_rights", "military_assistance", "defensive_pact"];
-  const pickNeutralArticle = () => neutralArtCandidates.find(isValidUnilateral) || "";
-  const canTruce = typeof validateWarAction === "function" && ag && validateWarAction(sideObj, ag, "official_truce", pTag, s, cList, pTag, { dryRun: true }).ok;
+  const isValidUni = (k) => !!(typeof AGENT_TREATIES === "object" && AGENT_TREATIES && AGENT_TREATIES[k]
+    && !(typeof isTreatyArticleBlockedForAgent === "function" && ag && isTreatyArticleBlockedForAgent(ag, k, typeof gmNow === "function" ? gmNow(s) : 0))
+    && (typeof validateTreatyArticlePreconditions !== "function" || validateTreatyArticlePreconditions(k, aTag, pTag, preOpts).ok));
+  const neutralArts = ["trade_privilege", "no_tariffs", "foreign_investment_rights", "military_assistance", "defensive_pact"];
+  const nArt = neutralArts.find(isValidUni) || "";
+  const canTruce = !!(typeof validateWarAction === "function" && ag && validateWarAction(sideObj, ag, "official_truce", pTag, s, cList, pTag, { dryRun: true }).ok);
+  const rpCtx = typeof buildRoleplayCtxV2 === "function"
+    ? buildRoleplayCtxV2(sideObj, s, cList, pTag, { topic: "kingmaker" })
+    : { tag: aTag, playerTag: pTag, validTreaties: [], blockedTreaties: [], _snap: s, _countries: cList };
+  const dryRun = (prop) => (typeof dryRunDmProposal === "function" ? dryRunDmProposal(sideObj, s, cList, pTag, rpCtx, prop) : { ok: true, errors: [] });
 
   let offerKind = opts.forceOfferKind || "join";
-  if (!opts.forceOfferKind) {
-    const strongFavored = myArmy > 0 && oppArmy > 0 && myArmy >= oppArmy * 1.35;
-    const coolToPlayer = relVal < 25 && trustP < 25;
-    if (opts.side === "initiator" && strongFavored && coolToPlayer && (pickNeutralArticle() || canTruce)) {
+  if (!opts.forceOfferKind && opts.side === "initiator") {
+    const myArmy = getArm(aTag, sideObj), oppArmy = getArm(oppTag, oppObj);
+    if (myArmy > 0 && oppArmy > 0 && myArmy >= oppArmy * 1.35 && (Number(sideObj && sideObj.rel) || 0) < 25 && trustP < 25 && (nArt || canTruce)) {
       offerKind = "neutrality";
     }
   }
-
-  const rpCtx = (typeof buildRoleplayCtxV2 === "function")
-    ? buildRoleplayCtxV2(sideObj, s, cList, pTag, { topic: "kingmaker" })
-    : { tag: aTag, playerTag: pTag, validTreaties: [], blockedTreaties: [], _snap: s, _countries: cList };
+  const baseOut = { tag: aTag, name: (sideObj && sideObj.name) || aTag, side: opts.side || "initiator" };
 
   if (offerKind === "neutrality") {
-    const nArt = pickNeutralArticle();
     const nAct = !nArt && canTruce ? "official_truce" : "";
-    if (nArt || nAct) {
-      const postProposal = nArt
-        ? { action: null, treaty: { op: "propose", with: "PLAYER", article: nArt, giver: aTag } }
-        : { action: { type: "official_truce", target: "PLAYER" }, treaty: null };
-      const chk = typeof dryRunDmProposal === "function"
-        ? dryRunDmProposal(sideObj, s, cList, pTag, rpCtx, postProposal)
-        : { ok: true, errors: [] };
-      if (chk.ok) {
-        const keyForLbl = nArt || nAct;
-        return {
-          tag: aTag,
-          name: (sideObj && sideObj.name) || aTag,
-          side: opts.side || "initiator",
-          offerKind: "neutrality",
-          joinAction: null,
-          treaty: null, // HONESTIDADE MECÂNICA: nenhum pagamento/tratado adiantado antes da jogada resolver
-          neutralityArticle: nArt,
-          neutralityActionType: nAct,
-          deferredUntilResolved: true,
-          offerLabel: _kingmakerArticleLabel(keyForLbl),
-          dryRunOk: true,
-          dryRunErrors: []
-        };
-      }
-    }
-    offerKind = "join";
-  }
-
-  // Oferta "Join my side": join_play_side (actor=PLAYER, target=sideTag) + compensação real sob clamps PR #8
-  const joinAction = { type: "join_play_side", actor: "PLAYER", target: aTag };
-  let chosenTreaty = null;
-  let chosenLabel = "";
-  let dryRunRes = { ok: false, errors: [] };
-
-  // 1) Tenta subsídio em dinheiro proporcional (clamped por computeAiMoneyAffordability + clampAiMoneyOffer + finalizeTreatyMoneyAndSpeech)
-  const aff = typeof computeAiMoneyAffordability === "function"
-    ? computeAiMoneyAffordability(aTag, s, cList, { country: sideObj, warAlly: false })
-    : { ok: false, maxAllowed: 0 };
-  if (aff && aff.ok && aff.maxAllowed >= 1000) {
-    const moneyTiers = [["money_transfer_high", 7500], ["money_transfer_med", 3000], ["money_transfer_low", 1000]];
-    const picked = moneyTiers.find(t => t[1] <= aff.maxAllowed && isValidUnilateral(t[0]));
-    if (picked) {
-      const tmpRes = {
-        treaty: { op: "propose", with: "PLAYER", article: picked[0], giver: aTag },
-        messages: []
+    const prop = nArt ? { action: null, treaty: { op: "propose", with: "PLAYER", article: nArt, giver: aTag } }
+      : (nAct ? { action: { type: "official_truce", target: "PLAYER" }, treaty: null } : null);
+    if (prop && dryRun(prop).ok) {
+      return {
+        ...baseOut, offerKind: "neutrality", joinAction: null, treaty: null,
+        neutralityArticle: nArt, neutralityActionType: nAct, deferredUntilResolved: true,
+        offerLabel: _kingmakerArticleLabel(nArt || nAct), dryRunOk: true, dryRunErrors: []
       };
-      if (typeof clampAiMoneyOffer === "function") {
-        clampAiMoneyOffer(tmpRes, sideObj, s, cList, pTag, { directToPlayer: false });
-      }
-      if (tmpRes.treaty && typeof finalizeTreatyMoneyAndSpeech === "function") {
-        finalizeTreatyMoneyAndSpeech(tmpRes, sideObj, s, cList, pTag, { directToPlayer: false });
-      }
-      if (tmpRes.treaty && tmpRes.treaty.article) {
-        const chkM = typeof dryRunDmProposal === "function"
-          ? dryRunDmProposal(sideObj, s, cList, pTag, rpCtx, { action: joinAction, treaty: tmpRes.treaty })
-          : { ok: true, errors: [] };
-        if (chkM.ok) {
-          chosenTreaty = tmpRes.treaty;
-          chosenLabel = _kingmakerArticleLabel(tmpRes.treaty.article);
-          dryRunRes = chkM;
-        }
-      }
     }
   }
 
-  // 2) Fallback honesto não-monetário (se sem central_banking, em dívida/déficit ou sem caixa)
-  if (!chosenTreaty) {
-    const nonCashArts = ["defensive_pact", "trade_privilege", "no_tariffs", "foreign_investment_rights", "military_assistance", "guarantee_independence"];
-    for (const artKey of nonCashArts) {
-      if (!isValidUnilateral(artKey)) continue;
-      const candTr = { op: "propose", with: "PLAYER", article: artKey, giver: aTag };
-      const chkN = typeof dryRunDmProposal === "function"
-        ? dryRunDmProposal(sideObj, s, cList, pTag, rpCtx, { action: joinAction, treaty: candTr })
-        : { ok: true, errors: [] };
-      if (chkN.ok) {
-        chosenTreaty = candTr;
-        chosenLabel = _kingmakerArticleLabel(artKey);
-        dryRunRes = chkN;
-        break;
-      }
+  // Oferta "Join my side": join_play_side (actor=PLAYER) + compensação real sob clamps PR #8
+  const joinAction = { type: "join_play_side", actor: "PLAYER", target: aTag };
+  let chosenTreaty = null, chosenLabel = "", dryRunRes = { ok: false, errors: [] };
+  const tryTreaty = (candTr) => {
+    const chk = dryRun({ action: joinAction, treaty: candTr });
+    if (!chk.ok) return false;
+    chosenTreaty = candTr; chosenLabel = _kingmakerArticleLabel(candTr.article); dryRunRes = chk;
+    return true;
+  };
+
+  const aff = typeof computeAiMoneyAffordability === "function" ? computeAiMoneyAffordability(aTag, s, cList, { country: sideObj, warAlly: false }) : { ok: false, maxAllowed: 0 };
+  if (aff && aff.ok && aff.maxAllowed >= 1000) {
+    const picked = [["money_transfer_high", 7500], ["money_transfer_med", 3000], ["money_transfer_low", 1000]].find(t => t[1] <= aff.maxAllowed && isValidUni(t[0]));
+    if (picked) {
+      const tmp = { treaty: { op: "propose", with: "PLAYER", article: picked[0], giver: aTag }, messages: [] };
+      if (typeof finalizeTreatyMoneyAndSpeech === "function") finalizeTreatyMoneyAndSpeech(tmp, sideObj, s, cList, pTag, { directToPlayer: false });
+      else if (typeof clampAiMoneyOffer === "function") clampAiMoneyOffer(tmp, sideObj, s, cList, pTag, { directToPlayer: false });
+      if (tmp.treaty && tmp.treaty.article) tryTreaty(tmp.treaty);
     }
   }
-
-  // 3) Se até tratados estiverem bloqueados (ex.: embargo), valida apenas join_play_side + favor diplomático honesto
   if (!chosenTreaty) {
-    dryRunRes = typeof dryRunDmProposal === "function"
-      ? dryRunDmProposal(sideObj, s, cList, pTag, rpCtx, { action: joinAction, treaty: null })
-      : { ok: true, errors: [] };
+    for (const artKey of ["defensive_pact", "trade_privilege", "no_tariffs", "foreign_investment_rights", "military_assistance", "guarantee_independence"]) {
+      if (isValidUni(artKey) && tryTreaty({ op: "propose", with: "PLAYER", article: artKey, giver: aTag })) break;
+    }
+  }
+  if (!chosenTreaty) {
+    dryRunRes = dryRun({ action: joinAction, treaty: null });
     chosenLabel = _kingmakerArticleLabel("diplomatic_favor");
   }
-
   return {
-    tag: aTag,
-    name: (sideObj && sideObj.name) || aTag,
-    side: opts.side || "initiator",
-    offerKind: "join",
-    joinAction,
-    treaty: chosenTreaty,
-    neutralityArticle: "",
-    neutralityActionType: "",
-    deferredUntilResolved: false,
-    offerLabel: chosenLabel,
-    dryRunOk: !!dryRunRes.ok,
-    dryRunErrors: Array.isArray(dryRunRes.errors) ? dryRunRes.errors.slice() : []
+    ...baseOut, offerKind: "join", joinAction, treaty: chosenTreaty,
+    neutralityArticle: "", neutralityActionType: "", deferredUntilResolved: false,
+    offerLabel: chosenLabel, dryRunOk: !!dryRunRes.ok, dryRunErrors: Array.isArray(dryRunRes.errors) ? dryRunRes.errors.slice() : []
   };
 }
 
 // IMPORTANTE (privacidade): oppMeta contém APENAS { tag, name, side } — NUNCA os termos privados do rival!
 function buildKingmakerOfferPrompt(sideSpec, sideObj, oppMeta, playMeta, snap, playerTag) {
-  const s = snap || {};
-  const pTag = String(playerTag || s.tag || "").toUpperCase();
-  const pName = s.name || pTag;
+  const s = snap || {}, pTag = String(playerTag || s.tag || "").toUpperCase(), pName = s.name || pTag;
   const pRuler = (s.ruler && (s.ruler.name || s.ruler)) || `o governante de ${pName}`;
   const a = typeof agentGet === "function" ? agentGet(sideSpec.tag) : null;
   const tier = (typeof noite27WarmthTier === "function" && a) ? noite27WarmthTier(sideObj, a, s, pTag) : "neutro";
   const vp = typeof getVoiceProfileV2 === "function" ? getVoiceProfileV2(sideObj, typeof agentSoul === "function" ? agentSoul(sideObj) : null) : {};
-  const rolePt = sideSpec.side === "initiator" ? "INICIADOR" : "ALVO";
-  const regionTxt = playMeta && playMeta.region ? ` em ${playMeta.region}` : "";
+  const succLine = typeof buildSuccessionPromptLine === "function" ? buildSuccessionPromptLine(sideSpec.tag, pTag, s) : "";
   const offerInstruction = sideSpec.offerKind === "neutrality"
     ? `SUA OFERTA HONESTA DE NEUTRALIDADE: peça a ${pName} para FICAR DE FORA desta jogada diplomática (neutralidade). Prometa honestamente que, SOMENTE APÓS a jogada terminar sem intervenção dele contra você, você proporá ${sideSpec.offerLabel}. PROIBIDO afirmar que já enviou dinheiro ou tratado agora.`
     : `SUA OFERTA CONCRETA DE APOIO: convide ${pName} a ENTRAR DO SEU LADO na jogada diplomática (join_play_side) em troca de ${sideSpec.offerLabel}. Diga esse termo com clareza — PROIBIDO inventar valores maiores, quantias extras ou promessas fora deste termo. Convide-o a fechar ou negociar aqui no chat.`;
-
   const sys = [
     `Você É ${(sideObj && sideObj.ruler) || "o chefe de Estado"} de ${sideSpec.name} (${sideSpec.tag}) em ${s.date || ""}.`,
+    succLine,
     `ARQUÉTIPO: ${vp.archetype || "Líder Pragmático"}. VOZ: ${vp.habit || vp.voice || "direto e digno"}.`,
     `RELAÇÃO COM ${pName}: ${tier}. ${(typeof DM_WARMTH_GUIDE === "object" && DM_WARMTH_GUIDE[tier]) || ""}`,
-    `CRISE DIPLOMÁTICA AGORA: ${playMeta.initName} × ${playMeta.tgtName}${regionTxt} — você é o ${rolePt}.`,
+    `CRISE DIPLOMÁTICA AGORA: ${playMeta.initName} × ${playMeta.tgtName}${playMeta && playMeta.region ? ` em ${playMeta.region}` : ""} — você é o ${sideSpec.side === "initiator" ? "INICIADOR" : "ALVO"}.`,
     `DISPUTA PELO FIEL DA BALANÇA: você SABE que ${oppMeta.name} TAMBÉM está procurando ${pName} agora para comprar apoio ou neutralidade, mas você NÃO conhece os termos privados que ${oppMeta.name} vai oferecer. Tente superar a abordagem de ${oppMeta.name} ou expor por que apostar em ${oppMeta.name} é mau negócio para ${pName}.`,
     offerInstruction,
     `Mensagem privada a ${pRuler}: 1–2 frases (18–50 palavras), tom vivo de diplomacia MP, sem asteriscos, sem siglas de 3 letras, sem vocativo no início ("Excelência...", "${pName}, ..."), sem comentar problemas internos de ${pName}.`,
     `Responda APENAS JSON: {"reply":"...","hook":"4 a 8 palavras curtas para o balão no mapa","mood":"scheming|proud|happy|cold|urgent|greedy"}`
-  ].join("\n");
-  const usr = `Escreva a mensagem de disputa diplomática de ${sideSpec.name} para ${pName} na crise contra ${oppMeta.name}.`;
-  return { sys, usr };
+  ].filter(Boolean).join("\n");
+  return { sys, usr: `Escreva a mensagem de disputa diplomática de ${sideSpec.name} para ${pName} na crise contra ${oppMeta.name}.` };
 }
 
-function _kingmakerFallbackDmText(sideSpec, oppMeta, snap) {
+function _kingmakerFallbackDmText(sideSpec, oppMeta) {
   const en = typeof isGameEn === "function" && isGameEn();
   if (sideSpec.offerKind === "neutrality") {
     return en
@@ -27278,86 +26946,40 @@ function _kingmakerFallbackDmText(sideSpec, oppMeta, snap) {
 
 async function triggerKingmakerBidding(ev, crisisEntry, snap, countries, playerTag, opts = {}) {
   const t0 = Date.now();
+  if (typeof councilState === "undefined" || !councilState) return { triggered: false, why: "no_council_state" };
   if (typeof dynamicFields !== "undefined" && dynamicFields && dynamicFields.aiPaused) return { triggered: false, why: "paused" };
   if (typeof aiCooldownUntil !== "undefined" && Date.now() < aiCooldownUntil) return { triggered: false, why: "api_cooldown" };
   if (!opts.skipKeyCheck && typeof document !== "undefined" && document && document.getElementById) {
-    const k1 = ((document.getElementById("apiKeyInput") || {}).value || "").trim();
-    const k2 = ((document.getElementById("backupGeminiKeyInput") || {}).value || "").trim();
-    const k3 = ((document.getElementById("inceptionKeyInput") || {}).value || "").trim();
-    const k4 = ((document.getElementById("openaiCompatKeyInput") || {}).value || "").trim();
-    if (!k1 && !k2 && !k3 && !k4) return { triggered: false, why: "no_api_key" };
+    const hasKey = ["apiKeyInput", "backupGeminiKeyInput", "inceptionKeyInput", "openaiCompatKeyInput"].some(id => ((document.getElementById(id) || {}).value || "").trim());
+    if (!hasKey) return { triggered: false, why: "no_api_key" };
   }
 
   const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
-  const pTag = String(playerTag || s.tag || (councilState && councilState.playerTag) || "").trim().toUpperCase();
+  const pTag = String(playerTag || s.tag || councilState.playerTag || "").trim().toUpperCase();
   const extCountries = Array.isArray(countries) ? countries.slice() : (typeof lobbyCountries === "function" ? lobbyCountries(s) : []);
-  const qual = evaluateKingmakerQualification(ev, crisisEntry, s, extCountries, pTag, opts);
+  const qual = (opts.preQual && opts.preQual.ok) ? opts.preQual : evaluateKingmakerQualification(ev, crisisEntry, s, extCountries, pTag, opts);
   if (!qual.ok) return { triggered: false, why: qual.why };
 
   const { pairKey, init, tgt, initObj, tgtObj, mi } = qual;
   if (!extCountries.some(x => x && x.tag === init)) extCountries.push(initObj);
   if (!extCountries.some(x => x && x.tag === tgt)) extCountries.push(tgtObj);
+  const playMeta = { pairKey, init, initName: initObj.name || init, tgt, tgtName: tgtObj.name || tgt, region: ev.region || (crisisEntry && crisisEntry.region) || "", playType: ev.playType || (crisisEntry && crisisEntry.playType) || "" };
 
   // Garante entrada ativa em regionalPlays para que resolveJoinSideAction / dryRunDmProposal enxerguem a jogada
-  if (councilState) {
-    councilState.regionalPlays = Array.isArray(councilState.regionalPlays) ? councilState.regionalPlays : [];
-    if (!councilState.regionalPlays.some(pl => pl && pl.pairKey === pairKey)) {
-      councilState.regionalPlays.push({
-        pairKey,
-        kind: "diplo_play",
-        init,
-        initName: initObj.name || init,
-        tgt,
-        tgtName: tgtObj.name || tgt,
-        region: ev.region || (crisisEntry && crisisEntry.region) || "",
-        playType: ev.playType || (crisisEntry && crisisEntry.playType) || "",
-        backers: Array.isArray(ev.backers) ? ev.backers.slice() : [],
-        lastSway: null,
-        near: !!ev.near,
-        isKingmaker: true,
-        month: mi
-      });
-    }
+  councilState.regionalPlays = Array.isArray(councilState.regionalPlays) ? councilState.regionalPlays : [];
+  if (!councilState.regionalPlays.some(pl => pl && pl.pairKey === pairKey)) {
+    councilState.regionalPlays.push({ ...playMeta, kind: "diplo_play", backers: Array.isArray(ev.backers) ? ev.backers.slice() : [], lastSway: null, near: !!ev.near, isKingmaker: true, month: mi });
   }
 
   const initOffer = buildKingmakerSideOffer(init, tgt, initObj, tgtObj, s, extCountries, pTag, { side: "initiator" });
-  const tgtOffer = buildKingmakerSideOffer(tgt, init, tgtObj, initObj, s, extCountries, pTag, {
-    side: "target",
-    forceOfferKind: initOffer.offerKind === "neutrality" ? "join" : undefined
-  });
-
-  const playMeta = {
-    pairKey,
-    init,
-    initName: initObj.name || init,
-    tgt,
-    tgtName: tgtObj.name || tgt,
-    region: ev.region || (crisisEntry && crisisEntry.region) || "",
-    playType: ev.playType || (crisisEntry && crisisEntry.playType) || ""
-  };
+  const tgtOffer = buildKingmakerSideOffer(tgt, init, tgtObj, initObj, s, extCountries, pTag, { side: "target", forceOfferKind: initOffer.offerKind === "neutrality" ? "join" : undefined });
 
   // Reserva o slot e o cooldown global ANTES das chamadas assíncronas (evita disparo duplo)
   const kmState = ensureKingmakerState();
   councilState.lastKingmakerBidGM = mi;
   const kbEntry = {
-    id: `km_${mi}_${pairKey}`,
-    pairKey,
-    init,
-    initName: playMeta.initName,
-    tgt,
-    tgtName: playMeta.tgtName,
-    region: playMeta.region,
-    playType: playMeta.playType,
-    month: mi,
-    date: String(s.date || "").slice(0, 28),
-    year: _kingmakerYearFromDate(s.date),
-    status: "open",
-    winner: "",
-    loser: "",
-    playerDeclaredNeutrality: false,
-    resolvedMonth: null,
-    resolvedVia: "",
-    memoryWritten: false,
+    id: `km_${mi}_${pairKey}`, ...playMeta, month: mi, date: String(s.date || "").slice(0, 28), year: _kingmakerYearFromDate(s.date),
+    status: "open", winner: "", loser: "", playerDeclaredNeutrality: false, resolvedMonth: null, resolvedVia: "", memoryWritten: false,
     bids: {
       [init]: { ...initOffer, sent: false, month: mi, neutralityAccepted: false, neutralityPromiseId: "" },
       [tgt]: { ...tgtOffer, sent: false, month: mi, neutralityAccepted: false, neutralityPromiseId: "" }
@@ -27366,68 +26988,43 @@ async function triggerKingmakerBidding(ev, crisisEntry, snap, countries, playerT
   kmState.bids.push(kbEntry);
   if (kmState.bids.length > 16) councilState.kingmakerBids = kmState.bids.slice(-16);
 
+  const sentTags = [], callRecords = [];
   const pairsToCall = [
     { spec: initOffer, obj: initObj, oppMeta: { tag: tgt, name: playMeta.tgtName, side: "target" } },
     { spec: tgtOffer, obj: tgtObj, oppMeta: { tag: init, name: playMeta.initName, side: "initiator" } }
   ];
-  const sentTags = [];
-  const callRecords = [];
 
-  const runSide = async (item) => {
-    if (typeof dynamicFields !== "undefined" && dynamicFields && dynamicFields.aiPaused) return;
-    if (typeof aiCooldownUntil !== "undefined" && Date.now() < aiCooldownUntil) return;
-    if ((Date.now() - t0) >= KINGMAKER_WALL_BUDGET_MS) return;
-    const { spec, obj, oppMeta } = item;
+  const runSide = async ({ spec, obj, oppMeta }) => {
+    if ((typeof dynamicFields !== "undefined" && dynamicFields && dynamicFields.aiPaused) || (typeof aiCooldownUntil !== "undefined" && Date.now() < aiCooldownUntil) || (Date.now() - t0) >= KINGMAKER_WALL_BUDGET_MS) return;
     const { sys, usr } = buildKingmakerOfferPrompt(spec, obj, oppMeta, playMeta, s, pTag);
-    let dmText = "";
-    let hookText = "";
-    let moodRaw = "scheming";
-    const aiOpts = {
-      temperature: 0.82,
-      reasoningEffort: "instant",
-      maxTokens: 320,
-      callKind: "dm",
-      geminiForDm: true,
-      noRace: true,
-      timeoutMs: 8000,
-      maxLiveAttempts: 1
-    };
-    callRecords.push({ tag: spec.tag, noRace: aiOpts.noRace, callKind: aiOpts.callKind, geminiForDm: aiOpts.geminiForDm });
+    const aiOpts = { temperature: 0.82, reasoningEffort: "instant", maxTokens: 320, callKind: "dm", geminiForDm: true, noRace: true, timeoutMs: 8000, maxLiveAttempts: 1 };
+    callRecords.push({ tag: spec.tag, noRace: true, callKind: "dm", geminiForDm: true });
+    let dmText = "", hookText = "", moodRaw = "scheming";
     try {
       const llmRes = await callAiJson(sys, usr, aiOpts);
       if (llmRes && llmRes.reply) {
-        const tmp = {
-          reply: String(llmRes.reply),
-          messages: [{ to: "PLAYER", text: String(llmRes.reply) }],
-          treaty: spec.treaty ? { ...spec.treaty } : null
-        };
+        const hadTreaty = !!spec.treaty;
+        const tmp = { reply: String(llmRes.reply), messages: [{ to: "PLAYER", text: String(llmRes.reply) }], treaty: hadTreaty ? { ...spec.treaty } : null };
         if (tmp.treaty && typeof finalizeTreatyMoneyAndSpeech === "function") {
           finalizeTreatyMoneyAndSpeech(tmp, obj, s, extCountries, pTag, { directToPlayer: true });
           spec.treaty = tmp.treaty;
-          if (spec.treaty && spec.treaty.article) spec.offerLabel = _kingmakerArticleLabel(spec.treaty.article);
+          spec.offerLabel = (spec.treaty && spec.treaty.article) ? _kingmakerArticleLabel(spec.treaty.article) : (hadTreaty ? _kingmakerArticleLabel("diplomatic_favor") : spec.offerLabel);
         }
         let cand = (tmp.messages && tmp.messages[0] && tmp.messages[0].text) || tmp.reply || "";
         if (typeof stripMechanicsJargon === "function") cand = stripMechanicsJargon(cand);
         if (typeof sanitizeProactiveHumanDm === "function") cand = sanitizeProactiveHumanDm(cand, s.name);
         if (typeof playerFacingClean === "function") cand = playerFacingClean(cand, pTag, s).text;
         cand = typeof lobbyClean === "function" ? lobbyClean(cand, 340) : String(cand).slice(0, 340);
-        const rej = typeof proactiveDmRejectReason === "function" ? proactiveDmRejectReason(cand, spec.tag) : "";
-        if (cand && !rej) dmText = cand;
+        if (cand && !(typeof proactiveDmRejectReason === "function" && proactiveDmRejectReason(cand, spec.tag))) dmText = cand;
         if (llmRes.hook) hookText = typeof lobbyClean === "function" ? lobbyClean(llmRes.hook, 72) : String(llmRes.hook).slice(0, 72);
         if (llmRes.mood) moodRaw = String(llmRes.mood).toLowerCase();
       }
     } catch (e) {
       console.warn("[kingmaker LLM]", spec.tag, e && e.message);
-      if (String(e && e.message).includes("429") && typeof aiCooldownUntil !== "undefined") {
-        aiCooldownUntil = Date.now() + 60000;
-      }
+      if (String(e && e.message).includes("429") && typeof aiCooldownUntil !== "undefined") aiCooldownUntil = Date.now() + 60000;
     }
-    if (!dmText) dmText = _kingmakerFallbackDmText(spec, oppMeta, s);
-    if (!hookText) {
-      hookText = (typeof isGameEn === "function" && isGameEn())
-        ? `${spec.name} bids for your side`
-        : `${spec.name} disputa seu apoio`;
-    }
+    if (!dmText) dmText = _kingmakerFallbackDmText(spec, oppMeta);
+    if (!hookText) hookText = (typeof isGameEn === "function" && isGameEn()) ? `${spec.name} bids for your side` : `${spec.name} disputa seu apoio`;
 
     if (typeof ensureDiploSlot === "function") ensureDiploSlot(obj);
     const ag = typeof agentGet === "function" ? agentGet(spec.tag) : null;
@@ -27436,43 +27033,24 @@ async function triggerKingmakerBidding(ev, crisisEntry, snap, countries, playerT
       const bub = pushProactiveDmBubble(obj, ag, hookText, dmText, mi, pTag);
       if (bub) bub.isKingmaker = true;
     }
-    const cardMap = spec.offerKind === "neutrality" ? KINGMAKER_NEUTRAL_CARD_11 : KINGMAKER_JOIN_CARD_11;
     if (typeof dmPush === "function") {
-      dmPush(spec.tag, "SYS", formatKingmakerCard11(cardMap, spec.offerLabel), { kind: "info", val: getKingmakerBadge11() });
+      dmPush(spec.tag, "SYS", formatKingmakerCard11(spec.offerKind === "neutrality" ? KINGMAKER_NEUTRAL_CARD_11 : KINGMAKER_JOIN_CARD_11, spec.offerLabel), { kind: "info", val: getKingmakerBadge11(), alreadyLocalized: true });
     }
-    if (typeof qrPublish === "function") {
-      qrPublish(spec.tag, getQrKingmakerLoc(spec.offerKind), { proposalAware: true });
-    }
-    if (ag) {
-      ag.lastPlayerMsg = mi;
-      ag.waitingPlayer = true;
-    }
+    if (typeof qrPublish === "function") qrPublish(spec.tag, getQrKingmakerLoc(spec.offerKind), { proposalAware: true });
+    if (ag) { ag.lastPlayerMsg = mi; ag.waitingPlayer = true; }
     if (typeof dynamicFields !== "undefined" && dynamicFields) {
       dynamicFields.dmMood = dynamicFields.dmMood || {};
-      dynamicFields.dmMood[spec.tag] = typeof resolveExpressiveDmMood === "function"
-        ? resolveExpressiveDmMood(moodRaw, dmText, "", 0)
-        : "ai_scheming";
+      dynamicFields.dmMood[spec.tag] = typeof resolveExpressiveDmMood === "function" ? resolveExpressiveDmMood(moodRaw, dmText, "", 0) : "ai_scheming";
     }
-    if (typeof agentRemember === "function") {
-      agentRemember(spec.tag, `disputei o apoio de ${s.name || pTag} contra ${oppMeta.name} (${spec.offerKind === "neutrality" ? "neutralidade pós-jogada" : "entrar do meu lado"}: ${spec.offerLabel})`);
-    }
-    kbEntry.bids[spec.tag].sent = true;
-    kbEntry.bids[spec.tag].treaty = spec.treaty || null;
-    kbEntry.bids[spec.tag].offerLabel = spec.offerLabel;
+    if (typeof agentRemember === "function") agentRemember(spec.tag, `disputei o apoio de ${s.name || pTag} contra ${oppMeta.name} (${spec.offerKind === "neutrality" ? "neutralidade pós-jogada" : "entrar do meu lado"}: ${spec.offerLabel})`);
+    Object.assign(kbEntry.bids[spec.tag], { sent: true, treaty: spec.treaty || null, offerLabel: spec.offerLabel });
     sentTags.push(spec.tag);
   };
 
-  if (typeof runWithConcurrency === "function") {
-    await runWithConcurrency(pairsToCall, 2, runSide);
-  } else {
-    await Promise.all(pairsToCall.map(runSide));
-  }
+  if (typeof runWithConcurrency === "function") await runWithConcurrency(pairsToCall, 2, runSide);
+  else await Promise.all(pairsToCall.map(runSide));
 
-  try {
-    if (typeof ponteLogAppend === "function") {
-      ponteLogAppend(`[KINGMAKER-BID] gm=${mi} pair=${pairKey} sent=${sentTags.join(",") || "none"} init=${init}:${initOffer.offerKind}(${initOffer.offerLabel}) tgt=${tgt}:${tgtOffer.offerKind}(${tgtOffer.offerLabel}) ms=${Date.now() - t0}`).catch(() => {});
-    }
-  } catch {}
+  try { if (typeof ponteLogAppend === "function") ponteLogAppend(`[KINGMAKER-BID] gm=${mi} pair=${pairKey} sent=${sentTags.join(",") || "none"} init=${init}:${initOffer.offerKind}(${initOffer.offerLabel}) tgt=${tgt}:${tgtOffer.offerKind}(${tgtOffer.offerLabel}) ms=${Date.now() - t0}`).catch(() => {}); } catch {}
   if (typeof councilSave === "function") councilSave();
   if (typeof dmPublish === "function") dmPublish(extCountries);
   if (typeof writeDynamicYml === "function") writeDynamicYml();
@@ -27480,17 +27058,23 @@ async function triggerKingmakerBidding(ev, crisisEntry, snap, countries, playerT
 }
 
 function isPlayerConfirmingJoinPlay(text) {
-  const norm = String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  if (!norm.trim()) return false;
-  if (/\b(n[aã]o\s+(?:vou|entro|aceito|apoio|quero)|recuso|rejeito|fico\s+(?:de\s+)?fora|neutr|won'?t\s+join|no\s+deal|decline|refuse|stay(?:ing)?\s+(?:out|neutral))\b/i.test(norm)) return false;
-  return /\b(entro\s+(?:do\s+seu\s+lado|com\s+voc[eê]|na\s+jogada)|conte\s+comigo|fechado|aceito\s+(?:entrar|apoiar|a\s+oferta)|vou\s+apoiar|apoio\s+voc[eê]s|join\s+your\s+side|count\s+me\s+in|i'?ll\s+join|i\s+join\s+you|deal\b|me\s+uno|je\s+vous\s+rejoins|ich\s+trete\s+euch\s+bei|do[łl][ąa]cz[ęe]|встану\s+на\s+вашу|yan[ıi]n[ıi]zday[ıi]m|味方につこう|편에\s*서겠소|我加入你们)\b/i.test(norm);
+  const nfc = String(text || "").normalize("NFC").toLowerCase().trim();
+  if (!nfc) return false;
+  const ascii = nfc.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const neg = /(?:\b(?:n[aã]o\s+(?:vou|entro|aceito|apoio|quero)|recuso|rejeito|fico\s+(?:de\s+)?fora|neutr\w*|won'?t\s+join|no\s+deal|decline|refuse|stay(?:ing)?\s+(?:out|neutral))\b|не\s+встану|不加入|不会加入|味方につかな|편에\s*서지\s*않)/i;
+  if (neg.test(nfc) || neg.test(ascii)) return false;
+  const pos = /(?:\b(?:entro\s+(?:do\s+seu\s+lado|com\s+voc[eê]|na\s+jogada)|conte\s+comigo|fechado|aceito\s+(?:entrar|apoiar|a\s+oferta)|vou\s+apoiar|apoio\s+voc[eê]s|join\s+your\s+side|count\s+me\s+in|i'?ll\s+join|i\s+join\s+you|(?:it'?s|we\s+have)\s+a\s+deal|me\s+uno|je\s+vous\s+rejoins|ich\s+trete\s+euch\s+bei|do[łl]acz[eę]|yan[ıi]n[ıi]zday[ıi]m)\b|^\s*deal\s*[!.]*$|встану\s+на\s+вашу|味方につこう|편에\s*서겠소|我加入你们)/i;
+  return pos.test(nfc) || pos.test(ascii);
 }
 
 function isPlayerAcceptingNeutrality(text) {
-  const norm = String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  if (!norm.trim()) return false;
-  if (/\b(n[aã]o\s+(?:fico|vou\s+ficar)\s+neutr|won'?t\s+stay\s+neutral|not\s+staying\s+neutral)\b/i.test(norm)) return false;
-  return /\b(fico\s+(?:neutr|de\s+fora)|manter\w*\s+neutralidade|fique\s+tranquil\w*.*fora|stay\s+neutral|staying\s+out|i'?ll\s+stay\s+neutral|keep\s+out\s+of\s+it|me\s+quedo\s+neutral|je\s+reste\s+neutre|ich\s+bleibe\s+neutral|zostan[ęe]\s+neutral|останусь\s+нейтрал|tarafs[ıi]z\s+kal[ıi]r[ıi]m|中立を守ろう|중립을\s*지키겠소|我保持中立)\b/i.test(norm);
+  const nfc = String(text || "").normalize("NFC").toLowerCase().trim();
+  if (!nfc) return false;
+  const ascii = nfc.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const neg = /(?:\b(?:n[aã]o\s+(?:fico|vou\s+ficar)\s+neutr\w*|won'?t\s+stay\s+neutral|not\s+staying\s+neutral|no\s+me\s+quedo\s+neutral|ne\s+reste\s+pas\s+neutre|nicht\s+neutral|nie\s+zostan\w*|tarafs[ıi]z\s+kalmam)\b|не\s+останусь|不保持中立|中立は守らな|중립을\s*지키지\s*않)/i;
+  if (neg.test(nfc) || neg.test(ascii)) return false;
+  const pos = /(?:\b(?:fico\s+(?:neutr\w*|de\s+fora)|manter\w*\s+neutralidade|fique\s+tranquil\w*.*fora|stay\s+neutral|staying\s+out|i'?ll\s+stay\s+neutral|keep\s+out\s+of\s+it|me\s+quedo\s+neutral|je\s+reste\s+neutre|ich\s+bleibe\s+neutral|zostan[eę]\s+neutral\w*|tarafs[ıi]z\s+kal[ıi]r[ıi]m)\b|останусь\s+нейтрал|中立を守ろう|중립을\s*지키겠소|我保持中立)/i;
+  return pos.test(nfc) || pos.test(ascii);
 }
 
 function _recordKingmakerNeutralityPromises(kb, sideTag, snap, playerTag) {
@@ -27501,49 +27085,27 @@ function _recordKingmakerNeutralityPromises(kb, sideTag, snap, playerTag) {
   bid.neutralityAccepted = true;
   bid.neutralityAcceptedMonth = mi;
   if (typeof recordPromise === "function" && pTag) {
-    const p1 = recordPromise({
-      from: pTag,
-      to: sideTag,
-      summary: `Manter neutralidade na jogada ${kb.initName} × ${kb.tgtName}`,
-      category: "peace",
-      param: sideTag.toLowerCase(),
-      deadlineMonths: 6,
-      source: "kingmaker_neutrality"
-    });
+    const p1 = recordPromise({ from: pTag, to: sideTag, summary: `Manter neutralidade na jogada ${kb.initName} × ${kb.tgtName}`, category: "peace", param: sideTag.toLowerCase(), deadlineMonths: 6, source: "kingmaker_neutrality" });
     if (p1) bid.neutralityPromiseId = p1.id;
     if (bid.neutralityArticle) {
-      const p2 = recordPromise({
-        from: sideTag,
-        to: pTag,
-        summary: `Propor ${bid.offerLabel} após desfecho da jogada se ${pTag} ficar neutro`,
-        category: "treaty",
-        param: bid.neutralityArticle,
-        deadlineMonths: 9,
-        source: "kingmaker_neutrality"
-      });
+      const p2 = recordPromise({ from: sideTag, to: pTag, summary: `Propor ${bid.offerLabel} após desfecho da jogada se ${pTag} ficar neutro`, category: "treaty", param: bid.neutralityArticle, deadlineMonths: 9, source: "kingmaker_neutrality" });
       if (p2) bid.rewardPromiseId = p2.id;
     }
   }
-  if (typeof dmPush === "function") {
-    dmPush(sideTag, "SYS", formatKingmakerCard11(KINGMAKER_NEUTRAL_ACCEPTED_11, bid.offerLabel), { kind: "info", val: getKingmakerBadge11() });
-  }
+  if (typeof dmPush === "function") dmPush(sideTag, "SYS", formatKingmakerCard11(KINGMAKER_NEUTRAL_ACCEPTED_11, bid.offerLabel), { kind: "info", val: getKingmakerBadge11(), alreadyLocalized: true });
   return true;
 }
 
 function maybeRecordKingmakerNeutralityAccept(tag, playerText, snap, countries, playerTag) {
   const aTag = String(tag || "").trim().toUpperCase();
   if (!aTag || !isPlayerAcceptingNeutrality(playerText)) return false;
-  const kmState = ensureKingmakerState();
-  const kb = kmState.bids.slice().reverse().find(b => b && b.status === "open" && b.bids && b.bids[aTag] && b.bids[aTag].offerKind === "neutrality");
-  if (!kb) return false;
-  return _recordKingmakerNeutralityPromises(kb, aTag, snap, playerTag);
+  const kb = ensureKingmakerState().bids.slice().reverse().find(b => b && b.status === "open" && b.bids && b.bids[aTag] && b.bids[aTag].offerKind === "neutrality");
+  return kb ? _recordKingmakerNeutralityPromises(kb, aTag, snap, playerTag) : false;
 }
 
 function onKingmakerDeclareNeutrality(aiTag, snap, countries, playerTag) {
   const t = String(aiTag || "").trim().toUpperCase();
-  if (!t) return false;
-  const kmState = ensureKingmakerState();
-  const kb = kmState.bids.slice().reverse().find(b => b && b.status === "open" && (b.init === t || b.tgt === t));
+  const kb = t && ensureKingmakerState().bids.slice().reverse().find(b => b && b.status === "open" && (b.init === t || b.tgt === t));
   if (!kb) return false;
   kb.playerDeclaredNeutrality = true;
   for (const sTag of [kb.init, kb.tgt]) {
@@ -27560,16 +27122,15 @@ function buildKingmakerDmBlock(c, snap, countries, playerTag) {
     if (!aTag || typeof councilState === "undefined" || !councilState || !Array.isArray(councilState.kingmakerBids)) return "";
     const mi = typeof gmNow === "function" ? gmNow(snap) : (Number(councilState.gameMonth) || 0);
     const kb = councilState.kingmakerBids.slice().reverse().find(b => b && b.status === "open" && (mi - (b.month || 0)) <= 12 && (b.init === aTag || b.tgt === aTag));
-    if (!kb || !kb.bids || !kb.bids[aTag]) return "";
-    const myBid = kb.bids[aTag];
-    const rivalName = aTag === kb.init ? kb.tgtName : kb.initName;
-    const pName = (snap && snap.name) || playerTag || "o jogador";
-    const ownOfferDesc = myBid.offerKind === "neutrality"
+    const myBid = kb && kb.bids && kb.bids[aTag];
+    if (!myBid) return "";
+    const rivalName = aTag === kb.init ? kb.tgtName : kb.initName, pName = (snap && snap.name) || playerTag || "o jogador";
+    const ownDesc = myBid.offerKind === "neutrality"
       ? `neutralidade (promessa honesta de propor ${myBid.offerLabel} SOMENTE após a jogada resolver sem intervenção dele)`
       : `entrar do seu lado na jogada (join_play_side) em troca de ${myBid.offerLabel}`;
     return [
       `[DISPUTA PELO FIEL DA BALANÇA — JOGADA ATIVA: ${kb.initName} × ${kb.tgtName}]`,
-      `- Você ofereceu a ${pName}: ${ownOfferDesc}.`,
+      `- Você ofereceu a ${pName}: ${ownDesc}.`,
       `- Você sabe que ${rivalName} TAMBÉM está disputando ${pName}, mas NÃO conhece os termos privados de ${rivalName} (só o que ${pName} disser agora).`,
       `- Se ${pName} disser que ${rivalName} ofereceu mais ou pedir oferta melhor: decida se cobre o lance dentro do seu teto fiscal real (ou desmascara o blefe). Nunca prometa dinheiro fora do seu teto.`,
       `- Se ${pName} CONFIRMAR agora que entra do seu lado: emita "action":{"type":"join_play_side","actor":"PLAYER","target":"${aTag}","why":"acordo na disputa"} e o "treaty" combinado no mesmo JSON.`,
@@ -27582,167 +27143,114 @@ function resolveKingmakerBid({ pairKey = "", winnerTag = "", sideTags = [], outc
   const kmState = ensureKingmakerState();
   const s = snap || (typeof gameState !== "undefined" ? gameState : null) || {};
   const pTag = String(playerTag || s.tag || (councilState && councilState.playerTag) || "").trim().toUpperCase();
-  const wTag = String(winnerTag || "").trim().toUpperCase();
+  let wTag = String(winnerTag || "").trim().toUpperCase();
   const sTags = new Set((sideTags || []).map(x => String(x || "").trim().toUpperCase()).filter(Boolean));
   if (wTag) sTags.add(wTag);
 
-  let kb = null;
-  if (pairKey) {
-    kb = kmState.bids.find(b => b && b.pairKey === pairKey && b.status === "open");
-  }
-  if (!kb && wTag) {
-    kb = kmState.bids.slice().reverse().find(b => b && b.status === "open" && (b.init === wTag || b.tgt === wTag));
-  }
-  if (!kb && sTags.size) {
-    kb = kmState.bids.slice().reverse().find(b => b && b.status === "open" && (sTags.has(b.init) || sTags.has(b.tgt)));
-  }
+  const kb = (pairKey && kmState.bids.find(b => b && b.pairKey === pairKey && b.status === "open"))
+    || (wTag && kmState.bids.slice().reverse().find(b => b && b.status === "open" && (b.init === wTag || b.tgt === wTag)))
+    || (sTags.size && kmState.bids.slice().reverse().find(b => b && b.status === "open" && (sTags.has(b.init) || sTags.has(b.tgt))))
+    || null;
   if (!kb || kb.status !== "open" || kb.memoryWritten) return { resolved: false, why: kb && kb.memoryWritten ? "already_written" : "not_found" };
+
+  // Honestidade: se veio como "neutral" mas o jogador está em guerra com exatamente um dos lados, resolve contra esse lado
+  const atWarInit = !!(typeof playerAtWarWith === "function" && playerAtWarWith(kb.init, s));
+  const atWarTgt = !!(typeof playerAtWarWith === "function" && playerAtWarWith(kb.tgt, s));
+  if (!wTag && atWarInit !== atWarTgt) wTag = atWarInit ? kb.tgt : kb.init;
 
   const mi = typeof gmNow === "function" ? gmNow(s) : (Number(councilState && councilState.gameMonth) || 0);
   const dateStr = String(s.date || kb.date || "").slice(0, 28);
-  const yr = _kingmakerYearFromDate(dateStr, kb.year);
-  const en = typeof isGameEn === "function" && isGameEn();
+  const yr = _kingmakerYearFromDate(dateStr, kb.year), en = typeof isGameEn === "function" && isGameEn();
+  const yrTxt = yr || (en ? "that crisis" : "aquela crise"), pName = s.name || pTag;
   const cList = Array.isArray(countries) && countries.length ? countries : (typeof lobbyCountries === "function" ? lobbyCountries(s) : (Array.isArray(s.gps) ? s.gps : []));
-  const pName = s.name || pTag;
 
-  const settleNeutralPromise = (promiseId, status, note) => {
-    if (!promiseId || !councilState || !Array.isArray(councilState.promises)) return;
-    const pr = councilState.promises.find(p => p && p.id === promiseId && p.status === "open");
+  const settleProm = (pid, status, note) => {
+    const pr = pid && councilState && Array.isArray(councilState.promises) && councilState.promises.find(p => p && p.id === pid && p.status === "open");
     if (pr) { pr.status = status; pr.resolvedMonth = mi; pr.resolvedNote = note; }
+  };
+  const writeKmMem = (tag, delta, belief, tagKm = false) => {
+    if (typeof agentAdjustTrust === "function") {
+      const r = agentAdjustTrust(tag, pTag, delta, belief, { date: dateStr, belief, realAct: true });
+      const list = r && (delta < 0 ? r.grievances : r.favors);
+      if (tagKm && Array.isArray(list) && list.length) list[list.length - 1].km = true;
+    }
+    if (typeof agentRemember === "function") agentRemember(tag, `${pName} (${pTag}): ${belief}.`);
   };
 
   if (wTag && (wTag === kb.init || wTag === kb.tgt)) {
     const lTag = wTag === kb.init ? kb.tgt : kb.init;
-    const wName = wTag === kb.init ? kb.initName : kb.tgtName;
-    const lName = lTag === kb.init ? kb.initName : kb.tgtName;
-    const yrTxt = yr || (en ? "that crisis" : "aquela crise");
-
-    const loserBelief = en
-      ? `Chose ${wName} over us in ${yrTxt}`
-      : `Escolheu ${wName} em vez de nós em ${yrTxt}`;
-    const winnerBelief = en
-      ? `Backed us over ${lName} in ${yrTxt}`
-      : `Nos apoiou contra ${lName} em ${yrTxt}`;
-
-    if (typeof agentAdjustTrust === "function") {
-      agentAdjustTrust(lTag, pTag, -10, loserBelief, { date: dateStr, belief: loserBelief, realAct: true });
-      agentAdjustTrust(wTag, pTag, +8, winnerBelief, { date: dateStr, belief: winnerBelief, realAct: true });
-    }
-    if (typeof agentRemember === "function") {
-      agentRemember(lTag, `${pName} (${pTag}): ${loserBelief}.`);
-      agentRemember(wTag, `${pName} (${pTag}): ${winnerBelief}.`);
-    }
-    const loserBid = kb.bids && kb.bids[lTag];
-    if (loserBid && loserBid.neutralityPromiseId) {
-      settleNeutralPromise(loserBid.neutralityPromiseId, "broken", loserBelief);
-    }
-    if (loserBid && loserBid.rewardPromiseId) {
-      settleNeutralPromise(loserBid.rewardPromiseId, "void", loserBelief);
-    }
-
-    kb.status = "resolved";
-    kb.winner = wTag;
-    kb.loser = lTag;
-    kb.resolvedMonth = mi;
-    kb.resolvedVia = via;
-    kb.memoryWritten = true;
-    try {
-      if (typeof ponteLogAppend === "function") {
-        ponteLogAppend(`[KINGMAKER-RESOLVED] pair=${kb.pairKey} winner=${wTag} loser=${lTag} year=${yr || "?"} via=${via}`).catch(() => {});
-      }
-    } catch {}
+    const wName = wTag === kb.init ? kb.initName : kb.tgtName, lName = lTag === kb.init ? kb.initName : kb.tgtName;
+    const loserBelief = en ? `Chose ${wName} over us in ${yrTxt}` : `Escolheu ${wName} em vez de nós em ${yrTxt}`;
+    const winnerBelief = en ? `Backed us over ${lName} in ${yrTxt}` : `Nos apoiou contra ${lName} em ${yrTxt}`;
+    writeKmMem(lTag, -10, loserBelief, true);
+    writeKmMem(wTag, +8, winnerBelief, true);
+    const lBid = kb.bids && kb.bids[lTag], wBid = kb.bids && kb.bids[wTag];
+    if (lBid) { settleProm(lBid.neutralityPromiseId, "broken", loserBelief); settleProm(lBid.rewardPromiseId, "void", loserBelief); }
+    if (wBid) { settleProm(wBid.neutralityPromiseId, "void", winnerBelief); settleProm(wBid.rewardPromiseId, "void", winnerBelief); }
+    Object.assign(kb, { status: "resolved", winner: wTag, loser: lTag, resolvedMonth: mi, resolvedVia: via, memoryWritten: true });
+    try { if (typeof ponteLogAppend === "function") ponteLogAppend(`[KINGMAKER-RESOLVED] pair=${kb.pairKey} winner=${wTag} loser=${lTag} year=${yr || "?"} via=${via}`).catch(() => {}); } catch {}
     if (typeof councilSave === "function") councilSave();
     return { resolved: true, outcome: "chosen", winner: wTag, loser: lTag, year: yr, bid: kb };
   }
 
   // Desfecho por neutralidade (jogada terminou sem o jogador entrar em nenhum lado)
-  const yrTxt = yr || (en ? "that crisis" : "aquela crise");
   const paidNeutralTags = [];
   for (const sideTag of [kb.init, kb.tgt]) {
     const bid = kb.bids && kb.bids[sideTag];
     if (!bid) continue;
     const oppName = sideTag === kb.init ? kb.tgtName : kb.initName;
+    const atWarSide = sideTag === kb.init ? atWarInit : atWarTgt;
     if (bid.offerKind === "neutrality" && (bid.neutralityAccepted || kb.playerDeclaredNeutrality)) {
-      const sideAlive = !(typeof isDeadTag === "function" && isDeadTag(sideTag));
-      const atWarPl = typeof playerAtWarWith === "function" && playerAtWarWith(sideTag, s);
+      if (atWarSide) {
+        const brkBelief = en ? `Broke neutrality in the ${yrTxt} crisis against ${oppName}` : `Quebrou a neutralidade na crise de ${yrTxt} contra ${oppName}`;
+        writeKmMem(sideTag, -10, brkBelief, true);
+        settleProm(bid.neutralityPromiseId, "broken", brkBelief);
+        settleProm(bid.rewardPromiseId, "void", brkBelief);
+        continue;
+      }
       let proposedNow = false;
-      if (sideAlive && !atWarPl) {
+      if (!(typeof isDeadTag === "function" && isDeadTag(sideTag))) {
         if (bid.neutralityArticle && typeof AGENT_TREATIES === "object" && AGENT_TREATIES[bid.neutralityArticle] && typeof buildTreatyPropCmds === "function") {
-          const tCmds = buildTreatyPropCmds(sideTag, pTag, AGENT_TREATIES[bid.neutralityArticle], sideTag, {
-            directToPlayer: true,
-            articleKey: bid.neutralityArticle,
-            snap: s,
-            countries: cList
-          });
+          const tCmds = buildTreatyPropCmds(sideTag, pTag, AGENT_TREATIES[bid.neutralityArticle], sideTag, { directToPlayer: true, articleKey: bid.neutralityArticle, snap: s, countries: cList });
           if (tCmds && tCmds.length && typeof planEnqueue === "function") {
             planEnqueue(tCmds);
             if (typeof markBridgeTreatyProposalSent === "function") markBridgeTreatyProposalSent(sideTag, bid.neutralityArticle);
             if (typeof proposalEnqueue === "function") {
-              const artDefN = AGENT_TREATIES[bid.neutralityArticle];
-              const aLblN = _kingmakerArticleLabel(bid.neutralityArticle);
+              const aLblN = _kingmakerArticleLabel(bid.neutralityArticle), fNm = bid.name || sideTag;
               proposalEnqueue({
-                fromTag: sideTag,
-                fromName: bid.name || sideTag,
-                article: bid.neutralityArticle,
-                articleLabel: aLblN,
-                cmd: tCmds.join("; "),
-                label: en ? `treaty with ${bid.name || sideTag}: ${aLblN}, 5 years` : `tratado com ${bid.name || sideTag}: ${aLblN}, 5 anos`,
-                title: en ? `${bid.name || sideTag} honors neutrality: ${aLblN}` : `${bid.name || sideTag} honra neutralidade: ${aLblN}`,
+                fromTag: sideTag, fromName: fNm, article: bid.neutralityArticle, articleLabel: aLblN, cmd: tCmds.join("; "),
+                label: en ? `treaty with ${fNm}: ${aLblN}, 5 years` : `tratado com ${fNm}: ${aLblN}, 5 anos`,
+                title: en ? `${fNm} honors neutrality: ${aLblN}` : `${fNm} honra neutralidade: ${aLblN}`,
                 desc: en ? `Promised post-play treaty (${aLblN}) for staying neutral.` : `Tratado prometido após a jogada (${aLblN}) por manter neutralidade.`,
-                pendingTprop: true,
-                tpropEv: artDefN.ev
+                pendingTprop: true, tpropEv: AGENT_TREATIES[bid.neutralityArticle].ev
               });
             }
             proposedNow = true;
           }
         } else if (bid.neutralityActionType === "official_truce" && typeof validateWarAction === "function") {
-          const sObj = _kingmakerCountryObj(sideTag, bid.name, s, cList);
-          const sAg = typeof agentGet === "function" ? agentGet(sideTag) : null;
-          const trChk = validateWarAction(sObj, sAg, "official_truce", pTag, s, cList, pTag);
-          if (trChk && trChk.ok && Array.isArray(trChk.cmds) && typeof planEnqueue === "function") {
-            planEnqueue(trChk.cmds);
-            proposedNow = true;
-          }
+          const trChk = validateWarAction(_kingmakerCountryObj(sideTag, bid.name, s, cList), typeof agentGet === "function" ? agentGet(sideTag) : null, "official_truce", pTag, s, cList, pTag);
+          if (trChk && trChk.ok && Array.isArray(trChk.cmds) && typeof planEnqueue === "function") { planEnqueue(trChk.cmds); proposedNow = true; }
         }
       }
       if (proposedNow) {
         paidNeutralTags.push(sideTag);
-        if (typeof dmPush === "function") {
-          dmPush(sideTag, "SYS", formatKingmakerCard11(KINGMAKER_NEUTRAL_PAID_11, bid.offerLabel), { kind: "info", val: getKingmakerBadge11() });
-        }
+        if (typeof dmPush === "function") dmPush(sideTag, "SYS", formatKingmakerCard11(KINGMAKER_NEUTRAL_PAID_11, bid.offerLabel), { kind: "info", val: getKingmakerBadge11(), alreadyLocalized: true });
       }
-      const keptBelief = en
-        ? `Kept neutrality in the ${yrTxt} crisis against ${oppName}`
-        : `Manteve neutralidade na crise de ${yrTxt} contra ${oppName}`;
-      if (typeof agentAdjustTrust === "function") {
-        agentAdjustTrust(sideTag, pTag, +6, keptBelief, { date: dateStr, belief: keptBelief, realAct: true });
-      }
-      if (typeof agentRemember === "function") agentRemember(sideTag, `${pName} (${pTag}): ${keptBelief}.`);
-      settleNeutralPromise(bid.neutralityPromiseId, "kept", keptBelief);
-      settleNeutralPromise(bid.rewardPromiseId, proposedNow ? "kept" : "blocked_engine", proposedNow ? "proposta enviada após desfecho" : "bloqueado pelo motor pós-desfecho");
+      const keptBelief = en ? `Kept neutrality in the ${yrTxt} crisis against ${oppName}` : `Manteve neutralidade na crise de ${yrTxt} contra ${oppName}`;
+      writeKmMem(sideTag, +6, keptBelief);
+      settleProm(bid.neutralityPromiseId, "kept", keptBelief);
+      settleProm(bid.rewardPromiseId, proposedNow ? "kept" : "blocked_engine", proposedNow ? "proposta enviada após desfecho" : "bloqueado pelo motor pós-desfecho");
     } else if (bid.offerKind === "join") {
-      const coolBelief = en
-        ? `Stayed neutral when we sought backing against ${oppName} in ${yrTxt}`
-        : `Ficou neutro quando pedimos apoio contra ${oppName} em ${yrTxt}`;
-      if (typeof agentAdjustTrust === "function") {
-        agentAdjustTrust(sideTag, pTag, -4, coolBelief, { date: dateStr, belief: coolBelief, realAct: true });
-      }
-      if (typeof agentRemember === "function") agentRemember(sideTag, `${pName} (${pTag}): ${coolBelief}.`);
+      writeKmMem(sideTag, -4, en ? `Stayed neutral when we sought backing against ${oppName} in ${yrTxt}` : `Ficou neutro quando pedimos apoio contra ${oppName} em ${yrTxt}`);
     }
   }
-
-  kb.status = "resolved";
-  kb.winner = "NEUTRAL";
-  kb.loser = "";
-  kb.resolvedMonth = mi;
-  kb.resolvedVia = via || outcome || "neutral";
-  kb.memoryWritten = true;
-  try {
-    if (typeof ponteLogAppend === "function") {
-      ponteLogAppend(`[KINGMAKER-RESOLVED] pair=${kb.pairKey} outcome=NEUTRAL paid=${paidNeutralTags.join(",") || "none"} year=${yr || "?"} via=${kb.resolvedVia}`).catch(() => {});
-    }
-  } catch {}
+  Object.assign(kb, { status: "resolved", winner: "NEUTRAL", loser: "", resolvedMonth: mi, resolvedVia: via || outcome || "neutral", memoryWritten: true });
+  try { if (typeof ponteLogAppend === "function") ponteLogAppend(`[KINGMAKER-RESOLVED] pair=${kb.pairKey} outcome=NEUTRAL paid=${paidNeutralTags.join(",") || "none"} year=${yr || "?"} via=${kb.resolvedVia}`).catch(() => {}); } catch {}
   if (typeof councilSave === "function") councilSave();
+  if (paidNeutralTags.length) {
+    if (typeof dmPublish === "function") dmPublish(cList);
+    if (typeof writeDynamicYml === "function") writeDynamicYml();
+  }
   return { resolved: true, outcome: "neutral", paidNeutralTags, year: yr, bid: kb };
 }
 // [FRENTE:kingmaker] fim
@@ -30957,7 +30465,7 @@ ${rpsW.map(pl => `- ${pl.init} vs ${pl.tgt} (${pl.region || "?"}): ${pl.warGoal 
       `CONFIANÇA EM ${playerTag}: ${relP.trust}/100${relP.belief ? " | crença: " + relP.belief : ""}.`,
       typeof buildJournalPromptBlock === "function" ? buildJournalPromptBlock(c.tag, playerTag, snap, { maxJe: 3, compact: true }) : "", // [FRENTE:diario_pais]
       spW && spW.goal ? `PLANO 6–12m: "${spW.goal}" (etapa ${spW.stage}/${spW.total_stages}) → ${spW.next_step || "?"}` : "",
-      myPrW.length ? `PROMESSAS ABERTAS: ${myPrW.map(p => `${p.from}->${p.to}: ${p.summary} (m#${p.dueMonth})${p.madeByPrevRuler ? ` [antecessor ${p.madeByPrevRuler}: honre ou renegocie]` : (p.toPrevRuler ? ` [ao antecessor ${p.toPrevRuler}]` : "")}`).join(" | ")}` : "",
+      myPrW.length ? `PROMESSAS ABERTAS: ${myPrW.map(p => `${p.from}->${p.to}: ${p.summary} (m#${p.dueMonth})${typeof formatPromisePrevRulerNote === "function" ? formatPromisePrevRulerNote(p, c.tag, true) : ""}`).join(" | ")}` : "",
       aW.biography ? `BIOGRAFIA: ${aW.biography.slice(0, 320)}` : "",
       `MEMÓRIA RECENTE:
 ${(aW.memory || []).slice(-8).join("\n") || "(vazia)"}`,
@@ -30996,7 +30504,7 @@ ${(aW.memory || []).slice(-8).join("\n") || "(vazia)"}`,
         return `${tg}[${r.trust >= 0 ? "+" : ""}${r.trust}${r.belief ? "|" + r.belief.slice(0, 85) : ""}${g1 ? "|" + g1 : ""}${f1 ? "|" + f1 : ""}]`;
       });
     const myPrC = getPromisesList().filter(p => p && (p.from === c.tag || p.to === c.tag));
-    const fmtPrPrev = p => p.madeByPrevRuler ? (p.from === c.tag ? ` [antecessor ${p.madeByPrevRuler}: honre ou renegocie]` : ` [antecessor de ${p.from}]`) : (p.toPrevRuler ? ` [ao antecessor ${p.toPrevRuler}]` : "");
+    const fmtPrPrev = p => typeof formatPromisePrevRulerNote === "function" ? formatPromisePrevRulerNote(p, c.tag, true) : "";
     const prLinesC = myPrC.filter(p => p.status === "open").slice(-4).map(p => `[ABERTA m#${p.dueMonth}] ${p.from}->${p.to}: ${p.summary.slice(0, 80)}${fmtPrPrev(p)}`)
       .concat(myPrC.filter(p => p.status !== "open").slice(-2).map(p => `[${p.status.toUpperCase()} m#${p.resolvedMonth}] ${p.from}->${p.to}: ${p.summary.slice(0, 70)}${fmtPrPrev(p)}`));
     const weakC = detectWeakenedRivals(c, snap, countries, playerTag).map(w => w.summary);
@@ -31161,7 +30669,7 @@ ${(aW.memory || []).slice(-8).join("\n") || "(vazia)"}`,
       const done = myPr.filter(p => p.status !== "open").slice(-4);
       const lines = [];
       for (const p of open) {
-        const prevTag = p.madeByPrevRuler ? (p.from === c.tag ? ` [feita pelo antecessor ${p.madeByPrevRuler} — você pode honrar ou renegociar]` : ` [feita pelo antecessor de ${p.from}: ${p.madeByPrevRuler}]`) : (p.toPrevRuler ? ` [feita ao antecessor ${p.toPrevRuler}]` : "");
+        const prevTag = typeof formatPromisePrevRulerNote === "function" ? formatPromisePrevRulerNote(p, c.tag, false) : "";
         lines.push(`- [ABERTA prazo m#${p.dueMonth}] ${p.from} prometeu a ${p.to}: ${p.summary}${prevTag}`);
       }
       for (const p of done) {
@@ -33912,7 +33420,20 @@ function validateWarAction(c, a, actType, targetTag, snap, countries, playerTag,
     if (aTag !== pTag && c && c.role === "subject" && tTag !== pTag) {
       return { ok: false, why: "súdito não entra sozinho em guerra/jogada externa de terceiros" };
     }
-    const route = resolveJoinSideAction(aTag, tTag, snap, countries, pTag);
+    let route;
+    if (actType === "join_play_side" && aTag === pTag) {
+      if (isDeadTag(tTag)) route = { ok: false, why: `${tTag} não existe mais` };
+      else if (getWarEnemiesOf(aTag, snap, countries, pTag).includes(tTag)) route = { ok: false, why: `você já está em guerra CONTRA ${tTag}` };
+      else {
+        const plays = getActivePlaysForTarget(tTag, snap, pTag);
+        const enemiesOfTarget = [...new Set(plays.map(p => p.enemy).filter(Boolean))];
+        route = !plays.length ? { ok: false, why: `${tTag} não está em jogada diplomática ativa` }
+          : enemiesOfTarget.includes(aTag) ? { ok: false, why: `você é o lado oposto na jogada contra ${tTag}` }
+          : { ok: true, type: "join_play_side", ns: "ai_gov", ev: 91, label: "entra na jogada diplomática apoiando", enemiesOfTarget };
+      }
+    } else {
+      route = resolveJoinSideAction(aTag, tTag, snap, countries, pTag);
+    }
     if (!route.ok) return { ok: false, why: route.why };
     const last = warAt[`${route.type}|${tTag}`];
     if (Number.isFinite(last) && (gm - last) < WAR_ACT_COOLDOWN_GM) {
@@ -46182,13 +45703,13 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
   let dmSanIssues = [];
   if (rpCtxV2 && res) {
     const preDry = (directToPlayer && typeof dryRunDmProposal === "function" && res.action && res.action.type)
-      ? dryRunDmProposal(c, snap, countries, playerTag, rpCtxV2, { action: res.action, treaty: null })
+      ? dryRunDmProposal(c, snap, countries, playerTag, rpCtxV2, { action: res.action, treaty: null }, { requirePlayerConfirm: true })
       : { ok: true, errors: [] };
+    if (preDry.errors && preDry.errors.length) res.action = null;
     const san = validateAndSanitizeDmV2(res, rpCtxV2);
     res = san.parsed;
     dmSanIssues = san.issues.concat(preDry.errors || []);
     if (dmSanIssues.length) dmWarn("[roleplay_v2 sanitize]", c.tag, dmSanIssues.join("; "));
-    if (preDry.errors && preDry.errors.length) res.action = null;
   }
   if (res && typeof finalizeTreatyMoneyAndSpeech === "function") {
     const finM = finalizeTreatyMoneyAndSpeech(res, c, snap, countries, playerTag, { directToPlayer });
@@ -46799,7 +46320,7 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
     if (target && !valid(target) && !PLAN_TAG_INDEX[target] && typeof noite27TagByName === "function") { const t2 = noite27TagByName(act.target, countries, snap, playerTag); if (t2) target = t2; }   // [NOITE27:utilidade]
     const lastPlayerJoinMsg = (inboxSnapshot || []).slice().reverse().find(x => x && (x.from === "PLAYER" || x.from === playerTag));
     const lastAct = (a.lastActs && a.lastActs.length) ? a.lastActs[a.lastActs.length - 1] : "";
-    const consecutiveSame = !!lastAct && lastAct === act.type && !["humiliation_play", "conquest_play", "seek_peace", "press_war", "send_troops"].includes(act.type); // [FRENTE:guerra] seek_peace/press_war têm cooldown próprio de 6m de jogo
+    const consecutiveSame = !isPlayerJoinPlayAct && !!lastAct && lastAct === act.type && !["humiliation_play", "conquest_play", "seek_peace", "press_war", "send_troops"].includes(act.type); // [FRENTE:guerra] seek_peace/press_war têm cooldown próprio de 6m de jogo
     const tgtObj = countries.find(x => x.tag === target) || (target === playerTag ? { tag: playerTag, gdp: snap && snap.gdp, role: "player" } : null);
     const isHostilePlay = ["open_market_play", "regime_change_play", "ban_slavery_play", "dominion_play", "liberate_subject_play", "transfer_subject_play", "investment_rights_play"].includes(act.type); // [FRENTE:jogadas]
     const myGdpN = agentNum(c.gdp), tgtGdpN = agentNum(tgtObj && tgtObj.gdp);
@@ -46810,6 +46331,7 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
     let warResolved = null; // [FRENTE:guerra]
     if (budget.left <= 0) actWhy = "limite mensal de ações globais já foi usado neste mês";
     else if (!def) actWhy = `tipo de ação desconhecido (${act.type})`;
+    else if (isPlayerJoinPlayAct && target !== c.tag) actWhy = `join_play_side pelo jogador só pode apoiar o lado do próprio interlocutor (${c.tag})`;
     else if (isPlayerJoinPlayAct && (!directToPlayer || (typeof isPlayerConfirmingJoinPlay === "function" && !isPlayerConfirmingJoinPlay(lastPlayerJoinMsg ? lastPlayerJoinMsg.text : "")))) {
       actWhy = "join_play_side pelo jogador exige confirmação explícita dele no chat";
     }
@@ -46887,7 +46409,9 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
         : [`event ai_sel.${PLAN_TAG_INDEX[c.tag]}`, `event ai_selo.${PLAN_TAG_INDEX[target]}`, `event ${actNs}.${actEv}`];
       // [FRENTE:guerra] fim
       const tname = def.needs === "self" ? "" : ((countries.find(x => x.tag === target) || {}).name || (target === playerTag ? snap.name : ((typeof VIC3_TAG_NAMES_PT === "object" && VIC3_TAG_NAMES_PT[target]) || target)));   // [NOITE27:utilidade]
-      const realTarget = (def.needs === "self" || target === c.tag) ? "" : target;
+      const actActorTag = isPlayerJoinPlayAct ? playerTag : c.tag;
+      const actActorName = isPlayerJoinPlayAct ? ((snap && snap.name) || playerTag) : c.name;
+      const realTarget = (def.needs === "self" || (!isPlayerJoinPlayAct && target === c.tag)) ? "" : target;
       let actLabelSuffix = tname ? " → " + realTarget : "";
       // [FRENTE:bloc] início
       if (act.type === "bloc_create") {
@@ -46906,7 +46430,7 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
       }
       if (!cmds) { /* rejeitado acima */ } else {
       // [FRENTE:bloc] fim
-      trackAct(`${effLabel}${actLabelSuffix}`, cmds, effActType, { type: effActType, target: realTarget, params: lobbyClean(act.why || "", 120) });
+      trackAct(`${isPlayerJoinPlayAct ? `${actActorName} ` : ""}${effLabel}${actLabelSuffix}`, cmds, effActType, { type: effActType, target: realTarget, params: lobbyClean(act.why || "", 120) });
       if (isPlayerJoinPlayAct) {
         dmPlayerJoinedSideNow = true;
         if (typeof resolveKingmakerBid === "function") {
@@ -46936,9 +46460,9 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
         }
       }
       // [FRENTE:dm_agente_verificado] fim
-      if (realTarget) setTurnTarget(realTarget);
+      if (realTarget && !isPlayerJoinPlayAct) setTurnTarget(realTarget);
       budget.left -= 1;
-      a.lastActs = (a.lastActs || []).concat([effActType]).slice(-6);
+      if (!isPlayerJoinPlayAct) a.lastActs = (a.lastActs || []).concat([effActType]).slice(-6);
       if (OFFENSIVE_PLAY_ACTS.has(effActType)) a.lastOffPlayAt = miNow; // [FRENTE:play_guard]
       // [FRENTE:guerra] início
       if (warResolved && typeof recordWarActionCooldown === "function") recordWarActionCooldown(a, effActType, realTarget, miNow);
@@ -46949,17 +46473,17 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
       // [FRENTE:diplo] início
       if (typeof isDiploActionKey === "function" && isDiploActionKey(act.type)) recordDiploActionCooldown(a, act.type, realTarget, miNow);
       // [FRENTE:diplo] fim
-      councilState.secretLog.push({ from: c.tag, to: target || c.tag, action: effActType, text: `${c.tag} ${effLabel}${tname ? " " + target : ""} (${lobbyClean(act.why || "").slice(0, 80)})`, month: gmNow() });
-      if (realTarget && realTarget !== playerTag && typeof maybeLeakDiplomaticIntel === "function") {
+      councilState.secretLog.push({ from: actActorTag, to: target || c.tag, action: effActType, text: `${actActorTag} ${effLabel}${tname ? " " + target : ""} (${lobbyClean(act.why || "").slice(0, 80)})`, month: gmNow() });
+      if (!isPlayerJoinPlayAct && realTarget && realTarget !== playerTag && typeof maybeLeakDiplomaticIntel === "function") {
         try { maybeLeakDiplomaticIntel("hostile_act", { actor: c.tag, target: realTarget, actType: effActType, why: act.why || "" }, snap, countries, playerTag); } catch {}
       }
-      agentRemember(c.tag, `ação: ${effLabel}${tname ? " " + tname : ""}`);
+      agentRemember(c.tag, isPlayerJoinPlayAct ? `${actActorName} (${playerTag}) ${effLabel} ${c.name}` : `ação: ${effLabel}${tname ? " " + tname : ""}`);
       if (effActType !== "propaganda" && effActType !== "war_chest") {
-        const aTxt = `${c.name} ${effLabel}${tname ? " " + tname : ""}.`;
+        const aTxt = `${actActorName} ${effLabel}${tname ? " " + tname : ""}.`;
         notes.push(aTxt);
         // [FRENTE:diplo] início — ações públicas F9 entram no worldFeed como fato público; fund_lobbies como rumor
         const dSpec = (typeof DIPLO_ACTION_SPECS === "object" && DIPLO_ACTION_SPECS) ? DIPLO_ACTION_SPECS[act.type] : null;
-        recordWorldEvent({ kind: dSpec ? "ai_diplo_action" : "ai_action", actor: c.tag, actorName: c.name, target: target || "", targetName: tname || "", text: aTxt, isRumor: dSpec ? !dSpec.publicNews : false });
+        recordWorldEvent({ kind: isPlayerJoinPlayAct ? "player_action" : (dSpec ? "ai_diplo_action" : "ai_action"), actor: actActorTag, actorName: actActorName, target: target || "", targetName: tname || "", text: aTxt, isRumor: dSpec ? !dSpec.publicNews : false });
         // [FRENTE:diplo] fim
         // [FRENTE:consequencias] + [FRENTE:vazamentos] início
         if (target === playerTag && typeof CONSEQ_MONITORED_HOSTILE_ACTS === "object" && (CONSEQ_MONITORED_HOSTILE_ACTS[effActType] || CONSEQ_MONITORED_HOSTILE_ACTS[act.type] || (dSpec && dSpec.hostile)) && typeof onHostileActAgainstPlayer === "function") {
