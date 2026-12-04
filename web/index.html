@@ -12778,6 +12778,502 @@ function qrHandleRequest(rawTag, idx, seq, via) {
 }
 // [FRENTE:respostas_rapidas 27/11] fim
 
+// [FRENTE:sucessao] início — "Morreu o rei, a relação muda": detecção de troca de governante/regime, divisão de memória (nacional vs pessoal), promessas do antecessor e textos em 11 idiomas
+const SUCCESSION_FADE_RATIO = 0.5;
+const SUCCESSION_PROMPT_WINDOW_MONTHS = 12;
+const SUCCESSION_DM_WINDOW_MONTHS = 3;
+const SUCCESSION_DM_BAD_TRUST_THRESHOLD = -30;
+const SUCCESSION_DM_GOOD_TRUST_THRESHOLD = 35;
+
+const SUCCESSION_RULER_NOTICE_11 = {
+  l_english: "{ruler} took power. Personal grudges from the previous ruler faded, while national interests remain.",
+  l_braz_por: "{ruler} assumiu o poder. Rancores pessoais do antecessor esfriaram, mas os interesses do país continuam.",
+  l_spanish: "{ruler} asumió el poder. Los rencores personales previos se atenuaron; los intereses del país siguen.",
+  l_french: "{ruler} a pris le pouvoir. Les rancunes personnelles précédentes s'estompent; les intérêts nationaux restent.",
+  l_german: "{ruler} übernahm die Macht. Persönlicher Groll des Vorgängers verblasst; Staatsinteressen bleiben.",
+  l_polish: "{ruler} objął władzę. Osobiste urazy poprzednika osłabły, lecz interesy państwa pozostają.",
+  l_russian: "{ruler} у власти. Личные обиды прежнего правителя ослабли, но интересы страны сохраняются.",
+  l_turkish: "{ruler} iktidara geldi. Önceki liderin kişisel kinleri azaldı, ancak ülke çıkarları sürüyor.",
+  l_japanese: "{ruler}が政権を継承しました。前指導者の個人的な遺恨は薄れましたが、国益は継続します。",
+  l_korean: "{ruler}이(가) 집권했습니다. 전임 통치자의 개인적 원한은 옅어졌지만 국익은 유지됩니다.",
+  l_simp_chinese: "{ruler}已掌权。前任统治者的个人怨恨已经淡化，但国家利益依然延续。"
+};
+const SUCCESSION_REGIME_NOTICE_11 = {
+  l_english: "New regime under {ruler}. Old personal grudges faded, though national interests persist.",
+  l_braz_por: "Novo regime sob {ruler}. Rancores pessoais do regime anterior esfriaram, mas os interesses do país seguem.",
+  l_spanish: "Nuevo régimen bajo {ruler}. Los rencores personales anteriores se atenuaron; los intereses siguen.",
+  l_french: "Nouveau régime sous {ruler}. Les rancunes personnelles passées s'estompent; les intérêts restent.",
+  l_german: "Neues Regime unter {ruler}. Alter persönlicher Groll verblasst; nationale Interessen bleiben.",
+  l_polish: "Nowy ustrój pod wodzą {ruler}. Dawne osobiste urazy osłabły, lecz interesy państwa trwają.",
+  l_russian: "Новый режим при {ruler}. Личные обиды прошлого ослабли, но национальные интересы остаются.",
+  l_turkish: "{ruler} yönetiminde yeni rejim. Eski kişisel kinler azaldı, ancak ulusal çıkarlar sürüyor.",
+  l_japanese: "{ruler}の下で新体制が発足しました。旧体制の個人的遺恨は薄れましたが、国益は続きます。",
+  l_korean: "{ruler} 체제의 새 정권이 들어섰습니다. 과거의 개인적 원한은 옅어졌지만 국익은 이어집니다.",
+  l_simp_chinese: "{ruler}领导的新政权已建立。旧政权的个人怨恨已淡化，但国家利益依旧延续。"
+};
+const SUCCESSION_BADGE_11 = {
+  l_english: "New ruler",
+  l_braz_por: "Novo governante",
+  l_spanish: "Nuevo gobernante",
+  l_french: "Nouveau dirigeant",
+  l_german: "Neuer Herrscher",
+  l_polish: "Nowy władca",
+  l_russian: "Новый правитель",
+  l_turkish: "Yeni hükümdar",
+  l_japanese: "新統治者",
+  l_korean: "새 통치자",
+  l_simp_chinese: "新统治者"
+};
+const SUCCESSION_REGIME_BADGE_11 = {
+  l_english: "New regime",
+  l_braz_por: "Novo regime",
+  l_spanish: "Nuevo régimen",
+  l_french: "Nouveau régime",
+  l_german: "Neues Regime",
+  l_polish: "Nowy ustrój",
+  l_russian: "Новый режим",
+  l_turkish: "Yeni rejim",
+  l_japanese: "新体制",
+  l_korean: "새 정권",
+  l_simp_chinese: "新政权"
+};
+function formatSuccessionNoticeLoc(rulerName, isRegime = false) {
+  const tpl = _pickLoc11(isRegime ? SUCCESSION_REGIME_NOTICE_11 : SUCCESSION_RULER_NOTICE_11);
+  const maxRulerLen = Math.max(12, 150 - (tpl.length - "{ruler}".length));
+  const cleanRuler = String(rulerName || "").replace(/\s+/g, " ").trim().slice(0, maxRulerLen) || "—";
+  return tpl.replace("{ruler}", cleanRuler).slice(0, 150);
+}
+function getSuccessionBadgeLoc(isRegime = false) {
+  return _pickLoc11(isRegime ? SUCCESSION_REGIME_BADGE_11 : SUCCESSION_BADGE_11);
+}
+
+const GOVERNANCE_PRINCIPLE_PT = {
+  monarchy: "Monarquia",
+  presidential_republic: "República Presidencialista",
+  parliamentary_republic: "República Parlamentarista",
+  council_republic: "República de Conselhos",
+  theocracy: "Teocracia",
+  chiefdom: "Chefatura",
+  corporate_state: "Estado Corporativo"
+};
+const GOVERNANCE_PRINCIPLE_PATTERNS = [
+  ["council_republic", /\blaw_council_republic\b|council republic|republica de conselhos|republica de consejos|republique des conseils|raterepublik|republika rad|советская республика|konsey cumhuriyeti|評議会共和制|평의회 공화제|委员会共和制/i],
+  ["parliamentary_republic", /\blaw_parliamentary_republic\b|parliamentary republic|republica parlamentar|republique parlementaire|parlamentarische republik|republika parlamentarna|парламентская республика|parlamenter cumhuriyet|議会共和制|의회 공화제|议会共和制/i],
+  ["presidential_republic", /\blaw_presidential_republic\b|presidential republic|republica presidencial|republique presidentielle|prasidialrepublik|republika prezydencka|президентская республика|baskanlik cumhuriyeti|大統領共和制|대통령 공화제|总统共和制/i],
+  ["corporate_state", /\blaw_corporate_state\b|corporate state|estado corporativo|etat corporatif|korporativstaat|panstwo korporacyjne|корпоративное государство|korporatist devlet|コーポラティズム国家|協同組合国家|협동조합 국가|기업 국가|法团国家/i],
+  ["monarchy", /\blaw_monarchy\b|\bmonarch(?:y|ie|ia)\b|\bmonarquia\b|\bmonarsi\b|монархи|君主制|군주제/i],
+  ["theocracy", /\blaw_theocracy\b|\btheocrac|\bteocrac|\btheokrat|\bteokrac|\bteokrasi|теократи|神権政治|신정|神权/i],
+  ["chiefdom", /\blaw_chiefdom\b|\bchiefdom\b|\bchefatura\b|\bcacicazgo\b|\bchefferie\b|hauptlingstum|wodzostwo|вождеств|seflik|首長制|족장제|酋长制/i]
+];
+function normalizeRulerName(raw) {
+  let s = (raw && typeof raw === "object") ? (raw.name || raw.ruler || "") : raw;
+  s = String(s || "")
+    .replace(/@[a-z0-9_]+!/gi, "")
+    .replace(/#[a-z0-9_]+\s*/gi, "")
+    .replace(/#!/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!s || /^(\?|-|n\/a|none|unknown|null|undefined)$/i.test(s)) return "";
+  if (/^(?:governante|chefe de estado|chancelaria|ruler|head of state)\s+(?:de|da|do|of)\b/i.test(s)) return "";
+  return s;
+}
+function extractGovernancePrinciple(laws) {
+  if (!Array.isArray(laws) || !laws.length) return "";
+  for (const item of laws) {
+    const raw = String((item && typeof item === "object" ? (item.key || item.law || item.name) : item) || "").trim();
+    if (!raw) continue;
+    const norm = raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+    for (const [gov, re] of GOVERNANCE_PRINCIPLE_PATTERNS) {
+      if (re.test(raw) || re.test(norm)) return gov;
+    }
+  }
+  return "";
+}
+function fadeHalfTowardZero(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n === 0) return 0;
+  const r = Math.trunc(n * SUCCESSION_FADE_RATIO);
+  return r === 0 ? 0 : r;
+}
+function isSuccessorRuler(c, tagOverride = "") {
+  const tag = String(tagOverride || (c && c.tag) || "").trim().toUpperCase();
+  if (!tag) return false;
+  const ag = (typeof councilState === "object" && councilState && councilState.agents && councilState.agents[tag]) || null;
+  if (ag && ag.succession && (ag.succession.newRuler || ag.succession.regimeChange)) return true;
+  const curRuler = normalizeRulerName(c && c.ruler);
+  if (!curRuler) return false;
+  const def = (typeof OUTREACH_COUNTRY_DEFAULTS === "object" && OUTREACH_COUNTRY_DEFAULTS && OUTREACH_COUNTRY_DEFAULTS[tag]) || null;
+  const defRuler = def ? normalizeRulerName(def.ruler) : "";
+  if (defRuler && curRuler.toLowerCase() !== defRuler.toLowerCase()) return true;
+  return false;
+}
+function getPostSuccessionDmThread(tag, limit = 8) {
+  const t = String(tag || "").trim().toUpperCase();
+  if (!t || typeof dmThread !== "function") return [];
+  const all = dmThread(t);
+  if (!Array.isArray(all) || !all.length) return [];
+  let cutIdx = -1;
+  for (let i = all.length - 1; i >= 0; i--) {
+    if (all[i] && all[i].successionCut) { cutIdx = i; break; }
+  }
+  const sliced = cutIdx >= 0 ? all.slice(cutIdx + 1) : all;
+  return sliced.filter(m => m && !m.prevRuler).slice(-Math.max(1, limit));
+}
+
+const SUCCESSION_PERSONAL_MEM_RE = /rancor|ressent|insult|ofend|ofens|vexame|humilh|trai[çc]|traiu|quebrou\s+a\s+promessa|quebrou\s+o\s+contrato|n[ãa]o\s+confie|cantada|palha[çc]ada|mentiu|broke\s+the\s+promise|betray|grudge/i;
+const SUCCESSION_NATIONAL_MEM_RE = /\b(guerra|war|tratado|treaty|alian[çc]a|alliance|pacto|pact|bloco|bloc|mercado|market|fronteira|border|s[úu]dito|subject|overlord|suserano|anex|conquist)\b/i;
+
+function applyAiSuccessionFade(c, tag, prevRuler, newRuler, prevGov, newGov, regimeChanged, gm, snap, playerTag) {
+  const a = agentGet(tag);
+  const pTag = String(playerTag || (snap && snap.tag) || (councilState && councilState.playerTag) || "").toUpperCase();
+  const effPrevRuler = prevRuler || newRuler || tag;
+  const effNewRuler = newRuler || prevRuler || (c && c.name) || tag;
+  const dateStr = String((snap && snap.date) || "").slice(0, 32);
+
+  // 1) Registra o governante/regime processado (impede dupla aplicação em snapshots repetidos)
+  a.rulerTrack = { ruler: effNewRuler, gov: newGov || prevGov || "", updatedGM: gm };
+  if (newRuler) a.lastRuler = newRuler;
+
+  // 2) Camada pessoal: reduz confiança em ~50% rumo ao neutro (0), atenua ressentimentos/favores e limpa crença pessoal antiga
+  const rb = a.relationsBook || (a.relationsBook = {});
+  const relPBefore = (pTag && rb[pTag]) ? rb[pTag] : null;
+  const preFadeTrustP = relPBefore && Number.isFinite(Number(relPBefore.trust)) ? Number(relPBefore.trust) : 0;
+  for (const r of Object.values(rb)) {
+    if (!r || typeof r !== "object") continue;
+    r.trust = fadeHalfTowardZero(r.trust);
+    r._regGM = gm;
+    r.updatedMonth = gm;
+    r._negSum = 0;
+    if (r.belief) {
+      r.prevRulerBelief = r.belief;
+      r.belief = "";
+    }
+    if (Array.isArray(r.grievances) && r.grievances.length) {
+      const keepG = Math.floor(r.grievances.length * SUCCESSION_FADE_RATIO);
+      r.grievances = keepG > 0
+        ? r.grievances.slice(-keepG).map(g => ({ ...g, delta: fadeHalfTowardZero(g.delta), fromPrevRuler: true, prevRuler: g.prevRuler || effPrevRuler }))
+        : [];
+    }
+    if (Array.isArray(r.favors) && r.favors.length) {
+      const keepF = Math.floor(r.favors.length * SUCCESSION_FADE_RATIO);
+      r.favors = keepF > 0
+        ? r.favors.slice(-keepF).map(f => ({ ...f, delta: fadeHalfTowardZero(f.delta), fromPrevRuler: true, prevRuler: f.prevRuler || effPrevRuler }))
+        : [];
+    }
+  }
+  const postFadeTrustP = (pTag && rb[pTag] && Number.isFinite(Number(rb[pTag].trust))) ? Number(rb[pTag].trust) : 0;
+
+  // 3) Humor pessoal do antecessor esfria pela metade (ou zera em troca de regime)
+  if (a.mood && typeof a.mood === "object") {
+    const nl = regimeChanged ? 0 : Math.floor((Number(a.mood.level) || 0) * SUCCESSION_FADE_RATIO);
+    if (nl <= 0) a.mood = null;
+    else a.mood.level = nl;
+  }
+
+  // 4) Memória pessoal: remove rancores/insultos/vexames puramente pessoais preservando fatos nacionais (guerras, tratados, blocos)
+  if (Array.isArray(a.memory) && a.memory.length) {
+    a.memory = a.memory.filter(m => {
+      const txt = String(m || "");
+      if (!SUCCESSION_PERSONAL_MEM_RE.test(txt)) return true;
+      return SUCCESSION_NATIONAL_MEM_RE.test(txt) && !/quebrou\s+a\s+promessa|quebrou\s+o\s+contrato|n[ãa]o\s+confie|insult|vexame|cantada/i.test(txt);
+    });
+  }
+  a.agentThread = [];
+  if (Array.isArray(a.playerActions) && a.playerActions.length) {
+    a.playerActions = a.playerActions.map(pa => pa ? {
+      ...pa,
+      trustDelta: fadeHalfTowardZero(pa.trustDelta),
+      fromPrevRuler: true,
+      prevRuler: pa.prevRuler || effPrevRuler
+    } : pa);
+  }
+  if (Array.isArray(councilState.playerBrokenPromises)) {
+    for (const bp of councilState.playerBrokenPromises) {
+      if (bp && String(bp.actor || "").toUpperCase() === tag && !bp.fromPrevRuler) {
+        bp.fromPrevRuler = true;
+        bp.prevRuler = effPrevRuler;
+        bp.faded = true;
+      }
+    }
+  }
+
+  // 5) Promessas do antecessor: permanecem registradas, mas marcadas como feitas pelo/ao governante anterior
+  const proms = typeof getPromisesList === "function" ? getPromisesList() : (Array.isArray(councilState.promises) ? councilState.promises : []);
+  for (const pr of proms) {
+    if (!pr) continue;
+    if (String(pr.from || "").toUpperCase() === tag && !pr.madeByPrevRuler) {
+      pr.madeByPrevRuler = pr.madeByRuler || effPrevRuler;
+      pr.prevRulerSuccessionGM = gm;
+    }
+    if (String(pr.to || "").toUpperCase() === tag && !pr.toPrevRuler) {
+      pr.toPrevRuler = effPrevRuler;
+      pr.prevRulerSuccessionGM = gm;
+    }
+  }
+
+  // 6) Histórico de DM: marca mensagens anteriores como do antecessor e insere cartão divisor em 11 idiomas (se já houve conversa)
+  if (councilState.dms && Array.isArray(councilState.dms[tag]) && councilState.dms[tag].length) {
+    for (const msg of councilState.dms[tag]) {
+      if (msg && !msg.prevRuler && !msg.successionCut) msg.prevRuler = effPrevRuler;
+    }
+    if (typeof dmPush === "function") {
+      dmPush(tag, "SYS", formatSuccessionNoticeLoc(effNewRuler, !!regimeChanged), {
+        kind: "info",
+        val: getSuccessionBadgeLoc(!!regimeChanged),
+        alreadyLocalized: true,
+        successionCut: true,
+        prevRuler: effPrevRuler,
+        newRuler: effNewRuler,
+        gm
+      });
+    }
+  }
+
+  // 7) Atualiza cache de governante/traços e registra metadados da sucessão dentro de councilState
+  if (typeof gpCache === "object" && gpCache) {
+    const prevC = gpCache[tag] || {};
+    gpCache[tag] = {
+      ...prevC,
+      ruler: effNewRuler,
+      rideo: (c && c.rideo) || "",
+      rtraits: (c && Array.isArray(c.rtraits)) ? c.rtraits.slice() : []
+    };
+  }
+  a.succession = {
+    prevRuler: effPrevRuler,
+    newRuler: effNewRuler,
+    prevGov: prevGov || "",
+    newGov: newGov || prevGov || "",
+    regimeChange: !!regimeChanged,
+    gm,
+    date: dateStr,
+    preFadeTrustP,
+    postFadeTrustP,
+    freshStartDmSent: false,
+    freshStartDmGM: null,
+    freshStartDmAttempts: 0,
+    key: `${tag}|${effNewRuler}|${newGov || prevGov || ""}|${gm}`
+  };
+  if (typeof buildRulerPersonalityProfile === "function") {
+    try {
+      const freshPers = buildRulerPersonalityProfile(c || { tag, ruler: effNewRuler }, typeof agentSoul === "function" ? agentSoul(c || { tag, ruler: effNewRuler }) : null);
+      if (freshPers) {
+        a.rulerPersona = {
+          ruler: freshPers.rulerName,
+          ideo: freshPers.ideo,
+          traits: freshPers.traits.slice(),
+          badge: freshPers.badge,
+          voiceArchetype: freshPers.voiceArchetype,
+          riskBias: freshPers.riskBias,
+          loyaltyBias: freshPers.loyaltyBias,
+          updatedGM: gm
+        };
+      }
+    } catch {}
+  }
+  const govNote = regimeChanged ? ` (regime: ${GOVERNANCE_PRINCIPLE_PT[prevGov] || prevGov} → ${GOVERNANCE_PRINCIPLE_PT[newGov] || newGov})` : "";
+  if (typeof agentRemember === "function") agentRemember(tag, `Sucessão: ${effNewRuler} assumiu no lugar de ${effPrevRuler}${govNote}; rancores pessoais anteriores esfriaram, interesses nacionais mantidos.`);
+  try {
+    if (typeof ponteLogAppend === "function") {
+      ponteLogAppend(`[SUCCESSION] tag=${tag} prev="${effPrevRuler}" new="${effNewRuler}" regime=${regimeChanged ? `${prevGov}->${newGov}` : "same"} trustP=${preFadeTrustP}->${postFadeTrustP} gm=${gm}`).catch(() => {});
+    }
+  } catch {}
+  return a.succession;
+}
+
+function applyPlayerSuccessionFade(prevRuler, newRuler, prevGov, newGov, regimeChanged, gm, snap, playerTag) {
+  const pTag = String(playerTag || (snap && snap.tag) || (councilState && councilState.playerTag) || "").toUpperCase();
+  if (!pTag || !councilState) return null;
+  const effPrev = prevRuler || newRuler || pTag;
+  const effNew = newRuler || prevRuler || (snap && snap.name) || pTag;
+  const dateStr = String((snap && snap.date) || "").slice(0, 32);
+
+  councilState.playerRulerTrack = { ruler: effNew, gov: newGov || prevGov || "", updatedGM: gm };
+  councilState.playerSuccession = {
+    prevRuler: effPrev,
+    newRuler: effNew,
+    prevGov: prevGov || "",
+    newGov: newGov || prevGov || "",
+    regimeChange: !!regimeChanged,
+    gm,
+    date: dateStr
+  };
+
+  const deadFn = typeof isDeadTag === "function" ? isDeadTag : () => false;
+  for (const [agTag, a] of Object.entries(councilState.agents || {})) {
+    if (!a || !agTag || agTag === pTag || deadFn(agTag)) continue;
+    const relP = a.relationsBook && a.relationsBook[pTag];
+    if (relP && typeof relP === "object") {
+      relP.trust = fadeHalfTowardZero(relP.trust);
+      relP._regGM = gm;
+      relP.updatedMonth = gm;
+      relP._negSum = 0;
+      if (relP.belief) {
+        relP.prevPlayerRulerBelief = relP.belief;
+        relP.belief = "";
+      }
+      if (Array.isArray(relP.grievances) && relP.grievances.length) {
+        const keepG = Math.floor(relP.grievances.length * SUCCESSION_FADE_RATIO);
+        relP.grievances = keepG > 0
+          ? relP.grievances.slice(-keepG).map(g => ({ ...g, delta: fadeHalfTowardZero(g.delta), aboutPrevPlayerRuler: g.aboutPrevPlayerRuler || effPrev }))
+          : [];
+      }
+      if (Array.isArray(relP.favors) && relP.favors.length) {
+        const keepF = Math.floor(relP.favors.length * SUCCESSION_FADE_RATIO);
+        relP.favors = keepF > 0
+          ? relP.favors.slice(-keepF).map(f => ({ ...f, delta: fadeHalfTowardZero(f.delta), aboutPrevPlayerRuler: f.aboutPrevPlayerRuler || effPrev }))
+          : [];
+      }
+    }
+    if (a.mood && String(a.mood.against || "").toUpperCase() === pTag) {
+      const nl = regimeChanged ? 0 : Math.floor((Number(a.mood.level) || 0) * SUCCESSION_FADE_RATIO);
+      if (nl <= 0) a.mood = null;
+      else a.mood.level = nl;
+    }
+    if (Array.isArray(a.playerActions) && a.playerActions.length) {
+      a.playerActions = a.playerActions.map(pa => pa ? {
+        ...pa,
+        trustDelta: fadeHalfTowardZero(pa.trustDelta),
+        aboutPrevPlayerRuler: pa.aboutPrevPlayerRuler || effPrev
+      } : pa);
+    }
+  }
+  const proms = typeof getPromisesList === "function" ? getPromisesList() : (Array.isArray(councilState.promises) ? councilState.promises : []);
+  for (const pr of proms) {
+    if (pr && String(pr.from || "").toUpperCase() === pTag && !pr.madeByPrevRuler) {
+      pr.madeByPrevRuler = pr.madeByRuler || effPrev;
+      pr.prevRulerSuccessionGM = gm;
+    }
+  }
+  if (Array.isArray(councilState.playerBrokenPromises)) {
+    for (const bp of councilState.playerBrokenPromises) {
+      if (bp && !bp.byPrevPlayerRuler) {
+        bp.byPrevPlayerRuler = effPrev;
+        bp.faded = true;
+      }
+    }
+  }
+  try {
+    if (typeof ponteLogAppend === "function") {
+      ponteLogAppend(`[SUCCESSION-PLAYER] tag=${pTag} prev="${effPrev}" new="${effNew}" regime=${regimeChanged ? `${prevGov}->${newGov}` : "same"} gm=${gm}`).catch(() => {});
+    }
+  } catch {}
+  return councilState.playerSuccession;
+}
+
+function processSuccessionChanges(snap, countries = null, playerTag = "", opts = {}) {
+  if (!councilState || !snap) return { aiChanges: [], playerChange: null };
+  const pTag = String(playerTag || snap.tag || councilState.playerTag || "").trim().toUpperCase();
+  const gm = typeof gmNow === "function" ? gmNow(snap) : (Number(councilState.gameMonth) || 0);
+  const deadFn = typeof isDeadTag === "function" ? isDeadTag : () => false;
+  const aiChanges = [];
+  let playerChange = null;
+
+  // 1) Sucessão simétrica do próprio jogador (suaviza memória pessoal das IAs rumo ao neutro)
+  if (pTag) {
+    const curPRuler = normalizeRulerName(snap.ruler);
+    const curPGov = extractGovernancePrinciple(snap.laws);
+    if (curPRuler || curPGov) {
+      const trP = councilState.playerRulerTrack;
+      if (!trP) {
+        councilState.playerRulerTrack = { ruler: curPRuler, gov: curPGov, updatedGM: gm };
+      } else {
+        const prevPRuler = normalizeRulerName(trP.ruler);
+        const prevPGov = String(trP.gov || "");
+        const pRulerChg = !!(prevPRuler && curPRuler && prevPRuler.toLowerCase() !== curPRuler.toLowerCase());
+        const pGovChg = !!(prevPGov && curPGov && prevPGov !== curPGov);
+        if (!prevPRuler && curPRuler) trP.ruler = curPRuler;
+        if (!prevPGov && curPGov) trP.gov = curPGov;
+        if ((pRulerChg || pGovChg) && !opts.baselineOnly) {
+          playerChange = applyPlayerSuccessionFade(prevPRuler, curPRuler, prevPGov, curPGov, pGovChg, gm, snap, pTag);
+        } else if (opts.baselineOnly) {
+          if (curPRuler) trP.ruler = curPRuler;
+          if (curPGov) trP.gov = curPGov;
+          trP.updatedGM = gm;
+        }
+      }
+    }
+  }
+
+  // 2) Sucessão de cada país IA presente no snapshot
+  const pool = [];
+  const seen = new Set();
+  const addC = (c) => {
+    if (!c || !c.tag) return;
+    const t = String(c.tag).trim().toUpperCase();
+    if (!t || t === pTag || seen.has(t) || deadFn(t)) return;
+    seen.add(t);
+    pool.push({ ...c, tag: t });
+  };
+  if (Array.isArray(countries)) { for (const c of countries) addC(c); }
+  if (Array.isArray(snap.gps)) { for (const g of snap.gps) addC(g); }
+
+  for (const c of pool) {
+    const tag = c.tag;
+    const curRuler = normalizeRulerName(c.ruler);
+    const rawLaws = (Array.isArray(c.laws) && c.laws.length) ? c.laws : ((typeof gpCache === "object" && gpCache && gpCache[tag] && Array.isArray(gpCache[tag].laws)) ? gpCache[tag].laws : null);
+    const curGov = extractGovernancePrinciple(rawLaws);
+    if (!curRuler && !curGov) continue;
+
+    const existingAg = (councilState.agents && councilState.agents[tag]) || null;
+    if (!existingAg && !curRuler) continue;
+    const a = existingAg || agentGet(tag);
+    if (!a.rulerTrack) {
+      const legacyPrev = normalizeRulerName(a.lastRuler);
+      if (legacyPrev && curRuler && legacyPrev.toLowerCase() !== curRuler.toLowerCase() && !opts.baselineOnly) {
+        a.rulerTrack = { ruler: legacyPrev, gov: curGov, updatedGM: gm };
+      } else {
+        a.rulerTrack = { ruler: curRuler || legacyPrev, gov: curGov, updatedGM: gm };
+        if (curRuler && !a.lastRuler) a.lastRuler = curRuler;
+        continue;
+      }
+    }
+    const prevRuler = normalizeRulerName(a.rulerTrack.ruler);
+    const prevGov = String(a.rulerTrack.gov || "");
+    const rulerChanged = !!(prevRuler && curRuler && prevRuler.toLowerCase() !== curRuler.toLowerCase());
+    const regimeChanged = !!(prevGov && curGov && prevGov !== curGov);
+    if (!prevRuler && curRuler) a.rulerTrack.ruler = curRuler;
+    if (!prevGov && curGov) a.rulerTrack.gov = curGov;
+    if (!rulerChanged && !regimeChanged) continue;
+    if (opts.baselineOnly) {
+      if (curRuler) a.rulerTrack.ruler = curRuler;
+      if (curGov) a.rulerTrack.gov = curGov;
+      a.rulerTrack.updatedGM = gm;
+      continue;
+    }
+    const rec = applyAiSuccessionFade(c, tag, prevRuler, curRuler, prevGov, curGov, regimeChanged, gm, snap, pTag);
+    if (rec) aiChanges.push({ tag, ...rec });
+  }
+  return { aiChanges, playerChange };
+}
+
+function buildSuccessionPromptLine(tag, playerTag, snap = null) {
+  if (!councilState) return "";
+  const t = String(tag || "").trim().toUpperCase();
+  const pTag = String(playerTag || (snap && snap.tag) || councilState.playerTag || "").trim().toUpperCase();
+  const pName = (snap && snap.name) || pTag || "o jogador";
+  const gm = typeof gmNow === "function" ? gmNow(snap) : (Number(councilState.gameMonth) || 0);
+  const lines = [];
+  const a = (councilState.agents && t) ? councilState.agents[t] : null;
+  const s = a && a.succession;
+  if (s && Number.isFinite(s.gm) && (gm - s.gm) >= 0 && (gm - s.gm) <= SUCCESSION_PROMPT_WINDOW_MONTHS) {
+    const when = s.date || `mês ${s.gm}`;
+    if (s.regimeChange && s.newGov) {
+      const govPt = GOVERNANCE_PRINCIPLE_PT[s.newGov] || s.newGov;
+      lines.push(`SUCESSÃO (${when}): novo regime (${govPt}) sob ${s.newRuler} no lugar de ${s.prevRuler}; o rancor pessoal do regime anterior contra ${pName} não é seu, mas os interesses do país continuam.`);
+    } else {
+      lines.push(`SUCESSÃO (${when}): você (${s.newRuler}) assumiu o poder no lugar de ${s.prevRuler}; o rancor pessoal do seu antecessor contra ${pName} não é seu, mas os interesses do país continuam.`);
+    }
+  }
+  const ps = councilState.playerSuccession;
+  if (ps && Number.isFinite(ps.gm) && (gm - ps.gm) >= 0 && (gm - ps.gm) <= SUCCESSION_PROMPT_WINDOW_MONTHS) {
+    const pWhen = ps.date || `mês ${ps.gm}`;
+    lines.push(`NOVO GOVERNANTE EM ${pName} (${pWhen}): ${ps.newRuler} sucedeu ${ps.prevRuler}; mágoas pessoais contra o antecessor esfriaram, mas os interesses entre os países continuam.`);
+  }
+  return lines.join("\n");
+}
+// [FRENTE:sucessao] fim
+
 function escLiveGuiStr(s, maxLen = 460) {
   return String(s || "")
     .replace(/[\r\n]+/g, " ")
@@ -14625,6 +15121,7 @@ async function pollDebugLog(initialScan) {
           g.tag = gt;
           const prev = gpCache[gt] || {};
           if (g.flag || g.att || g.ruler || g.name) {
+            const _gpRulerChanged = !!(g.ruler && prev.ruler && String(g.ruler).trim().toLowerCase() !== String(prev.ruler).trim().toLowerCase());
             gpCache[gt] = {
               ...prev,
               name: g.name || prev.name,
@@ -14632,8 +15129,8 @@ async function pollDebugLog(initialScan) {
               rel: g.rel ?? prev.rel,
               att: g.att || prev.att,
               ruler: g.ruler || prev.ruler,
-              rideo: g.rideo || prev.rideo,
-              rtraits: Array.isArray(prev.rtraits) ? prev.rtraits.slice() : [],
+              rideo: _gpRulerChanged ? (g.rideo || "") : (g.rideo || prev.rideo),
+              rtraits: _gpRulerChanged ? [] : (Array.isArray(prev.rtraits) ? prev.rtraits.slice() : []),
               prestige: g.prestige ?? prev.prestige,
               gdp: g.gdp ?? prev.gdp
             };
@@ -16581,7 +17078,7 @@ let councilState = { plans: [], secretLog: [], monthIndex: 0, lastPlayMonth: -99
 let councilKey = "";
 
 // ---------- memoria por PARTIDA (identificador gravado no save pelo mod) + pontos de restauracao por mes ----------
-const COUNCIL_FRESH = () => ({ playerTag: "", campaign: "", clockVersion: 2, gameMonth: null, startGameMonth: null, lastClockAuditGM: null, arcs: [], plans: [], dilemmas: [], groups: [], groupIntelLog: [], story2Pending: null, secretLog: [], monthIndex: 0, lastPlayMonth: -999, lastSpontaneousEventMonth: -99, lastOpinionEventMonth: -99, lastFeedNotifMonth: -99, lastRumorNotifMonth: -99, done: [], deadTags: [], worldFeed: [], proposalQueue: [], regionalPlays: [], markets: {}, tcap: {}, activeTreaties: [], extraMetaRequested: {}, initialWarTags: [], initialWarNames: [], initialKnownTags: [], initialWarsCaptured: false, rebelWarTags: [], knownWarNames: [] }); // [FRENTE:dilemas] [FRENTE:grupos] [FRENTE:relogio] [FRENTE:treaty_valid]
+const COUNCIL_FRESH = () => ({ playerTag: "", campaign: "", clockVersion: 2, gameMonth: null, startGameMonth: null, lastClockAuditGM: null, arcs: [], plans: [], dilemmas: [], groups: [], groupIntelLog: [], story2Pending: null, secretLog: [], monthIndex: 0, lastPlayMonth: -999, lastSpontaneousEventMonth: -99, lastOpinionEventMonth: -99, lastFeedNotifMonth: -99, lastRumorNotifMonth: -99, lastFreshStartDmGM: -99, playerRulerTrack: null, playerSuccession: null, done: [], deadTags: [], worldFeed: [], proposalQueue: [], regionalPlays: [], markets: {}, tcap: {}, activeTreaties: [], extraMetaRequested: {}, initialWarTags: [], initialWarNames: [], initialKnownTags: [], initialWarsCaptured: false, rebelWarTags: [], knownWarNames: [] }); // [FRENTE:dilemas] [FRENTE:grupos] [FRENTE:relogio] [FRENTE:treaty_valid] [FRENTE:sucessao]
 function recordWorldEvent({ kind, actor, actorName, target, targetName, text, isRumor = false, date = "", isInternalRevolt = false }) {
   if (!text) return null;
   if (!councilState) councilState = COUNCIL_FRESH();
@@ -16730,8 +17227,10 @@ function migrateCouncilClockToGameMonth(state, curGM) {
     "lastPlayMonth", "lastSpontaneousEventMonth", "lastOpinionEventMonth",
     "lastFeedNotifMonth", "lastRumorNotifMonth", "lastCrisisOutreach",
     "lastOutreachStoryMonth", "lastUnsolicited", "lastAgentPublic",
-    "lastRumorMonth", "lastJeMonth", "lastBlocCreatedMonth", "lastClockAuditGM"
+    "lastRumorMonth", "lastJeMonth", "lastBlocCreatedMonth", "lastClockAuditGM", "lastFreshStartDmGM"
   ]) shiftField(state, k);
+  if (state.playerRulerTrack && typeof state.playerRulerTrack === "object") shiftField(state.playerRulerTrack, "updatedGM");
+  if (state.playerSuccession && typeof state.playerSuccession === "object") shiftField(state.playerSuccession, "gm");
 
   if (state.playerHostility && typeof state.playerHostility === "object") {
     shiftField(state.playerHostility, "month");
@@ -16813,6 +17312,11 @@ function migrateCouncilClockToGameMonth(state, curGM) {
       if (a.relationsBook && typeof a.relationsBook === "object") {
         for (const r of Object.values(a.relationsBook)) shiftField(r, "updatedMonth");
       }
+      if (a.rulerTrack && typeof a.rulerTrack === "object") shiftField(a.rulerTrack, "updatedGM");
+      if (a.succession && typeof a.succession === "object") {
+        shiftField(a.succession, "gm");
+        shiftField(a.succession, "freshStartDmGM");
+      }
     }
   }
   // Migra tambem estado de eventos/canais em dynamicFields/storyQueue se carregados na escala antiga
@@ -16873,6 +17377,7 @@ function advanceGameClockSync(snap, countries, playerTag, opts = {}) {
   try { if (typeof proposalQueueSync === "function") proposalQueueSync(); } catch {}
   try { if (typeof pruneObsoletePlanQueue === "function") pruneObsoletePlanQueue(snap, cList, pTag); } catch {} // [FRENTE:3e_fila]
   try { if (typeof reconcileAgentStateConsistency === "function") reconcileAgentStateConsistency(snap, cList, pTag); } catch {} // [FRENTE:3b_war_aid]
+  try { if (typeof processSuccessionChanges === "function") processSuccessionChanges(snap, cList, pTag); } catch (e) { console.warn("[sucessao] clock:", e && e.message); } // [FRENTE:sucessao]
   // Limpa itens expirados pelo relógio de jogo (balões, jogadas regionais, ofertas de tratado)
   if (Array.isArray(councilState.regionalPlays)) {
     councilState.regionalPlays = councilState.regionalPlays.filter(x => x && (curGM - (x.month || 0)) <= 6);
@@ -17660,13 +18165,28 @@ function councilSync(snap, syncOpts = {}) {
     if (!Number.isFinite(councilState.startGameMonth)) councilState.startGameMonth = m;
     if (councilState.clockVersion !== 2 && m >= CLOCK_GAME_MONTH_MIN) migrateCouncilClockToGameMonth(councilState, m);
     // [FRENTE:relogio] fim
-    if (!Number.isFinite(lastAfter) || m !== lastAfter) {
-      councilState.gameMonth = m;
+    const monthChanged = !Number.isFinite(lastAfter) || m !== lastAfter;
+    if (monthChanged) councilState.gameMonth = m;
+    // [FRENTE:sucessao] detecta troca de governante/regime antes do checkpoint mensal (sem LLM; save/rewind seguro)
+    try {
+      if (typeof processSuccessionChanges === "function") {
+        const _succSync = processSuccessionChanges(snap, null, tag);
+        if (_succSync && ((_succSync.aiChanges && _succSync.aiChanges.length) || _succSync.playerChange)) stateChanged = true;
+      }
+    } catch (e) { console.warn("[sucessao] sync:", e && e.message); }
+    if (monthChanged) {
       councilCheckpoint(m);
       if (typeof writeLiveBubblesGui === "function" && Array.isArray(councilState.bubbles) && councilState.bubbles.length) {
         writeLiveBubblesGui();
       }
     }
+  } else {
+    try {
+      if (typeof processSuccessionChanges === "function") {
+        const _succSync = processSuccessionChanges(snap, null, tag);
+        if (_succSync && ((_succSync.aiChanges && _succSync.aiChanges.length) || _succSync.playerChange)) stateChanged = true;
+      }
+    } catch (e) { console.warn("[sucessao] sync:", e && e.message); }
   }
   councilSave();
   if (stateChanged) {
@@ -20595,7 +21115,8 @@ function renderPowerDossier(tag, a, hist, playerTag, allPromises, tagName) {
       who.appendChild(countryFlagEl(pr.to, 16));
       who.appendChild(document.createTextNode(pr.to === playerTag ? (en ? "You" : "Você") : tagName(pr.to)));
       mid.appendChild(who);
-      mid.appendChild(mkEl("div", "txt", `“${pr.summary}” · ${en ? "deadline" : "prazo"} m#${pr.dueMonth ?? "?"}`));
+      const prevAttr = pr.madeByPrevRuler ? ` · ${en ? "previous ruler" : "antecessor"}: ${pr.madeByPrevRuler}` : (pr.toPrevRuler ? ` · ${en ? "to previous ruler" : "ao antecessor"}: ${pr.toPrevRuler}` : "");
+      mid.appendChild(mkEl("div", "txt", `“${pr.summary}” · ${en ? "deadline" : "prazo"} m#${pr.dueMonth ?? "?"}${prevAttr}`));
       row.appendChild(mid);
       row.appendChild(mkEl("span", "dbg-meta", pr.resolvedNote || (pr.status === "open" ? (en ? "tracking" : "em acompanhamento") : `m#${pr.resolvedMonth ?? "?"}`)));
       pGrid.appendChild(row);
@@ -21656,15 +22177,31 @@ const BANNED_CLICHES_V2 = [
 ];
 function getVoiceProfileV2(c, soul) {
   const tag = String((c && c.tag) || "").toUpperCase();
-  if (VOICE_PROFILES_V2[tag]) return VOICE_PROFILES_V2[tag];
+  const base = VOICE_PROFILES_V2[tag] || null;
+  const successor = typeof isSuccessorRuler === "function" && isSuccessorRuler(c, tag);
+  if (base && !successor) return base;
+  if (successor && typeof buildRulerPersonalityProfile === "function") {
+    const pers = buildRulerPersonalityProfile(c, soul);
+    if (pers && pers.voiceGuide) {
+      return {
+        archetype: pers.voiceGuide.name || "Estrategista Pragmático",
+        who: `${pers.rulerName}${pers.ideo ? ` (${pers.ideo})` : ""} — ${pers.badge || "governante pragmático"}`,
+        voice: pers.voiceSummary || pers.voiceGuide.cadence || "direto e firme",
+        habit: pers.voiceGuide.style || "direto ao ponto, fiel às próprias convicções",
+        never: pers.voiceGuide.avoid || "nunca faz discurso burocrático nem entrega o próprio plano de graça",
+        agenda: (base && base.agenda) || ((soul && soul.dreams) || []).join("; ") || "crescer e defender os interesses do país",
+        fear: (base && base.fear) || (soul && (soul.fear || soul.fears)) || "ser passado para trás pelos rivais"
+      };
+    }
+  }
   return {
     archetype: "Estrategista Pragmático",
     who: (soul && soul.temper) || "governante pragmático e orgulhoso",
     voice: "direto, firme e sem floreio burocrático",
     habit: "curto, direto e desconfiado; responde com subtexto e devolve perguntas quando sente blefe ou enrolação",
     never: "nunca faz discurso burocrático nem entrega o próprio plano de graça",
-    agenda: ((soul && soul.dreams) || []).join("; ") || "crescer e defender os interesses do país",
-    fear: (soul && soul.fear) || "ser passado para trás pelos rivais"
+    agenda: (base && base.agenda) || ((soul && soul.dreams) || []).join("; ") || "crescer e defender os interesses do país",
+    fear: (base && base.fear) || (soul && (soul.fear || soul.fears)) || "ser passado para trás pelos rivais"
   };
 }
 
@@ -21853,19 +22390,25 @@ function buildRulerPersonalityProfile(c, soul) {
   const tag = String((c && c.tag) || "").toUpperCase();
   const cache = (typeof gpCache === "object" && gpCache && gpCache[tag]) ? gpCache[tag] : {};
   const def = (typeof OUTREACH_COUNTRY_DEFAULTS === "object" && OUTREACH_COUNTRY_DEFAULTS && OUTREACH_COUNTRY_DEFAULTS[tag]) ? OUTREACH_COUNTRY_DEFAULTS[tag] : {};
+  const normRn = (v) => (typeof normalizeRulerName === "function" ? normalizeRulerName(v) : String(v || "").trim());
+  const cRulerNorm = normRn(c && c.ruler);
+  const cacheRulerNorm = normRn(cache.ruler);
+  const defRulerNorm = normRn(def.ruler);
+  const cacheMatchesRuler = !cRulerNorm || !cacheRulerNorm || cRulerNorm.toLowerCase() === cacheRulerNorm.toLowerCase();
+  const defMatchesRuler = !cRulerNorm || !defRulerNorm || cRulerNorm.toLowerCase() === defRulerNorm.toLowerCase();
   const rulerName = (c && c.ruler) || cache.ruler || def.ruler || (isGameEn() ? `Ruler of ${(c && c.name) || tag || "Country"}` : `Governante de ${(c && c.name) || tag || "País"}`);
-  const ideo = String((c && c.rideo) || cache.rideo || def.rideo || "").trim();
+  const ideo = String((c && c.rideo) || (cacheMatchesRuler ? cache.rideo : "") || (defMatchesRuler ? def.rideo : "") || "").trim();
 
-  // 1) Coleta traços REAIS emitidos pelo motor (AI_GPRT); se ainda não chegaram, usa fallback histórico ou derivado da ideologia/tag
+  // 1) Coleta traços REAIS emitidos pelo motor (AI_GPRT); se ainda não chegaram, usa fallback histórico (apenas do MESMO governante) ou derivado da ideologia + governante
   let rawTraits = [];
   if (c && Array.isArray(c.rtraits) && c.rtraits.length) rawTraits = c.rtraits.slice();
-  else if (Array.isArray(cache.rtraits) && cache.rtraits.length) rawTraits = cache.rtraits.slice();
-  else if (Array.isArray(def.rtraits) && def.rtraits.length) rawTraits = def.rtraits.slice();
+  else if (cacheMatchesRuler && Array.isArray(cache.rtraits) && cache.rtraits.length) rawTraits = cache.rtraits.slice();
+  else if (defMatchesRuler && Array.isArray(def.rtraits) && def.rtraits.length) rawTraits = def.rtraits.slice();
 
   let traits = [...new Set(rawTraits.map(t => String(t || "").trim().toLowerCase()).filter(t => RULER_TRAIT_PROFILES[t]))];
 
   if (!traits.length) {
-    // Fallback determinístico por ideologia + hash da tag (garante contraste real mesmo para países menores sem default histórico)
+    // Fallback determinístico por ideologia + hash de tag+governante (garante personalidade nova em sucessão mesmo sem AI_GPRT)
     const ideoLow = ideo.toLowerCase();
     if (/jingo|belic/.test(ideoLow)) traits.push("ambitious");
     else if (/pacif/.test(ideoLow)) traits.push("cautious");
@@ -21874,8 +22417,9 @@ function buildRulerPersonalityProfile(c, soul) {
     else if (/tradicion|teocra/.test(ideoLow)) traits.push("pious");
     else if (/radical/.test(ideoLow)) traits.push("brave");
     const pool = ["cautious", "ambitious", "direct", "ruthless", "honorable", "meticulous", "wrathful", "tactful", "imperious", "innovative", "reserved", "persistent"];
+    const hashSeed = cRulerNorm ? `${tag}:${cRulerNorm.toLowerCase()}` : tag;
     let h = 0;
-    for (let i = 0; i < tag.length; i++) h = (h * 31 + tag.charCodeAt(i)) >>> 0;
+    for (let i = 0; i < hashSeed.length; i++) h = (h * 31 + hashSeed.charCodeAt(i)) >>> 0;
     const t1 = pool[h % pool.length];
     const t2 = pool[(h * 7 + 5) % pool.length];
     if (!traits.includes(t1)) traits.push(t1);
@@ -22077,12 +22621,15 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
   const relP = a.relationsBook && a.relationsBook[playerTag];
   if (relP) {
     memLines.push(`Confiança em ${playerTag}: ${relP.trust >= 0 ? "+" : ""}${relP.trust}/100${relP.belief ? " (" + relP.belief.slice(0, 110) + ")" : ""}`);
-    for (const g of (relP.grievances || []).slice(-2)) memLines.push(`Ressentimento (${g.date || "m#" + g.month}): ${g.reason}`);
-    for (const f of (relP.favors || []).slice(-1)) memLines.push(`Favor (${f.date || "m#" + f.month}): ${f.reason}`);
+    for (const g of (relP.grievances || []).slice(-2)) memLines.push(`Ressentimento${g.fromPrevRuler ? " (antecessor)" : (g.aboutPrevPlayerRuler ? " (antecessor do jogador)" : "")} (${g.date || "m#" + g.month}): ${g.reason}`);
+    for (const f of (relP.favors || []).slice(-1)) memLines.push(`Favor${f.fromPrevRuler ? " (antecessor)" : (f.aboutPrevPlayerRuler ? " (antecessor do jogador)" : "")} (${f.date || "m#" + f.month}): ${f.reason}`);
   }
   const prP = getPromisesList().filter(p => p && ((p.from === playerTag && p.to === c.tag) || (p.from === c.tag && p.to === playerTag))).slice(-3);
   for (const p of prP) {
-    memLines.push(`Promessa [${p.status.toUpperCase()}] ${p.from}->${p.to} (m#${p.dueMonth}): ${p.summary}${p.resolvedNote ? " (" + p.resolvedNote + ")" : ""}`);
+    const prevPrNote = p.madeByPrevRuler
+      ? (p.from === c.tag ? ` [feita pelo antecessor ${p.madeByPrevRuler} — você pode honrar ou renegociar]` : ` [feita pelo antecessor de ${p.from}: ${p.madeByPrevRuler}]`)
+      : (p.toPrevRuler ? ` [feita ao antecessor ${p.toPrevRuler}]` : "");
+    memLines.push(`Promessa [${p.status.toUpperCase()}] ${p.from}->${p.to} (m#${p.dueMonth}): ${p.summary}${prevPrNote}${p.resolvedNote ? " (" + p.resolvedNote + ")" : ""}`);
   }
   for (const pa of (Array.isArray(a.playerActions) ? a.playerActions.slice(-2) : [])) {
     if (pa && pa.text) memLines.push(`Ato real de ${playerTag} (${pa.date || "m#" + pa.gm}): ${String(pa.text).slice(0, 140)}`);
@@ -22255,7 +22802,8 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
       const pl = pend.map(p => `PROPOSTA FORMAL QUE VOCÊ JÁ MANDOU AO JOGADOR (está na carta do topo; é SUA, nunca negue nem esqueça os termos): ${String(p.desc || p.label || p.articleLabel || "").slice(0, 220)}. Se ele achar caro, assuma o que propôs e ofereça outra troca (preencha treaty com a nova).`);
       return [typeof playerIdentityLine === "function" ? playerIdentityLine(playerTag, snap) : "", warFact, allyWarFact, allyPlayFact, blocFact, notLeaderFact, treatyFact].filter(Boolean).concat(pl, cashFact ? [cashFact] : [], [rulesFact], memLines).slice(0, 12);
     })(),
-    history: dmThread(c.tag).slice(-8).map(m => ({ who: m.who === "PLAYER" ? "jogador" : (m.who === "SYS" ? "[registro do jogo]" : "você"), text: String(m.text || "").slice(0, 180) })),   // [NOITE27:tom] cartões do sistema não são falas da IA
+    history: (typeof getPostSuccessionDmThread === "function" ? getPostSuccessionDmThread(c.tag, 8) : dmThread(c.tag).slice(-8)).map(m => ({ who: m.who === "PLAYER" ? "jogador" : (m.who === "SYS" ? "[registro do jogo]" : "você"), text: String(m.text || "").slice(0, 180) })),   // [NOITE27:tom] [FRENTE:sucessao] cartões do sistema não são falas da IA e falas do antecessor não viram rancor do sucessor
+    successionLine: typeof buildSuccessionPromptLine === "function" ? buildSuccessionPromptLine(c.tag, playerTag, snap) : "",   // [FRENTE:sucessao]
     // [NOITE27:tom] termômetro da relação e agenda própria
     trustP: (relP && Number.isFinite(Number(relP.trust))) ? Number(relP.trust) : 0,
     stanceP: (a.secretGoals && a.secretGoals[playerTag]) || "",
@@ -22472,7 +23020,7 @@ async function noite27DirectDm(c, a, snap, playerTag, subject, task) {
   const pName = (snap && snap.name) || pk;
   const tier = noite27WarmthTier(c, a, snap, pk);
   const vp = typeof getVoiceProfileV2 === "function" ? getVoiceProfileV2(c, typeof agentSoul === "function" ? agentSoul(c) : null) : {};
-  const pRuler = (snap && snap.ruler) || `o governante de ${pName}`;
+  const pRuler = (snap && snap.ruler && typeof snap.ruler === "object" ? snap.ruler.name : (snap && snap.ruler)) || `o governante de ${pName}`;
   const sys = [
     `Você É ${c.ruler || "o chefe de Estado"} de ${c.name} (${c.tag}) em ${(snap && snap.date) || ""}.`,
     `ARQUÉTIPO: ${vp.archetype || "Líder Pragmático"}. VOZ: ${vp.habit || vp.voice || "direto e digno"}.`,
@@ -22547,6 +23095,85 @@ async function maybeWorldGossip(snap, countries, playerTag, mi, budget) {
   } catch (e) { try { console.warn("[NOITE27:fofoca]", e && e.message); } catch {} return null; }
 }
 // [NOITE27:fofoca] fim
+// [FRENTE:sucessao] DM opcional de "novo começo" do novo governante (no máx. 1x por sucessão, só se relação anterior era notavelmente ruim ou boa, usa pipeline proativo noite27DirectDm com noRace:true e respeita cooldowns)
+async function maybeSuccessionFreshStartDm(snap, countries, playerTag, mi, budget) {
+  try {
+    if (!councilState || !playerTag) return null;
+    if (Number(councilState.lastFreshStartDmGM) === mi || Number(councilState.lastAllyWarnGM) === mi || Number(councilState.lastDealPitchGM) === mi || Number(councilState.lastWorldGossipGM) === mi) return null;
+    const pk = String(playerTag).toUpperCase();
+    const pName = (snap && snap.name) || pk;
+    const cands = [];
+    for (const c of (countries || [])) {
+      if (!c || !c.tag || c.tag === pk || (typeof PLAN_TAG_INDEX === "object" && PLAN_TAG_INDEX && !PLAN_TAG_INDEX[c.tag])) continue;
+      if (typeof isDeadTag === "function" && isDeadTag(c.tag)) continue;
+      if (typeof isColonialOrSubjectAgent === "function" && isColonialOrSubjectAgent(c, snap)) continue;
+      if (typeof isCountryInAiScope === "function" && !isCountryInAiScope(c, snap, { playerTag: pk, countries })) continue;
+      if (typeof playerAtWarWith === "function" && playerAtWarWith(c.tag, snap)) continue;
+      const a = agentGet(c.tag);
+      const s = a && a.succession;
+      if (!s || s.freshStartDmSent || (Number(s.freshStartDmAttempts) || 0) >= 1) continue;
+      const age = mi - (Number.isFinite(s.gm) ? s.gm : mi);
+      if (age < 0 || age > SUCCESSION_DM_WINDOW_MONTHS) continue;
+      const preT = Number(s.preFadeTrustP) || 0;
+      const isBad = preT <= SUCCESSION_DM_BAD_TRUST_THRESHOLD;
+      const isGood = preT >= SUCCESSION_DM_GOOD_TRUST_THRESHOLD;
+      if (!isBad && !isGood) continue;
+      if (typeof canAgentDmPlayer === "function" && !canAgentDmPlayer(a, false, { country: c, snap, countries, playerTag: pk }).ok) continue;
+      cands.push({ c, a, s, preT, isBad, isGood, score: Math.abs(preT) + (s.regimeChange ? 15 : 0) });
+    }
+    if (!cands.length) return null;
+    cands.sort((x, y) => y.score - x.score);
+    const pick = cands[0];
+    const { c, a, s, preT, isBad } = pick;
+    s.freshStartDmAttempts = (Number(s.freshStartDmAttempts) || 0) + 1;
+    s.freshStartDmSent = true;
+    s.freshStartDmGM = mi;
+    councilState.lastFreshStartDmGM = mi;
+    a.waitingPlayer = false;
+
+    const pers = typeof buildRulerPersonalityProfile === "function"
+      ? buildRulerPersonalityProfile(c, typeof agentSoul === "function" ? agentSoul(c) : null)
+      : null;
+    const isHawk = !!(pers && (pers.riskBias >= 1 && (pers.loyaltyBias <= -1 || pers.voiceArchetype === "shark_player" || pers.voiceArchetype === "hothead_player")));
+    let tone = "reaffirm_pragmatic";
+    let task = "";
+    if (isBad) {
+      if (!isHawk) {
+        tone = "not_my_predecessor";
+        task = `Escreva UMA mensagem curta apresentando-se como o novo governante (${s.newRuler}): deixe claro que você NÃO é ${s.prevRuler}, que o rancor pessoal dele morreu com ele, e proponha testar um novo começo pragmático com ${pName} — sem abrir mão dos interesses do seu país.`;
+      } else {
+        tone = "harder_than_predecessor";
+        task = `Escreva UMA mensagem curta apresentando-se como o novo governante (${s.newRuler}): deixe claro que não herda as picuinhas de ${s.prevRuler}, mas que você é mais duro e objetivo — diga o que exige de ${pName} para evitar atrito.`;
+      }
+    } else {
+      if (isHawk) {
+        tone = "predecessor_too_soft";
+        task = `Escreva UMA mensagem curta apresentando-se como o novo governante (${s.newRuler}): deixe claro que ${s.prevRuler} foi brando demais com ${pName}, que favores pessoais do passado acabaram, e que daqui pra frente a parceria exige retorno concreto.`;
+      } else {
+        tone = "reaffirm_pragmatic";
+        task = `Escreva UMA mensagem curta apresentando-se como o novo governante (${s.newRuler}): reconheça a boa relação deixada por ${s.prevRuler}, mas deixe claro que quer construir uma parceria nos SEUS próprios termos e pergunte qual é a pauta de ${pName}.`;
+      }
+    }
+    const regimeTxt = s.regimeChange && s.newGov ? ` (novo regime: ${GOVERNANCE_PRINCIPLE_PT[s.newGov] || s.newGov})` : "";
+    const subject = `TRANSIÇÃO DE PODER REAL: você (${s.newRuler}) acabou de assumir ${c.name} no lugar de ${s.prevRuler}${regimeTxt}. A relação anterior com ${pName} era ${isBad ? "tensa/hostil" : "muito próxima"} (confiança antes: ${preT}, agora suavizada para ${s.postFadeTrustP}).`;
+    const r = await noite27DirectDm(c, a, snap, playerTag, subject, task);
+    try {
+      if (typeof ponteLogAppend === "function") {
+        ponteLogAppend(`[SUCCESSION-DM] from=${c.tag} tone=${tone} preTrust=${preT} postTrust=${s.postFadeTrustP} tier=${r.tier} ok=${!!r.text}${r.text ? "" : " why=" + r.why}`).catch(() => {});
+      }
+    } catch {}
+    if (!r.text) return null;
+    agentSend(c.tag, "PLAYER", r.text, playerTag);
+    a.lastPlayerMsg = mi;
+    councilState.lastUnsolicitedPlayerDmMonth = mi;
+    if (typeof agentRemember === "function") agentRemember(c.tag, `Enviei saudação inicial de novo governante (${tone}) a ${pName}.`);
+    return { tag: c.tag, tone, text: r.text };
+  } catch (e) {
+    try { console.warn("[sucessao] fresh-start dm:", e && e.message); } catch {}
+    return null;
+  }
+}
+// [FRENTE:sucessao] fim
 // [NOITE27:negocios] início — negócios possíveis entre uma IA e o jogador, calculados do estado real
 function buildPlayerDealOpportunities(c, snap, countries, playerTag, opts = {}) {
   try {
@@ -22791,7 +23418,7 @@ function buildAiDealsBlock(c, snap, countries, playerTag) {
 // [NOITE27:tom] fim
 
 function buildDmPromptV2(ctx) {
-  const vp = getVoiceProfileV2({ tag: ctx.tag }, { temper: ctx.temper, dreams: ctx.dreams, fear: ctx.fear });
+  const vp = getVoiceProfileV2({ tag: ctx.tag, name: ctx.name, ruler: ctx.ruler, rideo: ctx.rideo, rtraits: ctx.rtraits }, { temper: ctx.temper, dreams: ctx.dreams, fear: ctx.fear });
   const pers = typeof buildRulerPersonalityProfile === "function"
     ? buildRulerPersonalityProfile({ tag: ctx.tag, name: ctx.name, ruler: ctx.ruler, rideo: ctx.rideo, rtraits: ctx.rtraits }, { temper: ctx.temper, dreams: ctx.dreams, fear: ctx.fear })
     : null;
@@ -22851,6 +23478,7 @@ function buildDmPromptV2(ctx) {
   const customHook = ROLEPLAY_PROMPT_OVERRIDE ? `\nINSTRUÇÃO EXTRA DE VOZ: ${ROLEPLAY_PROMPT_OVERRIDE}` : "";
   const sys = [
     `Você É ${ctx.ruler}, governante de ${ctx.name} (${ctx.tag}) em ${ctx.date}, conversando em mensagem privada direta (1-a-1) com o governante de ${ctx.playerName} (${ctx.playerTag}).`,
+    ctx.successionLine ? ctx.successionLine : "",
     pers ? pers.dmBlock : "",
     hasBespokeVp
       ? `TEMPERO DA CORTE (${ctx.tag}): ${vp.voice}; hábito: ${vp.habit}; limite: ${vp.never}. INTERESSES: ${vp.agenda}. PREOCUPAÇÃO: ${vp.fear}.`
@@ -22958,7 +23586,7 @@ function buildDmPromptV2(ctx) {
 }
 
 function buildDispatchPromptV2(ctx) {
-  const vp = getVoiceProfileV2({ tag: ctx.tag }, { temper: ctx.temper, dreams: ctx.dreams, fear: ctx.fear });
+  const vp = getVoiceProfileV2({ tag: ctx.tag, name: ctx.name, ruler: ctx.ruler, rideo: ctx.rideo, rtraits: ctx.rtraits }, { temper: ctx.temper, dreams: ctx.dreams, fear: ctx.fear });
   const validSet = new Set(ctx.validTreaties || []);
   const validGiveSet = Array.isArray(ctx.validGiveTreaties) ? new Set(ctx.validGiveTreaties) : null;
   const validGetSet = Array.isArray(ctx.validGetTreaties) ? new Set(ctx.validGetTreaties) : null;
@@ -22974,6 +23602,7 @@ function buildDispatchPromptV2(ctx) {
   const pics = (ctx.pictures || STORY_PICTURES_PROMPT).join(", ");
   const sys = [
     `Você É ${ctx.ruler}, de ${ctx.name} (${ctx.tag}), em ${ctx.date}, enviando um EVENTO DIPLOMÁTICO oficial PARA ${ctx.playerRuler} (${ctx.playerName}, o jogador) no Victoria 3.`,
+    ctx.successionLine ? ctx.successionLine : "",
     `PERSONAGEM: ${vp.who}. VOZ: ${vp.voice}.`,
     `AGENDA SECRETA: ${vp.agenda}. MEDO: ${vp.fear}.`,
     ``,
@@ -23587,6 +24216,14 @@ const AGENT_RISK_PROFILE = {
 };
 function agentRiskProfile(c) {
   const tag = String((c && c.tag) || "").toUpperCase();
+  const successor = typeof isSuccessorRuler === "function" && isSuccessorRuler(c, tag);
+  if (successor && typeof buildRulerPersonalityProfile === "function") {
+    const pers = buildRulerPersonalityProfile(c, null);
+    if (pers) {
+      const risk = Math.max(1, Math.min(5, 3 + (Number(pers.riskBias) || 0)));
+      return { risk, style: `${pers.badge || "pragmático"}: ${pers.voiceSummary || "calcula pelo interesse real do país"}` };
+    }
+  }
   if (AGENT_RISK_PROFILE[tag]) return AGENT_RISK_PROFILE[tag];
   const rideo = String((c && c.rideo) || "").toLowerCase();
   if (/jingo|milit|autorit|imper|expans|bonapart/.test(rideo)) return { risk: 4, style: "arrojado: aproveita fraquezas alheias e aposta em lances ousados" };
@@ -23740,6 +24377,20 @@ function recordPromise({ from, to, summary, category = "general", param = "", de
     || aiMsgSimilarity(p.summary, sum) >= 0.65
   ));
   if (dup) return dup;
+  const madeByRuler = (() => {
+    try {
+      const pTagN = String((gameState && gameState.tag) || (councilState && councilState.playerTag) || "").toUpperCase();
+      if (f === pTagN) {
+        if (councilState.playerRulerTrack && councilState.playerRulerTrack.ruler) return normalizeRulerName(councilState.playerRulerTrack.ruler);
+        if (gameState && gameState.ruler) return normalizeRulerName(gameState.ruler);
+      }
+      const agF = councilState.agents && councilState.agents[f];
+      if (agF && agF.rulerTrack && agF.rulerTrack.ruler) return normalizeRulerName(agF.rulerTrack.ruler);
+      if (agF && agF.lastRuler) return normalizeRulerName(agF.lastRuler);
+      if (typeof gpCache === "object" && gpCache && gpCache[f] && gpCache[f].ruler) return normalizeRulerName(gpCache[f].ruler);
+    } catch {}
+    return "";
+  })();
   const rec = {
     id: `pr_${mi}_${f}_${t}_${Math.random().toString(36).slice(2, 6)}`,
     from: f,
@@ -23749,6 +24400,7 @@ function recordPromise({ from, to, summary, category = "general", param = "", de
     param: prm,
     madeMonth: mi,
     madeDate: String((gameState && gameState.date) || "").slice(0, 28),
+    ...(madeByRuler ? { madeByRuler } : {}),
     dueMonth: due,
     status: "open",
     resolvedMonth: null,
@@ -23839,10 +24491,13 @@ function auditPromisesAgainstGameState(snap, countries = []) {
     resolved.push(pr);
     const victim = pr.to;
     const promisor = pr.from;
+    const effTrustDelta = (status === "broken" && (pr.madeByPrevRuler || pr.toPrevRuler) && typeof fadeHalfTowardZero === "function")
+      ? fadeHalfTowardZero(trustDelta)
+      : trustDelta;
     if (victim && victim !== pTag) {
-      agentAdjustTrust(victim, promisor, trustDelta, `${status === "kept" ? "Cumpriu promessa" : "Quebrou promessa"}: ${pr.summary} (${note})`, { date: snap && snap.date });
+      agentAdjustTrust(victim, promisor, effTrustDelta, `${status === "kept" ? "Cumpriu promessa" : "Quebrou promessa"}: ${pr.summary} (${note})`, { date: snap && snap.date });
       agentRemember(victim, `${tagName(promisor)} (${promisor}) ${status === "kept" ? "CUMPRIU" : "QUEBROU"} a promessa “${pr.summary}” — ${note}.`);
-      if (status === "broken") {
+      if (status === "broken" && !pr.madeByPrevRuler && !pr.toPrevRuler) {
         const av = agentGet(victim);
         av.mood = { feel: "traído e desconfiado", against: promisor, why: `quebrou a promessa “${pr.summary.slice(0, 70)}”`, level: 6, since: mi };
       }
@@ -25141,7 +25796,7 @@ function buildBubbleEventPrompt(entry, c, snap, countries, playerTag, opts = {})
         pictures: (typeof STORY_PICTURES_PROMPT !== "undefined" ? STORY_PICTURES_PROMPT : ["unspecific_signed_contract"])
       };
   const vp = (typeof getVoiceProfileV2 === "function")
-    ? getVoiceProfileV2({ tag: rpCtx.tag }, { temper: rpCtx.temper, dreams: rpCtx.dreams, fear: rpCtx.fear })
+    ? getVoiceProfileV2({ tag: rpCtx.tag, name: rpCtx.name, ruler: rpCtx.ruler, rideo: rpCtx.rideo, rtraits: rpCtx.rtraits }, { temper: rpCtx.temper, dreams: rpCtx.dreams, fear: rpCtx.fear })
     : { who: rpCtx.ruler, voice: "diplomático e direto", agenda: entry.agenda || "", fear: "" };
   const kitsPool = (rpCtx.suggestedKits && rpCtx.suggestedKits.length ? rpCtx.suggestedKits : Object.keys((typeof STORY_KITS === "object" && STORY_KITS) || {}))
     .filter(k => typeof STORY_KITS === "object" && STORY_KITS && STORY_KITS[k]);
@@ -26866,13 +27521,15 @@ function dmPush(tag, who, text, meta = null) {
       entry = { who: "SYS", text: dmCleanEffectText(effects[0].text), kind: effects[0].kind, val: effects[0].val, effects };
     } else if (meta && meta.kind && DM_VALID_KINDS.has(meta.kind)) {
       const isEff = DM_EFFECT_KINDS.has(meta.kind);
-      const rawSysText = isGameEn() ? translateRuntimePtToEn(text) : text;
-      const rawSysVal = isGameEn() ? translateRuntimePtToEn(meta.val || "") : (meta.val || "");
+      const skipTrans = !!(meta.alreadyLocalized);
+      const rawSysText = (!skipTrans && isGameEn()) ? translateRuntimePtToEn(text) : text;
+      const rawSysVal = (!skipTrans && isGameEn()) ? translateRuntimePtToEn(meta.val || "") : (meta.val || "");
       entry = {
         who: "SYS",
         text: isEff ? dmCleanEffectText(rawSysText, 160) : dmTrim(lobbyClean(rawSysText, 1500), 460),
         kind: meta.kind,
-        val: isEff ? dmCleanVal(rawSysVal) : ""
+        val: isEff ? dmCleanVal(rawSysVal) : "",
+        ...(meta.successionCut ? { successionCut: true, prevRuler: meta.prevRuler || "", newRuler: meta.newRuler || "", gm: meta.gm ?? null } : {})
       };
     } else {
       const parsed = classifyDmEffect(text);
@@ -28481,7 +29138,13 @@ function pickOutreachPlan(snap, countries, playerTag) {
 }
 function agentSoul(c) {
   const s = AGENT_SOULS[c.tag];
-  if (s) return s;
+  if (s) {
+    if (typeof isSuccessorRuler === "function" && isSuccessorRuler(c, c.tag) && typeof buildRulerPersonalityProfile === "function") {
+      const pers = buildRulerPersonalityProfile(c, s);
+      if (pers) return { ...s, temper: `${pers.badge || "pragmático"}${pers.ideo ? ` (${pers.ideo})` : ""}: ${pers.voiceSummary || s.temper}` };
+    }
+    return s;
+  }
   const role = c.role === "subject" ? "súdito que sonha com autonomia" : c.role === "overlord" ? "suserano que exige obediência" : c.role === "enemy" ? "inimigo em guerra" : "potência ambiciosa";
   return { temper: `${role}, ${String(c.rideo || "pragmático").toLowerCase()}`, dreams: ["crescer mais rápido que os vizinhos", "ser respeitado pelas grandes potências"], rivals: [], partners: [], fears: "ficar para trás" };
 }
@@ -28660,7 +29323,7 @@ const VIC3_MECHANICS_MANUAL = [
 ].join("\n");
 
 function agentSystemPrompt(c, playerTag, opts = {}) {
-  const persona = (AGENT_SOULS[c.tag] || {}).temper || LOBBY_PERSONAS[lobbyHash(c.tag, 31) % LOBBY_PERSONAS.length];
+  const persona = (typeof agentSoul === "function" ? agentSoul(c).temper : (AGENT_SOULS[c.tag] || {}).temper) || LOBBY_PERSONAS[lobbyHash(c.tag, 31) % LOBBY_PERSONAS.length];
   const style = LOBBY_STYLES[lobbyHash(c.tag, 17) % LOBBY_STYLES.length];
   const aiStyle = ((document.getElementById("aiStyleSelect") || {}).value || "mixed");
   const ruler = c.ruler || `o chefe de Estado de ${c.name}`;
@@ -29264,10 +29927,12 @@ function agentContext(c, snap, countries, playerTag, reason, directToPlayer, ctx
     const relP = (aW.relationsBook && aW.relationsBook[playerTag]) || { trust: 0, belief: "" };
     const spW = aW.strategicPlan;
     const myPrW = getPromisesList().filter(p => p && p.status === "open" && (p.from === c.tag || p.to === c.tag)).slice(-4);
-    const pthrW = dmThread(c.tag).slice(-3);
+    const pthrW = (typeof getPostSuccessionDmThread === "function" ? getPostSuccessionDmThread(c.tag, 3) : dmThread(c.tag).slice(-3));
     const aidBannerW = typeof buildPlayerWarAidBanner === "function" ? buildPlayerWarAidBanner(c.tag, playerTag, snap, countries) : "";
+    const succLineW = typeof buildSuccessionPromptLine === "function" ? buildSuccessionPromptLine(c.tag, playerTag, snap) : "";
     return [
       aidBannerW,
+      succLineW,
       `PULSO SEMANAL — DATA: ${(ctxOpts.weekDate || snap.date || "?")} (mês ${miW}). MOTIVO: ${reason}.`,
       `VOCÊ (${c.tag} ${c.name}): papel=${c.role}, PIB=${c.gdp || "?"}, saldo=${c.balance || "?"}, dívida=${c.debt || "?"}${c.army || c.batt ? `, forças=${c.batt || 0}reg+${c.consc || 0}consc(${c.army || 0}tot)` : ""}, rel c/ ${playerTag}=${c.rel || 0} (${lobbyAttitude(c.attitude) || "?"}).`,
       `JOGADOR (${playerTag} ${snap.name}): PIB=${snap.gdp}, saldo=${snap.balance || "?"}, guerras=${(snap.wars || []).map(w => w.name || w).join("; ") || "nenhuma"}.`,
@@ -29276,7 +29941,7 @@ ${rpsW.map(pl => `- ${pl.init} vs ${pl.tgt} (${pl.region || "?"}): ${pl.warGoal 
       `CONFIANÇA EM ${playerTag}: ${relP.trust}/100${relP.belief ? " | crença: " + relP.belief : ""}.`,
       typeof buildJournalPromptBlock === "function" ? buildJournalPromptBlock(c.tag, playerTag, snap, { maxJe: 3, compact: true }) : "", // [FRENTE:diario_pais]
       spW && spW.goal ? `PLANO 6–12m: "${spW.goal}" (etapa ${spW.stage}/${spW.total_stages}) → ${spW.next_step || "?"}` : "",
-      myPrW.length ? `PROMESSAS ABERTAS: ${myPrW.map(p => `${p.from}->${p.to}: ${p.summary} (m#${p.dueMonth})`).join(" | ")}` : "",
+      myPrW.length ? `PROMESSAS ABERTAS: ${myPrW.map(p => `${p.from}->${p.to}: ${p.summary} (m#${p.dueMonth})${p.madeByPrevRuler ? ` [antecessor ${p.madeByPrevRuler}: honre ou renegocie]` : (p.toPrevRuler ? ` [ao antecessor ${p.toPrevRuler}]` : "")}`).join(" | ")}` : "",
       aW.biography ? `BIOGRAFIA: ${aW.biography.slice(0, 320)}` : "",
       `MEMÓRIA RECENTE:
 ${(aW.memory || []).slice(-8).join("\n") || "(vazia)"}`,
@@ -29315,16 +29980,20 @@ ${(aW.memory || []).slice(-8).join("\n") || "(vazia)"}`,
         return `${tg}[${r.trust >= 0 ? "+" : ""}${r.trust}${r.belief ? "|" + r.belief.slice(0, 85) : ""}${g1 ? "|" + g1 : ""}${f1 ? "|" + f1 : ""}]`;
       });
     const myPrC = getPromisesList().filter(p => p && (p.from === c.tag || p.to === c.tag));
-    const prLinesC = myPrC.filter(p => p.status === "open").slice(-4).map(p => `[ABERTA m#${p.dueMonth}] ${p.from}->${p.to}: ${p.summary.slice(0, 80)}`)
-      .concat(myPrC.filter(p => p.status !== "open").slice(-2).map(p => `[${p.status.toUpperCase()} m#${p.resolvedMonth}] ${p.from}->${p.to}: ${p.summary.slice(0, 70)}`));
+    const fmtPrPrev = p => p.madeByPrevRuler ? (p.from === c.tag ? ` [antecessor ${p.madeByPrevRuler}: honre ou renegocie]` : ` [antecessor de ${p.from}]`) : (p.toPrevRuler ? ` [ao antecessor ${p.toPrevRuler}]` : "");
+    const prLinesC = myPrC.filter(p => p.status === "open").slice(-4).map(p => `[ABERTA m#${p.dueMonth}] ${p.from}->${p.to}: ${p.summary.slice(0, 80)}${fmtPrPrev(p)}`)
+      .concat(myPrC.filter(p => p.status !== "open").slice(-2).map(p => `[${p.status.toUpperCase()} m#${p.resolvedMonth}] ${p.from}->${p.to}: ${p.summary.slice(0, 70)}${fmtPrPrev(p)}`));
     const weakC = detectWeakenedRivals(c, snap, countries, playerTag).map(w => w.summary);
     const offersC = (councilState.treatyOffers || []).filter(o => o.to === c.tag).map(o => formatTreatyOfferPrompt(o)); // [FRENTE:tratados]
     const spC = aC.strategicPlan;
     const stalledC = spC ? (miC - (spC.stageSinceMonth ?? spC.bornMonth ?? miC)) : 0;
-    const pthrC = dmPermC.ok ? dmThread(c.tag).filter(m => m && m.who !== "SYS" && !(m.who !== "PLAYER" && typeof PROACTIVE_LECTURE_RE !== "undefined" && PROACTIVE_LECTURE_RE.test(String(m.text || "")) && !PROACTIVE_SUBSTANCE_RE.test(String(m.text || "")))).slice(-3).map(m => `${m.who === "PLAYER" ? "jog" : "eu"}:${String(m.text).slice(0, 100)}`) : [];   // [NOITE27:negocios] sem os sermões antigos
+    const rawDmC = typeof getPostSuccessionDmThread === "function" ? getPostSuccessionDmThread(c.tag, 6) : dmThread(c.tag);
+    const pthrC = dmPermC.ok ? rawDmC.filter(m => m && m.who !== "SYS" && !(m.who !== "PLAYER" && typeof PROACTIVE_LECTURE_RE !== "undefined" && PROACTIVE_LECTURE_RE.test(String(m.text || "")) && !PROACTIVE_SUBSTANCE_RE.test(String(m.text || "")))).slice(-3).map(m => `${m.who === "PLAYER" ? "jog" : "eu"}:${String(m.text).slice(0, 100)}`) : [];   // [NOITE27:negocios] [FRENTE:sucessao] sem os sermões antigos nem falas do antecessor
     const aidBannerC = typeof buildPlayerWarAidBanner === "function" ? buildPlayerWarAidBanner(c.tag, playerTag, snap, countries) : "";
+    const succLineC = typeof buildSuccessionPromptLine === "function" ? buildSuccessionPromptLine(c.tag, playerTag, snap) : "";
     return [
       aidBannerC,
+      succLineC,
       `VOCÊ É ${c.name} (${c.tag}), gov=${c.ruler || "?"}${c.rideo ? "(" + c.rideo + ")" : ""} | papel=${c.role} | risco=${riskC.risk}/5 (${riskC.style.slice(0, 80)}) | rivais:${(soulC.rivals || []).join(",") || "-"} parceiros:${(soulC.partners || []).join(",") || "-"}.`,
       `MOTIVO: ${reason}. REL c/ ${playerTag}: ${c.rel || 0} (${lobbyAttitude(c.attitude) || "?"}). TESOURO=${c.gold || "?"} DÍV=${c.debt || 0} SALDO=${c.balance || "?"} INF=${c.infamy || 0}${c.army || c.batt ? ` FORÇAS=${c.batt || 0}reg+${c.consc || 0}consc(${c.army || 0}tot)` : ""}.`,
       typeof buildPlayerDealsBlock === "function" ? buildPlayerDealsBlock(c, snap, countries, playerTag, "mensal") : "",   // [NOITE27:negocios]
@@ -29385,7 +30054,7 @@ ${(aW.memory || []).slice(-8).join("\n") || "(vazia)"}`,
       sentByPartner.push(`- para ${toTag}: ${arr.slice(-2).map(t => `“${String(t).slice(0, 150)}”`).join(" | ")}`);
     }
   }
-  const pthread = dmThread(c.tag).slice(-6);
+  const pthread = typeof getPostSuccessionDmThread === "function" ? getPostSuccessionDmThread(c.tag, 6) : dmThread(c.tag).slice(-6);
   const recentActs = (a.lastActs || []).slice(-4).join(", ") || "nenhuma";
   const recentWorld = (councilState.worldFeed || []).slice(-6).map(e => `- [mês ${e.month || "?"}] ${e.text}`);
   const planViews = mine.map(p => {
@@ -29404,6 +30073,7 @@ ${(aW.memory || []).slice(-8).join("\n") || "(vazia)"}`,
   });
   return [
     typeof buildPlayerWarAidBanner === "function" ? buildPlayerWarAidBanner(c.tag, playerTag, snap, countries) : "",
+    typeof buildSuccessionPromptLine === "function" ? buildSuccessionPromptLine(c.tag, playerTag, snap) : "",
     `DATA: ${snap.date || "?"} (mês ${mi} da partida). MOTIVO DESTE TURNO: ${reason}.`,
     agentSoulBlock(c, snap, countries, playerTag),
     ...(typeof arcAgentBlock === "function" ? arcAgentBlock(c.tag, playerTag) : []), // [FRENTE:diretor]
@@ -29474,8 +30144,14 @@ ${(aW.memory || []).slice(-8).join("\n") || "(vazia)"}`,
       const open = myPr.filter(p => p.status === "open").slice(-6);
       const done = myPr.filter(p => p.status !== "open").slice(-4);
       const lines = [];
-      for (const p of open) lines.push(`- [ABERTA prazo m#${p.dueMonth}] ${p.from} prometeu a ${p.to}: ${p.summary}`);
-      for (const p of done) lines.push(`- [${p.status === "kept" ? "CUMPRIDA" : "QUEBRADA"} m#${p.resolvedMonth}] ${p.from} → ${p.to}: ${p.summary} (${p.resolvedNote})`);
+      for (const p of open) {
+        const prevTag = p.madeByPrevRuler ? (p.from === c.tag ? ` [feita pelo antecessor ${p.madeByPrevRuler} — você pode honrar ou renegociar]` : ` [feita pelo antecessor de ${p.from}: ${p.madeByPrevRuler}]`) : (p.toPrevRuler ? ` [feita ao antecessor ${p.toPrevRuler}]` : "");
+        lines.push(`- [ABERTA prazo m#${p.dueMonth}] ${p.from} prometeu a ${p.to}: ${p.summary}${prevTag}`);
+      }
+      for (const p of done) {
+        const prevTag = p.madeByPrevRuler ? ` [antecessor ${p.madeByPrevRuler}]` : (p.toPrevRuler ? ` [ao antecessor ${p.toPrevRuler}]` : "");
+        lines.push(`- [${p.status === "kept" ? "CUMPRIDA" : "QUEBRADA"} m#${p.resolvedMonth}] ${p.from} → ${p.to}: ${p.summary}${prevTag} (${p.resolvedNote})`);
+      }
       return `LIVRO DE PROMESSAS (cobre o que te prometeram e lembre de quem quebrou!):\n${lines.join("\n")}`;
     })(),
     (() => {
@@ -32131,14 +32807,16 @@ function buildPlayerActionsPromptBlock(agentTag, playerTag, { maxItems = 3, comp
   if (compact) {
     const parts = recent.map(x => {
       const ago = Math.max(0, gm - (x.gm ?? gm));
-      return `${x.label} (${x.trustDelta >= 0 ? "+" : ""}${x.trustDelta}${ago > 0 ? `, há ${ago}m` : ", agora"})`;
+      const prevMark = (x.fromPrevRuler || x.aboutPrevPlayerRuler) ? ", antecessor" : "";
+      return `${x.label} (${x.trustDelta >= 0 ? "+" : ""}${x.trustDelta}${ago > 0 ? `, há ${ago}m` : ", agora"}${prevMark})`;
     });
     return `[AÇÕES RECENTES DE ${pTag} COM VOCÊ]: ${parts.join(" ; ").slice(0, 220)}.`;
   }
   const lines = recent.map(x => {
     const ago = Math.max(0, gm - (x.gm ?? gm));
     const when = ago === 0 ? "agora" : `há ${ago}m`;
-    return `- (${when}, ${x.trustDelta >= 0 ? "+" : ""}${x.trustDelta} conf.) ${lobbyClean(x.text || x.label, 140)}`;
+    const prevMark = (x.fromPrevRuler || x.aboutPrevPlayerRuler) ? ", sob antecessor" : "";
+    return `- (${when}${prevMark}, ${x.trustDelta >= 0 ? "+" : ""}${x.trustDelta} conf.) ${lobbyClean(x.text || x.label, 140)}`;
   });
   return `[AÇÕES RECENTES DE ${pTag} COM VOCÊ — FATOS REAIS DO MOTOR]\n${lines.join("\n")}`;
 }
@@ -33511,7 +34189,7 @@ function hasActiveReprisalOrBrokenPromise(actorTag, playerTag) {
   if (arcs.some(a => a && a.status === "active" && a.source === "reprisal" && String(a.actor || "").toUpperCase() === t && (!playerTag || String(a.target || "").toUpperCase() === String(playerTag).toUpperCase()))) return true;
   const broken = Array.isArray(councilState.playerBrokenPromises) ? councilState.playerBrokenPromises : [];
   const mi = Number(councilState.monthIndex || 0);
-  return broken.some(b => b && String(b.actor || "").toUpperCase() === t && (!Number.isFinite(b.month) || (mi - b.month) <= 36));
+  return broken.some(b => b && !b.faded && !b.fromPrevRuler && !b.byPrevPlayerRuler && String(b.actor || "").toUpperCase() === t && (!Number.isFinite(b.month) || (mi - b.month) <= 36));
 }
 
 // [STUB-F6] Gancho para o agendador de balões da F6 (Neon-2). Na junção, se a F6 definir bubbleCandidatePush antes, esta versão não sobrescreve.
@@ -42741,8 +43419,18 @@ async function runAgentToolTurn(c, snap, countries, playerTag, sys, userPrompt, 
   const miTool = typeof gmNow === "function" ? gmNow(snap) : 0;
   const watchBlock = typeof formatWatchPlansPromptBlock === "function" ? formatWatchPlansPromptBlock(agState, miTool) : "";
   const tomBlock = typeof formatTheoryOfMindPromptBlock === "function" ? formatTheoryOfMindPromptBlock(agState, miTool) : "";
+  const successionToolLine = typeof buildSuccessionPromptLine === "function" ? buildSuccessionPromptLine(c.tag, playerTag, snap) : "";
+  const prevRulerPromLine = (() => {
+    const list = (typeof getPromisesList === "function" ? getPromisesList() : [])
+      .filter(p => p && p.status === "open" && (p.from === c.tag || p.to === c.tag) && (p.madeByPrevRuler || p.toPrevRuler))
+      .slice(-3);
+    if (!list.length) return "";
+    return `PROMESSAS DO ANTECESSOR (honre ou renegocie): ${list.map(p => `${p.from}->${p.to}: ${p.summary.slice(0, 75)}${p.madeByPrevRuler ? ` [feita por ${p.madeByPrevRuler}]` : ` [feita a ${p.toPrevRuler}]`}`).join(" | ")}`;
+  })();
   const compactUser = [
     watchBlock,
+    successionToolLine,
+    prevRulerPromLine,
     worldShiftBlock,
     warAidBlock,
     playerActsBlock,
@@ -47535,6 +48223,10 @@ async function runAgentsMonth(snap, countries, diff) {
   // [NOITE27:fofoca] a IA comenta um acontecimento notável entre outros países (no máximo 1 a cada 4 meses de jogo)
   if (!monthSuperseded && !isMonthStale() && Date.now() >= aiCooldownUntil && (Date.now() - monthT0) < 9500 && typeof maybeWorldGossip === "function") {
     try { await maybeWorldGossip(snap, countries, playerTag, mi, budget); } catch (e) {}
+  }
+  // [FRENTE:sucessao] DM opcional de novo começo (no máx. 1x por sucessão, só se relação anterior era notavelmente ruim ou boa, 0 chamadas nos demais casos)
+  if (!monthSuperseded && !isMonthStale() && Date.now() >= aiCooldownUntil && (Date.now() - monthT0) < 9500 && typeof maybeSuccessionFreshStartDm === "function") {
+    try { await maybeSuccessionFreshStartDm(snap, countries, playerTag, mi, budget); } catch (e) {}
   }
   // Consolidação anual de biografia de longo prazo (até 2 países por mês cujo ciclo de 12 meses de jogo completou)
   if (!monthSuperseded && !isMonthStale() && Date.now() >= aiCooldownUntil && gmElapsedSinceStart(mi) >= 12 && (Date.now() - monthT0) < 9500) { // [FRENTE:sem_pausa]
