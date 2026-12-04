@@ -15181,6 +15181,7 @@ async function pollDebugLog(initialScan) {
         // [FRENTE:guerra] início
         delete parsingSnapshot._lastWarEntry;
         delete parsingSnapshot._lastMilTechTag;
+        delete parsingSnapshot._lastGpRef;
         if (typeof syncWorldWarsFromSnapshot === "function") syncWorldWarsFromSnapshot(parsingSnapshot);
         if (typeof syncSnapshotPactsAndOverlords === "function") syncSnapshotPactsAndOverlords(parsingSnapshot);
         // [FRENTE:guerra] fim
@@ -18051,6 +18052,15 @@ function councilSync(snap, syncOpts = {}) {
   }
   // [FRENTE:sucessao] detecta troca de governante/regime antes do checkpoint mensal (sem LLM; save/rewind seguro)
   try {
+    // voltou no tempo: leis em cache sao "do futuro" (AI_GPLAW so vem no ai_gabinete.1) -> descarta as que nao vieram neste retrato
+    if (Number.isFinite(curMonth) && Number.isFinite(m) && m < curMonth && Array.isArray(snap.gps)) {
+      for (const g of snap.gps) {
+        if (!g || !g.tag || g._lawsFresh !== false) continue;
+        g.laws = [];
+        const gc = gpCache[String(g.tag).trim().toUpperCase()];
+        if (gc && Array.isArray(gc.laws) && gc.laws.length) { gc.laws = []; gpCacheDirty = true; }
+      }
+    }
     const _succSync = typeof processSuccessionChanges === "function" ? processSuccessionChanges(snap, null, tag) : null;
     if (_succSync && ((_succSync.aiChanges && _succSync.aiChanges.length) || _succSync.playerChange)) stateChanged = true;
   } catch (e) { console.warn("[sucessao] sync:", e && e.message); }
