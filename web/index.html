@@ -6101,6 +6101,7 @@ const PROVIDER_SPECS = {
       { id: "gemini-4-hydrogen", name: "gemini-4-hydrogen (Mais inteligente · 20/dia)" },
       { id: "gemini-3.6-flash", name: "gemini-3.6-flash (Alta qualidade rápido · 20/dia)" },
       { id: "gemini-3-flash-preview", name: "gemini-3-flash-preview (Equilibrado · 20/dia)" },
+      { id: "gemini-4-live", name: "gemini-4-live (Tempo real · mais rápido · cota ilimitada/dia)" },
       { id: "gemini-3.8-live", name: "gemini-3.8-live (Tempo real · cota ilimitada/dia)" },
       { id: "gemini-3.1-flash-live-preview", name: "gemini-3.1-flash-live-preview (Tempo real · cota ilimitada/dia)" }
     ]
@@ -7945,6 +7946,7 @@ const UI_PROV_EN = {
       "gemini-4-hydrogen": "gemini-4-hydrogen (Smartest · 20/day)",
       "gemini-3.6-flash": "gemini-3.6-flash (Fast high quality · 20/day)",
       "gemini-3-flash-preview": "gemini-3-flash-preview (Balanced · 20/day)",
+      "gemini-4-live": "gemini-4-live (Real-time · fastest · unlimited/day)",
       "gemini-3.8-live": "gemini-3.8-live (Real-time · unlimited/day)",
       "gemini-3.1-flash-live-preview": "gemini-3.1-flash-live-preview (Real-time · unlimited/day)"
     }
@@ -12589,7 +12591,7 @@ async function qrGenerate(tag, gen) {
     : `${tier ? `Relação atual: ${tier}.\n` : ""}Conversa (mais recente por último):\n${conv}\n\nÚltima fala de ${cName}: ${lastAi.text}`;
   let opts = [], why = "";
   try {
-    const res = await callAiJson(sys, usr, { temperature: 0.7, reasoningEffort: "instant", maxTokens: 200, callKind: "dm", geminiForDm: true, timeoutMs: 7000, maxLiveAttempts: 1 });
+    const res = await callAiJson(sys, usr, { temperature: 0.7, reasoningEffort: "instant", maxTokens: 200, callKind: "dm", geminiForDm: true, noRace: true, timeoutMs: 7000, maxLiveAttempts: 1 });
     opts = qrSanitize(res && (res.r || res.respostas || res.replies));
   } catch (e) { why = String((e && e.message) || e || "").slice(0, 60); }
   if (gen !== qrGen[tag]) return;   // o jogador já respondeu, ou chegou fala nova
@@ -15241,20 +15243,42 @@ function matchDirectives() {
 for (const id of ["aiStyleSelect", "matchPromptInput"]) { const el = document.getElementById(id); if (el) el.addEventListener("change", () => { try { saveConfigLocal(); } catch {} }); }
 
 // Modelos "live" do Gemini so falam por WebSocket e so respondem em voz; mas fazem TOOL CALL.
-// Pedimos a resposta como chamada de funcao com o JSON inteiro num campo de texto (~2 s, testado 18/11).
+// Pedimos a resposta como chamada de funcao com o JSON inteiro num campo de texto (~1.5–2.5 s no 4-live).
 function callLiveJson(key, model, systemInstruction, userPrompt, opts = {}) {
   // [FRENTE:chat_idioma] suporta cancelamento por AbortSignal (opts.signal) e entrega usageMetadata real (opts.onUsage)
   const extSignal = opts && opts.signal;
   if (extSignal && extSignal.aborted) {
     return Promise.reject(Object.assign(new Error("live: cancelado"), { name: "AbortError", cancelled: true }));
   }
+  const useEnTool = typeof isGameEn === "function" && isGameEn();
+  const toolDesc = useEnTool
+    ? "Deliver the response. ALWAYS respond by calling this function; never speak."
+    : "Entrega a resposta. SEMPRE responda chamando esta função; nunca fale.";
+  const jsonParamDesc = useEnTool
+    ? "the complete JSON object requested in the instructions, as a string"
+    : "o objeto JSON completo pedido nas instruções, como texto";
+  const sysSuffix = useEnTool
+    ? "\n\nIMPORTANT: Deliver the response ONLY by calling the function entregar_resposta with the complete JSON object in the json parameter. Do NOT speak or output audio."
+    : " -- IMPORTANTE: entregue a resposta SOMENTE chamando a função entregar_resposta com o JSON completo no campo json. Não fale nem gere áudio.";
+  const userSuffix = useEnTool
+    ? "\n\n[CRITICAL: Do NOT speak or output audio. Call entregar_resposta({json: \"...\"}) NOW with the complete JSON object.]"
+    : "\n\n[CRÍTICO: NÃO fale nem gere áudio. Chame entregar_resposta({json: \"...\"}) AGORA com o objeto JSON completo.]";
+  const earlyAudioNudge = useEnTool
+    ? "STOP SPEAKING. Call entregar_resposta({json: ...}) NOW with the complete JSON object."
+    : "PARE DE FALAR. Chame entregar_resposta({json: ...}) AGORA com o objeto JSON completo.";
+  const noToolNudge = useEnTool
+    ? "ERROR: you did not call the function. Call entregar_resposta NOW with the complete JSON object in the json parameter. Do NOT speak."
+    : "ERRO: você não chamou a função. Chame entregar_resposta AGORA com o objeto JSON completo no parâmetro json. Não fale.";
   return new Promise((resolve, reject) => {
-    let done = false, retriedTool = false, lastUsage = null;
+    let done = false, retriedTool = false, lastUsage = null, audioChunks = 0;
+    let pendingEarlyNudge = false, earlyNudgeAt = 0;
+    let hasPendingResult = false, pendingParsed = null, usageWaitTimer = null;
     const onExtAbort = () => finish(reject, Object.assign(new Error("live: cancelado"), { name: "AbortError", cancelled: true }));
     const finish = (fn, v) => {
       if (done) return;
       done = true;
       clearTimeout(timer);
+      if (usageWaitTimer) { clearTimeout(usageWaitTimer); usageWaitTimer = null; }
       if (extSignal && typeof extSignal.removeEventListener === "function") {
         try { extSignal.removeEventListener("abort", onExtAbort); } catch {}
       }
@@ -15268,15 +15292,18 @@ function callLiveJson(key, model, systemInstruction, userPrompt, opts = {}) {
     if (extSignal && typeof extSignal.addEventListener === "function") {
       extSignal.addEventListener("abort", onExtAbort, { once: true });
     }
-    const timer = setTimeout(() => finish(reject, new Error("live: tempo esgotado")), opts.timeoutMs || 15000);
+    const timer = setTimeout(() => {
+      if (hasPendingResult) return finish(resolve, pendingParsed);
+      finish(reject, new Error("live: tempo esgotado"));
+    }, opts.timeoutMs || 15000);
     ws.onopen = () => {
       if (done) return;
       ws.send(JSON.stringify({ setup: {
         model: `models/${model}`,
         generationConfig: { responseModalities: ["AUDIO"], temperature: opts.temperature ?? 0.85 },
-        tools: [{ functionDeclarations: [{ name: "entregar_resposta", description: "Entrega a resposta. SEMPRE responda chamando esta função; nunca fale.",
-          parameters: { type: "OBJECT", properties: { json: { type: "STRING", description: "o objeto JSON completo pedido nas instruções, como texto" } }, required: ["json"] } }] }],
-        systemInstruction: { parts: [{ text: systemInstruction + " -- IMPORTANTE: entregue a resposta chamando a função entregar_resposta com o JSON completo no campo json. Não fale." }] }
+        tools: [{ functionDeclarations: [{ name: "entregar_resposta", description: toolDesc,
+          parameters: { type: "OBJECT", properties: { json: { type: "STRING", description: jsonParamDesc } }, required: ["json"] } }] }],
+        systemInstruction: { parts: [{ text: systemInstruction + sysSuffix }] }
       } }));
     };
     ws.onmessage = async (ev) => {
@@ -15287,28 +15314,72 @@ function callLiveJson(key, model, systemInstruction, userPrompt, opts = {}) {
       if (m && m.usageMetadata && typeof m.usageMetadata === "object") {
         lastUsage = lastUsage ? Object.assign({}, lastUsage, m.usageMetadata) : m.usageMetadata;
       }
-      if (m.setupComplete) { ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: userPrompt }] }], turnComplete: true } })); return; }
+      if (hasPendingResult) {
+        if (lastUsage || (m.serverContent && m.serverContent.turnComplete) || m.error) {
+          return finish(resolve, pendingParsed);
+        }
+        return;
+      }
+      if (m.setupComplete) {
+        ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: userPrompt + userSuffix }] }], turnComplete: true } }));
+        return;
+      }
       if (m.toolCall) {
         const fc = (m.toolCall.functionCalls || [])[0];
         const raw = fc && fc.args ? (typeof fc.args.json === "string" ? fc.args.json : JSON.stringify(fc.args)) : "{}";
+        let parsed;
         // JSON quebrado nao pode derrubar a ponte nem deixar a resposta pendurada: vira erro e a ponte tenta o modelo reserva
-        try { return finish(resolve, extractJsonSafe(raw)); } catch (e) { return finish(reject, new Error("live: JSON invalido (" + e.message.slice(0, 60) + ")")); }
+        try { parsed = extractJsonSafe(raw); } catch (e) { return finish(reject, new Error("live: JSON invalido (" + e.message.slice(0, 60) + ")")); }
+        if (lastUsage || (m.serverContent && m.serverContent.turnComplete)) return finish(resolve, parsed);
+        // 4-live e 3.8-live enviam usageMetadata ~1ms apos toolCall (no turnComplete); aguarda ate 120ms para nao perder telemetria
+        hasPendingResult = true;
+        pendingParsed = parsed;
+        usageWaitTimer = setTimeout(() => finish(resolve, pendingParsed), 120);
+        return;
       }
       if (m.error) return finish(reject, new Error("live: " + JSON.stringify(m.error).slice(0, 160)));
+      if (m.serverContent && m.serverContent.modelTurn && Array.isArray(m.serverContent.modelTurn.parts)) {
+        for (const p of m.serverContent.modelTurn.parts) {
+          if (p && p.inlineData) audioChunks += 1;
+        }
+        if (audioChunks >= 2 && !retriedTool) {
+          retriedTool = true;
+          pendingEarlyNudge = true;
+          earlyNudgeAt = Date.now();
+          try {
+            ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: earlyAudioNudge }] }], turnComplete: true } }));
+          } catch {}
+        }
+      }
+      if (m.serverContent && m.serverContent.interrupted) {
+        pendingEarlyNudge = false;
+        return;
+      }
       if (m.serverContent && m.serverContent.turnComplete) {
+        if (pendingEarlyNudge && (Date.now() - earlyNudgeAt < 1500)) {
+          pendingEarlyNudge = false;
+          return;
+        }
+        pendingEarlyNudge = false;
         // 18/11 (item 1): as vezes o modelo live fala em audio sem chamar a funcao; cutuca 1 vez no mesmo socket antes de falhar
         if (!retriedTool) {
           retriedTool = true;
           try {
-            ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "ERRO: você não chamou a função. Chame entregar_resposta AGORA com o objeto JSON completo no parâmetro json. Não fale." }] }], turnComplete: true } }));
+            ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: noToolNudge }] }], turnComplete: true } }));
             return;
           } catch {}
         }
         finish(reject, new Error("live: respondeu sem tool call"));
       }
     };
-    ws.onerror = () => finish(reject, new Error("live: erro de conexão"));
-    ws.onclose = (e) => finish(reject, new Error(`live: conexão fechada (${e.code}) ${String(e.reason || "").slice(0, 120)}`));
+    ws.onerror = () => {
+      if (hasPendingResult) return finish(resolve, pendingParsed);
+      finish(reject, new Error("live: erro de conexão"));
+    };
+    ws.onclose = (e) => {
+      if (hasPendingResult) return finish(resolve, pendingParsed);
+      finish(reject, new Error(`live: conexão fechada (${e.code}) ${String(e.reason || "").slice(0, 120)}`));
+    };
   });
 }
 
@@ -15330,17 +15401,17 @@ function recordAiTokenUsage(usage, model) {
   } catch {}
 }
 // [FRENTE:gemini_hibrido] início — 1 chave Gemini Free Tier otimizada em 3 camadas:
-// Elite (80 RPD: DM/Chat, crises/guerras, gatilhos watch_plan, surpresas ToM, ofertas pendentes, Bio Anual, Diretor):
-//   4-hydrogen (20) -> 3.6-flash (20) -> 3-flash-preview (20) -> 3.8-flash (20) -> 3.5-flash-lite (500) -> 3.1-flash-lite (500) -> 3.8-live (ilimitado) -> 3.1-flash-live-preview (ilimitado)
-// Rotina/Massa (1.000 RPD texto + 2x Live ilimitado = 130K TPM, sem gastar os 80 RPD Elite):
-//   3.5-flash-lite (500) -> 3.1-flash-lite (500) -> 3.8-live (ilimitado) -> 3.1-flash-live-preview (ilimitado) -> 3.6-flash -> 3-flash-preview
-const GEMINI_HYBRID_ELITE_CHAIN = ["gemini-4-hydrogen", "gemini-3.6-flash", "gemini-3-flash-preview", "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-live", "gemini-3.1-flash-live-preview"];
-// [FRENTE:eventos_vivos] eventos: 3.8 Live (sem limite diário) em todas as passadas: reviravoltas, escrita e coerência
-const GEMINI_EVENT_SMART_CHAIN = ["gemini-3.8-live", "gemini-3.1-flash-live-preview", "gemini-3.5-flash-lite"];   // conta grátis: só o 3.8 Live é garantido (Neon/Carbon/Argon não existem nela); a qualidade vem das várias passadas
-const GEMINI_EVENT_FAST_CHAIN = ["gemini-3.8-live", "gemini-3.1-flash-live-preview", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
-// [FRENTE:chat_rapido 26/11] conversa direta com o jogador: só modelos rápidos e com cota de 500/dia ou ilimitada
-const GEMINI_DM_FAST_CHAIN = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-live", "gemini-3.1-flash-live-preview"];
-const GEMINI_HYBRID_BULK_CHAIN = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-live", "gemini-3.1-flash-live-preview", "gemini-3.6-flash", "gemini-3-flash-preview"];
+// Elite (80 RPD: crises/guerras mensais, gatilhos watch_plan, surpresas ToM, ofertas pendentes, Bio Anual, Diretor):
+//   4-hydrogen (20) -> 3-flash-preview (20) -> 3.6-flash (20) -> 3.8-flash (20) -> 4-live -> 3.8-live -> 3.1-flash-live-preview (3x Live ilimitado) -> 3.5-flash-lite -> 3.1-flash-lite
+// Rotina/Massa (3x Live ilimitado = ~195K TPM com 0% 503 -> reserva de 1.000 RPD Flash-Lite para picos Speed 5):
+//   4-live -> 3.8-live -> 3.1-flash-live-preview -> 3.5-flash-lite (500) -> 3.1-flash-lite (500) -> 3.6-flash -> 3-flash-preview
+const GEMINI_HYBRID_ELITE_CHAIN = ["gemini-4-hydrogen", "gemini-3-flash-preview", "gemini-3.6-flash", "gemini-3.8-flash", "gemini-4-live", "gemini-3.8-live", "gemini-3.1-flash-live-preview", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+// [FRENTE:eventos_vivos] eventos: 3.8 Live #1 na escrita principal (mais raciocínio) com 4-live reserva imediata; passadas rápidas/revisão no 4-live (~2.8s)
+const GEMINI_EVENT_SMART_CHAIN = ["gemini-3.8-live", "gemini-4-live", "gemini-3.1-flash-live-preview", "gemini-3.5-flash-lite"];   // conta grátis: 3.8 Live #1 no passe write, 4-live reserva imediata
+const GEMINI_EVENT_FAST_CHAIN = ["gemini-4-live", "gemini-3.8-live", "gemini-3.1-flash-live-preview", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+// [FRENTE:chat_rapido 26/11] conversa direta com o jogador & pulso semanal: 4-live (#1) + 3.5-flash-lite (#2 REST para corrida Live+REST) + 2x Live + 3.1-flash-lite
+const GEMINI_DM_FAST_CHAIN = ["gemini-4-live", "gemini-3.5-flash-lite", "gemini-3.8-live", "gemini-3.1-flash-live-preview", "gemini-3.1-flash-lite"];
+const GEMINI_HYBRID_BULK_CHAIN = ["gemini-4-live", "gemini-3.8-live", "gemini-3.1-flash-live-preview", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3-flash-preview"];
 function isTopGlobalCountry(c) {
   return !!(c && (c.role === "gp" || (Number(c.rank) > 0 && Number(c.rank) <= 8)));
 }
@@ -15353,9 +15424,9 @@ function isGeminiEliteCall(opts = {}) {
 function isGeminiThinkingModel(model) {
   return /^(gemini-4-hydrogen|gemini-4-neon|gemini-4-carbon|gemini-4-argon|gemini-3-flash-preview|gemini-3\.8-flash|gemini-3\.6-flash)$/i.test(String(model || ""));
 }
-// [FRENTE:chat_rapido v2] orçamento por minuto da conta grátis (tela de cotas do usuário, 26/11)
+// [FRENTE:chat_rapido v2] orçamento por minuto da conta grátis (tela de cotas do usuário, 26/11 + benchmark 4-live 03/12)
 const GEMINI_FREE_LIMITS = {
-  "gemini-3.8-live": { tpm: 65000 }, "gemini-3.1-flash-live-preview": { tpm: 65000 }, "gemini-3.8-live-extended-thinking": { tpm: 65000 },
+  "gemini-4-live": { tpm: 65000 }, "gemini-3.8-live": { tpm: 65000 }, "gemini-3.1-flash-live-preview": { tpm: 65000 }, "gemini-3.8-live-extended-thinking": { tpm: 65000 },
   "gemini-3.5-flash-lite": { rpm: 15, tpm: 250000 }, "gemini-3.1-flash-lite": { rpm: 15, tpm: 250000 },
   "gemini-4-hydrogen": { rpm: 5, tpm: 250000 }, "gemini-3.6-flash": { rpm: 5, tpm: 250000 }, "gemini-3-flash-preview": { rpm: 5, tpm: 250000 }, "gemini-3.8-flash": { rpm: 5, tpm: 250000 }
 };
@@ -15497,18 +15568,19 @@ function msUntilGeminiDailyReset() {
 async function callGeminiProviderJson(key, primary, systemInstruction, userPrompt, opts, meta, t0) {
   const nowTs = Date.now();
   const elite = isGeminiEliteCall(opts);
+  const isWeekly = !!(opts && opts.callKind === "weekly") && !(opts && Array.isArray(opts.geminiChain) && opts.geminiChain.length);
   const normPrimary = (!primary || primary === "gemini-hybrid")
-    ? (elite ? GEMINI_HYBRID_ELITE_CHAIN[0] : GEMINI_HYBRID_BULK_CHAIN[0])
+    ? (isWeekly ? GEMINI_DM_FAST_CHAIN[0] : (elite ? GEMINI_HYBRID_ELITE_CHAIN[0] : GEMINI_HYBRID_BULK_CHAIN[0]))
     : primary;
   const isPlayerDm = !!(opts && (opts.callKind === "dm" || opts.geminiForDm)) && !(opts && Array.isArray(opts.geminiChain) && opts.geminiChain.length);   // [FRENTE:chat_rapido]
-  const baseChain = (opts && Array.isArray(opts.geminiChain) && opts.geminiChain.length) ? opts.geminiChain : (isPlayerDm ? GEMINI_DM_FAST_CHAIN : (elite ? GEMINI_HYBRID_ELITE_CHAIN : GEMINI_HYBRID_BULK_CHAIN));   // [FRENTE:eventos_vivos] [FRENTE:chat_rapido]
+  const baseChain = (opts && Array.isArray(opts.geminiChain) && opts.geminiChain.length) ? opts.geminiChain : ((isPlayerDm || isWeekly) ? GEMINI_DM_FAST_CHAIN : (elite ? GEMINI_HYBRID_ELITE_CHAIN : GEMINI_HYBRID_BULK_CHAIN));   // [FRENTE:eventos_vivos] [FRENTE:chat_rapido]
   const prefPrimary = (opts && opts.geminiModel && opts.geminiModel !== "gemini-hybrid") ? opts.geminiModel : (isPlayerDm ? GEMINI_DM_FAST_CHAIN[0] : normPrimary);
   const rawCands = [prefPrimary, ...baseChain].filter((v, i, a) => v && v !== "gemini-hybrid" && a.indexOf(v) === i);
   const promptChars = String(systemInstruction || "").length + String(userPrompt || "").length;   // [FRENTE:chat_idioma]
   const availCands = (opts && opts.bypassCooldown) ? rawCands : rawCands.filter(m => !(aiModelCooldownUntil[m] > nowTs) && geminiBudgetOk(m, geminiEstimateTokens(m, promptChars)));
   // todos de castigo/sem orçamento: quem sai do castigo mais cedo primeiro (não recomeça a lista inteira)
   const baseCands = availCands.length ? availCands : rawCands.slice().sort((a, b) => (aiModelCooldownUntil[a] || 0) - (aiModelCooldownUntil[b] || 0)).slice(0, 3);
-  let candidates = (isGeminiLiveModel(baseCands[0]) && opts.maxLiveAttempts !== 1 && !isPlayerDm)
+  let candidates = (isGeminiLiveModel(baseCands[0]) && opts.maxLiveAttempts !== 1 && !isPlayerDm && !isWeekly)
     ? [baseCands[0], baseCands[0], ...baseCands.slice(1)]
     : baseCands;
   if (isPlayerDm) candidates = [...candidates, ...rawCands.filter(m => !candidates.includes(m))];   // [NOITE27:latencia]
@@ -15678,8 +15750,8 @@ async function callGeminiProviderJson(key, primary, systemInstruction, userPromp
     candidates = isPlayerDm ? [...restAfterRace, ...rawCands.filter(m => m !== m1 && m !== m2 && !restAfterRace.includes(m))] : restAfterRace;   // [NOITE27:latencia]
   }
 
-  // [NOITE27:latencia] reserva escalonada só no chat do jogador
-  if (isPlayerDm && candidates.length >= 2 && !(opts && opts.noHedge) && typeof AbortController !== "undefined") {
+  // [NOITE27:latencia] reserva escalonada só no chat do jogador (pula quando noRace ou noHedge)
+  if (isPlayerDm && candidates.length >= 2 && !(opts && (opts.noHedge || opts.noRace)) && typeof AbortController !== "undefined") {
     const h1 = candidates[0], h2 = candidates[1];
     const acA = new AbortController(), acB = new AbortController();
     const hedged = await new Promise((resolve) => {
@@ -15709,6 +15781,7 @@ async function callGeminiProviderJson(key, primary, systemInstruction, userPromp
   }
   for (let ci = 0; ci < candidates.length; ci++) {
     const model = candidates[ci];
+    if (ci > 0 && candidates[ci] === candidates[ci - 1] && aiModelCooldownUntil[model] > Date.now()) continue;
     const hasMoreFallbacks = ci + 1 < candidates.length;
     try {
       const w = await trySingleGeminiModel(model, hasMoreFallbacks, undefined);
@@ -15832,7 +15905,8 @@ function noteProviderFail(prov, msg) {
 }
 function resolveProviderForCall(callKind = "bulk") {
   const isDm = callKind === "dm";
-  const isElite = callKind === "dm" || callKind === "elite";
+  const isWeekly = callKind === "weekly";
+  const isElite = callKind === "elite";
   const routeEl = document.getElementById(isDm ? "routeDmSelect" : "routeBulkSelect");
   const routeChoice = (routeEl && routeEl.value) ? routeEl.value : "primary";
   const prov = (routeChoice && routeChoice !== "primary" && PROVIDER_SPECS[routeChoice])
@@ -15859,19 +15933,25 @@ function resolveProviderForCall(callKind = "bulk") {
     baseUrl = customBaseUrl || preset.baseUrl || "https://api.groq.com/openai/v1";
     model = customModel || preset.model || "openai/gpt-oss-120b";
   } else {
-    // [FRENTE:gemini_hibrido] 1 chave Gemini: "gemini-hybrid" (padrão) alterna automaticamente entre 4-hydrogen (elite/DM) e 3.5-flash-lite (rotina)
+    // [FRENTE:gemini_hibrido] 1 chave Gemini: "gemini-hybrid" (padrão) alterna automaticamente entre 4-hydrogen (elite) e 4-live (DM/weekly/rotina)
     key = (currentProvider === "gemini" && primaryKey) ? primaryKey : (backupGeminiKey || providerKeysCache.gemini || "");
     const pinnedModel = (currentProvider === "gemini" && selModel && selModel !== "gemini-hybrid") ? selModel : "";
-    model = isElite
-      ? (pinnedModel && pinnedModel !== "gemini-3.5-flash-lite" && pinnedModel !== "gemini-3.1-flash-lite" && pinnedModel !== "gemini-3.8-live" ? pinnedModel : "gemini-4-hydrogen")
-      : (pinnedModel || "gemini-3.5-flash-lite");
+    if (isDm || isWeekly) {
+      model = pinnedModel || GEMINI_DM_FAST_CHAIN[0];
+    } else if (isElite) {
+      model = (pinnedModel && pinnedModel !== "gemini-3.5-flash-lite" && pinnedModel !== "gemini-3.1-flash-lite" && pinnedModel !== "gemini-3.8-live")
+        ? pinnedModel
+        : GEMINI_HYBRID_ELITE_CHAIN[0];
+    } else {
+      model = pinnedModel || GEMINI_HYBRID_BULK_CHAIN[0];
+    }
   }
   const geminiFallbackKey = backupGeminiKey || (currentProvider === "gemini" ? primaryKey : "");
   const inceptionFallbackKey = (currentProvider === "inception" && primaryKey) ? primaryKey : (providerKeysCache.inception || "");
   // Proteção Groq grátis (8k tok/min, 200k/dia): NUNCA usar Groq para agentes em massa; desvia massa para Gemini/Inception se houver chave
   if (!isDm && prov === "openai_compat" && isGroqUrl(baseUrl)) {
     if (geminiFallbackKey) {
-      return { provider: "gemini", key: geminiFallbackKey, model: isElite ? "gemini-4-hydrogen" : "gemini-3.5-flash-lite", baseUrl: "", geminiFallbackKey, redirectedFromGroq: true };
+      return { provider: "gemini", key: geminiFallbackKey, model: isElite ? GEMINI_HYBRID_ELITE_CHAIN[0] : (isWeekly ? GEMINI_DM_FAST_CHAIN[0] : GEMINI_HYBRID_BULK_CHAIN[0]), baseUrl: "", geminiFallbackKey, redirectedFromGroq: true };
     }
     if (inceptionFallbackKey) {
       return { provider: "inception", key: inceptionFallbackKey, model: "mercury-3", baseUrl: "https://api.inceptionlabs.ai/v1", geminiFallbackKey, redirectedFromGroq: true };
@@ -15962,7 +16042,7 @@ ${md}`;
   // [FRENTE:eventos_vivos] eventos sempre no Gemini quando existe chave Gemini (o provedor principal fica para o resto)
   if (callKind === "event") {
     const evKey = (route.provider === "gemini" && route.key) || backupGeminiKey || (typeof providerKeysCache === "object" && providerKeysCache && providerKeysCache.gemini) || "";
-    if (evKey) return await callGeminiProviderJson(evKey, (Array.isArray(opts.geminiChain) && opts.geminiChain[0]) || "gemini-3.8-live", systemInstruction, userPrompt, opts, meta, t0);
+    if (evKey) return await callGeminiProviderJson(evKey, (Array.isArray(opts.geminiChain) && opts.geminiChain[0]) || GEMINI_EVENT_SMART_CHAIN[0], systemInstruction, userPrompt, opts, meta, t0);
   }
   if (!route.key && !backupGeminiKey) throw new Error("API Key vazia.");
 
@@ -15994,7 +16074,7 @@ ${md}`;
     if (!route.key) noteProviderFail("inception", "campo da chave do Mercury vazio nesta aba");
     if (backupGeminiKey) {
       try {
-        return await callGeminiProviderJson(backupGeminiKey, opts.geminiModel || (isGeminiEliteCall(opts) ? "gemini-4-hydrogen" : "gemini-3.5-flash-lite"), systemInstruction, userPrompt, opts, meta, t0);
+        return await callGeminiProviderJson(backupGeminiKey, opts.geminiModel || (callKind === "weekly" ? GEMINI_DM_FAST_CHAIN[0] : (isGeminiEliteCall(opts) ? GEMINI_HYBRID_ELITE_CHAIN[0] : GEMINI_HYBRID_BULK_CHAIN[0])), systemInstruction, userPrompt, opts, meta, t0);
       } catch (eBak) {
         if (primaryErr) throw new Error(`Mercury: ${sanitizeSecretText(primaryErr.message || primaryErr)} | Reserva Gemini: ${sanitizeSecretText(eBak && eBak.message || eBak)}`);
         throw eBak;
@@ -16020,13 +16100,13 @@ ${md}`;
       }
     }
     if (backupGeminiKey) {
-      return await callGeminiProviderJson(backupGeminiKey, opts.geminiModel || (isGeminiEliteCall(opts) ? "gemini-4-hydrogen" : "gemini-3.5-flash-lite"), systemInstruction, userPrompt, opts, meta, t0);
+      return await callGeminiProviderJson(backupGeminiKey, opts.geminiModel || (callKind === "weekly" ? GEMINI_DM_FAST_CHAIN[0] : (isGeminiEliteCall(opts) ? GEMINI_HYBRID_ELITE_CHAIN[0] : GEMINI_HYBRID_BULK_CHAIN[0])), systemInstruction, userPrompt, opts, meta, t0);
     }
     throw new Error("Provedor Compatível com OpenAI indisponível e sem chave Gemini reserva.");
   }
 
   // Gemini (direto ou híbrido)
-  const gemModel = opts.model || route.model || (isGeminiEliteCall(opts) ? "gemini-4-hydrogen" : "gemini-3.5-flash-lite");
+  const gemModel = opts.model || route.model || (callKind === "weekly" ? GEMINI_DM_FAST_CHAIN[0] : (isGeminiEliteCall(opts) ? GEMINI_HYBRID_ELITE_CHAIN[0] : GEMINI_HYBRID_BULK_CHAIN[0]));
   return await callGeminiProviderJson(route.key || backupGeminiKey, gemModel, systemInstruction, userPrompt, opts, meta, t0);
 }
 
@@ -22277,7 +22357,7 @@ async function noite27DirectDm(c, a, snap, playerTag, subject, task) {
   let text = "", why = "";
   for (let tries = 0; tries < 2 && !text; tries++) {
     let res = null;
-    try { res = await callAiJson(sys, tries ? `${usr}\n${isGameEn() ? `The previous draft was rejected (${why}). Rewrite following every rule strictly.` : `A versão anterior foi recusada (${why}). Escreva de novo seguindo as regras.`}` : usr, { temperature: tries ? 0.55 : 0.8, reasoningEffort: "instant", maxTokens: 300, callKind: "dm", geminiForDm: true, timeoutMs: 10000, maxLiveAttempts: 1 }); }
+    try { res = await callAiJson(sys, tries ? `${usr}\n${isGameEn() ? `The previous draft was rejected (${why}). Rewrite following every rule strictly.` : `A versão anterior foi recusada (${why}). Escreva de novo seguindo as regras.`}` : usr, { temperature: tries ? 0.55 : 0.8, reasoningEffort: "instant", maxTokens: 300, callKind: "dm", geminiForDm: true, noRace: true, timeoutMs: 10000, maxLiveAttempts: 1 }); }
     catch (eC) { why = "erro " + String((eC && eC.message) || "").slice(0, 40); break; }
     const t = res && res.reply ? lobbyClean(res.reply, 320) : "";
     const rr = t ? proactiveDmRejectReason(t, c.tag) : "vazia";
@@ -38357,7 +38437,7 @@ async function generateDilemmaAct2Copy(dilemma, outcome, snap, opts = {}) {
     `PUNIÇÃO/RECOMPENSA MECÂNICA: ${isPun ? dilemma.punishment : "melhora de relações e bônus comercial"}.`
   ].join("\n");
   try {
-    const parsed = await callAiJson(sys, user, { temperature: 0.75, maxTokens: 600, reasoningEffort: "instant", callKind: "dm", timeoutMs: 12000, ...(opts.aiCallOpts || {}) });
+    const parsed = await callAiJson(sys, user, { temperature: 0.75, maxTokens: 600, reasoningEffort: "instant", callKind: "dm", noRace: true, timeoutMs: 12000, ...(opts.aiCallOpts || {}) });
     if (parsed && parsed.title && parsed.desc) {
       return {
         title: lobbyClean(parsed.title, 60),
@@ -43823,16 +43903,17 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
     userPrompt = agentContext(c, snap, countries, playerTag, reason, directToPlayer, { weeklyCrisis: isWeeklyCrisis, compactMonthly: useCompactMonthly, weekDate: turnOpts.weekDate, radarBlock: oppRadar.promptBlock, menuBlock: validMenu.promptBlock, includeNational }); // [FRENTE:ruido]
   }
   const callMeta = turnOpts.meta || {};
-  // [FRENTE:gemini_hibrido] Reserva os 80 RPD/dia de Elite (4-hydrogen -> 3.6-flash -> 3-flash -> 3.8-flash) para DMs, crises/guerras, gatilhos watch_plan, surpresas ToM e ofertas pendentes; turnos de paz usam os 1.000 RPD de Flash-Lite + 2x Live ilimitado
+  // [FRENTE:gemini_hibrido] Reserva os 80 RPD/dia de Elite (4-hydrogen -> 3-flash-preview -> 3.6/3.8-flash -> 3x Live) para crises/guerras mensais, watch_plan, ToM e ofertas; DM do jogador corre 2x (4-live + 3.5-flash-lite); outreach e pulso semanal usam 4-live sem corrida (noRace)
   const isDmOrDispatch = !!(directToPlayer || isOutreach);
   const hasPendingOfferForMe = ((councilState && Array.isArray(councilState.treatyOffers)) ? councilState.treatyOffers : []).some(o => o && o.to === c.tag);
-  const isEliteTurn = !!(turnOpts.isEliteTurn || inCrisisOrHot || isWeeklyCrisis || hasPendingOfferForMe);
+  const isEliteTurn = !!(turnOpts.isEliteTurn || inCrisisOrHot || hasPendingOfferForMe);
   const aiCallOpts = {
     temperature: directToPlayer ? 0.95 : (isOutreach ? 0.85 : (isWeeklyCrisis ? 0.80 : 0.85)),
     reasoningEffort: turnOpts.reasoningEffort || "instant",
     maxTokens: turnOpts.maxTokens || (isWeeklyCrisis ? 950 : (isDmOrDispatch ? 1200 : 1100)),
     geminiForDm: isDmOrDispatch,
-    callKind: isDmOrDispatch ? "dm" : (isEliteTurn ? "elite" : "bulk"),
+    callKind: isDmOrDispatch ? "dm" : (isWeeklyCrisis ? "weekly" : (isEliteTurn ? "elite" : "bulk")),
+    noRace: !directToPlayer && (isOutreach || isWeeklyCrisis),
     includeNational, // [FRENTE:ruido] turno diplomático das GPs não leva detalhamento de alavancas internas
     meta: callMeta
   };
@@ -45508,6 +45589,9 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
   const tokLog = (turnRec.usage && turnRec.usage.total_tokens)
     ? `${turnRec.usage.prompt_tokens || 0}/${turnRec.usage.completion_tokens || 0}/${turnRec.usage.total_tokens}`
     : "-";
+  const fbLog = (Array.isArray(turnRec.fallbacks) && turnRec.fallbacks.length)
+    ? cleanLog(turnRec.fallbacks.join(";"), 140)
+    : "-";
   const trustPLog = (a.relationsBook && playerTag && a.relationsBook[playerTag]) ? a.relationsBook[playerTag].trust : 0;
   // [FRENTE:audit_fix] registra data, timestamp e se o turno foi vazio para evitar turnos duplicados no mesmo dia e desperdício em loops ociosos
   if (!directToPlayer) {
@@ -45515,7 +45599,7 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
     a.lastTurnWallAt = Date.now();
     a.lastTurnEmpty = (turnRec.actions.length === 0 && turnRec.messages.length === 0 && !turnRec.dispatch);
   }
-  ponteLogAppend(`[MIND] m=${miNow} date="${cleanLog(turnRec.date, 28) || "-"}" tag=${c.tag} model=${cleanLog(turnRec.model, 36) || "-"} ms=${turnRec.ms ?? "-"} tok=${tokLog} tactic=${turnRec.tactic || "steady"} trustP=${trustPLog} mood="${cleanLog(moodLog, 40)}" stancePlayer=${turnRec.stancePlayer} target=${turnRec.target || "-"} plan="${cleanLog(turnRec.plan, 70) || "-"}" planSeq=${planSeqsLog} cmds="${cmdsLog}" storyEv=${storyEvLog} storySeq=${storySeqLog} goals="${goalsLog}" thought="${cleanLog(turnRec.thought, 260) || "-"}" acts="${actsLog}"`).catch(() => {});
+  ponteLogAppend(`[MIND] m=${miNow} date="${cleanLog(turnRec.date, 28) || "-"}" tag=${c.tag} model=${cleanLog(turnRec.model, 36) || "-"} ms=${turnRec.ms ?? "-"} tok=${tokLog} fb="${fbLog}" tactic=${turnRec.tactic || "steady"} trustP=${trustPLog} mood="${cleanLog(moodLog, 40)}" stancePlayer=${turnRec.stancePlayer} target=${turnRec.target || "-"} plan="${cleanLog(turnRec.plan, 70) || "-"}" planSeq=${planSeqsLog} cmds="${cmdsLog}" storyEv=${storyEvLog} storySeq=${storySeqLog} goals="${goalsLog}" thought="${cleanLog(turnRec.thought, 260) || "-"}" acts="${actsLog}"`).catch(() => {});
   recordTimelineBucket(miNow, {
     date: turnRec.date,
     tag: c.tag,
@@ -47859,7 +47943,7 @@ async function processLobbyJob(job) {
             `Escreva uma mensagem privada curta e natural em PT-BR coloquial de mesa MP (1–2 frases, 12–35 palavras, SEM vocativo formal tipo "Regente..."/"Vossa...", SEM teatro de corte, SEM asteriscos *...*) reconhecendo a entrada dele na guerra${job.negotiatedWarDeal ? " e confirmando que vai honrar o combinado" : ""}.`,
             `Responda APENAS JSON: {"reply":"...","bubble":"5 a 10 palavras para balão no mapa agradecendo o apoio na guerra"}`
           ].join("\n");
-          const resG = await callAiJson(sysG, `Escreva a reação curta de ${allyObj.name} à entrada de ${pName} na guerra contra ${foeStr}.`, { temperature: 0.75, reasoningEffort: "instant", maxTokens: 350, callKind: "dm", geminiForDm: true, timeoutMs: 10000, maxLiveAttempts: 1 });
+          const resG = await callAiJson(sysG, `Escreva a reação curta de ${allyObj.name} à entrada de ${pName} na guerra contra ${foeStr}.`, { temperature: 0.75, reasoningEffort: "instant", maxTokens: 350, callKind: "dm", geminiForDm: true, noRace: true, timeoutMs: 10000, maxLiveAttempts: 1 });
           if (resG && resG.reply) thankText = lobbyClean(resG.reply, 320);
           if (resG && resG.bubble) bubbleLine = lobbyClean(resG.bubble, 90);
         } catch (e) { console.warn("[war_aid gratitude LLM]", aTag, e && e.message); }
@@ -47944,7 +48028,7 @@ async function processLobbyJob(job) {
             `Escreva uma mensagem privada direta e humana para ${pRuler} (1–3 frases, 18–55 palavras, em PT-BR, sem clichês, sem jargão técnico, sem siglas de 3 letras, sem asteriscos *...*).`,
             `Responda APENAS JSON: {"reply":"...","bubble":"5 a 10 palavras para balão no mapa resumindo sua reação"}`
           ].filter(Boolean).join("\n");
-          const resR = await callAiJson(sysR, `Escreva a reação imediata de ${tgtObj.name} a ${pName} diante do fato: ${job.summary || job.label}.`, { temperature: 0.8, reasoningEffort: "instant", maxTokens: 360, callKind: "dm", geminiForDm: true, timeoutMs: 12000, maxLiveAttempts: 1 });
+          const resR = await callAiJson(sysR, `Escreva a reação imediata de ${tgtObj.name} a ${pName} diante do fato: ${job.summary || job.label}.`, { temperature: 0.8, reasoningEffort: "instant", maxTokens: 360, callKind: "dm", geminiForDm: true, noRace: true, timeoutMs: 12000, maxLiveAttempts: 1 });
           if (resR && resR.reply) reactText = lobbyClean(resR.reply, 320);
           if (resR && resR.bubble) bubbleLine = lobbyClean(resR.bubble, 90);
         } catch (e) { console.warn("[player_act reaction LLM]", tTag, e && e.message); }
