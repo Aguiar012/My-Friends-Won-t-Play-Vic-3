@@ -27073,7 +27073,7 @@ function isPlayerConfirmingJoinPlay(text) {
   const ascii = nfc.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const neg = /(?:\b(?:n[aã]o\s+(?:vou|entro|aceito|apoio|quero)|recuso|rejeito|fico\s+(?:de\s+)?fora|neutr\w*|won'?t\s+join|no\s+deal|decline|refuse|stay(?:ing)?\s+(?:out|neutral))\b|не\s+встану|不加入|不会加入|味方につかな|편에\s*서지\s*않)/i;
   if (neg.test(nfc) || neg.test(ascii)) return false;
-  const pos = /(?:\b(?:entro\s+(?:do\s+seu\s+lado|com\s+voc[eê]|na\s+jogada)|conte\s+comigo|fechado|aceito\s+(?:entrar|apoiar|a\s+oferta)|vou\s+apoiar|apoio\s+voc[eê]s|join\s+your\s+side|count\s+me\s+in|i'?ll\s+join|i\s+join\s+you|(?:it'?s|we\s+have)\s+a\s+deal|me\s+uno|je\s+vous\s+rejoins|ich\s+trete\s+euch\s+bei|do[łl]acz[eę]|yan[ıi]n[ıi]zday[ıi]m)\b|^\s*deal\s*[!.]*$|встану\s+на\s+вашу|味方につこう|편에\s*서겠소|我加入你们)/i;
+  const pos = /(?:\b(?:entro\s+(?:(?:do|ao)\s+(?:seu\s+)?lado|com\s+voc[eê]|na\s+jogada)|conte\s+comigo|fechado|aceito\s+(?:entrar|apoiar|a\s+oferta)|vou\s+apoiar|apoio\s+voc[eê]s|join\s+your\s+side|count\s+me\s+in|i'?ll\s+join|i\s+join\s+you|(?:it'?s|we\s+have)\s+a\s+deal|me\s+uno|je\s+vous\s+rejoins|ich\s+trete\s+euch\s+bei|do[łl]acz[eę]|yan[ıi]n[ıi]zday[ıi]m)\b|^\s*deal\s*[!.]*$|встану\s+на\s+вашу|味方につこう|편에\s*서겠소|我加入你们)/i;
   return pos.test(nfc) || pos.test(ascii);
 }
 
@@ -27126,14 +27126,110 @@ function onKingmakerDeclareNeutrality(aiTag, snap, countries, playerTag) {
   return true;
 }
 
+const _KM_FORBIDDEN_PLAYER_OBLIG_RE = /^(?:join_power_bloc|military_access|state_transfer|transfer_subject|treaty_port|take_on_debt|law_commitment_)/i;
+
+function getOpenKingmakerBidForSide(tag, snap = null) {
+  const aTag = String(tag || "").trim().toUpperCase();
+  if (!aTag || typeof councilState === "undefined" || !councilState || !Array.isArray(councilState.kingmakerBids)) return null;
+  const mi = typeof gmNow === "function" ? gmNow(snap) : (Number(councilState.gameMonth) || 0);
+  const kb = councilState.kingmakerBids.slice().reverse().find(b => b && b.status === "open" && (mi - (b.month || 0)) <= 12 && (b.init === aTag || b.tgt === aTag));
+  return (kb && kb.bids && kb.bids[aTag]) ? { kb, bid: kb.bids[aTag] } : null;
+}
+
+// [FRENTE:kingmaker] O código decide a mecânica (join_play_side + tratado) em threads de disputa aberta; o LLM escreve só a fala
+function reconcileKingmakerDmResponse(res, c, snap, countries, playerTag, playerMsg = "") {
+  const none = { active: false, confirmed: false, lockMoneyTier: false, issues: [] };
+  if (!res || typeof res !== "object" || !c || !c.tag) return none;
+  const found = getOpenKingmakerBidForSide(c.tag, snap);
+  if (!found) return none;
+  const { bid } = found;
+  const aTag = String(c.tag).trim().toUpperCase();
+  const pTag = String(playerTag || (snap && snap.tag) || (councilState && councilState.playerTag) || "").trim().toUpperCase();
+  const confirmed = !!(playerMsg && typeof isPlayerConfirmingJoinPlay === "function" && isPlayerConfirmingJoinPlay(playerMsg));
+  const issues = [];
+
+  if (confirmed) {
+    res.action = { type: "join_play_side", actor: "PLAYER", target: aTag, why: "acordo na disputa" };
+    if (bid.treaty && typeof bid.treaty === "object") {
+      res.treaty = { ...bid.treaty, op: bid.treaty.op || "propose", with: bid.treaty.with || "PLAYER" };
+    } else if (bid.neutralityArticle && typeof AGENT_TREATIES === "object" && AGENT_TREATIES[bid.neutralityArticle]) {
+      res.treaty = { op: "propose", with: "PLAYER", article: bid.neutralityArticle, giver: aTag };
+    } else {
+      res.treaty = null;
+    }
+    return { active: true, confirmed: true, lockMoneyTier: true, issues };
+  }
+
+  // Sem confirmação explícita: remove join_play_side e impede tratados inventados ou obrigações novas ao jogador
+  if (res.action && String(res.action.type || "").trim().toLowerCase() === "join_play_side") res.action = null;
+  const tr = res.treaty;
+  if (tr && typeof tr === "object") {
+    const norm = (k) => String(k || "").trim().toLowerCase();
+    const rawGive = norm(tr.give), rawGet = norm(tr.get), rawArt = norm(tr.article);
+    const storedGet = norm(bid.treaty && bid.treaty.get);
+    const giverRaw = String(tr.giver || "ME").trim().toUpperCase();
+    const playerGivesUni = !rawGive && !rawGet && (giverRaw === "PLAYER" || (!!pTag && giverRaw === pTag));
+
+    if (rawGive === "join_play_side" || rawGet === "join_play_side" || rawArt === "join_play_side") {
+      res.treaty = null;
+    } else if (rawGive || rawGet) {
+      const giveKey = typeof normalizeTreatyArticleKey === "function" ? normalizeTreatyArticleKey(rawGive) : rawGive;
+      const getKey = typeof normalizeTreatyArticleKey === "function" ? normalizeTreatyArticleKey(rawGet) : rawGet;
+      const validGive = !!(giveKey && typeof AGENT_TREATIES === "object" && AGENT_TREATIES[giveKey] && !_KM_FORBIDDEN_PLAYER_OBLIG_RE.test(giveKey));
+      if (!validGive || getKey !== storedGet) {
+        if (getKey && getKey !== storedGet) issues.push(`contraproposta bloqueada na disputa: nova obrigação ao jogador (${getKey}) fora da oferta`);
+        res.treaty = null;
+      } else {
+        res.treaty = storedGet
+          ? { op: tr.op || "propose", with: "PLAYER", give: giveKey, get: storedGet }
+          : { op: tr.op || "propose", with: "PLAYER", article: giveKey, giver: aTag };
+      }
+    } else if (rawArt) {
+      const artKey = typeof normalizeTreatyArticleKey === "function" ? normalizeTreatyArticleKey(rawArt) : rawArt;
+      const validArt = !!(artKey && typeof AGENT_TREATIES === "object" && AGENT_TREATIES[artKey]);
+      if (!validArt || playerGivesUni || _KM_FORBIDDEN_PLAYER_OBLIG_RE.test(artKey) || storedGet) {
+        if (playerGivesUni || _KM_FORBIDDEN_PLAYER_OBLIG_RE.test(artKey)) issues.push(`contraproposta bloqueada na disputa: obrigação ao jogador (${artKey || rawArt}) fora da oferta`);
+        res.treaty = null;
+      } else {
+        res.treaty = { op: tr.op || "propose", with: "PLAYER", article: artKey, giver: aTag };
+      }
+    } else {
+      res.treaty = null;
+    }
+
+    if (res.treaty && bid.offerKind === "neutrality") {
+      res.treaty = null;
+    } else if (res.treaty && bid.offerKind === "join") {
+      if (res.treaty.article && /^money_transfer_/.test(res.treaty.article)) {
+        const tmp = { treaty: { ...res.treaty }, reply: res.reply, messages: Array.isArray(res.messages) ? res.messages : [] };
+        if (typeof clampAiMoneyOffer === "function") clampAiMoneyOffer(tmp, c, snap, countries, pTag, { directToPlayer: true });
+        if (typeof syncSpokenMoneyToTreatyTier === "function") syncSpokenMoneyToTreatyTier(tmp, pTag, aTag);
+        if (typeof tmp.reply === "string") res.reply = tmp.reply;
+        if (tmp.treaty && tmp.treaty.article) {
+          bid.treaty = { ...tmp.treaty };
+          bid.offerLabel = _kingmakerArticleLabel(tmp.treaty.article);
+        }
+        res.treaty = null; // dinheiro unilateral só dispara após confirmação explícita de join_play_side
+      } else if (res.treaty.article || res.treaty.give) {
+        if (res.treaty.give && /^money_transfer_/.test(res.treaty.give) && typeof clampAiMoneyOffer === "function") {
+          clampAiMoneyOffer(res, c, snap, countries, pTag, { directToPlayer: true });
+        }
+        if (res.treaty) {
+          bid.treaty = { ...res.treaty };
+          bid.offerLabel = _kingmakerArticleLabel(res.treaty.article || res.treaty.give);
+        }
+      }
+    }
+  }
+  return { active: true, confirmed: false, lockMoneyTier: false, issues };
+}
+
 function buildKingmakerDmBlock(c, snap, countries, playerTag) {
   try {
     const aTag = String((c && c.tag) || "").trim().toUpperCase();
-    if (!aTag || typeof councilState === "undefined" || !councilState || !Array.isArray(councilState.kingmakerBids)) return "";
-    const mi = typeof gmNow === "function" ? gmNow(snap) : (Number(councilState.gameMonth) || 0);
-    const kb = councilState.kingmakerBids.slice().reverse().find(b => b && b.status === "open" && (mi - (b.month || 0)) <= 12 && (b.init === aTag || b.tgt === aTag));
-    const myBid = kb && kb.bids && kb.bids[aTag];
-    if (!myBid) return "";
+    const found = getOpenKingmakerBidForSide(aTag, snap);
+    if (!found) return "";
+    const { kb, bid: myBid } = found;
     const rivalName = aTag === kb.init ? kb.tgtName : kb.initName, pName = (snap && snap.name) || playerTag || "o jogador";
     const ownDesc = myBid.offerKind === "neutrality"
       ? `neutralidade (promessa honesta de propor ${myBid.offerLabel} SOMENTE após a jogada resolver sem intervenção dele)`
@@ -41465,10 +41561,34 @@ function formatMoneyTierLoc(v) {
   }
   return `£${v % 1000 ? String(k).replace(".", ",") : String(Math.round(k))} mil`;
 }
-// [FRENTE:deal_balance] parser bilíngue (PT/EN) de valores monetários na fala (£7.5k, $7.5k, £7,500, £7.500, £15 mil, 7.5 thousand pounds, 15 mil libras)
+// [FRENTE:deal_balance] parser bilíngue (PT/EN) de valores monetários na fala (£7.5k, $7.5k, £7,500, £7.500, £15 mil, 7.5 thousand pounds, three thousand five hundred pounds, três mil e quinhentas libras)
 const SPOKEN_MONEY_SCALED_RE = /(?:[£$]\s?(\d{1,3}(?:[.,]\d{1,3})?)\s*(k|milh[õo]es|milh[ãa]o|million|thousand|mil)\b|\b(\d{1,3}(?:[.,]\d{1,3})?)\s*(k|milh[õo]es|milh[ãa]o|million|thousand|mil)(?:\s*(?:libras|pounds?))?(?=\s*(?:\/(?:wk|week|sem|semana)|(?:libras|pounds?|por semana|per week|weekly|semanais|a week)\b)))/gi;
 const SPOKEN_MONEY_FULL_RE = /(?:[£$]\s?(\d{1,3}(?:[.,]\d{3})+|\d{4,6})\b|\b(\d{1,3}(?:[.,]\d{3})+|\d{4,6})(?:\s*(?:libras|pounds?))(?=\s*(?:\/(?:wk|week|sem|semana)|(?:por semana|per week|weekly|semanais|a week)\b|[,.;:!?)\s]|$))|\b(\d{1,3}(?:[.,]\d{3})+|\d{4,6})(?=\s*(?:\/(?:wk|week|sem|semana)|(?:por semana|per week|weekly|semanais|a week)\b)))/gi;
+const _SPOKEN_NUM_WORDS = {
+  a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+  ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
+  twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+  um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9,
+  dez: 10, onze: 11, doze: 12, treze: 13, catorze: 14, quatorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18, dezenove: 19,
+  vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, sessenta: 60, setenta: 70, oitenta: 80, noventa: 90,
+  cem: 100, cento: 100, duzentos: 200, duzentas: 200, trezentos: 300, trezentas: 300, quatrocentos: 400, quatrocentas: 400,
+  quinhentos: 500, quinhentas: 500, seiscentos: 600, seiscentas: 600, setecentos: 700, setecentas: 700, oitocentos: 800, oitocentas: 800, novecentos: 900, novecentas: 900
+};
+const SPOKEN_MONEY_WORDS_RE = /(?:\b(?:(?:a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[\s-]+(?:one|two|three|four|five|six|seven|eight|nine))?\s+thousand(?:\s+(?:and\s+)?(?:one|two|three|four|five|six|seven|eight|nine)\s+hundred)?)(?:\s+(?:pounds?(?:\s+sterling)?|sterling)\b|(?=\s+(?:per\s+week|weekly|a\s+week)\b))|\b(?:(?:(?:um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|catorze|quatorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa)(?:\s+e\s+(?:um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove))?\s+)?mil(?:\s+e\s+(?:cem|cento|duzent[oa]s|trezent[oa]s|quatrocent[oa]s|quinhent[oa]s|seiscent[oa]s|setecent[oa]s|oitocent[oa]s|novecent[oa]s))?)(?:\s+libras?(?:\s+esterlinas?)?\b|(?=\s+(?:por\s+semana|semanais)\b)))/gi;
 
+function _parseWordMoneyVal(phrase) {
+  const toks = String(phrase || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[-,]+/g, " ").split(/\s+/).filter(Boolean);
+  let total = 0, cur = 0;
+  for (const tok of toks) {
+    if (tok === "and" || tok === "e" || tok === "de") continue;
+    if (tok === "thousand" || tok === "mil") { total += (cur || 1) * 1000; cur = 0; }
+    else if (tok === "hundred") cur = (cur || 1) * 100;
+    else if (_SPOKEN_NUM_WORDS[tok] !== undefined) cur += _SPOKEN_NUM_WORDS[tok];
+    else break;
+  }
+  total += cur;
+  return (Number.isFinite(total) && total >= 500) ? total : NaN;
+}
 function _parseScaledMoneyVal(numRaw, unitRaw) {
   const num = parseFloat(String(numRaw || "").replace(",", "."));
   const unit = String(unitRaw || "").toLowerCase();
@@ -41495,6 +41615,12 @@ function _findFirstSpokenMoney(texts) {
       const v = _parseFullMoneyVal(mf[1] || mf[2] || mf[3]);
       if (Number.isFinite(v) && v > 0) return { v, kind: "full" };
     }
+    SPOKEN_MONEY_WORDS_RE.lastIndex = 0;
+    const mw = SPOKEN_MONEY_WORDS_RE.exec(t);
+    if (mw) {
+      const v = _parseWordMoneyVal(mw[0]);
+      if (Number.isFinite(v) && v > 0) return { v, kind: "words" };
+    }
   }
   return null;
 }
@@ -41515,6 +41641,12 @@ function _replaceSpokenMoneyInText(text, targetVal, fromVal = NaN) {
   });
   out = out.replace(SPOKEN_MONEY_FULL_RE, (m, n1, n2, n3) => {
     const v = _parseFullMoneyVal(n1 || n2 || n3);
+    if (!shouldSwap(v)) return m;
+    replaced = true;
+    return fmt;
+  });
+  out = out.replace(SPOKEN_MONEY_WORDS_RE, (m) => {
+    const v = _parseWordMoneyVal(m);
     if (!shouldSwap(v)) return m;
     replaced = true;
     return fmt;
@@ -41762,13 +41894,31 @@ function alignSpokenMoneyWithTreaty(res, playerTag, agentTag) {
   }
 }
 
-// [FRENTE:deal_balance] ordem determinística segura: 1) alinha fala -> tratado, 2) clamps de demanda (jogador) e oferta (IA) com reescrita no idioma do jogo, 3) confere bens
+function syncSpokenMoneyToTreatyTier(res, playerTag, agentTag) {
+  const tr = res && res.treaty;
+  if (!tr || typeof tr !== "object") return false;
+  const key = /^money_transfer_/.test(String(tr.give || "")) ? tr.give
+    : (/^money_transfer_/.test(String(tr.get || "")) ? tr.get
+      : (!tr.give && !tr.get && /^money_transfer_/.test(String(tr.article || "")) ? tr.article : ""));
+  const tier = key && MONEY_TIERS_CHAT.find(t => t[0] === key);
+  if (!tier) return false;
+  const pTag = String(playerTag || "").toUpperCase();
+  const msgs = (Array.isArray(res.messages) ? res.messages : []).filter(m => m && m.text && (String(m.to || "").toUpperCase() === "PLAYER" || String(m.to || "").toUpperCase() === pTag));
+  const hit = _findFirstSpokenMoney(msgs.map(m => m.text).concat(typeof res.reply === "string" ? [res.reply] : []));
+  if (!hit || hit.v === tier[1]) return false;
+  rewriteSpokenMoneyTier(res, hit.v, tier[1], pTag);
+  try { ponteLogAppend(`[CHAT-DINHEIRO-LOCK] ${agentTag}: fala £${hit.v} -> tier fixo ${tier[0]} (£${tier[1]}/sem)`).catch(() => {}); } catch {}
+  return true;
+}
+
+// [FRENTE:deal_balance] ordem determinística segura: 1) alinha fala -> tratado (salvo tier fixo), 2) clamps de demanda (jogador) e oferta (IA) com reescrita no idioma do jogo, 3) sync fala->tier fixo e confere bens
 function finalizeTreatyMoneyAndSpeech(res, c, snap, countries, playerTag, opts = {}) {
   const issues = [];
   if (!res || typeof res !== "object") return { issues };
   const aTag = String((c && c.tag) || opts.agentTag || "").trim().toUpperCase();
   const direct = !!(opts && opts.directToPlayer);
-  if (direct && typeof alignSpokenMoneyWithTreaty === "function") {
+  const lockTier = !!(opts && opts.lockMoneyTier);
+  if (direct && !lockTier && typeof alignSpokenMoneyWithTreaty === "function") {
     try { alignSpokenMoneyWithTreaty(res, playerTag, aTag); } catch (e) { console.warn("[chat_fix] dinheiro:", e && e.message); }
   }
   if (typeof clampPlayerMoneyDemand === "function") {
@@ -41782,6 +41932,9 @@ function finalizeTreatyMoneyAndSpeech(res, c, snap, countries, playerTag, opts =
       const rAi = clampAiMoneyOffer(res, c, snap, countries, playerTag, opts);
       if (rAi && rAi.dropped && rAi.issue) issues.push(rAi.issue);
     } catch (e) { console.warn("[preco] teto IA:", e && e.message); }
+  }
+  if (lockTier) {
+    try { syncSpokenMoneyToTreatyTier(res, playerTag, aTag); } catch (e) { console.warn("[chat_fix] dinheiro_lock:", e && e.message); }
   }
   if (direct && typeof noteTreatyTermsIfSpeechDiverges === "function") {
     try { noteTreatyTermsIfSpeechDiverges(res, playerTag, aTag); } catch (e) { console.warn("[chat_fix] termos:", e && e.message); }
@@ -45711,18 +45864,22 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
   // [FRENTE:neon3_radar] fim
   // [FRENTE:dm_agente_verificado] início — trava anti-mentira síncrona (commit-before-reply): se qualquer tratado/ação foi rejeitado ou há promessa sem mecânica, corrige ANTES de publicar!
   let dmSanIssues = [];
+  let kmRec = { active: false, confirmed: false, lockMoneyTier: false, issues: [] };
   if (rpCtxV2 && res) {
+    if (directToPlayer && typeof reconcileKingmakerDmResponse === "function") {
+      kmRec = reconcileKingmakerDmResponse(res, c, snap, countries, playerTag, rpCtxV2.playerMsg);
+    }
     const preDry = (directToPlayer && typeof dryRunDmProposal === "function" && res.action && res.action.type)
       ? dryRunDmProposal(c, snap, countries, playerTag, rpCtxV2, { action: res.action, treaty: null }, { requirePlayerConfirm: true })
       : { ok: true, errors: [] };
     if (preDry.errors && preDry.errors.length) res.action = null;
     const san = validateAndSanitizeDmV2(res, rpCtxV2);
     res = san.parsed;
-    dmSanIssues = san.issues.concat(preDry.errors || []);
+    dmSanIssues = san.issues.concat(preDry.errors || [], kmRec.issues || []);
     if (dmSanIssues.length) dmWarn("[roleplay_v2 sanitize]", c.tag, dmSanIssues.join("; "));
   }
   if (res && typeof finalizeTreatyMoneyAndSpeech === "function") {
-    const finM = finalizeTreatyMoneyAndSpeech(res, c, snap, countries, playerTag, { directToPlayer });
+    const finM = finalizeTreatyMoneyAndSpeech(res, c, snap, countries, playerTag, { directToPlayer, lockMoneyTier: !!kmRec.lockMoneyTier });
     if (finM && Array.isArray(finM.issues) && finM.issues.length) dmSanIssues = dmSanIssues.concat(finM.issues);
   }
   const turnCallMs = Number.isFinite(callMeta.ms) ? callMeta.ms : (Date.now() - turnCallT0);
@@ -45745,11 +45902,18 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
         try {
           const retryRes = await callAiJson(sys, fixPrompt, { temperature: 0.45, reasoningEffort: "instant", maxTokens: 950, timeoutMs: turnOpts.timeoutMs || 12000, maxLiveAttempts: 1, callKind: "dm" });
           if (retryRes) {
+            const kmRe = (rpCtxV2 && typeof reconcileKingmakerDmResponse === "function")
+              ? reconcileKingmakerDmResponse(retryRes, c, snap, countries, playerTag, rpCtxV2.playerMsg)
+              : { lockMoneyTier: false };
+            if (rpCtxV2 && typeof dryRunDmProposal === "function" && retryRes.action && retryRes.action.type) {
+              const reDry = dryRunDmProposal(c, snap, countries, playerTag, rpCtxV2, { action: retryRes.action, treaty: null }, { requirePlayerConfirm: true });
+              if (reDry.errors && reDry.errors.length) retryRes.action = null;
+            }
             const reSan = rpCtxV2 ? validateAndSanitizeDmV2(retryRes, rpCtxV2) : { parsed: retryRes, issues: [] };
             if (reSan.parsed && extractPlayerMessages(reSan.parsed, playerTag).length) {
               res = reSan.parsed;
               if (typeof finalizeTreatyMoneyAndSpeech === "function") {
-                finalizeTreatyMoneyAndSpeech(res, c, snap, countries, playerTag, { directToPlayer: true });
+                finalizeTreatyMoneyAndSpeech(res, c, snap, countries, playerTag, { directToPlayer: true, lockMoneyTier: !!kmRe.lockMoneyTier });
               }
               if (callMeta && typeof callMeta === "object") callMeta.dmVerifiedRetry = true;
             }
