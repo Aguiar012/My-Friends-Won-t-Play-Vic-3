@@ -72,18 +72,23 @@ ai_sg_register_chat_country = {
 				is_country_alive = yes
 				is_revolutionary = no
 				is_secessionist = no
-				NOT = { is_target_in_global_variable_list = { name = ai_chat_countries target = this } }
 			}
-			add_to_global_variable_list = { name = ai_chat_countries target = this }
-		}
-		if = {
-			limit = {
-				is_country_alive = yes
-				is_revolutionary = no
-				is_secessionist = no
-				NOT = { is_target_in_global_variable_list = { name = ai_chat_extra_countries target = this } }
+			if = {
+				limit = { NOT = { has_global_variable = ai_chat_touch_seq } }
+				set_global_variable = { name = ai_chat_touch_seq value = 1 }
 			}
-			add_to_global_variable_list = { name = ai_chat_extra_countries target = this }
+			else = {
+				change_global_variable = { name = ai_chat_touch_seq add = 1 }
+			}
+			set_variable = { name = ai_chat_last_touch value = global_var:ai_chat_touch_seq }
+			if = {
+				limit = { NOT = { is_target_in_global_variable_list = { name = ai_chat_countries target = this } } }
+				add_to_global_variable_list = { name = ai_chat_countries target = this }
+			}
+			if = {
+				limit = { NOT = { is_target_in_global_variable_list = { name = ai_chat_extra_countries target = this } } }
+				add_to_global_variable_list = { name = ai_chat_extra_countries target = this }
+			}
 		}
 	}
 }

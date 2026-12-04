@@ -1,11 +1,183 @@
-﻿# [FRENTE:ao_vivo] + colas 2 e 3 (26/11) + Tier 1 #2 + PR #6 adaptive cadence: relê os 4 canais .gui ao vivo (ai_live_plan/dm/bubbles/hb) SEM opção de inicialização.
-# Cadência adaptativa: 17 s (12 s espera + 5 s trava) em chat/negociação ativa; 35 s (30 s espera + 5 s trava) no mapa calmo.
+﻿# [FRENTE:ao_vivo] + PR #9 tiered cadence + dt-safe executor: relê os 4 canais .gui ao vivo (ai_live_plan/dm/bubbles/hb) SEM opção de inicialização.
+# 3 widgets top-level sem filhos (registrados em scripted_widgets/ai_lrctrl_widgets.txt):
+#   1) ai_lr_executor: executor central de reload gui com absorção de dt (0.15s fire + 2.0s cooldown real).
+#   2) ai_live_reply_burst: rajada urgente preemptiva quando ai_await/ai_story_opening ativos (2.6s -> +2.5s -> +3.5s -> +5.0s -> +7.0s -> +10.0s); para na hora que a resposta chega.
+#   3) ai_live_reload_ctrl: fundo calmo por nível — Boot 7s (destrava chat/batimento antes dos 20s), Chat aberto ocioso 30s (28+2s), Mapa calmo 40s (38+2s).
 # Bloqueado quando AI_BRIDGE_STATUS == UNCONFIGURED ou ai_real_fw == 'yes' (-filewatcher já recarrega ai_live_*.gui sem debug_mode/checksum).
-# [cola8c] sem modo debug nem filewatcher real, ai_real_fw volta para 'no' a cada ciclo (corrida no carregamento bloqueava as releituras da pausa).
-# [cola8] pausado: não segura ai_live_reloading (barrava a releitura de textos da pausa).
+# [cola8] pausado: ai_lrquiet.gui limpa ai_live_reloading na hora (nunca barra switchlanguage da pausa).
 # [cola7] só relê com o jogo ANDANDO há 6 s seguidos (ai_lr_quiet, gui/ai_lrquiet.gui): nunca junto do .yml/switchlanguage da pausa.
-# [cola6] trava ai_ldm_playing (só durante a cadeia) em vez de ai_ldm_step; marca ai_lr_using_sandwich de volta.
-# Formato provado em 30 min de bancada: widget SEM filhos. NÃO ponha 'ai_live_' no nome deste arquivo.
+# Formato provado em 30 min de bancada: widgets SEM filhos. NÃO ponha 'ai_live_' no nome deste arquivo.
+widget = {
+	name = "ai_lr_executor"
+	layer = windows_layer
+	size = { 1 1 }
+	visible = "[IsInGame]"
+	alwaystransparent = yes
+	state = {
+		name = "ai_lre_fire"
+		trigger_when = "[And(EqualTo_string(GetVariableSystem.Get('ai_lr_req'), 'yes'), And5(And4(IsInGame, EqualTo_string(GetVariableSystem.Get('ai_lr_quiet'), 'yes'), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS')))), And(Not(IsPauseMenuShown), Not(IsGamePaused)), And(GetVariableSystem.Exists('ai_boot_done'), Not(GetVariableSystem.Exists('ai_lr_busy'))), And(Not(GetVariableSystem.Exists('ai_x_busy')), Not(GetVariableSystem.Exists('ai_lsend'))), And(Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_ldm_playing')))))]"
+		duration = 0.15
+		alpha = 0.99
+		on_start = "[GetVariableSystem.Clear('ai_lr_req')]"
+		on_start = "[GetVariableSystem.Set('ai_lr_using_sandwich', Select_CString(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), 'no', 'yes'))]"
+		on_start = "[GetVariableSystem.Set('ai_real_fw', Select_CString(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), GetVariableSystem.Get('ai_real_fw'), 'no'))]"
+		on_start = "[GetVariableSystem.Set('ai_live_reloading', 'yes')]"
+		on_start = "[GetVariableSystem.Clear(Select_CString(IsGamePaused, 'ai_live_reloading', 'ai_lr_noop'))]"
+		on_start = "[ExecuteConsoleCommandsForced(Select_CString(And5(And4(IsInGame, EqualTo_string(GetVariableSystem.Get('ai_lr_quiet'), 'yes'), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS')))), And(Not(IsPauseMenuShown), Not(IsGamePaused)), And(GetVariableSystem.Exists('ai_boot_done'), Not(GetVariableSystem.Exists('ai_lr_busy'))), And(Not(GetVariableSystem.Exists('ai_x_busy')), Not(GetVariableSystem.Exists('ai_lsend'))), And(Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_ldm_playing')))), Select_CString(InDebugMode, 'reload gui ai_live_', 'debug_mode; reload gui ai_live_; debug_mode'), 'Log.ResetErrorCount AI_SKIP'))]"
+		on_start = "[GetVariableSystem.Set('ai_lr_busy', 'yes')]"
+		next = "ai_lre_cool"
+	}
+	state = {
+		name = "ai_lre_cool"
+		duration = 2.0
+		alpha = 1.0
+		on_finish = "[GetVariableSystem.Clear('ai_live_reloading')]"
+		on_finish = "[GetVariableSystem.Set('ai_lr_using_sandwich', Select_CString(InDebugMode, 'no', 'yes'))]"
+		on_finish = "[GetVariableSystem.Clear(Select_CString(GetVariableSystem.Exists('ai_ldm_step'), 'ai_lr_noop', 'ai_ldm_playing'))]"
+		on_finish = "[GetVariableSystem.Clear('ai_lr_req')]"
+		on_finish = "[GetVariableSystem.Clear('ai_lr_busy')]"
+	}
+	state = {
+		name = "ai_lre_drop"
+		trigger_when = "[And(EqualTo_string(GetVariableSystem.Get('ai_lr_req'), 'yes'), Not(And5(And4(IsInGame, EqualTo_string(GetVariableSystem.Get('ai_lr_quiet'), 'yes'), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS')))), And(Not(IsPauseMenuShown), Not(IsGamePaused)), And(GetVariableSystem.Exists('ai_boot_done'), Not(GetVariableSystem.Exists('ai_lr_busy'))), And(Not(GetVariableSystem.Exists('ai_x_busy')), Not(GetVariableSystem.Exists('ai_lsend'))), And(Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_ldm_playing'))))))]"
+		duration = 0.05
+		alpha = 1.0
+		on_start = "[GetVariableSystem.Clear('ai_lr_req')]"
+	}
+}
+widget = {
+	name = "ai_live_reply_burst"
+	layer = windows_layer
+	size = { 1 1 }
+	visible = "[IsInGame]"
+	alwaystransparent = yes
+	state = {
+		name = "ai_lrb_init"
+		trigger_when = "[And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening')))]"
+		duration = 2.6
+		alpha = 1.0
+		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_p1', 'ai_lrb_stop'))]"
+	}
+	state = {
+		name = "ai_lrb_p1"
+		duration = 0.25
+		alpha = 0.99
+		on_start = "[GetVariableSystem.Set('ai_lr_req', Select_CString(And(Not(IsGamePaused), Not(GetVariableSystem.Exists('ai_lr_busy'))), 'yes', GetVariableSystem.Get('ai_lr_req')))]"
+		next = "ai_lrb_chk1"
+	}
+	state = {
+		name = "ai_lrb_chk1"
+		duration = 0.25
+		alpha = 1.0
+		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_w2', 'ai_lrb_stop'))]"
+	}
+	state = {
+		name = "ai_lrb_w2"
+		duration = 2.5
+		alpha = 1.0
+		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_p2', 'ai_lrb_stop'))]"
+	}
+	state = {
+		name = "ai_lrb_p2"
+		duration = 0.25
+		alpha = 0.99
+		on_start = "[GetVariableSystem.Set('ai_lr_req', Select_CString(And(Not(IsGamePaused), Not(GetVariableSystem.Exists('ai_lr_busy'))), 'yes', GetVariableSystem.Get('ai_lr_req')))]"
+		next = "ai_lrb_chk2"
+	}
+	state = {
+		name = "ai_lrb_chk2"
+		duration = 0.25
+		alpha = 1.0
+		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_w3', 'ai_lrb_stop'))]"
+	}
+	state = {
+		name = "ai_lrb_w3"
+		duration = 3.5
+		alpha = 1.0
+		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_p3', 'ai_lrb_stop'))]"
+	}
+	state = {
+		name = "ai_lrb_p3"
+		duration = 0.25
+		alpha = 0.99
+		on_start = "[GetVariableSystem.Set('ai_lr_req', Select_CString(And(Not(IsGamePaused), Not(GetVariableSystem.Exists('ai_lr_busy'))), 'yes', GetVariableSystem.Get('ai_lr_req')))]"
+		next = "ai_lrb_chk3"
+	}
+	state = {
+		name = "ai_lrb_chk3"
+		duration = 0.25
+		alpha = 1.0
+		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_w4', 'ai_lrb_stop'))]"
+	}
+	state = {
+		name = "ai_lrb_w4"
+		duration = 5.0
+		alpha = 1.0
+		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_p4', 'ai_lrb_stop'))]"
+	}
+	state = {
+		name = "ai_lrb_p4"
+		duration = 0.25
+		alpha = 0.99
+		on_start = "[GetVariableSystem.Set('ai_lr_req', Select_CString(And(Not(IsGamePaused), Not(GetVariableSystem.Exists('ai_lr_busy'))), 'yes', GetVariableSystem.Get('ai_lr_req')))]"
+		next = "ai_lrb_chk4"
+	}
+	state = {
+		name = "ai_lrb_chk4"
+		duration = 0.25
+		alpha = 1.0
+		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_w5', 'ai_lrb_stop'))]"
+	}
+	state = {
+		name = "ai_lrb_w5"
+		duration = 7.0
+		alpha = 1.0
+		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_p5', 'ai_lrb_stop'))]"
+	}
+	state = {
+		name = "ai_lrb_p5"
+		duration = 0.25
+		alpha = 0.99
+		on_start = "[GetVariableSystem.Set('ai_lr_req', Select_CString(And(Not(IsGamePaused), Not(GetVariableSystem.Exists('ai_lr_busy'))), 'yes', GetVariableSystem.Get('ai_lr_req')))]"
+		next = "ai_lrb_chk5"
+	}
+	state = {
+		name = "ai_lrb_chk5"
+		duration = 0.25
+		alpha = 1.0
+		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_w6', 'ai_lrb_stop'))]"
+	}
+	state = {
+		name = "ai_lrb_w6"
+		duration = 10.0
+		alpha = 1.0
+		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_p6', 'ai_lrb_stop'))]"
+	}
+	state = {
+		name = "ai_lrb_p6"
+		duration = 0.25
+		alpha = 0.99
+		on_start = "[GetVariableSystem.Set('ai_lr_req', Select_CString(And(Not(IsGamePaused), Not(GetVariableSystem.Exists('ai_lr_busy'))), 'yes', GetVariableSystem.Get('ai_lr_req')))]"
+		next = "ai_lrb_chk6"
+	}
+	state = {
+		name = "ai_lrb_chk6"
+		duration = 0.25
+		alpha = 1.0
+		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_hold', 'ai_lrb_stop'))]"
+	}
+	state = {
+		name = "ai_lrb_hold"
+		duration = 15.0
+		alpha = 1.0
+		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_p6', 'ai_lrb_stop'))]"
+	}
+	state = {
+		name = "ai_lrb_stop"
+		duration = 0.05
+		alpha = 1.0
+	}
+}
 widget = {
 	name = "ai_live_reload_ctrl"
 	layer = windows_layer
@@ -13,40 +185,46 @@ widget = {
 	visible = "[IsInGame]"
 	alwaystransparent = yes
 	state = {
-		name = "ai_lr_wait_fast"
-		trigger_when = "[And4(Not(GetVariableSystem.Exists('ai_lr_lock')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS')), Or4(EqualTo_string(GetVariableSystem.Get('ai_chat_open'), 'yes'), EqualTo_string(GetVariableSystem.Get('ai_await'), 'yes'), EqualTo_string(GetVariableSystem.Get('ai_ltyping'), 'yes'), EqualTo_string(GetVariableSystem.Get('ai_story_opening'), 'yes')))]"
+		name = "ai_lr_wait_boot"
+		trigger_when = "[And(And5(Not(GetVariableSystem.Exists('ai_lr_lock')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS')), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_story_opening')))), Or(Not(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')), Not(GetVariableSystem.Exists('ai_beat_live'))))]"
 		on_start = "[GetVariableSystem.Set('ai_lr_lock', 'yes')]"
-		duration = 12.0
+		duration = 7.0
 		alpha = 1.0
-		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(And4(IsInGame, EqualTo_string(GetVariableSystem.Get('ai_lr_quiet'), 'yes'), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS')))), And(Not(IsPauseMenuShown), Not(IsGamePaused)), GetVariableSystem.Exists('ai_boot_done'), And(Not(GetVariableSystem.Exists('ai_x_busy')), Not(GetVariableSystem.Exists('ai_lsend'))), And(Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_ldm_playing')))), 'ai_lr_fire', 'ai_lr_skip'))]"
+		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(GetVariableSystem.Exists('ai_lr_busy')), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_story_opening')))), 'ai_lr_req_send', 'ai_lr_skip'))]"
+	}
+	state = {
+		name = "ai_lr_wait_chat"
+		trigger_when = "[And3(And5(Not(GetVariableSystem.Exists('ai_lr_lock')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS')), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_story_opening')))), And(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), GetVariableSystem.Exists('ai_beat_live')), Or(EqualTo_string(GetVariableSystem.Get('ai_chat_open'), 'yes'), EqualTo_string(GetVariableSystem.Get('ai_ltyping'), 'yes')))]"
+		on_start = "[GetVariableSystem.Set('ai_lr_lock', 'yes')]"
+		duration = 28.0
+		alpha = 1.0
+		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(GetVariableSystem.Exists('ai_lr_busy')), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_story_opening')))), 'ai_lr_req_send', 'ai_lr_skip'))]"
 	}
 	state = {
 		name = "ai_lr_wait_calm"
-		trigger_when = "[And4(Not(GetVariableSystem.Exists('ai_lr_lock')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS')), Not(Or4(EqualTo_string(GetVariableSystem.Get('ai_chat_open'), 'yes'), EqualTo_string(GetVariableSystem.Get('ai_await'), 'yes'), EqualTo_string(GetVariableSystem.Get('ai_ltyping'), 'yes'), EqualTo_string(GetVariableSystem.Get('ai_story_opening'), 'yes'))))]"
+		trigger_when = "[And3(And5(Not(GetVariableSystem.Exists('ai_lr_lock')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS')), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_story_opening')))), And(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), GetVariableSystem.Exists('ai_beat_live')), Not(Or(EqualTo_string(GetVariableSystem.Get('ai_chat_open'), 'yes'), EqualTo_string(GetVariableSystem.Get('ai_ltyping'), 'yes'))))]"
 		on_start = "[GetVariableSystem.Set('ai_lr_lock', 'yes')]"
-		duration = 30.0
+		duration = 38.0
 		alpha = 1.0
-		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(And4(IsInGame, EqualTo_string(GetVariableSystem.Get('ai_lr_quiet'), 'yes'), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS')))), And(Not(IsPauseMenuShown), Not(IsGamePaused)), GetVariableSystem.Exists('ai_boot_done'), And(Not(GetVariableSystem.Exists('ai_x_busy')), Not(GetVariableSystem.Exists('ai_lsend'))), And(Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_ldm_playing')))), 'ai_lr_fire', 'ai_lr_skip'))]"
+		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(GetVariableSystem.Exists('ai_lr_busy')), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_story_opening')))), 'ai_lr_req_send', 'ai_lr_skip'))]"
 	}
 	state = {
-		name = "ai_lr_fire"
-		duration = 5.0
+		name = "ai_lr_req_send"
+		duration = 0.25
 		alpha = 0.99
-		on_start = "[GetVariableSystem.Set('ai_lr_using_sandwich', Select_CString(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), 'no', 'yes'))]"
-		on_start = "[GetVariableSystem.Set('ai_real_fw', Select_CString(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), GetVariableSystem.Get('ai_real_fw'), 'no'))]"
-		on_start = "[GetVariableSystem.Set('ai_live_reloading', 'yes')]"
-		on_start = "[GetVariableSystem.Clear(Select_CString(IsGamePaused, 'ai_live_reloading', 'ai_lr_noop'))]"
-		on_start = "[ExecuteConsoleCommandsForced(Select_CString(And5(And4(IsInGame, EqualTo_string(GetVariableSystem.Get('ai_lr_quiet'), 'yes'), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS')))), And(Not(IsPauseMenuShown), Not(IsGamePaused)), GetVariableSystem.Exists('ai_boot_done'), And(Not(GetVariableSystem.Exists('ai_x_busy')), Not(GetVariableSystem.Exists('ai_lsend'))), And(Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_ldm_playing')))), Select_CString(InDebugMode, 'reload gui ai_live_', 'debug_mode; reload gui ai_live_; debug_mode'), 'Log.ResetErrorCount AI_SKIP'))]"
-		on_finish = "[GetVariableSystem.Clear('ai_live_reloading')]"
-		on_finish = "[GetVariableSystem.Clear('ai_ldm_playing')]"
+		on_start = "[GetVariableSystem.Set('ai_lr_req', Select_CString(And(Not(IsGamePaused), Not(GetVariableSystem.Exists('ai_lr_busy'))), 'yes', GetVariableSystem.Get('ai_lr_req')))]"
+		next = "ai_lr_post"
+	}
+	state = {
+		name = "ai_lr_post"
+		duration = 2.0
+		alpha = 1.0
 		on_finish = "[GetVariableSystem.Clear('ai_lr_lock')]"
 	}
 	state = {
 		name = "ai_lr_skip"
 		duration = 0.05
 		alpha = 0.99
-		on_start = "[GetVariableSystem.Set('ai_lr_using_sandwich', Select_CString(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), 'no', 'yes'))]"
-		on_start = "[GetVariableSystem.Set('ai_real_fw', Select_CString(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), GetVariableSystem.Get('ai_real_fw'), 'no'))]"
 		on_finish = "[GetVariableSystem.Clear('ai_lr_lock')]"
 	}
 }

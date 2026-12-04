@@ -65,16 +65,44 @@ ai_emit_country_rel_att = {
 	}
 }
 
-ai_emit_pact_pair_with_me = {
-	if = {
-		limit = {
-			is_country_alive = yes
-			exists = scope:ai_pact_me
-			NOT = { this = scope:ai_pact_me }
+# [FRENTE:perf] O(N*T) single-pass treaty & article emitter per tracked country (replaces O(N^2*T) pair loop).
+# Resolves counterparty via treaty.first_country / second_country; deduplicates symmetric pairs via ai_pact_done.
+# Scope: country (requires scope:ai_pact_me = this; already added to ai_pact_done)
+ai_emit_treaties_for_me = {
+	every_scope_treaty = {
+		save_scope_as = ai_tr_tmp
+		if = {
+			limit = { exists = scope:ai_pact_other }
+			clear_saved_scope = ai_pact_other
 		}
-		save_scope_as = ai_pact_other
-		every_scope_treaty = {
-			limit = { binds = scope:ai_pact_me }
+		scope:ai_tr_tmp.first_country ?= {
+			if = {
+				limit = { NOT = { this = scope:ai_pact_me } }
+				save_scope_as = ai_pact_other
+			}
+		}
+		scope:ai_tr_tmp.second_country ?= {
+			if = {
+				limit = { NOT = { this = scope:ai_pact_me } }
+				save_scope_as = ai_pact_other
+			}
+		}
+		if = {
+			limit = {
+				exists = scope:ai_pact_other
+				scope:ai_pact_other = {
+					is_country_alive = yes
+					NOT = { this = scope:ai_pact_me }
+					NOT = { is_target_in_global_variable_list = { name = ai_pact_done target = this } }
+					OR = {
+						AND = {
+							exists = scope:ai_player
+							this = scope:ai_player
+						}
+						is_target_in_global_variable_list = { name = ai_chat_countries target = this }
+					}
+				}
+			}
 			every_scope_article = {
 				if = {
 					limit = { has_type = alliance }
@@ -193,6 +221,20 @@ ai_emit_pact_pair_with_me = {
 					else_if = { limit = { source_country = scope:ai_pact_other } scope:ai_pact_other = { debug_log = "AI_TREATY_ACT|o=[THIS.GetCountry.GetTagName]|d=2|t=host_power_bloc_embassy" } }
 				}
 			}
+		}
+		if = {
+			limit = { exists = scope:ai_pact_other }
+			clear_saved_scope = ai_pact_other
+		}
+	}
+}
+
+ai_emit_pact_pair_with_me = {
+	if = {
+		limit = {
+			is_country_alive = yes
+			exists = scope:ai_pact_me
+			NOT = { this = scope:ai_pact_me }
 		}
 		if = {
 			limit = {
@@ -323,8 +365,10 @@ ai_emit_country_mil_tech = {
 				debug_log = "AI_SUBJ_OV_TAG|ov=[THIS.GetCountry.GetTagName]"
 			}
 		}
-		# [FRENTE:perf] 23/11: deduplica pares simetricos A<->B via ai_pact_done (parser JS e 100% simetrico e guarantee checa ambas direcoes)
+		# [FRENTE:perf] 23/11 + O(N*T) single-pass: deduplica pares simetricos A<->B via ai_pact_done;
+		# tratados/artigos rodam 1x por pais (ai_emit_treaties_for_me) e o par mantem apenas 2 checks O(1) (customs_union/truce).
 		add_to_global_variable_list = { name = ai_pact_done target = this }
+		ai_emit_treaties_for_me = yes
 		scope:ai_player ?= {
 			if = {
 				limit = {

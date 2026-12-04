@@ -25,17 +25,13 @@ ai_emit_char_traits = {
 }
 
 ai_emit_player_extra = {
-	# estados mais populosos: cidade principal, radicais e fome
-	ordered_scope_state = {
-		order_by = state_population
-		max = 8
-		check_range_bounds = no
-		debug_log = "AI_SX|state=[THIS.GetState.GetNameNoFormatting]|city=[THIS.GetState.GetCityHubName]|rad=[THIS.GetState.GetNumRadicals|0]"
-		if = { limit = { has_famine = yes } debug_log = "AI_SXF|state=[THIS.GetState.GetNameNoFormatting]" }
-	}
-	# generais, almirantes e agitadores: nome, cargo, grupo e traços
-	every_scope_character = {
+	# [FRENTE:perf] AI_SX/AI_SXF foram fundidos no ordered_scope_state unico de 00_ai_gabinete_on_actions.txt (elimina 2o sort dos estados).
+	# generais, almirantes e agitadores: top 14 por prominence (web/index.html usa s.chars.slice(0, 14))
+	ordered_scope_character = {
 		limit = { OR = { has_role_of_type = general has_role_of_type = admiral has_role_of_type = agitator } }
+		order_by = prominence
+		max = 14
+		check_range_bounds = no
 		debug_log = "AI_CHR|name=[THIS.GetCharacter.GetFullNameNoFormatting]|role=[THIS.GetCharacter.GetPrimaryRoleTitle]"
 		interest_group ?= { debug_log = "AI_CHRIG|ig=[THIS.GetInterestGroup.GetNameNoFormatting]" }
 		ai_emit_char_traits = yes
