@@ -11079,9 +11079,21 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
     if (!t) return "?";
     if (t === pTag) return s.name || pTag;
     const c = byTag.get(t);
-    return (c && c.name) || (typeof gpCache === "object" && gpCache && gpCache[t] && gpCache[t].name) || t;
+    return (c && c.name)
+      || (typeof gpCache === "object" && gpCache && gpCache[t] && gpCache[t].name)
+      || (!isEn && typeof VIC3_TAG_NAMES_PT === "object" && VIC3_TAG_NAMES_PT && VIC3_TAG_NAMES_PT[t])
+      || t;
   };
-  const untagPt = (txt) => String(txt || "").replace(/\b([A-Z]{3})\b/g, (m) => (m === "EUA" ? "EUA" : (nmOf(m) !== m ? nmOf(m) : m)));
+  const untagPt = (txt) => String(txt || "").replace(/\b([A-Z]{3})\b/g, (m) => {
+    if (m === "EUA") return "EUA";
+    if (typeof _NON_COUNTRY_ACRONYMS === "object" && _NON_COUNTRY_ACRONYMS && _NON_COUNTRY_ACRONYMS.has(m)) return m;
+    if (typeof _AMBIGUOUS_CAPS_PT_TAGS === "object" && _AMBIGUOUS_CAPS_PT_TAGS && _AMBIGUOUS_CAPS_PT_TAGS.has(m)) {
+      const c = byTag.get(m);
+      return (c && c.name) || m;
+    }
+    const resolved = nmOf(m);
+    return resolved !== m ? resolved : m;
+  });
 
   const nbSet = new Set((Array.isArray(s.neighbors) ? s.neighbors : []).map(n => String((n && n.tag) || "").toUpperCase()).filter(Boolean));
   const embSet = new Set((Array.isArray(s.embargoes) ? s.embargoes : []).map(e => String((e && typeof e === "object" ? e.tag : e) || "").toUpperCase()).filter(Boolean));
@@ -11453,7 +11465,7 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
     if (ownWars.length) {
       const wFoes = [...new Set(ownWars.flatMap(w => (w.sideA.includes(tag) ? w.sideB : w.sideA)))].map(nmOf).slice(0, 2).join(", ");
       const warTxt = isEn ? `Win war against ${wFoes || "rivals"}` : `Vencer guerra contra ${wFoes || "rivais"}`;
-      const alreadyWar = stepEntries.some(e => /guerra|paz|war|peace/i.test(e.text));
+      const alreadyWar = stepEntries.some(e => /guerra|campanha|batalha|invas[aã]o|ofensiva|paz|war|campaign|battle|invasion|offensive|peace/i.test(e.text));
       if (!alreadyWar) {
         pushStepEntry(warTxt, "active", "mil", true);
       }
