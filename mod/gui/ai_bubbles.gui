@@ -30,7 +30,7 @@ widget = {
 			on_start = "[GetVariableSystem.Set('ai_lobby_target_name', Localize('AI_LOBBY_GP1'))]"
 			on_start = "[GetVariableSystem.Set('ai_dm_seen1', Localize('AI_DM_GP1_SEQ'))]"
 			on_start = "[GetVariableSystem.Set('ai_ltyping', 'yes')]"
-			on_start = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'pause', 'Log.ResetErrorCount AI_SKIP'))]"
+			on_start = "[GetVariableSystem.Set('ai_bub_pause_req', 'yes')]"
 		}
 	}
 	widget = {
@@ -57,7 +57,7 @@ widget = {
 			on_start = "[GetVariableSystem.Set('ai_lobby_target_name', Localize('AI_LOBBY_GP2'))]"
 			on_start = "[GetVariableSystem.Set('ai_dm_seen2', Localize('AI_DM_GP2_SEQ'))]"
 			on_start = "[GetVariableSystem.Set('ai_ltyping', 'yes')]"
-			on_start = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'pause', 'Log.ResetErrorCount AI_SKIP'))]"
+			on_start = "[GetVariableSystem.Set('ai_bub_pause_req', 'yes')]"
 		}
 	}
 	widget = {
@@ -84,7 +84,7 @@ widget = {
 			on_start = "[GetVariableSystem.Set('ai_lobby_target_name', Localize('AI_LOBBY_GP3'))]"
 			on_start = "[GetVariableSystem.Set('ai_dm_seen3', Localize('AI_DM_GP3_SEQ'))]"
 			on_start = "[GetVariableSystem.Set('ai_ltyping', 'yes')]"
-			on_start = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'pause', 'Log.ResetErrorCount AI_SKIP'))]"
+			on_start = "[GetVariableSystem.Set('ai_bub_pause_req', 'yes')]"
 		}
 	}
 	widget = {
@@ -111,7 +111,7 @@ widget = {
 			on_start = "[GetVariableSystem.Set('ai_lobby_target_name', Localize('AI_LOBBY_GP4'))]"
 			on_start = "[GetVariableSystem.Set('ai_dm_seen4', Localize('AI_DM_GP4_SEQ'))]"
 			on_start = "[GetVariableSystem.Set('ai_ltyping', 'yes')]"
-			on_start = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'pause', 'Log.ResetErrorCount AI_SKIP'))]"
+			on_start = "[GetVariableSystem.Set('ai_bub_pause_req', 'yes')]"
 		}
 	}
 	widget = {
@@ -138,7 +138,7 @@ widget = {
 			on_start = "[GetVariableSystem.Set('ai_lobby_target_name', Localize('AI_LOBBY_GP5'))]"
 			on_start = "[GetVariableSystem.Set('ai_dm_seen5', Localize('AI_DM_GP5_SEQ'))]"
 			on_start = "[GetVariableSystem.Set('ai_ltyping', 'yes')]"
-			on_start = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'pause', 'Log.ResetErrorCount AI_SKIP'))]"
+			on_start = "[GetVariableSystem.Set('ai_bub_pause_req', 'yes')]"
 		}
 	}
 	widget = {
@@ -165,7 +165,7 @@ widget = {
 			on_start = "[GetVariableSystem.Set('ai_lobby_target_name', Localize('AI_LOBBY_GP6'))]"
 			on_start = "[GetVariableSystem.Set('ai_dm_seen6', Localize('AI_DM_GP6_SEQ'))]"
 			on_start = "[GetVariableSystem.Set('ai_ltyping', 'yes')]"
-			on_start = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'pause', 'Log.ResetErrorCount AI_SKIP'))]"
+			on_start = "[GetVariableSystem.Set('ai_bub_pause_req', 'yes')]"
 		}
 	}
 	widget = {
@@ -192,7 +192,7 @@ widget = {
 			on_start = "[GetVariableSystem.Set('ai_lobby_target_name', Localize('AI_LOBBY_GP7'))]"
 			on_start = "[GetVariableSystem.Set('ai_dm_seen7', Localize('AI_DM_GP7_SEQ'))]"
 			on_start = "[GetVariableSystem.Set('ai_ltyping', 'yes')]"
-			on_start = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'pause', 'Log.ResetErrorCount AI_SKIP'))]"
+			on_start = "[GetVariableSystem.Set('ai_bub_pause_req', 'yes')]"
 		}
 	}
 	widget = {
@@ -219,7 +219,7 @@ widget = {
 			on_start = "[GetVariableSystem.Set('ai_lobby_target_name', Localize('AI_LOBBY_GP8'))]"
 			on_start = "[GetVariableSystem.Set('ai_dm_seen8', Localize('AI_DM_GP8_SEQ'))]"
 			on_start = "[GetVariableSystem.Set('ai_ltyping', 'yes')]"
-			on_start = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'pause', 'Log.ResetErrorCount AI_SKIP'))]"
+			on_start = "[GetVariableSystem.Set('ai_bub_pause_req', 'yes')]"
 		}
 	}
 	widget = {
@@ -248,7 +248,7 @@ widget = {
 			on_start = "[GetVariableSystem.Clear('ai_lhas_text')]"
 			on_start = "[GetVariableSystem.Set('ai_chat_open', 'yes')]"
 			on_start = "[GetVariableSystem.Set('ai_ltyping', 'yes')]"
-			on_start = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'pause', 'Log.ResetErrorCount AI_SKIP'))]"
+			on_start = "[GetVariableSystem.Set('ai_bub_pause_req', 'yes')]"
 			on_start = "[GetVariableSystem.Set('ai_lobby_target', GetVariableSystem.Get('ai_bub_open'))]"
 			on_start = "[GetVariableSystem.Set('ai_lobby_target_name', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_bub_open'), GetVariableSystem.Get('ai_lb1_tag')), GetVariableSystem.Get('ai_lb1_name'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_bub_open'), GetVariableSystem.Get('ai_lb2_tag')), GetVariableSystem.Get('ai_lb2_name'), GetVariableSystem.Get('ai_lb3_name'))))]"
 			on_start = "[GetVariableSystem.Set('ai_ldm_tag', GetVariableSystem.Get('ai_bub_open'))]"
@@ -276,11 +276,29 @@ widget = {
 			on_start = "[GetVariableSystem.Clear('ai_lhas_text')]"
 			on_start = "[GetVariableSystem.Set('ai_chat_open', 'yes')]"
 			on_start = "[GetVariableSystem.Set('ai_ltyping', 'yes')]"
-			on_start = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'pause', 'Log.ResetErrorCount AI_SKIP'))]"
+			on_start = "[GetVariableSystem.Set('ai_bub_pause_req', 'yes')]"
 			on_start = "[GetVariableSystem.Set('ai_lobby_target', GetVariableSystem.Get('ai_bub_open'))]"
 			on_start = "[GetVariableSystem.Set('ai_lobby_target_name', Select_CString(And(GetVariableSystem.Exists('ai_bub_open_name'), Not(StringIsEmpty(GetVariableSystem.Get('ai_bub_open_name')))), GetVariableSystem.Get('ai_bub_open_name'), GetVariableSystem.Get('ai_bub_open')))]"
 			on_finish = "[GetVariableSystem.Clear('ai_bub_open')]"
 			on_finish = "[GetVariableSystem.Clear('ai_bub_open_name')]"
+		}
+	}
+	widget = {
+		size = { 1 1 }
+		state = {
+			name = "ai_bub_pause_do"
+			trigger_when = "[And3(GetVariableSystem.Exists('ai_bub_pause_req'), Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'))))]"
+			duration = 0.05
+			alpha = 1
+			on_start = "[GetVariableSystem.Clear('ai_bub_pause_req')]"
+			on_start = "[TimeKeeper.TogglePause]"
+		}
+		state = {
+			name = "ai_bub_pause_clr"
+			trigger_when = "[And(GetVariableSystem.Exists('ai_bub_pause_req'), Or3(IsGamePaused, InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))]"
+			duration = 0.05
+			alpha = 1
+			on_start = "[GetVariableSystem.Clear('ai_bub_pause_req')]"
 		}
 	}
 	# [FRENTE:paradox_map_bubbles] auto-gate do balao no mapa: liga ai_bubbles_on SO quando existir balao ao vivo ou .yml (0 custo FPS quando vazio)
