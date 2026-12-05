@@ -24651,7 +24651,10 @@ function validateAndSanitizeDmV2(parsed, ctx) {
         fx.kits = kept.slice(0, 3);
       }
       if (fx && fx.treaty && fx.treaty.article) {
-        const art = String(fx.treaty.article).trim();
+        const _rawArt = String(fx.treaty.article).trim().toLowerCase();
+        const _artAliases = { defense_pact: "defensive_pact", defence_pact: "defensive_pact", trade_agreement: "trade_privilege", investment_rights: "foreign_investment_rights", military_aid: "military_assistance", debt_assumption: "take_on_debt", embassy: "offer_embassy" };
+        const art = _artAliases[_rawArt] || String(fx.treaty.article).trim();
+        fx.treaty.article = art;
         const eg = String(fx.treaty.giver || "ME").toUpperCase();
         const egTag = (eg === "PLAYER" || eg === ctx.playerTag) ? ctx.playerTag : ctx.tag;
         // [FRENTE:efeito_nativo] início — eventos nativos aceitam todos os artigos de STORY_OFFICIAL_FX (incl. law_commitment_*, conferido pelo motor na opção)
