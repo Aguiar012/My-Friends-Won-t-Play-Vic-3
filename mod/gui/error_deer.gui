@@ -48,9 +48,7 @@
 						margin = { 10 10 }
 						minimumsize = { 580 -1 }
 
-						# ========================================================
-						# CASO A: PONTE AINDA NAO CONECTADA (TELA UNICA LIMPA)
-						# ========================================================
+						# CASO A: PONTE NAO CONECTADA
 						flowcontainer = {
 							direction = vertical
 							spacing = 12
@@ -119,9 +117,7 @@
 							}
 						}
 
-						# ========================================================
-						# CASO B: CONECTADO! (3 SECOES NO PADRAO PARADOX)
-						# ========================================================
+						# CASO B: CONECTADO
 						flowcontainer = {
 							direction = vertical
 							spacing = 8
@@ -316,7 +312,7 @@
 									align = left|nobaseline
 									using = tooltip_font
 									fontsize = 14
-									visible = "[And(And(GetVariableSystem.Exists('ai_beat_live'), Not(GetVariableSystem.Exists('ai_beat_stale'))), EqualTo_string(Localize('AI_BRIDGE_PAUSED'), '1'))]"
+									visible = "[And(And(GetVariableSystem.Exists('ai_beat_live'), Not(GetVariableSystem.Exists('ai_beat_stale'))), Or(GetVariableSystem.Exists('ai_paused_ui'), And(EqualTo_string(Localize('AI_BRIDGE_PAUSED'), '1'), Not(GetVariableSystem.Exists('ai_resumed_ui')))))]"
 									raw_text = "[Localize('AI_UI_AI_PAUSED_BANNER')]"
 								}
 
@@ -328,19 +324,25 @@
 										size = { 180 34 }
 										parentanchor = vcenter
 										raw_text = "[Localize('AI_UI_PAUSE_AIS')]"
-										visible = "[Not(EqualTo_string(Localize('AI_BRIDGE_PAUSED'), '1'))]"
+										visible = "[Not(Or(GetVariableSystem.Exists('ai_paused_ui'), And(EqualTo_string(Localize('AI_BRIDGE_PAUSED'), '1'), Not(GetVariableSystem.Exists('ai_resumed_ui')))))]"
 										raw_tooltip = "[Localize('AI_UI_PAUSE_AIS_TT')]"
+										onclick = "[GetVariableSystem.Set('ai_paused_ui', 'yes')]"
+										onclick = "[GetVariableSystem.Clear('ai_resumed_ui')]"
 										onclick = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|AI_PAUSE|')]"
 										onclick = "[GetVariableSystem.Set('ai_beat_ping', 'yes')]"
+										onclick = "[GetVariableSystem.Set('ai_qdm_pad', 'yes')]"
 									}
 									button = {
 										using = default_button_primary_action
 										size = { 180 34 }
 										parentanchor = vcenter
 										raw_text = "[Localize('AI_UI_RESUME_AIS')]"
-										visible = "[EqualTo_string(Localize('AI_BRIDGE_PAUSED'), '1')]"
+										visible = "[Or(GetVariableSystem.Exists('ai_paused_ui'), And(EqualTo_string(Localize('AI_BRIDGE_PAUSED'), '1'), Not(GetVariableSystem.Exists('ai_resumed_ui'))))]"
+										onclick = "[GetVariableSystem.Clear('ai_paused_ui')]"
+										onclick = "[GetVariableSystem.Set('ai_resumed_ui', 'yes')]"
 										onclick = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|AI_RESUME|')]"
 										onclick = "[GetVariableSystem.Set('ai_beat_ping', 'yes')]"
+										onclick = "[GetVariableSystem.Set('ai_qdm_pad', 'yes')]"
 									}
 									button = {
 										using = default_button
@@ -350,6 +352,7 @@
 										raw_tooltip = "[Localize('AI_UI_CLEAR_CHAT_TT')]"
 										onclick = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|LOBBY_CLEAR|')]"
 										onclick = "[GetVariableSystem.Set('ai_beat_ping', 'yes')]"
+										onclick = "[GetVariableSystem.Set('ai_qdm_pad', 'yes')]"
 									}
 								}
 
@@ -388,9 +391,7 @@ widget = {
 	layer = layer_lens_toolbar
 	alwaystransparent = yes
 
-	# ==========================================================
-	# 1. VANILLA DEBUG WIDGETS (Strictly hidden unless InDebugMode!)
-	# ==========================================================
+	# 1. VANILLA DEBUG WIDGETS
 	widget = {
 		parentanchor = bottom|hcenter
 		position = { 500 -50 }
@@ -451,9 +452,7 @@ widget = {
 		}
 	}
 
-	# ==========================================================
-	# 2. THREAD-SAFE AI SYNC CONTROLLER (100% Safe Paused & Unpaused!)
-	# ==========================================================
+	# 2. THREAD-SAFE AI SYNC CONTROLLER
 	widget = {
 		name = "ai_sync_controller"
 		size = { 1 1 }

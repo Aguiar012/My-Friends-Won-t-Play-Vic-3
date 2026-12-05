@@ -53944,6 +53944,7 @@ function onInGameRequest(payload) {
     dynamicFields.aiPaused = payload.startsWith("AI_PAUSE|");
     try { lsSet("vic3_ai_paused", dynamicFields.aiPaused ? "1" : "0"); } catch {}
     if (dynamicFields.aiPaused) lobbyQueue.length = 0;
+    ponteLogAppend(`[AI-PAUSE] paused=${dynamicFields.aiPaused ? 1 : 0}`).catch(() => {});
     renderLiveDashboard();
     bridgeBeat();
     return;
@@ -53957,6 +53958,7 @@ function onInGameRequest(payload) {
     dynamicFields.lobbySeq = `lob_${Date.now()}`;
     renderLiveDashboard();
     writeDynamicYml();
+    if (typeof writeLiveBubblesGui === "function") writeLiveBubblesGui();
     return;
   }
   if (payload.startsWith("LOBBY_SEEN|")) { dynamicFields.lobbyUnread = 0; dynamicFields.lobbyNew = 0; return; }
