@@ -961,6 +961,7 @@ widget = {
 
 												textbox = {
 													autoresize = yes
+													multiline = yes
 													maximumsize = { 360 -1 }
 													align = left|nobaseline
 													using = tooltip_font
@@ -1190,6 +1191,7 @@ widget = {
 
 												textbox = {
 													autoresize = yes
+													multiline = yes
 													maximumsize = { 360 -1 }
 													align = left|nobaseline
 													using = tooltip_font
@@ -1438,6 +1440,7 @@ widget = {
 
 												textbox = {
 													autoresize = yes
+													multiline = yes
 													maximumsize = { 360 -1 }
 													align = left|nobaseline
 													using = tooltip_font
