@@ -16177,7 +16177,9 @@ async function pollDebugLog(initialScan) {
         // 23/11: tambem aceita '#aiwlsend|<target>#!' (canal sem console, imune a "You can't add new commands while the console is still running commands").
         const mQrTag = line.match(/Unknown formatting tag 'aiwqr\|([a-z0-9]{3})\|(\d)\|(qr_[0-9_]+)(?:\|(rep_[0-9a-z_]+))?/i);   // [FRENTE:respostas_rapidas 27/11]
         if (mQrTag && !initialScan) { try { qrHandleRequest(mQrTag[1], parseInt(mQrTag[2], 10) || 0, mQrTag[3], "tag", mQrTag[4] || ""); } catch {} }
-        const mSend = !mQrTag && !initialScan && line.match(/Unknown formatting tag 'aiwlsend\|([^|'\s!]+)/);
+        const mQdmTag = !mQrTag && !initialScan && line.match(/Unknown formatting tag 'aiwqdm\|([a-z0-9]{3})\|(plan|aid|trade|war)(?:\|(rep_[0-9a-z_]+))?/i);
+        if (mQdmTag) { try { onInGameRequest(`QUICK_DM|${mQdmTag[1].toUpperCase()}|${mQdmTag[2].toLowerCase()}|${mQdmTag[3] || ""}`); } catch {} }
+        const mSend = !mQrTag && !mQdmTag && !initialScan && line.match(/Unknown formatting tag 'aiwlsend\|([^|'\s!]+)/);
         if (mSend) {
           // [FRENTE:chat_fix 24/11] o jogo manda junto o AI_REPLY_SEQ que ele espera mudar: volta a ele e segura até a resposta (máx. 25 s)
           try {
@@ -53915,6 +53917,10 @@ function onInGameRequest(payload) {
         || { tag: rawTag, name: (gpCache && gpCache[rawTag] && gpCache[rawTag].name) || rawTag, role: "diplo", flagIcon: (gpCache && gpCache[rawTag] && gpCache[rawTag].flag) || "" };
       ensureDiploSlot(cObj, { pin: true });
       if (typeof markDiplomaticInboxRead === "function") markDiplomaticInboxRead(rawTag, { refreshLive: true }); // [FRENTE:diplomatic_inbox]
+      const _qdmKey = `${rawTag}|${qKey}`;
+      if (!onInGameRequest._lastQdmAt) onInGameRequest._lastQdmAt = {};
+      if (Date.now() - (onInGameRequest._lastQdmAt[_qdmKey] || 0) < 3500) return;
+      onInGameRequest._lastQdmAt[_qdmKey] = Date.now();
       if (typeof holdReplySeqForGame === "function") holdReplySeqForGame(parts[2] || "");
       if (!cList.some(x => x && x.tag === rawTag)) requestExtraCountryMeta(rawTag, { force: true });
       const extList = cList.some(x => x && x.tag === rawTag) ? cList : cList.concat([cObj]);
@@ -53953,6 +53959,10 @@ function onInGameRequest(payload) {
         || { tag: rawTag, name: (gpCache && gpCache[rawTag] && gpCache[rawTag].name) || rawTag, role: "diplo", flagIcon: (gpCache && gpCache[rawTag] && gpCache[rawTag].flag) || "" };
       ensureDiploSlot(cObj, { pin: true });
       if (typeof markDiplomaticInboxRead === "function") markDiplomaticInboxRead(rawTag, { refreshLive: true }); // [FRENTE:diplomatic_inbox]
+      const _qdmKey = `${rawTag}|${qKey}`;
+      if (!onInGameRequest._lastQdmAt) onInGameRequest._lastQdmAt = {};
+      if (Date.now() - (onInGameRequest._lastQdmAt[_qdmKey] || 0) < 3500) return;
+      onInGameRequest._lastQdmAt[_qdmKey] = Date.now();
       if (typeof holdReplySeqForGame === "function") holdReplySeqForGame(parts[2] || "");
       if (!cList.some(x => x && x.tag === rawTag)) requestExtraCountryMeta(rawTag, { force: true });
       playerQueue.push({ kind: "dm", target: rawTag, text: msg });

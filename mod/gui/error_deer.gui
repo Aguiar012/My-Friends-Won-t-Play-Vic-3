@@ -2792,7 +2792,7 @@ widget = {
 							button = {
 								using = default_button
 								size = { 492 26 }
-								visible = "[And4(Not(GetVariableSystem.Exists('ai_chat_hist')), And4(GetVariableSystem.Exists('ai_dm_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_dm_idx'))), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1')), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2'))), Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L14')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L14')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L14'))))]"
+								visible = "[And4(Not(GetVariableSystem.Exists('ai_chat_hist')), And4(GetVariableSystem.Exists('ai_dm_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_dm_idx'))), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1')), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2'))), Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17'))))]"
 								raw_text = "#weak [Localize('AI_UI_OLDER_MSGS')]#!"
 								onclick = "[GetVariableSystem.Set('ai_chat_hist', 'yes')]"
 							}
@@ -3486,7 +3486,7 @@ widget = {
 								direction = vertical
 								minimumsize = { 492 -1 }
 								margin = { 12 8 }
-								visible = "[And(And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15')))), Not(And3(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')), 'msg')), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND'))))))]"
+								visible = "[And3(GetVariableSystem.Exists('ai_chat_hist'), And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15')))), Not(And3(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')), 'msg')), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND'))))))]"
 								background = { using = entry_bg_simple alpha = 0.88 }
 								textbox = { autoresize = yes multiline = yes max_width = 468 minimumsize = { 468 -1 } align = left|nobaseline using = tooltip_font fontsize = 16 raw_text = "[Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15'))]" }
 							}
@@ -3495,7 +3495,7 @@ widget = {
 								spacing = 10
 								minimumsize = { 492 -1 }
 								margin = { 10 8 }
-								visible = "[And(Or(And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15')))), And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_VAL')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_VAL')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_VAL'))))), And3(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')), 'msg')), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')))))]"
+								visible = "[And3(GetVariableSystem.Exists('ai_chat_hist'), Or(And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15')))), And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_VAL')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_VAL')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_VAL'))))), And3(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')), 'msg')), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')))))]"
 								background = { using = entry_bg_simple alpha = 0.94 }
 								background = { visible = "[Or(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')), 'relations_up'), EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')), 'treaty_signed'))]" using = fade_right_colored_green alpha = 0.35 }
 								background = { visible = "[Or5(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')), 'relations_down'), EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')), 'rivalry'), EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')), 'embargo'), EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')), 'war'), EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L15_KIND')), 'fail'))]" using = fade_right_colored_red alpha = 0.35 }
@@ -3534,7 +3534,7 @@ widget = {
 								direction = vertical
 								minimumsize = { 492 -1 }
 								margin = { 12 8 }
-								visible = "[And(And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16')))), Not(And3(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')), 'msg')), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND'))))))]"
+								visible = "[And3(GetVariableSystem.Exists('ai_chat_hist'), And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16')))), Not(And3(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')), 'msg')), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND'))))))]"
 								background = { using = entry_bg_simple alpha = 0.88 }
 								textbox = { autoresize = yes multiline = yes max_width = 468 minimumsize = { 468 -1 } align = left|nobaseline using = tooltip_font fontsize = 16 raw_text = "[Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16'))]" }
 							}
@@ -3543,7 +3543,7 @@ widget = {
 								spacing = 10
 								minimumsize = { 492 -1 }
 								margin = { 10 8 }
-								visible = "[And(Or(And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16')))), And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_VAL')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_VAL')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_VAL'))))), And3(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')), 'msg')), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')))))]"
+								visible = "[And3(GetVariableSystem.Exists('ai_chat_hist'), Or(And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16')))), And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_VAL')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_VAL')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_VAL'))))), And3(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')), 'msg')), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')))))]"
 								background = { using = entry_bg_simple alpha = 0.94 }
 								background = { visible = "[Or(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')), 'relations_up'), EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')), 'treaty_signed'))]" using = fade_right_colored_green alpha = 0.35 }
 								background = { visible = "[Or5(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')), 'relations_down'), EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')), 'rivalry'), EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')), 'embargo'), EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')), 'war'), EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L16_KIND')), 'fail'))]" using = fade_right_colored_red alpha = 0.35 }
@@ -3582,7 +3582,7 @@ widget = {
 								direction = vertical
 								minimumsize = { 492 -1 }
 								margin = { 12 8 }
-								visible = "[And(And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')))), Not(And3(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')), 'msg')), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND'))))))]"
+								visible = "[And3(GetVariableSystem.Exists('ai_chat_hist'), And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')))), Not(And3(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')), 'msg')), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND'))))))]"
 								background = { using = entry_bg_simple alpha = 0.88 }
 								textbox = { autoresize = yes multiline = yes max_width = 468 minimumsize = { 468 -1 } align = left|nobaseline using = tooltip_font fontsize = 16 raw_text = "[Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17'))]" }
 							}
@@ -3591,7 +3591,7 @@ widget = {
 								spacing = 10
 								minimumsize = { 492 -1 }
 								margin = { 10 8 }
-								visible = "[And(Or(And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')))), And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_VAL')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_VAL')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_VAL'))))), And3(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')), 'msg')), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')))))]"
+								visible = "[And3(GetVariableSystem.Exists('ai_chat_hist'), Or(And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')))), And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_VAL')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_VAL')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_VAL'))))), And3(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')), 'msg')), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')))))]"
 								background = { using = entry_bg_simple alpha = 0.94 }
 								background = { visible = "[Or(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')), 'relations_up'), EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')), 'treaty_signed'))]" using = fade_right_colored_green alpha = 0.35 }
 								background = { visible = "[Or5(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')), 'relations_down'), EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')), 'rivalry'), EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')), 'embargo'), EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')), 'war'), EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17_KIND')), 'fail'))]" using = fade_right_colored_red alpha = 0.35 }
@@ -4583,6 +4583,9 @@ widget = {
 						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_qdm_pad', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_qdm_pad2', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_tag', GetVariableSystem.Get('ai_lobby_target'))]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_key', 'plan')]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_seq', Localize('AI_REPLY_SEQ'))]"
 						onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|QUICK_DM|', GetVariableSystem.Get('ai_lobby_target'), Concatenate('|plan|', Localize('AI_REPLY_SEQ'))))]"
 					}
 					button = {
@@ -4601,6 +4604,9 @@ widget = {
 						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_qdm_pad', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_qdm_pad2', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_tag', GetVariableSystem.Get('ai_lobby_target'))]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_key', 'plan')]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_seq', Localize('AI_REPLY_SEQ'))]"
 						onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|QUICK_DM|', GetVariableSystem.Get('ai_lobby_target'), Concatenate('|plan|', Localize('AI_REPLY_SEQ'))))]"
 					}
 					button = {
@@ -4618,6 +4624,9 @@ widget = {
 						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_qdm_pad', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_qdm_pad2', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_tag', GetVariableSystem.Get('ai_lobby_target'))]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_key', 'aid')]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_seq', Localize('AI_REPLY_SEQ'))]"
 						onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|QUICK_DM|', GetVariableSystem.Get('ai_lobby_target'), Concatenate('|aid|', Localize('AI_REPLY_SEQ'))))]"
 					}
 					button = {
@@ -4636,6 +4645,9 @@ widget = {
 						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_qdm_pad', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_qdm_pad2', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_tag', GetVariableSystem.Get('ai_lobby_target'))]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_key', 'aid')]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_seq', Localize('AI_REPLY_SEQ'))]"
 						onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|QUICK_DM|', GetVariableSystem.Get('ai_lobby_target'), Concatenate('|aid|', Localize('AI_REPLY_SEQ'))))]"
 					}
 				}
@@ -4658,6 +4670,9 @@ widget = {
 						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_qdm_pad', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_qdm_pad2', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_tag', GetVariableSystem.Get('ai_lobby_target'))]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_key', 'trade')]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_seq', Localize('AI_REPLY_SEQ'))]"
 						onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|QUICK_DM|', GetVariableSystem.Get('ai_lobby_target'), Concatenate('|trade|', Localize('AI_REPLY_SEQ'))))]"
 					}
 					button = {
@@ -4676,6 +4691,9 @@ widget = {
 						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_qdm_pad', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_qdm_pad2', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_tag', GetVariableSystem.Get('ai_lobby_target'))]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_key', 'trade')]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_seq', Localize('AI_REPLY_SEQ'))]"
 						onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|QUICK_DM|', GetVariableSystem.Get('ai_lobby_target'), Concatenate('|trade|', Localize('AI_REPLY_SEQ'))))]"
 					}
 					button = {
@@ -4693,6 +4711,9 @@ widget = {
 						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_qdm_pad', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_qdm_pad2', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_tag', GetVariableSystem.Get('ai_lobby_target'))]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_key', 'war')]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_seq', Localize('AI_REPLY_SEQ'))]"
 						onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|QUICK_DM|', GetVariableSystem.Get('ai_lobby_target'), Concatenate('|war|', Localize('AI_REPLY_SEQ'))))]"
 					}
 					button = {
@@ -4711,6 +4732,9 @@ widget = {
 						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_qdm_pad', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_qdm_pad2', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_tag', GetVariableSystem.Get('ai_lobby_target'))]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_key', 'war')]"
+						onclick = "[GetVariableSystem.Set('ai_qdm_seq', Localize('AI_REPLY_SEQ'))]"
 						onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|QUICK_DM|', GetVariableSystem.Get('ai_lobby_target'), Concatenate('|war|', Localize('AI_REPLY_SEQ'))))]"
 					}
 				}
@@ -5468,6 +5492,7 @@ widget = {
 					widget = { size = { 1 1 } state = { name = "ai_qrs_end" trigger_when = "[GetVariableSystem.Exists('ai_qr_send')]" duration = 1.40 alpha = 0.99 on_finish = "[GetVariableSystem.Clear('ai_qr_send')]" } }
 					widget = { size = { 1 1 } state = { name = "ai_qrs_pad" trigger_when = "[GetVariableSystem.Exists('ai_qr_send')]" duration = 2.60 alpha = 0.99 next = "ai_pad_fire" } state = { name = "ai_qdm_pad_go" trigger_when = "[GetVariableSystem.Exists('ai_qdm_pad')]" duration = 0.18 alpha = 0.99 on_start = "[GetVariableSystem.Clear('ai_qdm_pad')]" next = "ai_pad_fire" } state = { name = "ai_qdm_pad2_go" trigger_when = "[And(Not(GetVariableSystem.Exists('ai_qdm_pad')), GetVariableSystem.Exists('ai_qdm_pad2'))]" duration = 0.55 alpha = 0.99 on_start = "[GetVariableSystem.Clear('ai_qdm_pad2')]" next = "ai_pad_fire" } state = { name = "ai_pad_fire" duration = 0.05 alpha = 1.0 on_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_PAD|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------')]" } }
 					textbox = { position = { 0 0 } autoresize = yes alpha = 0 visible = "[GetVariableSystem.Exists('ai_qr_send')]" raw_text = "#aiwqr|[GetVariableSystem.Get('ai_qr_req_tag')]|[GetVariableSystem.Get('ai_qr_req_idx')]|[GetVariableSystem.Get('ai_qr_req_seq')]|[Localize('AI_REPLY_SEQ')]#!" }
+					textbox = { position = { 0 0 } autoresize = yes alpha = 0 visible = "[GetVariableSystem.Exists('ai_qdm_pad2')]" raw_text = "#aiwqdm|[GetVariableSystem.Get('ai_qdm_tag')]|[GetVariableSystem.Get('ai_qdm_key')]|[GetVariableSystem.Get('ai_qdm_seq')]#!" }
 					widget = { size = { 1 1 } state = { name = "ai_lqrused" trigger_when = "[GetVariableSystem.Exists('ai_lsend')]" duration = 0.05 alpha = 0.99 on_finish = "[GetVariableSystem.Set('ai_qr_used', Select_CString(And3(Not(IsGamePaused), GetVariableSystem.Exists('ai_qr_tag'), EqualTo_string(GetVariableSystem.Get('ai_qr_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_qr_seq'), Select_CString(And4(GetVariableSystem.Exists('ai_dm_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_dm_idx'))), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1')), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2'))), Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QRSEQ')), '')))]" } }
 					widget = {
 						size = { 1 1 }
