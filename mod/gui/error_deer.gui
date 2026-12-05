@@ -574,7 +574,7 @@ widget = {
 			name = "ai_run_wait"
 			duration = 2.0
 			alpha = 1.0
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or3(GetVariableSystem.Exists('ai_lsend'), GetVariableSystem.Exists('ai_live_reloading'), GetVariableSystem.Exists('ai_sw_busy')), 'ai_run_wait', 'ai_run_send'))]"
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or4(GetVariableSystem.Exists('ai_lsend'), GetVariableSystem.Exists('ai_qr_send'), GetVariableSystem.Exists('ai_live_reloading'), GetVariableSystem.Exists('ai_sw_busy')), 'ai_run_wait', 'ai_run_send'))]"
 		}
 		state = {
 			name = "ai_run_send"
@@ -2373,7 +2373,7 @@ widget = {
 			using = clean_button
 			using = confirm_button_sound
 			raw_tooltip = "[Localize('AI_UI_RESUME_CHAT_TT')]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(Not(IsGamePaused), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+			onclick = "[TimeKeeper.TogglePause]"
 
 			flowcontainer = {
 				parentanchor = left|vcenter
@@ -2508,8 +2508,8 @@ widget = {
 				alwaystransparent = yes
 				state = {
 					name = "ai_hub_seen"
-					trigger_when = "[And3(Not(GetVariableSystem.Exists('ai_lsend')), Not(GetVariableSystem.Exists('ai_await')), Or(Not(EqualTo_string(Localize('AI_LOBBY_SEQ'), GetVariableSystem.Get('ai_lobby_seen'))), Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_reply_seen')))))]"
-					duration = 0.6
+					trigger_when = "[And5(Not(GetVariableSystem.Exists('ai_lsend')), Not(GetVariableSystem.Exists('ai_qr_send')), Not(GetVariableSystem.Exists('ai_await')), And(Not(GetVariableSystem.Exists('ai_live_reloading')), Not(GetVariableSystem.Exists('ai_sw_busy'))), Or(Not(EqualTo_string(Localize('AI_LOBBY_SEQ'), GetVariableSystem.Get('ai_lobby_seen'))), Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_reply_seen')))))]"
+					duration = 0.75
 					alpha = 1.0
 					on_start = "[GetVariableSystem.Set('ai_lobby_seen', Localize('AI_LOBBY_SEQ'))]"
 					on_start = "[GetVariableSystem.Set('ai_reply_seen', Localize('AI_REPLY_SEQ'))]"
@@ -6529,7 +6529,7 @@ widget = {
 			trigger_when = "[And4(IsInGame, Not(IsPauseMenuShown), Not(IsGamePaused), Not(GetVariableSystem.Exists('ai_beat_live')))]"
 			duration = 0.15
 			alpha = 1.0
-			on_start = "[ExecuteConsoleCommandsForced('TimeKeeper.TogglePause')]"
+			on_start = "[TimeKeeper.TogglePause]"
 		}
 	}
 
