@@ -2153,11 +2153,11 @@ widget = {
 	flowcontainer = {
 		name = "ai_gchat_dock"
 		visible = "[And5(IsInGame, Not(IsPauseMenuShown), GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, And(Not(InformationPanelBar.IsAnyPanelOpen), Not(Or(GetVariableSystem.Exists('ai_chat_open'), GetVariableSystem.Exists('ai_ltyping')))), Or4(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'CONNECTED'), GetVariableSystem.Exists('ai_beat_live'), And(GetVariableSystem.Exists('ai_gchat_count'), Not(EqualTo_string(GetVariableSystem.Get('ai_gchat_count'), '0'))), And(GetVariableSystem.Exists('ai_inb_count'), Not(EqualTo_string(GetVariableSystem.Get('ai_inb_count'), '0')))))]"
-		parentanchor = bottom|left position = { 70 -14 } direction = vertical spacing = 4 alwaystransparent = no using = clickthrough_blocker
+		parentanchor = bottom|left position = { 92 -24 } direction = vertical spacing = 4 alwaystransparent = no using = clickthrough_blocker
 
 		# PAINEL EXPANDIDO (sobe acima da barra minimizada; layout/draw 100% desligado quando minimizado)
 		flowcontainer = {
-			name = "ai_gchat_expanded" visible = "[GetVariableSystem.Exists('ai_gchat_open')]" direction = vertical spacing = 5 margin = { 8 8 } minimumsize = { 372 -1 } alwaystransparent = no using = clickthrough_blocker using = entry_bg_fancy_solid_bg
+			name = "ai_gchat_expanded" visible = "[GetVariableSystem.Exists('ai_gchat_open')]" direction = vertical spacing = 5 margin = { 8 8 } minimumsize = { 352 -1 } alwaystransparent = no using = clickthrough_blocker using = entry_bg_fancy_solid_bg
 			blockoverride "entry_bg_fancy_bg_alpha" { alpha = 0.96 }
 
 			flowcontainer = { direction = horizontal spacing = 4
@@ -2349,18 +2349,18 @@ widget = {
 			}
 		}
 
-		# BARRA MINIMIZADA NATIVA (sempre ancorada no canto inferior esquerdo; clique sobe/recolhe o painel)
-		button = { name = "ai_gchat_bar" size = { 372 48 } using = expand_button_bg_no_fade using = confirm_button_sound raw_tooltip = "[Localize('AI_UI_GCHAT_TOGGLE_TT')]" onclick = "[GetVariableSystem.Toggle('ai_gchat_open')]" onclick = "[GetVariableSystem.Clear('ai_inbox_open')]"
+		# BARRA MINIMIZADA NATIVA (ancorada limpa ao lado da ampulheta, acima da moldura inferior; clique sobe/recolhe o painel)
+		button = { name = "ai_gchat_bar" size = { 352 44 } using = expand_button_bg_no_fade using = confirm_button_sound raw_tooltip = "[Localize('AI_UI_GCHAT_TOGGLE_TT')]" onclick = "[GetVariableSystem.Toggle('ai_gchat_open')]" onclick = "[GetVariableSystem.Clear('ai_inbox_open')]"
 			icon = { size = { 100% 100% } alwaystransparent = yes alpha = 0.78 texture = "gfx/interface/selections/highlighted_square_selection.dds" spriteType = Corneredtiled spriteborder = { 14 14 } visible = "[Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_unread'), Localize('AI_INBOX_UNREAD')), '0'))]" }
-			icon = { parentanchor = left|vcenter position = { 10 0 } size = { 22 22 } alwaystransparent = yes texture = "gfx/interface/icons/ai_gabinete/ai_chat.dds" }
-			textbox = { parentanchor = top|left position = { 40 5 } size = { 256 18 } elide = right align = left|nobaseline alwaystransparent = yes using = header_font fontsize = 14 raw_text = "#gold [Localize('AI_UI_GCHAT_TITLE')]#!" }
-			textbox = { parentanchor = bottom|left position = { 40 -6 } size = { 268 17 } elide = right align = left|nobaseline alwaystransparent = yes using = tooltip_font fontsize = 12 raw_text = "[Select_CString(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_count'), Localize('AI_GCHAT_COUNT')), '0'), Concatenate3('#weak ', Localize('AI_UI_GCHAT_EMPTY'), '#!'), Concatenate3('#high ', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_prev'), Localize('AI_GCHAT_PREV')), '#!'))]" }
+			icon = { parentanchor = left|vcenter position = { 9 0 } size = { 28 28 } alwaystransparent = yes texture = "gfx/interface/icons/generic_icons/negotiate.dds" }
+			textbox = { parentanchor = top|left position = { 44 4 } size = { 242 18 } elide = right align = left|nobaseline alwaystransparent = yes using = header_font fontsize = 14 raw_text = "#gold [Localize('AI_UI_GCHAT_TITLE')]#!" }
+			textbox = { parentanchor = bottom|left position = { 44 -5 } size = { 254 16 } elide = right align = left|nobaseline alwaystransparent = yes using = tooltip_font fontsize = 12 raw_text = "[Select_CString(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_count'), Localize('AI_GCHAT_COUNT')), '0'), Concatenate3('#weak ', Localize('AI_UI_GCHAT_EMPTY'), '#!'), Concatenate3('#high ', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_prev'), Localize('AI_GCHAT_PREV')), '#!'))]" }
 			widget = { parentanchor = right|vcenter position = { -32 0 } size = { 22 22 } alwaystransparent = yes visible = "[Not(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_unread'), Localize('AI_INBOX_UNREAD')), '0'))]"
 				icon = { parentanchor = center size = { 22 22 } alwaystransparent = yes texture = "gfx/interface/icons/ai_gabinete/ai_badge_red.dds" }
 				textbox = { parentanchor = center autoresize = yes align = center|nobaseline alwaystransparent = yes using = header_font fontsize = 12 raw_text = "#bold [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_unread'), Localize('AI_INBOX_UNREAD'))]#!" }
 			}
-			button = { parentanchor = right|vcenter position = { -8 0 } size = { 18 18 } alwaystransparent = yes using = expand_arrow visible = "[Not(GetVariableSystem.Exists('ai_gchat_open'))]" }
-			button = { parentanchor = right|vcenter position = { -8 0 } size = { 18 18 } alwaystransparent = yes using = expand_arrow_expanded visible = "[GetVariableSystem.Exists('ai_gchat_open')]" }
+			button = { parentanchor = right|vcenter position = { -9 0 } size = { 18 18 } alwaystransparent = yes using = expand_arrow_expanded mirror = vertical visible = "[Not(GetVariableSystem.Exists('ai_gchat_open'))]" }
+			button = { parentanchor = right|vcenter position = { -9 0 } size = { 18 18 } alwaystransparent = yes using = expand_arrow_expanded visible = "[GetVariableSystem.Exists('ai_gchat_open')]" }
 		}
 	}
 
@@ -2371,7 +2371,7 @@ widget = {
 		name = "ai_chat_paused_pill"
 		visible = "[And5(IsInGame, Not(IsPauseMenuShown), GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, And(Or(GetVariableSystem.Exists('ai_chat_open'), GetVariableSystem.Exists('ai_ltyping')), Not(InformationPanelBar.IsAnyPanelOpen)), And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))))]"
 		parentanchor = bottom|left
-		position = { 70 -14 }
+		position = { 92 -24 }
 		direction = horizontal
 		spacing = 8
 		margin = { 12 8 }
