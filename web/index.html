@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <script src="assets/assets_manifest.js"></script>
 <script src="assets/voices/manifest.js"></script>
+<script src="i18n_11.js"></script>
 <style>
   :root {
     --ink: #0b1214;
@@ -2810,9 +2811,11 @@
   .mn-ct-title { font: 600 14px/1.25 var(--serif); color: var(--text); margin-right: auto; min-width: 0; }
   .mn-ct-wrap { padding-top: 7px; border-top: 1px solid var(--line-soft); display: grid; gap: 6px; }
   /* [FRENTE:neon2_mente] fim */
-  /* [FRENTE:i18n_en_pt] seletor de idioma EN / PT-BR */
-  .lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: rgba(16, 27, 30, 0.90); }
+  /* [FRENTE:i18n_en_pt] seletor de idioma (11 idiomas oficiais do Victoria 3) */
+  .lang-switch { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 4px; background: rgba(16, 27, 30, 0.90); }
   .lang-switch.setup-lang { align-self: flex-end; margin-bottom: -8px; }
+  .lang-select { border: 0; background: transparent; color: var(--gold-hi, #f2d58a); font: 600 var(--text-sm)/1.2 var(--sans); padding: 4px 2px; cursor: pointer; outline: none; }
+  .lang-select option { background: #101b1e; color: #e8e2d3; }
   .lang-btn { border: 0; background: transparent; color: var(--muted); font: 600 var(--text-sm)/1 var(--sans); padding: 6px 10px; border-radius: 3px; cursor: pointer; transition: background .16s cubic-bezier(0.22, 1, 0.36, 1), color .16s cubic-bezier(0.22, 1, 0.36, 1); }
   .lang-btn:hover { color: var(--text); }
   .lang-btn.active { background: rgba(200, 162, 79, 0.22); color: var(--gold-hi, #f2d58a); }
@@ -2847,8 +2850,19 @@
 <div class="wizard-shell" id="wizardShell">
   <div class="setup-chrome">
     <div class="lang-switch setup-lang" aria-label="Language">
-      <button type="button" class="lang-btn" data-lang="en" onclick="setUiLang('en')">EN</button>
-      <button type="button" class="lang-btn active" data-lang="pt" onclick="setUiLang('pt')">PT-BR</button>
+      <select class="lang-select" id="setupLangSelect" aria-label="Language" onchange="setUiLang(this.value)">
+        <option value="en">English</option>
+        <option value="pt">Português (BR)</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="ru">Русский</option>
+        <option value="pl">Polski</option>
+        <option value="tr">Türkçe</option>
+        <option value="zh">简体中文</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+      </select>
     </div>
     <div class="brand-bar">
       <div class="brand-seal-lg">
@@ -3156,8 +3170,19 @@
       <span class="chip" id="liveProvider"></span>
       <span class="chip ver" id="topVersionChip">v2026.11.27.6</span>
       <div class="lang-switch" aria-label="Language">
-        <button type="button" class="lang-btn" data-lang="en" onclick="setUiLang('en')">EN</button>
-        <button type="button" class="lang-btn active" data-lang="pt" onclick="setUiLang('pt')">PT</button>
+        <select class="lang-select" id="topLangSelect" aria-label="Language" onchange="setUiLang(this.value)">
+          <option value="en">English</option>
+          <option value="pt">Português (BR)</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="ru">Русский</option>
+          <option value="pl">Polski</option>
+          <option value="tr">Türkçe</option>
+          <option value="zh">简体中文</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+        </select>
       </div>
       <button class="iconbtn" type="button" id="btnTopVoice" onclick="onTopVoiceButtonClick(event)" title="Clique para ativar/silenciar vozes dos governantes (Shift+clique para testar)">Vozes: ON</button>
       <button class="iconbtn" type="button" id="btnTopFolder" onclick="goToStep(1)">Pasta do jogo</button>
@@ -6331,13 +6356,14 @@ function updateTopVoiceBtn() {
   try {
     const btn = document.getElementById("btnTopVoice");
     if (!btn) return;
+    const dyn = typeof getUiDyn === "function" ? getUiDyn() : null;
     const en = isUiEn();
-    btn.title = en
+    btn.title = (dyn && dyn.voiceTip) || (en
       ? "Click to mute/unmute ruler voices (Shift+click to play a sample)"
-      : "Clique para ativar/silenciar vozes dos governantes (Shift+clique para testar)";
+      : "Clique para ativar/silenciar vozes dos governantes (Shift+clique para testar)");
     btn.setAttribute("aria-pressed", funnyVoiceEnabled ? "true" : "false");
     if (!funnyVoiceEnabled) {
-      btn.textContent = en ? "Voices: OFF" : "Vozes: OFF";
+      btn.textContent = (dyn && dyn.voiceOff) || (en ? "Voices: OFF" : "Vozes: OFF");
       btn.style.borderColor = "";
       btn.style.opacity = "0.65";
       return;
@@ -6345,7 +6371,7 @@ function updateTopVoiceBtn() {
     btn.style.opacity = "";
     const susp = !keepAliveCtx || keepAliveCtx.state !== "running";
     if (susp) {
-      btn.textContent = en ? "Voices: ON" : "Vozes: ON";
+      btn.textContent = (dyn && dyn.voiceOn) || (en ? "Voices: ON" : "Vozes: ON");
       btn.style.borderColor = "var(--gold)";
     } else {
       btn.textContent = en ? "Voices: ON" : "Vozes: ON";
@@ -7578,11 +7604,12 @@ function selectProvider(prov, preferredModel = null) {
   });
   const spec = PROVIDER_SPECS[prov];
   const isEnUi = typeof getUiLang === "function" && getUiLang() === "en";
+  const dynProv = typeof getUiDyn === "function" && getUiDyn() && getUiDyn().prov ? getUiDyn().prov[prov] : null;
   const enProvSpec = isEnUi && typeof UI_PROV_EN === "object" ? UI_PROV_EN[prov] : null;
   const link = document.getElementById("getKeyLink");
-  if (link) { link.href = spec.keyUrl; link.textContent = (enProvSpec && enProvSpec.keyLabel) || spec.keyLabel; }
+  if (link) { link.href = spec.keyUrl; link.textContent = (dynProv && dynProv.keyLabel) || (enProvSpec && enProvSpec.keyLabel) || spec.keyLabel; }
   const pkLbl = document.getElementById("primaryKeyLabel");
-  if (pkLbl) pkLbl.textContent = (enProvSpec && enProvSpec.keyLabelText) || spec.keyLabelText || `Chave ${spec.label}`;
+  if (pkLbl) pkLbl.textContent = (dynProv && dynProv.keyLabelText) || (enProvSpec && enProvSpec.keyLabelText) || spec.keyLabelText || `Chave ${spec.label}`;
   const bkWrap = document.getElementById("backupGeminiWrap");
   if (bkWrap) bkWrap.style.display = (prov === "gemini") ? "none" : "flex";
   const modWrap = document.getElementById("modelSelectWrap");
@@ -7962,20 +7989,50 @@ const UI_PROV_EN = {
     models: {}
   }
 };
+const UI_SUPPORTED_LANGS = new Set(["en", "pt", "es", "fr", "de", "ru", "pl", "tr", "zh", "ja", "ko"]);
+const UI_TO_VIC3_LANG = { en: "l_english", pt: "l_braz_por", es: "l_spanish", fr: "l_french", de: "l_german", ru: "l_russian", pl: "l_polish", tr: "l_turkish", zh: "l_simp_chinese", ja: "l_japanese", ko: "l_korean" };
+function normalizeUiLangCode(raw) {
+  const s = String(raw || "").trim().toLowerCase().replace(/^l_/, "");
+  if (!s) return "";
+  if (s === "braz_por" || /^pt(?:$|[-_])/.test(s)) return "pt";
+  if (s === "english" || /^en(?:$|[-_])/.test(s)) return "en";
+  if (s === "spanish" || /^es(?:$|[-_])/.test(s)) return "es";
+  if (s === "french" || /^fr(?:$|[-_])/.test(s)) return "fr";
+  if (s === "german" || /^de(?:$|[-_])/.test(s)) return "de";
+  if (s === "russian" || /^ru(?:$|[-_])/.test(s)) return "ru";
+  if (s === "polish" || /^pl(?:$|[-_])/.test(s)) return "pl";
+  if (s === "turkish" || /^tr(?:$|[-_])/.test(s)) return "tr";
+  if (s === "simp_chinese" || /^zh(?:$|[-_])/.test(s)) return "zh";
+  if (s === "japanese" || /^ja(?:$|[-_])/.test(s)) return "ja";
+  if (s === "korean" || /^ko(?:$|[-_])/.test(s)) return "ko";
+  return UI_SUPPORTED_LANGS.has(s) ? s : "";
+}
 function detectInitialUiLang() {
   try {
     const saved = typeof localStorage !== "undefined" && lsGet("vic3_ai_ui_lang");
-    if (saved === "en" || saved === "pt") return saved;
+    const normSaved = normalizeUiLangCode(saved);
+    if (normSaved) return normSaved;
   } catch {}
   try {
     if (typeof navigator !== "undefined" && navigator.language) {
-      return /^pt\b/i.test(navigator.language) ? "pt" : "en";
+      const normNav = normalizeUiLangCode(navigator.language);
+      if (normNav) return normNav;
+      return "en";
     }
   } catch {}
   return "pt";
 }
+function getUiLangCode() {
+  return UI_SUPPORTED_LANGS.has(currentUiLang) ? currentUiLang : "pt";
+}
 function getUiLang() {
-  return currentUiLang === "en" ? "en" : "pt";
+  return getUiLangCode() === "pt" ? "pt" : "en";
+}
+function getUiDyn() {
+  const code = getUiLangCode();
+  const bag = (typeof UI_DYN_11 === "object" && UI_DYN_11) ? UI_DYN_11 : null;
+  if (!bag) return null;
+  return bag[code] || bag.en || bag.pt || null;
 }
 // [FRENTE:chat_idioma] idioma das falas das IAs segue o idioma do JOGO (não o navegador/UI web)
 let detectedGameLang = "";
@@ -8178,7 +8235,8 @@ function getGameLangCode() {
     const savedCode = normalizeVic3LangCode(typeof localStorage !== "undefined" && lsGet("vic3_ai_game_lang_code"));
     if (savedCode && normalizePdxLangCode(savedCode) === lang) return savedCode;
   } catch {}
-  return lang === "en" ? "l_english" : "l_braz_por";
+  const uiCode = typeof getUiLangCode === "function" ? getUiLangCode() : (lang === "en" ? "en" : "pt");
+  return UI_TO_VIC3_LANG[uiCode] || (lang === "en" ? "l_english" : "l_braz_por");
 }
 // [FRENTE:idiomas11] regra universal de idioma para TODOS os 11 idiomas oficiais do Victoria 3
 function aiOutputLangRule(langCodeOverride = "") {
@@ -8411,19 +8469,26 @@ const UI_I18N_MAP = [
   ["#wgKeepAliveTip", "html", "<strong>Importante:</strong> deixe esta aba aberta e <strong>não silencie (mute)</strong> a aba enquanto joga — pode minimizar o navegador normalmente. O ícone de áudio na aba é apenas um sinal silencioso inaudível que impede o Chrome/Edge de pausar a página em segundo plano.", "<strong>Important:</strong> keep this tab open and <strong>do not mute it</strong> while playing — you can minimize the browser. The speaker icon on the tab is just an inaudible keep-alive signal that prevents Chrome/Edge from sleeping the page in the background."]
 ];
 function applyUiLang(lang) {
-  currentUiLang = (lang === "en") ? "en" : "pt";
-  const isEn = currentUiLang === "en";
-  try { if (typeof document !== "undefined" && document.documentElement) document.documentElement.lang = isEn ? "en" : "pt-BR"; } catch {}
+  const code = normalizeUiLangCode(lang) || "pt";
+  currentUiLang = code;
+  const isPt = code === "pt";
+  const isEn = !isPt;
+  const meta = (typeof UI_LANGS_11 !== "undefined" && Array.isArray(UI_LANGS_11))
+    ? UI_LANGS_11.find(x => x && x.code === code) : null;
+  const extraMap = (typeof UI_I18N_11_MAP === "object" && UI_I18N_11_MAP && UI_I18N_11_MAP[code]) ? UI_I18N_11_MAP[code] : null;
+  const dyn = typeof getUiDyn === "function" ? getUiDyn() : null;
+  try { if (typeof document !== "undefined" && document.documentElement) document.documentElement.lang = (meta && meta.htmlLang) || (isPt ? "pt-BR" : "en"); } catch {}
   try {
+    document.querySelectorAll(".lang-select").forEach(sel => { sel.value = code; });
     document.querySelectorAll(".lang-btn").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.lang === currentUiLang);
+      btn.classList.toggle("active", btn.dataset.lang === code);
     });
   } catch {}
   for (const [sel, mode, ptVal, enVal] of UI_I18N_MAP) {
     try {
       const el = document.querySelector(sel);
       if (!el) continue;
-      const val = isEn ? enVal : ptVal;
+      const val = isPt ? ptVal : ((extraMap && Object.prototype.hasOwnProperty.call(extraMap, sel)) ? extraMap[sel] : enVal);
       if (mode === "html") el.innerHTML = val;
       else if (mode === "placeholder") el.placeholder = val;
       else el.textContent = val;
@@ -8436,12 +8501,12 @@ function applyUiLang(lang) {
     const hasSaved = recBtn && recBtn.style && recBtn.style.display && recBtn.style.display !== "none";
     if (pickLbl && !(typeof _folderPickBusy !== "undefined" && _folderPickBusy)) {
       pickLbl.textContent = hasSaved
-        ? (isEn ? "Choose another folder..." : "Escolher outra pasta...")
-        : (isEn ? "Select folder" : "Selecionar pasta");
+        ? ((dyn && dyn.pickOtherFolder) || (isEn ? "Choose another folder..." : "Escolher outra pasta..."))
+        : ((dyn && dyn.pickFolder) || (isEn ? "Select folder" : "Selecionar pasta"));
     }
   } catch {}
   // Tab titles (preserve icon + counter badge)
-  const tabLabels = {
+  const tabLabels = (dyn && dyn.tabs) || {
     mente: isEn ? "Powers Cabinet" : "Gabinete das Potências",
     chat: isEn ? "Correspondence" : "Correspondência",
     spoiler: isEn ? "Conspiracies" : "Conspirações"
@@ -8456,15 +8521,15 @@ function applyUiLang(lang) {
     } catch {}
   }
   // Hero KPI headers (preserve icon)
-  const kpiHeads = [
-    ["Treasury", "Tesouro"], ["GDP", "PIB"], ["Prestige", "Prestígio"], ["Infamy", "Infâmia"], ["Population", "População"]
-  ];
+  const kpiHeads = (dyn && dyn.kpis) || (isEn
+    ? ["Treasury", "GDP", "Prestige", "Infamy", "Population"]
+    : ["Tesouro", "PIB", "Prestígio", "Infâmia", "População"]);
   try {
     const statKs = document.querySelectorAll("#kpiStrip .stat .k");
     statKs.forEach((el, idx) => {
       if (!kpiHeads[idx]) return;
       for (const n of [...el.childNodes]) {
-        if (n.nodeType === 3 && n.textContent.trim()) { n.textContent = isEn ? kpiHeads[idx][0] : kpiHeads[idx][1]; break; }
+        if (n.nodeType === 3 && n.textContent.trim()) { n.textContent = kpiHeads[idx]; break; }
       }
     });
   } catch {}
@@ -8474,7 +8539,7 @@ function applyUiLang(lang) {
     if (typeof selectProvider === "function" && currentProvider) selectProvider(currentProvider, curMod);
   } catch {}
   try {
-    const tips = {
+    const tips = (dyn && dyn.tips) || {
       pill1: isEn ? "Go to Victoria 3 Folder" : "Ir para Pasta do Victoria 3",
       pill2: isEn ? "Go to AI Setup" : "Ir para Configurar IA",
       pill3: isEn ? "Go to Game Cabinet" : "Ir para o Gabinete do Jogo",
@@ -8486,11 +8551,12 @@ function applyUiLang(lang) {
       pbBtnLive: isEn ? "Back to live" : "Voltar ao momento atual"
     };
     for (const [id, t] of Object.entries(tips)) {
+      if (id === "pbChartWrap") continue;
       const el = document.getElementById(id);
       if (el) el.title = t;
     }
     const pbWrap = document.getElementById("pbChartWrap");
-    if (pbWrap) pbWrap.setAttribute("aria-label", isEn ? "Campaign timeline" : "Linha do tempo da campanha");
+    if (pbWrap) pbWrap.setAttribute("aria-label", (tips && tips.pbChartWrap) || (isEn ? "Campaign timeline" : "Linha do tempo da campanha"));
   } catch {}
   try { if (typeof updateTopVoiceBtn === "function") updateTopVoiceBtn(); } catch {}
   try { if (typeof updateReadyBadge === "function") updateReadyBadge(); } catch {}
@@ -8503,7 +8569,7 @@ function applyUiLang(lang) {
   try { if (typeof currentStep !== "undefined" && currentStep === 3 && typeof renderChronicleFeed === "function") renderChronicleFeed(); } catch {}
 }
 function setUiLang(lang) {
-  const norm = (lang === "en") ? "en" : "pt";
+  const norm = normalizeUiLangCode(lang) || "pt";
   try { if (typeof localStorage !== "undefined") lsSet("vic3_ai_ui_lang", norm); } catch {}
   applyUiLang(norm);
   // [FRENTE:idiomas11] jogo ainda sem idioma detectado: o idioma da página decide os textos padrão do .yml
@@ -15567,6 +15633,7 @@ function updateReadyBadge() {
     const dotImg = document.getElementById("liveDotImg");
     const dotEl = document.getElementById("liveDot");
     if (!badge || !badgeTxt) return;
+    const dyn = typeof getUiDyn === "function" ? getUiDyn() : null;
     const isEn = typeof getUiLang === "function" && getUiLang() === "en";
     const isLive = !!(vic3DirHandle && lastGameLiveTs > 0 && (Date.now() - lastGameLiveTs) < 90000);
     const isPaused = !!(dynamicFields && dynamicFields.aiPaused);
@@ -15576,16 +15643,16 @@ function updateReadyBadge() {
     badge.classList.toggle("paused", isPaused);
     badge.classList.toggle("waiting", !isPaused && (!isLive || bridgeMissing || userdirRestart));
     if (!vic3DirHandle) {
-      badgeTxt.textContent = isEn ? "Waiting for game folder" : "Aguardando pasta do jogo";
+      badgeTxt.textContent = (dyn && dyn.readyWaitingFolder) || (isEn ? "Waiting for game folder" : "Aguardando pasta do jogo");
     } else if (isPaused) {
-      badgeTxt.textContent = isEn ? "AIs paused" : "IAs pausadas";
+      badgeTxt.textContent = (dyn && dyn.readyPaused) || (isEn ? "AIs paused" : "IAs pausadas");
     } else if (userdirRestart) {
-      badgeTxt.textContent = isLive ? (isEn ? "Restart Victoria 3 once" : "Reinicie o Victoria 3 uma vez")
-                                    : (isEn ? "Close and open Victoria 3 once" : "Feche e abra o Victoria 3 uma vez");
+      badgeTxt.textContent = isLive ? ((dyn && dyn.readyRestartLive) || (isEn ? "Restart Victoria 3 once" : "Reinicie o Victoria 3 uma vez"))
+                                    : ((dyn && dyn.readyRestartClosed) || (isEn ? "Close and open Victoria 3 once" : "Feche e abra o Victoria 3 uma vez"));
     } else if (bridgeMissing) {
-      badgeTxt.textContent = isEn ? "Game open, Live Bridge not loaded" : "Jogo aberto, sem o Live Bridge";
+      badgeTxt.textContent = (dyn && dyn.readyBridgeMissing) || (isEn ? "Game open, Live Bridge not loaded" : "Jogo aberto, sem o Live Bridge");
     } else if (isLive) {
-      badgeTxt.textContent = isEn ? "Connected to Victoria 3" : "Conectado ao Victoria 3";
+      badgeTxt.textContent = (dyn && dyn.readyConnected) || (isEn ? "Connected to Victoria 3" : "Conectado ao Victoria 3");
     } else {
       badgeTxt.textContent = isEn ? "Waiting for Victoria 3..." : "Aguardando Victoria 3...";
     }
