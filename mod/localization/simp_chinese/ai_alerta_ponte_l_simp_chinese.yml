@@ -1,2 +1,2 @@
 ﻿l_simp_chinese:
- AI_ALERT_BRIDGE_TT:0 "#header AI已断开连接#!\n$TOOLTIP_DELIMITER$\nAI桥接页面未响应。请在 Chrome 或 Edge 浏览器中打开 #gold https://myfriendswontplayvic3.pages.dev#! 并在游玩期间保持该标签页开启。没有它，列强将无法发言、发送事件或采取行动。\n\n#instruction 点击打开 My Friends Won't Play Vic 3 设置（重新连接按钮）#!"
+ AI_ALERT_BRIDGE_TT:0 "#header AI 已断开连接#!\n$TOOLTIP_DELIMITER$\nAI 桥接页面没有响应。请在 Chrome 或 Edge 中打开 #gold https://myfriendswontplayvic3.pages.dev#!，并在游戏期间保持标签页打开。连接断开时，列强将无法对话、触发事件或采取行动。\n\n#instruction 点击打开 My Friends Won't Play Vic 3 设置，选择「重新连接」#!"
