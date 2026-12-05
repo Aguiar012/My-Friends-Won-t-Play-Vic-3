@@ -54,7 +54,7 @@ widget = {
 	state = {
 		name = "ai_lrb_init"
 		trigger_when = "[And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), Or(And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or3(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'), GetVariableSystem.Exists('ai_beat_live'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening')))]"
-		duration = 2.8
+		duration = 2.5
 		alpha = 1.0
 		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), Or(And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or3(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'), GetVariableSystem.Exists('ai_beat_live'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_p1', 'ai_lrb_stop'))]"
 	}
@@ -73,7 +73,7 @@ widget = {
 	}
 	state = {
 		name = "ai_lrb_w2"
-		duration = 4.0
+		duration = 2.8
 		alpha = 1.0
 		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), Or(And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or3(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'), GetVariableSystem.Exists('ai_beat_live'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_p2', 'ai_lrb_stop'))]"
 	}
@@ -92,7 +92,7 @@ widget = {
 	}
 	state = {
 		name = "ai_lrb_w3"
-		duration = 6.0
+		duration = 3.2
 		alpha = 1.0
 		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), Or(And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or3(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'), GetVariableSystem.Exists('ai_beat_live'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_p3', 'ai_lrb_stop'))]"
 	}
@@ -111,7 +111,7 @@ widget = {
 	}
 	state = {
 		name = "ai_lrb_w4"
-		duration = 9.0
+		duration = 4.5
 		alpha = 1.0
 		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), Or(And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or3(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'), GetVariableSystem.Exists('ai_beat_live'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_p4', 'ai_lrb_stop'))]"
 	}
@@ -130,7 +130,7 @@ widget = {
 	}
 	state = {
 		name = "ai_lrb_w5"
-		duration = 12.0
+		duration = 7.0
 		alpha = 1.0
 		on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And5(IsInGame, Not(IsGamePaused), Not(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes')), Or(And(Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')), Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'AI_BRIDGE_STATUS'))), Or3(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'), GetVariableSystem.Exists('ai_beat_live'))), Or(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_story_opening'))), 'ai_lrb_p5', 'ai_lrb_stop'))]"
 	}

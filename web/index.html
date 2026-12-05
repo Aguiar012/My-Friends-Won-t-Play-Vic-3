@@ -27832,9 +27832,14 @@ function _kingmakerFallbackDmText(sideSpec, oppMeta) {
       ? `${oppMeta.name} will try to drag you into our crisis. Stay out until it settles, and we pledge to propose ${sideSpec.offerLabel} right afterward.`
       : `${oppMeta.name} vai tentar te arrastar para essa crise. Fique de fora até resolver, e prometemos propor ${sideSpec.offerLabel} logo em seguida.`;
   }
+  const isInitSide = sideSpec && sideSpec.role === "initiator";
   return en
-    ? `${oppMeta.name} is surely courting you too, so let's be direct: back our side in this diplomatic play for ${sideSpec.offerLabel}. Name your counter-offer if you want more.`
-    : `${oppMeta.name} certamente também está batendo à sua porta, então vou direto ao ponto: entre do nosso lado nesta jogada por ${sideSpec.offerLabel}. Se quiser negociar, mande sua contraproposta.`;
+    ? (isInitSide
+      ? `${oppMeta.name} is surely courting you too, so let's be direct: back our side in this diplomatic play for ${sideSpec.offerLabel}. Name your counter-offer if you want more.`
+      : `Before you hear ${oppMeta.name} out, look at our offer: stand with us in this crisis for ${sideSpec.offerLabel}. Tell us your price if you want better terms.`)
+    : (isInitSide
+      ? `${oppMeta.name} certamente vai tentar comprar seu apoio, então vou direto ao ponto: fique do nosso lado nesta jogada por ${sideSpec.offerLabel}. Se quiser negociar, mande sua contraproposta.`
+      : `Antes de ouvir ${oppMeta.name}, veja nossa oferta: apoie nosso lado nesta crise por ${sideSpec.offerLabel}. Diga seu preço se quiser termos melhores.`);
 }
 
 async function triggerKingmakerBidding(ev, crisisEntry, snap, countries, playerTag, opts = {}) {
