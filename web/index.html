@@ -8361,16 +8361,33 @@ function isSteamClientBrowser() {
     return /\b(?:Valve\s+Steam|Steam)\b|steamwebhelper/i.test(ua);
   } catch { return false; }
 }
+function isOperaBrowser() {
+  try {
+    const ua = (typeof navigator !== "undefined" && navigator.userAgent) ? String(navigator.userAgent) : "";
+    return /\b(?:OPR|Opera)\//i.test(ua);
+  } catch { return false; }
+}
+function isBraveBrowser() {
+  try {
+    return typeof navigator !== "undefined" && Boolean(navigator.brave || /Brave/i.test(navigator.userAgent || ""));
+  } catch { return false; }
+}
 function renderBrowserSupportNotice(forceSteam = false) {
   const el = document.getElementById("braveNotice");
   if (!el) return;
   const isEn = getUiLang() === "en";
   const isSteam = forceSteam || isSteamClientBrowser();
-  const isBrave = typeof navigator !== "undefined" && Boolean(navigator.brave || /Brave/i.test(navigator.userAgent || ""));
+  const isOpera = isOperaBrowser();
+  const isBrave = isBraveBrowser();
+  const copySiteBtn = `<div style="margin-top:9px"><button type="button" class="btn" style="padding:6px 12px;font-size:13px" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://myfriendswontplayvic3.pages.dev').catch(()=>{});this.textContent='${isEn ? "Copied" : "Copiado"}'">${isEn ? "Copy site URL" : "Copiar endereço do site"}</button></div>`;
   if (isSteam) {
-    el.innerHTML = isEn
-      ? "<strong>Steam's built-in browser blocks local folder access.</strong><br>Open <code>https://myfriendswontplayvic3.pages.dev</code> in <b>Google Chrome</b> or <b>Microsoft Edge</b> outside Steam.<div style=\"margin-top:9px\"><button type=\"button\" class=\"btn\" style=\"padding:6px 12px;font-size:13px\" onclick=\"navigator.clipboard&&navigator.clipboard.writeText('https://myfriendswontplayvic3.pages.dev').catch(()=>{});this.textContent='Copied'\">Copy site URL</button></div>"
-      : "<strong>O navegador interno da Steam bloqueia o acesso a pastas locais.</strong><br>Abra <code>https://myfriendswontplayvic3.pages.dev</code> no <b>Google Chrome</b> ou <b>Microsoft Edge</b> fora da Steam.<div style=\"margin-top:9px\"><button type=\"button\" class=\"btn\" style=\"padding:6px 12px;font-size:13px\" onclick=\"navigator.clipboard&&navigator.clipboard.writeText('https://myfriendswontplayvic3.pages.dev').catch(()=>{});this.textContent='Copiado'\">Copiar endereço do site</button></div>";
+    el.innerHTML = (isEn
+      ? "<strong>Steam's built-in browser blocks local folder access.</strong><br>Open <code>https://myfriendswontplayvic3.pages.dev</code> in <b>Google Chrome</b> or <b>Microsoft Edge</b> outside Steam."
+      : "<strong>O navegador interno da Steam bloqueia o acesso a pastas locais.</strong><br>Abra <code>https://myfriendswontplayvic3.pages.dev</code> no <b>Google Chrome</b> ou <b>Microsoft Edge</b> fora da Steam.") + copySiteBtn;
+  } else if (isOpera) {
+    el.innerHTML = (isEn
+      ? "<strong>Opera / Opera GX often blocks local folder write permissions.</strong><br>Open <code>https://myfriendswontplayvic3.pages.dev</code> directly in <b>Google Chrome</b> or <b>Microsoft Edge</b>."
+      : "<strong>O Opera / Opera GX costuma bloquear a permissão de escrita em pastas locais.</strong><br>Abra <code>https://myfriendswontplayvic3.pages.dev</code> diretamente no <b>Google Chrome</b> ou <b>Microsoft Edge</b>.") + copySiteBtn;
   } else if (isBrave) {
     el.innerHTML = isEn
       ? "<strong>Brave blocked local folder access.</strong><br>Open this page in <b>Google Chrome</b> or <b>Microsoft Edge</b>, or enable <code>brave://flags/#file-system-access-api</code> in a new tab and restart Brave.<div style=\"margin-top:9px\"><button type=\"button\" class=\"btn\" style=\"padding:6px 12px;font-size:13px\" onclick=\"navigator.clipboard&&navigator.clipboard.writeText('brave://flags/#file-system-access-api').catch(()=>{});this.textContent='Copied'\">Copy Brave flag</button></div>"
@@ -10194,7 +10211,7 @@ async function connectFolder() {
     const elapsedMs = Date.now() - pickStartedAt;
     const errName = (e && e.name) || "";
     if (errName === "AbortError") {
-      if (typeof isSteamClientBrowser === "function" && isSteamClientBrowser() && elapsedMs < 150) {
+      if (typeof isSteamClientBrowser === "function" && isSteamClientBrowser()) {
         try { renderBrowserSupportNotice(true); } catch {}
         const bn = document.getElementById("braveNotice");
         if (bn) bn.style.display = "block";
@@ -10204,6 +10221,21 @@ async function connectFolder() {
             ? "Steam's built-in browser blocked the folder picker. Open https://myfriendswontplayvic3.pages.dev in Google Chrome or Microsoft Edge."
             : "O navegador interno da Steam bloqueou o seletor de pastas. Abra https://myfriendswontplayvic3.pages.dev no Google Chrome ou Microsoft Edge.";
         }
+      } else if ((typeof isOperaBrowser === "function" && isOperaBrowser()) || (typeof isBraveBrowser === "function" && isBraveBrowser())) {
+        try { renderBrowserSupportNotice(false); } catch {}
+        const bn = document.getElementById("braveNotice");
+        if (bn) bn.style.display = "block";
+        if (errEl) {
+          errEl.style.display = "block";
+          errEl.textContent = isEn
+            ? "Your browser closed the folder permission silently. Open https://myfriendswontplayvic3.pages.dev in Google Chrome or Microsoft Edge."
+            : "Seu navegador encerrou a permissão de pasta silenciosamente. Abra https://myfriendswontplayvic3.pages.dev no Google Chrome ou Microsoft Edge.";
+        }
+      } else if (elapsedMs >= 1000 && errEl) {
+        errEl.style.display = "block";
+        errEl.textContent = isEn
+          ? 'Folder selection was cancelled before completion. Open INSIDE Documents › Paradox Interactive › Victoria 3 (not the Steam install folder), click "Select Folder", and then click "Edit files" on the browser popup (or use Google Chrome / Microsoft Edge if it keeps looping).'
+          : 'A seleção da pasta foi cancelada antes de concluir. Entre DENTRO de Documentos › Paradox Interactive › Victoria 3 (não a pasta da Steam), clique em "Selecionar pasta" e clique em "Editar arquivos" no popup do navegador (ou use Google Chrome / Microsoft Edge se continuar voltando).';
       }
       return;
     }
