@@ -15511,17 +15511,21 @@ function enqueueWorldEvent(ev) {
       renderWorldPulse();
       writeDynamicYml();
       triggerKingmakerBidding(finalEv, crisisEntry, gameState, kmCountriesNow, dispPlayer, { preQual: kmQual }).catch(e => console.warn("[kingmaker]", e && e.message));
-    } else if (crisisEntry && (finalEv.kind === "diplo_play" || finalEv.kind === "war_start" || finalEv.kind === "play_sway")) {
+    } else if (crisisEntry && (finalEv.kind === "diplo_play" || finalEv.kind === "war_start" || (finalEv.kind === "play_sway" && finalEv.actor !== finalEv.target))) {
       // Crise regional ou Crise Mundial GP x GP: fura fila e acorda GPs relevantes nos balões durante as Manobras Diplomáticas!
-      pushNotes([txt], { notify: true });
-      councilSave();
-      renderWorldPulse();
-      writeDynamicYml();
-      if (crisisEntry.isWorldGpCrisis && typeof triggerWorldGpCrisisBubbles === "function") {
-        triggerWorldGpCrisisBubbles(crisisEntry, finalEv, gameState, dispPlayer).catch(e => console.warn("[world_gp_crisis]", e && e.message));
-      } else {
-        lobbyQueue.push({ kind: "regional_crisis", world: finalEv, crisis: crisisEntry, summary: txt });
-        flushLobby();
+      const _rcPair = String((crisisEntry && crisisEntry.pairKey) || "");
+      const _rcDup = _rcPair && lobbyQueue.some(j => j && j.kind === "regional_crisis" && j.crisis && j.crisis.pairKey === _rcPair);
+      if (!_rcDup) {
+        pushNotes([txt], { notify: true });
+        councilSave();
+        renderWorldPulse();
+        writeDynamicYml();
+        if (crisisEntry.isWorldGpCrisis && typeof triggerWorldGpCrisisBubbles === "function") {
+          triggerWorldGpCrisisBubbles(crisisEntry, finalEv, gameState, dispPlayer).catch(e => console.warn("[world_gp_crisis]", e && e.message));
+        } else {
+          lobbyQueue.push({ kind: "regional_crisis", world: finalEv, crisis: crisisEntry, summary: txt });
+          flushLobby();
+        }
       }
     } else {
       // fato entre IAs ou tratado formal: registra nota (so gera notificacao se for evento maior) e salva para Gazeta e chat
