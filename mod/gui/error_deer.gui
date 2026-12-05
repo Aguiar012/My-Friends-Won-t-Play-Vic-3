@@ -2776,8 +2776,8 @@ widget = {
 				# HISTORICO LIMPO SO DESTA NEGOCIACAO 1-A-1 (zero feed global de Salao)
 				scrollarea = {
 					name = "ai_chat_scroll"
-					minimumsize = { 512 220 }
-					maximumsize = { 512 390 }
+					minimumsize = { 512 180 }
+					maximumsize = { 512 260 }
 					autoresizescrollarea = yes
 					scrollbarpolicy_horizontal = always_off
 					scrollbarpolicy_vertical = as_needed
@@ -4331,6 +4331,21 @@ widget = {
 								background = { using = entry_bg_simple alpha = 0.80 }
 								textbox = { autoresize = yes multiline = yes max_width = 468 minimumsize = { 468 -1 } align = left|nobaseline using = tooltip_font fontsize = 14 raw_text = "[Localize('AI_UI_DIRECT_OPEN_PRE')][Select_CString(GetVariableSystem.Exists('ai_lobby_target_name'), GetVariableSystem.Get('ai_lobby_target_name'), GetVariableSystem.Get('ai_lobby_target'))][Localize('AI_UI_DIRECT_OPEN_POST')]" }
 							}
+							textbox = { autoresize = yes multiline = yes max_width = 488 margin_left = 6 margin_bottom = 10 align = left|nobaseline using = fontsize_small alpha = 0.72 raw_text = "#weak [Localize('AI_UI_PRIVATE_TABLE_HINT')]#!" }
+						}
+					}
+
+					scrollbar_vertical = {
+						using = vertical_scrollbar
+					}
+				}
+
+				# [UX] Bolhas ao vivo e status de envio fixados abaixo do historico rolavel (sempre visiveis mesmo em conversas longas!)
+				flowcontainer = {
+					name = "ai_chat_live_pinned"
+					direction = vertical
+					spacing = 5
+					minimumsize = { 512 -1 }
 							flowcontainer = {
 								direction = horizontal
 								spacing = 10
@@ -4391,13 +4406,6 @@ widget = {
 								textbox = { autoresize = yes multiline = yes max_width = 468 minimumsize = { 468 -1 } align = left|nobaseline using = tooltip_font fontsize = 16 raw_text = "[Select_CString(GetVariableSystem.Exists('ai_ldm_step'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '1'), GetVariableSystem.Get('ai_ldm_st1'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '2'), GetVariableSystem.Get('ai_ldm_st2'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '3'), GetVariableSystem.Get('ai_ldm_st3'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '4'), GetVariableSystem.Get('ai_ldm_st4'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '5'), GetVariableSystem.Get('ai_ldm_st5'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '6'), GetVariableSystem.Get('ai_ldm_st6'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '7'), GetVariableSystem.Get('ai_ldm_st7'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '8'), GetVariableSystem.Get('ai_ldm_st8'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '9'), GetVariableSystem.Get('ai_ldm_st9'), GetVariableSystem.Get('ai_ldm_full')))))))))), GetVariableSystem.Get('ai_ldm_full'))]" }
 							}
 							textbox = { autoresize = yes multiline = yes max_width = 468 margin_left = 8 align = left|nobaseline using = tooltip_font fontsize = 14 alpha = 0.82 visible = "[GetVariableSystem.Exists('ai_await')]" raw_text = "#weak [Select_CString(And3(GetVariableSystem.Exists('ai_dm_stage'), GetVariableSystem.Exists('ai_dm_stage_tag'), EqualTo_string(GetVariableSystem.Get('ai_dm_stage_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_dm_stage'), Localize('AI_UI_TYPING_REPLY'))]#!" }
-							textbox = { autoresize = yes multiline = yes max_width = 488 margin_left = 6 margin_bottom = 10 align = left|nobaseline using = fontsize_small alpha = 0.72 raw_text = "#weak [Localize('AI_UI_PRIVATE_TABLE_HINT')]#!" }
-						}
-					}
-
-					scrollbar_vertical = {
-						using = vertical_scrollbar
-					}
 				}
 
 				# aviso compacto de proposta pendente: decisao fica na carta vanilla de propostas no topo
