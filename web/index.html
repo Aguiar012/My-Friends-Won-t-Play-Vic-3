@@ -11737,10 +11737,17 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
       }
     }
 
+    const fmtCompactMoney = (val) => {
+      const n = Math.abs(Number(val));
+      if (!Number.isFinite(n)) return String(val || "");
+      if (n >= 1e6) return `${(n / 1e6).toFixed(2).replace(/\.00$/, "")}M`;
+      if (n >= 1e3) return `${(n / 1e3).toFixed(n >= 1e5 ? 0 : 1).replace(/\.0$/, "")}K`;
+      return String(Math.round(n));
+    };
     if (debtStress && !isWarEnemy) {
       blocks.push(isEn
-        ? `Fiscal/debt crisis${c.debt ? ` (${c.debt})` : ""} prevents subsidies`
-        : `Crise fiscal/dívida${c.debt ? ` (${c.debt})` : ""} impede subsídios`);
+        ? `Fiscal/debt crisis${debtN > 0 ? ` (-£${fmtCompactMoney(debtN)})` : ""} prevents subsidies`
+        : `Crise fiscal/dívida${debtN > 0 ? ` (-£${fmtCompactMoney(debtN)})` : ""} impede subsídios`);
     }
     if (milRatio !== null && milRatio < 0.45 && !isWarAlly && !hasGrat) {
       blocks.push(isEn
@@ -11829,9 +11836,10 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
       ? `@battalions! #V ${myTotal}#! vs #V ${plTotal}#! #lore (${milRatio.toFixed(2)}x)#!`
       : (myTotal > 0 ? `@battalions! #V ${myTotal}#!` : (isEn ? "@battalions! #lore n/a#!" : "@battalions! #lore n/d#!"));
     const balCol = balN > 0 ? "#P" : (balN < 0 ? "#N" : "#V");
-    const balFmt = c.balance ? `${balCol} ${balN > 0 && !String(c.balance).startsWith("+") ? "+" : ""}${c.balance}#!` : "";
+    const balSign = balN > 0 ? "+" : (balN < 0 ? "-" : "");
+    const balFmt = (c.balance !== undefined && c.balance !== "" && c.balance !== null) ? `${balCol} ${balSign}${fmtCompactMoney(balN)}#!` : "";
     const finTxt = debtN > 0
-      ? `@money! #N -${c.debt || Math.round(debtN)}#!${balFmt ? ` · ${balFmt}` : ""}`
+      ? `@money! #N -${fmtCompactMoney(debtN)}#!${balFmt ? ` · ${balFmt}` : ""}`
       : (balFmt ? `@money! ${balFmt}` : (isEn ? "@money! #lore stable#!" : "@money! #lore estável#!"));
     const levLine1 = truncMind(`${milTxt}   ${finTxt}`, 120);
     const levStr = `${levLine1}\n${willShort}`;
@@ -44021,7 +44029,7 @@ function onStoryChoice(seq, opt) {
       agentAdjustTrust(st.from, pTagChoice, -6, `recusou meu evento “${st.title || ""}”: ${o.text}`, { date: gameState && gameState.date });
       if (typeof ruidoRecordDiscardedTitle === "function") ruidoRecordDiscardedTitle(st.from, st.title, "recusado_jogador"); // [FRENTE:ruido]
       // [FRENTE:consequencias] início
-      try { if (typeof onPlayerDryRefusalDetected === "function") onPlayerDryRefusalDetected({ actor: st.from, actorName: st.fromName, target: pTagChoice, source: "story_reject", title: st.title, reason: `recusou secamente "${st.title || ""}" ("${o.text}")` }); } catch {}
+      try { if (typeof onPlayerDryRefusalDetected === "function") onPlayerDryRefusalDetected({ actor: st.from, actorName: st.fromName, target: pTagChoice, source: "story_reject", title: st.title, reason: (o && o.text) ? String(o.text).replace(/\s+/g, " ").trim().slice(0, 64) : (isGameEn() ? "refused the offer" : "recusou a proposta") }); } catch {}
       // [FRENTE:consequencias] fim
     }
   }
