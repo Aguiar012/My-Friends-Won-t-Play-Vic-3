@@ -3858,6 +3858,9 @@ const GOODS_EN = {
 };
 function goodsLoc(key) {
   const k = String(key || "").trim().toLowerCase();
+  const bag = (typeof GOODS_LOC_11 !== "undefined" && GOODS_LOC_11) || (typeof window !== "undefined" && window.GOODS_LOC_11) || null;
+  const lc = (typeof _ymlLangOverride === "string" && _ymlLangOverride) || (typeof getGameLangCode === "function" ? getGameLangCode() : "");
+  if (bag && lc && bag[lc] && bag[lc][k]) return bag[lc][k];
   if (isGameEn()) return GOODS_EN[k] || k.replace(/_/g, " ");
   return goodsPt(k);
 }
@@ -11431,11 +11434,38 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
       return false;
     };
     let specialMood = "";
+    const localizeMoodFeel = (rawFeel) => {
+      const fTrim = String(rawFeel || "").trim();
+      if (!fTrim) return "";
+      const norm = fTrim.toLowerCase();
+      const mapKey = {
+        "confiante e ambicioso": "moodConfidentAmbitious",
+        "humilhado e vingativo": "moodHumiliatedVengeful",
+        "ressentido": "moodResentful",
+        "ameaçado": "moodThreatened",
+        "alarmado": "moodAlarmed",
+        "confiante na aliança": "moodConfidentAlliance",
+        "ressentido pela subversão": "moodResentfulSubversion",
+        "ressentido pelo embargo": "moodResentfulEmbargo",
+        "ressentido pela submissão": "moodResentfulSubmission",
+        "ressentido pela ingerência": "moodResentfulMeddling",
+        "calmo": "moodCalm"
+      }[norm];
+      if (mapKey && typeof gameLoc11 === "function") {
+        const loc = gameLoc11(mapKey);
+        if (loc) return loc;
+      }
+      const curLc = typeof getGameLangCode === "function" ? getGameLangCode() : (isEn ? "l_english" : "l_braz_por");
+      if (curLc === "l_english") {
+        const fEn = translateRuntimePtToEn(fTrim, true);
+        return fEn ? fEn.charAt(0).toUpperCase() + fEn.slice(1) : "";
+      }
+      if (curLc !== "l_braz_por" && isStalePtProse(fTrim)) return "";
+      return fTrim.charAt(0).toUpperCase() + fTrim.slice(1);
+    };
     if (ag && ag.mood && ag.mood.feel && (!ag.mood.against || String(ag.mood.against).toUpperCase() === pTag)) {
-      const fRaw = String(ag.mood.feel).trim();
-      const f = isEn ? translateRuntimePtToEn(fRaw, true) : fRaw;
-      const capF = f.charAt(0).toUpperCase() + f.slice(1);
-      if (!isSameAsVanillaAtt(capF)) specialMood = capF;
+      const capF = localizeMoodFeel(ag.mood.feel);
+      if (capF && !isSameAsVanillaAtt(capF)) specialMood = capF;
     } else if (hasGrat) {
       const mTxt = (typeof gameLoc11 === "function" && gameLoc11(grat.unconditional ? "moodWarGrat" : "moodGrateful"))
         || (isEn ? (grat.unconditional ? "War gratitude" : "Grateful") : (grat.unconditional ? "Gratidão de guerra" : "Grato"));
@@ -11528,20 +11558,24 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
     const stepCtx = { tag, ag, c, ownWars, debtN, balN, pTag, nmOf, cMktPlan, isEmb, playerNameNorm, knownNames };
 
     // 3) Horizontes temporais: Visão (50 anos) + Plano (10 anos) + até 3 Micro-etapas concretas com ícones nativos
+    const curLangCode = (typeof _ymlLangOverride === "string" && _ymlLangOverride) || (typeof getGameLangCode === "function" ? getGameLangCode() : (isEn ? "l_english" : "l_braz_por"));
     const pickGrandVision50 = () => {
       if (ag && typeof ag.grandVision === "string" && ag.grandVision.trim().length >= 8 && !isStalePtProse(ag.grandVision)) {
         return untagPt(ag.grandVision.trim());
       }
-      if (isEn) {
-        if (SOUL_VISION_EN[tag]) return SOUL_VISION_EN[tag];
+      if (curLangCode !== "l_braz_por") {
+        if (curLangCode === "l_english" && SOUL_VISION_EN[tag]) return SOUL_VISION_EN[tag];
+        const vTag = typeof gameLoc11 === "function" ? gameLoc11(`vision_${tag}`, {}, curLangCode) : "";
+        if (vTag) return vTag;
         if (isSub) {
+          const tNm = s.name || pTag;
           return rel >= 40
-            ? `Prosper under ${s.name || pTag}'s protection and industrialize`
-            : `Win full independence from ${s.name || pTag}`;
+            ? gl("visionSubLoyal", { target: tNm }, `Prosper under ${tNm}'s protection and industrialize`, `Prosperar sob proteção de ${tNm} e industrializar o território`)
+            : gl("visionSubIndep", { target: tNm }, `Win full independence from ${tNm}`, `Conquistar independência plena frente a ${tNm}`);
         }
-        if (it.isGp) return `Consolidate a power bloc and contest global hegemony`;
-        if (isNem) return `Contain ${s.name || pTag} and become the dominant regional power`;
-        return `Industrialize the nation and rise to a regional Great Power`;
+        if (it.isGp) return gl("visionGp", {}, "Consolidate a power bloc and contest global hegemony", "Consolidar bloco de poder próprio e disputar hegemonia mundial");
+        if (isNem) return gl("visionNem", { target: s.name || pTag }, `Contain ${s.name || pTag} and become the dominant regional power`, `Conter ${s.name || pTag} e tornar-se potência dominante na região`);
+        return gl("visionDefault", {}, "Industrialize the nation and rise to a regional Great Power", "Industrializar o país e ascender a Grande Potência regional");
       }
       const soulObj = (typeof AGENT_SOULS === "object" && AGENT_SOULS && AGENT_SOULS[tag]) || null;
       if (soulObj && Array.isArray(soulObj.dreams) && soulObj.dreams.length) {
@@ -11714,7 +11748,11 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
       uiTotal = Math.max(uiTotal, totN);
     }
     if (leadGrp) {
-      pushStepEntry(`${isEn ? "Coalition" : "Coalizão"} "${leadGrp.name || (isEn ? "joint" : "conjunta")}"${leadGrp.target ? ` vs ${nmOf(leadGrp.target)}` : ""}`, stepEntries.some(x => x.kind === "active") ? "todo" : "active", "diplo");
+      pushStepEntry(
+        gl("stepCoalition", { name: leadGrp.name || (isEn ? "joint" : "conjunta"), target: leadGrp.target ? ` vs ${nmOf(leadGrp.target)}` : "" }, `Coalition "${leadGrp.name || "joint"}"${leadGrp.target ? ` vs ${nmOf(leadGrp.target)}` : ""}`, `Coalizão "${leadGrp.name || "conjunta"}"${leadGrp.target ? ` vs ${nmOf(leadGrp.target)}` : ""}`),
+        stepEntries.some(x => x.kind === "active") ? "todo" : "active",
+        "diplo"
+      );
     }
 
     // 3e) Fallback 100% concreto a partir de telemetria real (garante sempre ≥ 2 micro-etapas verificáveis no boot)
@@ -11724,7 +11762,7 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
     };
     if (stepEntries.length < 2) {
       if (debtStress) {
-        addConcreteStep(isEn ? `Pay off debt${c.debt ? ` (${c.debt})` : ""} and close deficit` : `Quitar dívida${c.debt ? ` (${c.debt})` : ""} e zerar déficit`, "econ");
+        addConcreteStep(gl("stepPayDebt", { debt: c.debt ? ` (${c.debt})` : "" }, `Pay off debt${c.debt ? ` (${c.debt})` : ""} and close deficit`, `Quitar dívida${c.debt ? ` (${c.debt})` : ""} e zerar déficit`), "econ");
       }
       if (cMktPlan && Array.isArray(cMktPlan.short) && cMktPlan.short.length) {
         for (const shObj of cMktPlan.short.slice(0, 2)) {
@@ -11732,33 +11770,42 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
           const shGood = shObj && shObj.g;
           if (!shGood) continue;
           const gName = goodsLoc(shGood);
-          addConcreteStep(isEn ? `Fix ${gName} shortage in market` : `Suprir falta de ${gName} no mercado`, "econ");
+          addConcreteStep(gl("stepFixShortage", { good: gName }, `Fix ${gName} shortage in market`, `Suprir falta de ${gName} no mercado`), "econ");
         }
       }
       if (isNem) {
-        addConcreteStep(isEn ? `Contain ${s.name || pTag}'s expansion` : `Conter avanço de ${s.name || pTag}`, "diplo");
+        addConcreteStep(gl("stepContain", { target: s.name || pTag }, `Contain ${s.name || pTag}'s expansion`, `Conter avanço de ${s.name || pTag}`), "diplo");
       } else if (isEmb) {
-        addConcreteStep(isEn ? `Maintain embargo on ${s.name || pTag}` : `Manter embargo contra ${s.name || pTag}`, "diplo");
+        addConcreteStep(gl("stepEmbargo", { target: s.name || pTag }, `Maintain embargo on ${s.name || pTag}`, `Manter embargo contra ${s.name || pTag}`), "diplo");
       } else if (isSub) {
-        addConcreteStep(isEn
-          ? (rel >= 40 ? `Keep trade under ${s.name || pTag}'s protection` : `Expand autonomy from ${s.name || pTag}`)
-          : (rel >= 40 ? `Manter comércio sob proteção de ${s.name || pTag}` : `Ampliar autonomia frente a ${s.name || pTag}`), "diplo");
+        addConcreteStep(
+          rel >= 40
+            ? gl("stepSubTrade", { target: s.name || pTag }, `Keep trade under ${s.name || pTag}'s protection`, `Manter comércio sob proteção de ${s.name || pTag}`)
+            : gl("stepSubAutonomy", { target: s.name || pTag }, `Expand autonomy from ${s.name || pTag}`, `Ampliar autonomia frente a ${s.name || pTag}`),
+          "diplo"
+        );
       } else if (st === "conquer" || st === "dominate" || st === "antagonize") {
-        addConcreteStep(isEn ? `Pressure ${s.name || pTag} diplomatically` : `Pressionar ${s.name || pTag} diplomaticamente`, "diplo");
+        addConcreteStep(gl("stepPressure", { target: s.name || pTag }, `Pressure ${s.name || pTag} diplomatically`, `Pressionar ${s.name || pTag} diplomaticamente`), "diplo");
       } else if (st === "befriend" || st === "protect") {
-        addConcreteStep(isEn ? `Sign a pact or trade deal with ${s.name || pTag}` : `Firmar pacto ou comércio com ${s.name || pTag}`, "diplo");
+        addConcreteStep(gl("stepPactTrade", { target: s.name || pTag }, `Sign a pact or trade deal with ${s.name || pTag}`, `Firmar pacto ou comércio com ${s.name || pTag}`), "diplo");
       }
       if (stepEntries.length < 1) {
-        addConcreteStep(isEn
-          ? (canSpend ? "Invest surplus in industry and trade" : "Balance budget and foreign trade")
-          : (canSpend ? "Investir superávit em indústria e comércio" : "Equilibrar orçamento e comércio externo"), "econ");
+        addConcreteStep(
+          canSpend
+            ? gl("stepInvestSurplus", {}, "Invest surplus in industry and trade", "Investir superávit em indústria e comércio")
+            : gl("stepBalanceBudget", {}, "Balance budget and foreign trade", "Equilibrar orçamento e comércio externo"),
+          "econ"
+        );
       }
       if (stepEntries.length < 2) {
         const soulRival = (typeof AGENT_SOULS === "object" && AGENT_SOULS && AGENT_SOULS[tag] && Array.isArray(AGENT_SOULS[tag].rivals) && AGENT_SOULS[tag].rivals[0]) || "";
         const rivalNm = soulRival ? nmOf(soulRival) : "";
-        addConcreteStep(isEn
-          ? (rivalNm && rivalNm !== soulRival ? `Build diplomatic counterweight against ${rivalNm}` : "Expand industrial output and tax revenue")
-          : (rivalNm && rivalNm !== soulRival ? `Preparar contrapeso diplomático contra ${rivalNm}` : "Ampliar produção industrial e receita fiscal"), rivalNm && rivalNm !== soulRival ? "diplo" : "econ");
+        addConcreteStep(
+          rivalNm && rivalNm !== soulRival
+            ? gl("stepCounterweight", { target: rivalNm }, `Build diplomatic counterweight against ${rivalNm}`, `Preparar contrapeso diplomático contra ${rivalNm}`)
+            : gl("stepExpandIndustry", {}, "Expand industrial output and tax revenue", "Ampliar produção industrial e receita fiscal"),
+          rivalNm && rivalNm !== soulRival ? "diplo" : "econ"
+        );
       }
     }
 
@@ -11766,31 +11813,34 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
     const pickDecadeGoal10 = () => {
       if (ownWars.length) {
         const foes = [...new Set(ownWars.flatMap(w => (w.sideA.includes(tag) ? w.sideB : w.sideA)))].map(nmOf).slice(0, 2).join(", ");
-        return isEn ? `Win war against ${foes || "rivals"} and secure borders` : `Vencer guerra contra ${foes || "rivais"} e estabilizar fronteiras`;
+        const rw = gl("rivalsWord", {}, "rivals", "rivais");
+        return gl("goalWinWar", { foes: foes || rw }, `Win war against ${foes || rw} and secure borders`, `Vencer guerra contra ${foes || rw} e estabilizar fronteiras`);
       }
-      if (debtStress) return isEn ? `Restore finances and pay off debt${c.debt ? ` (${c.debt})` : ""}` : `Sanear finanças e quitar dívida${c.debt ? ` (${c.debt})` : ""}`;
-      if (isNem) return isEn ? `Contain ${s.name || pTag} and build a regional counterweight` : `Conter ${s.name || pTag} e formar contrapeso regional`;
-      if (isSub) return isEn
-        ? (rel >= 40 ? `Grow economy under ${s.name || pTag}'s protection` : "Reduce dependence and seek autonomy")
-        : (rel >= 40 ? `Fortalecer economia sob proteção de ${s.name || pTag}` : `Reduzir dependência e buscar autonomia`);
+      if (debtStress) return gl("goalRestoreFinances", { debt: c.debt ? ` (${c.debt})` : "" }, `Restore finances and pay off debt${c.debt ? ` (${c.debt})` : ""}`, `Sanear finanças e quitar dívida${c.debt ? ` (${c.debt})` : ""}`);
+      if (isNem) return gl("goalContainNem", { target: s.name || pTag }, `Contain ${s.name || pTag} and build a regional counterweight`, `Conter ${s.name || pTag} e formar contrapeso regional`);
+      if (isSub) {
+        return rel >= 40
+          ? gl("goalSubGrow", { target: s.name || pTag }, `Grow economy under ${s.name || pTag}'s protection`, `Fortalecer economia sob proteção de ${s.name || pTag}`)
+          : gl("goalSubAutonomy", {}, "Reduce dependence and seek autonomy", "Reduzir dependência e buscar autonomia");
+      }
       const soulObj = (typeof AGENT_SOULS === "object" && AGENT_SOULS && AGENT_SOULS[tag]) || null;
       if (soulObj && Array.isArray(soulObj.rivals) && soulObj.rivals.length) {
         const riv = nmOf(soulObj.rivals[0]);
         if (riv && riv !== soulObj.rivals[0]) {
           if (cMktPlan && Array.isArray(cMktPlan.short) && cMktPlan.short[0] && cMktPlan.short[0].g) {
             const gNm = goodsLoc(cMktPlan.short[0].g);
-            return isEn ? `Supply ${gNm} and contain ${riv}` : `Suprir ${gNm} e conter ${riv}`;
+            return gl("goalSupplyContain", { good: gNm, target: riv }, `Supply ${gNm} and contain ${riv}`, `Suprir ${gNm} e conter ${riv}`);
           }
-          return isEn ? `Strengthen industry and contain ${riv}` : `Fortalecer indústria e conter ${riv}`;
+          return gl("goalIndustryContain", { target: riv }, `Strengthen industry and contain ${riv}`, `Fortalecer indústria e conter ${riv}`);
         }
       }
       if (cMktPlan && Array.isArray(cMktPlan.short) && cMktPlan.short[0] && cMktPlan.short[0].g) {
         const gNm = goodsLoc(cMktPlan.short[0].g);
-        return isEn ? `Industrialize market and resolve ${gNm} shortage` : `Industrializar mercado e resolver falta de ${gNm}`;
+        return gl("goalFixMarket", { good: gNm }, `Industrialize market and resolve ${gNm} shortage`, `Industrializar mercado e resolver falta de ${gNm}`);
       }
-      return isEn
-        ? (canSpend ? "Expand industry, railways, and trade alliances" : "Balance budget and modernize industry")
-        : (canSpend ? "Expandir indústria, ferrovia e alianças comerciais" : "Equilibrar orçamento e modernizar indústria");
+      return canSpend
+        ? gl("goalExpandRail", {}, "Expand industry, railways, and trade alliances", "Expandir indústria, ferrovia e alianças comerciais")
+        : gl("goalBalanceMod", {}, "Balance budget and modernize industry", "Equilibrar orçamento e modernizar indústria");
     };
 
     if (!hasMacroHeader) {
@@ -12748,7 +12798,8 @@ function buildGeneralChatFeed(snap, countries, playerTag) {
       const at = Number(b.inboxAt) || Number(b.at) || 0;
       const seenSeq = Number(seenMap[t]) || 0;
       const unread = !b.opened && !(explicitSeq > 0 && seenSeq >= explicitSeq);
-      const sender = cleanFn(b.isIntelLeak ? `Intel · ${cName}` : cName, 28);
+      const _intelWord = (typeof gameLoc11 === "function" && gameLoc11("intelShort")) || "Intel";
+      const sender = cleanFn(b.isIntelLeak ? `${_intelWord} · ${cName}` : cName, 28);
       rawEntries.push({
         tag: t,
         name: cName,
@@ -18364,7 +18415,7 @@ function bubbleImportanceScore(b, liveSnap, liveCountries, livePTag) {
 }
 function bubbleCategoryLabel(b, tone) {
   const en = isGameEn();
-  if (b && b.isIntelLeak) return en ? "INTELLIGENCE" : "INTELIGÊNCIA";
+  if (b && b.isIntelLeak) return (typeof gameLoc11 === "function" && gameLoc11("catIntel")) || (en ? "INTELLIGENCE" : "INTELIGÊNCIA");
   const t = String(tone || (typeof bubbleToneFor === "function" ? bubbleToneFor(b) : "parch")).toLowerCase();
   if (t === "red") return (typeof gameLoc11 === "function" && gameLoc11("catUrgent")) || (en ? "URGENT" : "URGENTE");
   if (t === "blue") return (typeof gameLoc11 === "function" && gameLoc11("catIntel")) || (en ? "INTELLIGENCE" : "INTELIGÊNCIA");
@@ -27901,21 +27952,16 @@ function maybeLeakDiplomaticIntel(kind, data, snap, countries, playerTag) {
   if (isPairInCooldown) return null;
   if (!isLeakRelevantToPlayer(aObj, tObj, false, snap, list, pTag)) return null;
 
+  const _ig = (k, vars, fbEn, fbPt) => (typeof gameLoc11 === "function" && gameLoc11(k, vars)) || (isGameEn() ? fbEn : fbPt);
   if (kind === "hostile_act") {
-    const actMap = isGameEn() ? {
-      incite_unrest: [`${aName} funds agitators in ${tName}`, `Our embassy discovered ${aName} is funding internal unrest against ${tName}.`],
-      support_separatism: [`${aName} stokes separatists in ${tName}`, `Confidential report: ${aName} is backing separatism inside ${tName}.`],
-      orchestrate_coup: [`${aName} plots a coup in ${tName}`, `Legation alert: agents of ${aName} are attempting to orchestrate a coup in ${tName}.`],
-      expel_diplomats: [`${aName} expelled diplomats from ${tName}`, `Major rupture: ${aName} expelled the diplomatic mission of ${tName}.`],
-      embargo: [`${aName} embargoed ${tName}`, `Chancelleries confirm: ${aName} imposed a trade embargo on ${tName}.`],
-      rivalry: [`${aName} declared rivalry on ${tName}`, `Open diplomatic tension: ${aName} declared ${tName} a formal rival.`]
-    } : {
-      incite_unrest: [`${aName} financia agitadores em ${tName}`, `Nossa embaixada descobriu que ${aName} está financiando agitação interna contra ${tName}.`],
-      support_separatism: [`${aName} insufla separatistas em ${tName}`, `Relatório reservado: ${aName} está apoiando separatismo dentro de ${tName}.`],
-      orchestrate_coup: [`${aName} articula golpe em ${tName}`, `Alerta da legação: agentes de ${aName} tentam orquestrar um golpe em ${tName}.`],
-      expel_diplomats: [`${aName} expulsou diplomatas de ${tName}`, `Ruptura séria: ${aName} expulsou a missão diplomática de ${tName}.`],
-      embargo: [`${aName} embargou ${tName}`, `As chancelarias confirmam: ${aName} impôs embargo comercial contra ${tName}.`],
-      rivalry: [`${aName} declarou rivalidade a ${tName}`, `Tensão diplomática aberta: ${aName} declarou ${tName} rival formal.`]
+    const vars = { a: aName, t: tName };
+    const actMap = {
+      incite_unrest: [_ig("intelInciteHook", vars, `${aName} funds agitators in ${tName}`, `${aName} financia agitadores em ${tName}`), _ig("intelInciteDesc", vars, `Our embassy discovered ${aName} is funding internal unrest against ${tName}.`, `Nossa embaixada descobriu que ${aName} está financiando agitação interna contra ${tName}.`)],
+      support_separatism: [_ig("intelSeparatismHook", vars, `${aName} stokes separatists in ${tName}`, `${aName} insufla separatistas em ${tName}`), _ig("intelSeparatismDesc", vars, `Confidential report: ${aName} is backing separatism inside ${tName}.`, `Relatório reservado: ${aName} está apoiando separatismo dentro de ${tName}.`)],
+      orchestrate_coup: [_ig("intelCoupHook", vars, `${aName} plots a coup in ${tName}`, `${aName} articula golpe em ${tName}`), _ig("intelCoupDesc", vars, `Legation alert: agents of ${aName} are attempting to orchestrate a coup in ${tName}.`, `Alerta da legação: agentes de ${aName} tentam orquestrar um golpe em ${tName}.`)],
+      expel_diplomats: [_ig("intelExpelHook", vars, `${aName} expelled diplomats from ${tName}`, `${aName} expulsou diplomatas de ${tName}`), _ig("intelExpelDesc", vars, `Major rupture: ${aName} expelled the diplomatic mission of ${tName}.`, `Ruptura séria: ${aName} expulsou a missão diplomática de ${tName}.`)],
+      embargo: [_ig("intelEmbargoHook", vars, `${aName} embargoed ${tName}`, `${aName} embargou ${tName}`), _ig("intelEmbargoDesc", vars, `Chancelleries confirm: ${aName} imposed a trade embargo on ${tName}.`, `As chancelarias confirmam: ${aName} impôs embargo comercial contra ${tName}.`)],
+      rivalry: [_ig("intelRivalryHook", vars, `${aName} declared rivalry on ${tName}`, `${aName} declarou rivalidade a ${tName}`), _ig("intelRivalryDesc", vars, `Open diplomatic tension: ${aName} declared ${tName} a formal rival.`, `Tensão diplomática aberta: ${aName} declarou ${tName} rival formal.`)]
     };
     const pair = actMap[data.actType];
     if (!pair) return null;
@@ -27932,11 +27978,15 @@ function maybeLeakDiplomaticIntel(kind, data, snap, countries, playerTag) {
     });
   }
   if (kind === "gp_treaty") {
-    const lbl = String(data.label || data.article || "pacto estratégico");
+    const defTreaty = _ig("intelDefaultTreaty", {}, "strategic pact", "pacto estratégico");
+    const lbl = String(data.label || data.article || defTreaty);
     const bothGp = isGpOrPeer(aObj) && isGpOrPeer(tObj);
-    const scopeTxt = bothGp ? "O equilíbrio entre as Grandes Potências mudou." : "O equilíbrio regional mudou.";
-    const hook = `Pacto fechado: ${aName} e ${tName}`;
-    const detail = `Confirmado pelas chancelarias: ${aName} e ${tName} assinaram ${lbl}. ${scopeTxt}`;
+    const scopeTxt = bothGp
+      ? _ig("intelScopeGp", {}, "The balance among the Great Powers has shifted.", "O equilíbrio entre as Grandes Potências mudou.")
+      : _ig("intelScopeReg", {}, "The regional balance has shifted.", "O equilíbrio regional mudou.");
+    const tVars = { a: aName, t: tName, lbl, scope: scopeTxt };
+    const hook = _ig("intelTreatyHook", tVars, `Treaty signed: ${aName} and ${tName}`, `Pacto fechado: ${aName} e ${tName}`);
+    const detail = _ig("intelTreatyDesc", tVars, `Confirmed by chancelleries: ${aName} and ${tName} signed ${lbl}. ${scopeTxt}`, `Confirmado pelas chancelarias: ${aName} e ${tName} assinaram ${lbl}. ${scopeTxt}`);
     return pushIntelLeakBubble(aObj, hook, detail, gm, pTag, {
       kind: "gp_treaty",
       to: tTag,
@@ -27944,7 +27994,7 @@ function maybeLeakDiplomaticIntel(kind, data, snap, countries, playerTag) {
       target: tTag,
       aboutPlayer: false,
       topic: data.article || "treaty",
-      summary: `${aName} e ${tName} assinaram ${lbl}.`,
+      summary: _ig("intelTreatySummary", tVars, `${aName} and ${tName} signed ${lbl}.`, `${aName} e ${tName} assinaram ${lbl}.`),
       excerpt: lbl,
       date: snap.date || ""
     });
@@ -31610,6 +31660,7 @@ function dmCleanVal(v, max = 38) {
 
 function classifyDmEffect(rawText, playerName = "") {
   const en = isGameEn();
+  const gl = (k, vars, fbEn, fbPt) => (typeof gameLoc11 === "function" && gameLoc11(k, vars)) || (en ? fbEn : fbPt);
   const youWord = (typeof gameLoc11 === "function" && gameLoc11("you")) || (en ? "You" : "Você");
   let raw = lobbyClean(String(rawText || ""), 460).trim(); while (raw.startsWith("(") && raw.endsWith(")") && raw.length > 2) raw = raw.slice(1, -1).trim(); raw = raw.replace(/^ações:\s*/i, "").replace(/\.$/, "").trim();
   const low = raw.toLowerCase();
@@ -31628,7 +31679,7 @@ function classifyDmEffect(rawText, playerName = "") {
     const n = Number(m[2]);
     return {
       kind: down ? "relations_down" : "relations_up",
-      text: en ? (down ? "Worsened relations with you" : "Improved relations with you") : (down ? "Piorou as relações com você" : "Melhorou as relações com você"),
+      text: down ? gl("dmRelDownYou", {}, "Worsened relations with you", "Piorou as relações com você") : gl("dmRelUpYou", {}, "Improved relations with you", "Melhorou as relações com você"),
       val: Number.isFinite(n) ? (n > 0 ? `+${n}` : `${n}`) : dmCleanVal(m[2], 12),
       prio: down ? 79 : 76,
       targetPlayer: true,
@@ -31637,70 +31688,79 @@ function classifyDmEffect(rawText, playerName = "") {
   }
   // 2) Guerras e jogadas diplomáticas
   m = raw.match(/abre\s+jogada\s+diplomática\s*\(([^)]+)\)\s*contra\s+(.+)/i);
-  if (m) return { kind: "war", text: en ? `Opened diplomatic play (${m[1].trim()})` : `Abriu jogada de ${m[1].trim()}`, val: normTarget(m[2]), prio: 100 };
+  if (m) return { kind: "war", text: gl("dmOpenPlay", { kind: m[1].trim() }, `Opened diplomatic play (${m[1].trim()})`, `Abriu jogada de ${m[1].trim()}`), val: normTarget(m[2]), prio: 100 };
   m = raw.match(/exige\s+um\s+estado\s+de\s+(.+)/i);
-  if (m) return { kind: "war", text: en ? "Demanded a state in a diplomatic play" : "Exigiu um estado em jogada diplomática", val: normTarget(m[1]), prio: 100 };
+  if (m) return { kind: "war", text: gl("dmDemandState", {}, "Demanded a state in a diplomatic play", "Exigiu um estado em jogada diplomática"), val: normTarget(m[1]), prio: 100 };
   m = raw.match(/abre\s+jogada\s+para\s+abrir\s+o\s+mercado\s+de\s+(.+)/i);
-  if (m) return { kind: "war", text: en ? "Diplomatic play to open market" : "Jogada para abrir o mercado", val: normTarget(m[1]), prio: 99 };
+  if (m) return { kind: "war", text: gl("dmOpenMarket", {}, "Diplomatic play to open market", "Jogada para abrir o mercado"), val: normTarget(m[1]), prio: 99 };
   m = raw.match(/abre\s+jogada\s+de\s+mudança\s+de\s+regime\s+contra\s+(.+)/i);
-  if (m) return { kind: "war", text: en ? "Regime change diplomatic play" : "Jogada de mudança de regime", val: normTarget(m[1]), prio: 99 };
+  if (m) return { kind: "war", text: gl("dmRegimeChange", {}, "Regime change diplomatic play", "Jogada de mudança de regime"), val: normTarget(m[1]), prio: 99 };
   m = raw.match(/abre\s+jogada\s+para\s+abolir\s+a\s+escravidão\s+em\s+(.+)/i);
-  if (m) return { kind: "war", text: en ? "Diplomatic play to ban slavery" : "Jogada para abolir a escravidão", val: normTarget(m[1]), prio: 99 };
+  if (m) return { kind: "war", text: gl("dmBanSlavery", {}, "Diplomatic play to ban slavery", "Jogada para abolir a escravidão"), val: normTarget(m[1]), prio: 99 };
   m = raw.match(/preparando\s+para\s+uma\s+guerra\s+contra\s+(.+)/i);
-  if (m) return { kind: "war", text: en ? "Preparing for war" : "Preparando-se para guerra", val: normTarget(m[1]), prio: 96 };
+  if (m) return { kind: "war", text: gl("dmPrepWar", {}, "Preparing for war", "Preparando-se para guerra"), val: normTarget(m[1]), prio: 96 };
   if (/mobilizar\s+seus\s+exércitos|mobilizou/.test(low)) {
-    return { kind: "war", text: en ? "Began mobilizing armies" : "Começou a mobilizar os exércitos", val: en ? "Mobilization" : "Mobilização", prio: 94 };
+    return { kind: "war", text: gl("dmMobilizing", {}, "Began mobilizing armies", "Começou a mobilizar os exércitos"), val: gl("dmMobilizationVal", {}, "Mobilization", "Mobilização"), prio: 94 };
   }
   if (/inflama\s+o\s+povo\s+para\s+a\s+guerra/.test(low)) {
-    return { kind: "war", text: en ? "Rallied the public for war" : "Inflamou o povo para a guerra", val: en ? "+15 support" : "+15 apoio", prio: 88 };
+    return { kind: "war", text: gl("dmWarSupport", {}, "Rallied the public for war", "Inflamou o povo para a guerra"), val: gl("dmWarSupportVal", {}, "+15 support", "+15 apoio"), prio: 88 };
   }
 
   // 3) Tratados assinados e propostas de tratado
   m = raw.match(/assinaram\s+um\s+tratado:\s*(.+)/i);
-  if (m) return { kind: "treaty_signed", text: en ? "Treaty signed" : "Tratado assinado", val: dmCleanVal(m[1]), prio: 95 };
+  if (m) return { kind: "treaty_signed", text: gl("dmTreatySigned", {}, "Treaty signed", "Tratado assinado"), val: dmCleanVal(m[1]), prio: 95 };
   if (/casamento\s+real\s+celebrado/.test(low)) {
-    return { kind: "treaty_signed", text: en ? "Royal marriage celebrated — check the event" : "Casamento real celebrado — veja o evento", val: en ? "Royal marriage" : "Casamento real", prio: 95 };
+    return { kind: "treaty_signed", text: gl("dmRoyalMarriage", {}, "Royal marriage celebrated — check the event", "Casamento real celebrado — veja o evento"), val: gl("dmRoyalMarriageVal", {}, "Royal marriage", "Casamento real"), prio: 95 };
   }
   m = raw.match(/proposta\s+(?:formal|oficial)\s+enviada\s+(?:ao|pelo)\s+envelope[^:]*:\s*(.+)/i);
   if (m) return { kind: "treaty_offer", text: typeof getTreatyOfferHintLoc === "function" ? getTreatyOfferHintLoc() : (en ? "Proposal sent to the top diplomatic letter" : "Proposta enviada na carta diplomática do topo"), val: dmCleanVal(m[1]), prio: 92 };
 
   // 4) Rivalidade e embargo
   m = raw.match(/declara\s+rivalidade\s+com\s+(.+)/i);
-  if (m) return { kind: "rivalry", text: en ? "Declared rivalry" : "Declarou rivalidade", val: normTarget(m[1]), prio: 85 };
+  if (m) return { kind: "rivalry", text: gl("dmRivalry", {}, "Declared rivalry", "Declarou rivalidade"), val: normTarget(m[1]), prio: 85 };
   m = raw.match(/impõe\s+embargo\s+a\s+(.+)/i);
-  if (m) return { kind: "embargo", text: en ? "Imposed trade embargo" : "Impôs embargo comercial", val: normTarget(m[1]), prio: 82 };
+  if (m) return { kind: "embargo", text: gl("dmEmbargo", {}, "Imposed trade embargo", "Impôs embargo comercial"), val: normTarget(m[1]), prio: 82 };
   m = raw.match(/encerra\s+rivalidade\s+com\s+(.+)/i);
-  if (m) return { kind: "relations_up", text: en ? "Ended rivalry" : "Encerrou rivalidade", val: normTarget(m[1]), prio: 74 };
+  if (m) return { kind: "relations_up", text: gl("dmEndRivalry", {}, "Ended rivalry", "Encerrou rivalidade"), val: normTarget(m[1]), prio: 74 };
   m = raw.match(/suspende\s+embargo\s+contra\s+(.+)/i);
-  if (m) return { kind: "relations_up", text: en ? "Lifted trade embargo" : "Suspendeu embargo comercial", val: normTarget(m[1]), prio: 73 };
+  if (m) return { kind: "relations_up", text: gl("dmLiftEmbargo", {}, "Lifted trade embargo", "Suspendeu embargo comercial"), val: normTarget(m[1]), prio: 73 };
 
   // 5) Relações genéricas (ação diplomática)
   m = raw.match(/piora\s+relações\s+com\s+(.+)/i);
   if (m) {
     const tgt = normTarget(m[1]);
-    return { kind: "relations_down", text: en ? (tgt === youWord ? "Worsened relations with you" : `Worsened relations with ${tgt}`) : (tgt === youWord ? "Piorou as relações com você" : `Piorou relações com ${tgt}`), val: tgt === youWord ? "-10" : tgt, prio: 74, targetPlayer: tgt === youWord, hasDelta: false };
+    return { kind: "relations_down", text: tgt === youWord ? gl("dmRelDownYou", {}, "Worsened relations with you", "Piorou as relações com você") : gl("dmRelDownOther", { tgt }, `Worsened relations with ${tgt}`, `Piorou relações com ${tgt}`), val: tgt === youWord ? "-10" : tgt, prio: 74, targetPlayer: tgt === youWord, hasDelta: false };
   }
   m = raw.match(/(?:melhora\s+relações|faz\s+as\s+pazes)\s+com\s+(.+)/i);
   if (m) {
     const tgt = normTarget(m[1]);
     const paz = /faz\s+as\s+pazes/i.test(raw);
-    return { kind: "relations_up", text: en ? (paz ? (tgt === youWord ? "Made peace with you" : `Made peace with ${tgt}`) : (tgt === youWord ? "Improved relations with you" : `Improved relations with ${tgt}`)) : (paz ? (tgt === youWord ? "Fez as pazes com você" : `Fez as pazes com ${tgt}`) : (tgt === youWord ? "Melhorou as relações com você" : `Melhorou relações com ${tgt}`)), val: tgt === youWord ? "+10" : tgt, prio: 73, targetPlayer: tgt === youWord, hasDelta: false };
+    return {
+      kind: "relations_up",
+      text: paz
+        ? (tgt === youWord ? gl("dmPeaceYou", {}, "Made peace with you", "Fez as pazes com você") : gl("dmPeaceOther", { tgt }, `Made peace with ${tgt}`, `Fez as pazes com ${tgt}`))
+        : (tgt === youWord ? gl("dmRelUpYou", {}, "Improved relations with you", "Melhorou as relações com você") : gl("dmRelUpOther", { tgt }, `Improved relations with ${tgt}`, `Melhorou relações com ${tgt}`)),
+      val: tgt === youWord ? "+10" : tgt,
+      prio: 73,
+      targetPlayer: tgt === youWord,
+      hasDelta: false
+    };
   }
 
   // 6) Evento, ações secretas, planos e reformas
   m = raw.match(/enviou\s+o\s+evento\s+[“”"']?([^“”"']+)[“”"']?\s+para\s+você/i);
-  if (m) return { kind: "plan", text: en ? "Sent you a diplomatic event" : "Enviou um evento diplomático para você", val: dmCleanVal(m[1]), prio: 70 };
+  if (m) return { kind: "plan", text: gl("dmSentEvent", {}, "Sent you a diplomatic event", "Enviou um evento diplomático para você"), val: dmCleanVal(m[1]), prio: 70 };
   m = raw.match(/financia\s+agitadores\s+em\s+(.+)/i);
-  if (m) return { kind: "plan", text: en ? "Funded agitators" : "Financiou agitadores", val: normTarget(m[1]), prio: 71 };
+  if (m) return { kind: "plan", text: gl("dmFundedAgitators", {}, "Funded agitators", "Financiou agitadores"), val: normTarget(m[1]), prio: 71 };
   m = raw.match(/financia\s+em\s+segredo\s*\(([^)]+)\)\s*(.*)/i);
   if (m) return { kind: "plan", text: en ? (m[2] ? `Secretly funded ${normTarget(m[2])}` : "Secretly funded") : (m[2] ? `Financiou ${normTarget(m[2])} em segredo` : "Financiou em segredo"), val: dmCleanVal(m[1], 24), prio: 68 };
   if (/agita\s+pela\s+independência/.test(low)) {
     return { kind: "plan", text: en ? "Agitated for independence" : "Agitou pela independência", val: en ? "+10 liberty" : "+10 desejo", prio: 66 };
   }
   m = raw.match(/aprovou\s+uma\s+reforma:\s*(.+)/i);
-  if (m) return { kind: "plan", text: en ? "Enacted domestic reform" : "Aprovou reforma interna", val: dmCleanVal(m[1]), prio: 62 };
+  if (m) return { kind: "plan", text: gl("dmEnactedReform", {}, "Enacted domestic reform", "Aprovou reforma interna"), val: dmCleanVal(m[1]), prio: 62 };
   if (/^rumores:/i.test(raw)) {
-    return { kind: "plan", text: dmCleanEffectText(raw.replace(/^rumores:\s*/i, "")), val: en ? "Rumors" : "Rumores", prio: 64 };
+    return { kind: "plan", text: dmCleanEffectText(raw.replace(/^rumores:\s*/i, "")), val: gl("dmRumorsVal", {}, "Rumors", "Rumores"), prio: 64 };
   }
 
   // 7) Falhas / sem resposta / requisitos

@@ -909,8 +909,19 @@ widget = {
 			on_start = "[GetVariableSystem.Clear('ai_pause_seen')]"
 			on_start = "[GetVariableSystem.Clear('ai_pok_sent')]"
 			on_start = "[GetVariableSystem.Set('ai_pstable', 'no')]"
-			on_start = "[GetVariableSystem.Set(Select_CString(Or(StringIsEmpty(Localize('AI_SAVE_TAG')), Not(EqualTo_string(Localize('AI_SAVE_TAG'), GetPlayer.GetTagName))), 'ai_yml_stale', 'ai_yml_stale_noop'), 'yes')]"
-			on_start = "[GetVariableSystem.Clear(Select_CString(Or(StringIsEmpty(Localize('AI_SAVE_TAG')), Not(EqualTo_string(Localize('AI_SAVE_TAG'), GetPlayer.GetTagName))), 'ai_yml_stale_noop', 'ai_yml_stale'))]"
+			on_start = "[GetVariableSystem.Set(Select_CString(And3(Not(StringIsEmpty(Localize('AI_SAVE_TAG'))), Not(EqualTo_string(Localize('AI_SAVE_TAG'), 'AI_SAVE_TAG')), Not(EqualTo_string(Localize('AI_SAVE_TAG'), GetPlayer.GetTagName))), 'ai_yml_stale', 'ai_yml_stale_noop'), 'yes')]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(And3(Not(StringIsEmpty(Localize('AI_SAVE_TAG'))), Not(EqualTo_string(Localize('AI_SAVE_TAG'), 'AI_SAVE_TAG')), Not(EqualTo_string(Localize('AI_SAVE_TAG'), GetPlayer.GetTagName))), 'ai_yml_stale_noop', 'ai_yml_stale'))]"
+			on_finish = "[GetVariableSystem.Set('ai_plan_applied', Select_CString(GetVariableSystem.Exists('ai_plan_applied'), GetVariableSystem.Get('ai_plan_applied'), Localize('AI_PLAN_SEQ')))]"
+			on_finish = "[GetVariableSystem.Set('ai_live_applied', Select_CString(GetVariableSystem.Exists('ai_live_applied'), GetVariableSystem.Get('ai_live_applied'), 'plan_0'))]"
+			on_finish = "[GetVariableSystem.Clear('ai_x_boot')]"
+			on_finish = "[GetVariableSystem.Clear('ai_x_busy')]"
+		}
+		state = {
+			name = "ai_yml_stale_enter"
+			trigger_when = "[And(Not(GetVariableSystem.Exists('ai_yml_stale')), And3(Not(StringIsEmpty(Localize('AI_SAVE_TAG'))), Not(EqualTo_string(Localize('AI_SAVE_TAG'), 'AI_SAVE_TAG')), Not(EqualTo_string(Localize('AI_SAVE_TAG'), GetPlayer.GetTagName))))]"
+			duration = 0.05
+			alpha = 1.0
+			on_start = "[GetVariableSystem.Set('ai_yml_stale', 'yes')]"
 			on_start = "[GetVariableSystem.Set(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_inb_count'), '0')]"
 			on_start = "[GetVariableSystem.Set(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_inb_unread'), '0')]"
 			on_start = "[GetVariableSystem.Set(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_gchat_count'), '0')]"
@@ -935,21 +946,10 @@ widget = {
 			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_ldm_full'))]"
 			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_ldm_seq'))]"
 			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_ldm_player'))]"
-			on_finish = "[GetVariableSystem.Set('ai_plan_applied', Select_CString(GetVariableSystem.Exists('ai_plan_applied'), GetVariableSystem.Get('ai_plan_applied'), Localize('AI_PLAN_SEQ')))]"
-			on_finish = "[GetVariableSystem.Set('ai_live_applied', Select_CString(GetVariableSystem.Exists('ai_live_applied'), GetVariableSystem.Get('ai_live_applied'), 'plan_0'))]"
-			on_finish = "[GetVariableSystem.Clear('ai_x_boot')]"
-			on_finish = "[GetVariableSystem.Clear('ai_x_busy')]"
-		}
-		state = {
-			name = "ai_yml_stale_enter"
-			trigger_when = "[And(Not(GetVariableSystem.Exists('ai_yml_stale')), Or(StringIsEmpty(Localize('AI_SAVE_TAG')), Not(EqualTo_string(Localize('AI_SAVE_TAG'), GetPlayer.GetTagName))))]"
-			duration = 0.05
-			alpha = 1.0
-			on_start = "[GetVariableSystem.Set('ai_yml_stale', 'yes')]"
 		}
 		state = {
 			name = "ai_yml_fresh_clear"
-			trigger_when = "[And(GetVariableSystem.Exists('ai_yml_stale'), EqualTo_string(Localize('AI_SAVE_TAG'), GetPlayer.GetTagName))]"
+			trigger_when = "[And(GetVariableSystem.Exists('ai_yml_stale'), Or3(StringIsEmpty(Localize('AI_SAVE_TAG')), EqualTo_string(Localize('AI_SAVE_TAG'), 'AI_SAVE_TAG'), EqualTo_string(Localize('AI_SAVE_TAG'), GetPlayer.GetTagName)))]"
 			duration = 0.05
 			alpha = 1.0
 			on_start = "[GetVariableSystem.Clear('ai_yml_stale')]"
@@ -4421,7 +4421,7 @@ widget = {
 								direction = vertical
 								minimumsize = { 492 -1 }
 								margin = { 12 8 }
-								visible = "[And(Not(EqualTo_string(GetVariableSystem.Get('ai_ldm_seq'), GetVariableSystem.Get('ai_ldm_hidden_seq'))), And5(GetVariableSystem.Exists('ai_ldm_seq'), GetVariableSystem.Exists('ai_ldm_player'), Not(EqualTo_string(GetVariableSystem.Get('ai_ldm_player'), '')), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target')), Not(And(And4(GetVariableSystem.Exists('ai_dm_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_dm_idx'))), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1')), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2'))), Or(EqualTo_string(GetVariableSystem.Get('ai_ldm_seq'), Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_SEQ'))), EqualTo_string(GetVariableSystem.Get('ai_ldm_seq'), Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_LDM'))))))))]"
+								visible = "[And(Not(EqualTo_string(GetVariableSystem.Get('ai_ldm_seq'), GetVariableSystem.Get('ai_ldm_hidden_seq'))), And5(GetVariableSystem.Exists('ai_ldm_seq'), GetVariableSystem.Exists('ai_ldm_player'), Not(EqualTo_string(GetVariableSystem.Get('ai_ldm_player'), '')), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target')), Not(And(And(Not(GetVariableSystem.Exists('ai_yml_stale')), And4(GetVariableSystem.Exists('ai_dm_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_dm_idx'))), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1')), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2')))), Or(EqualTo_string(GetVariableSystem.Get('ai_ldm_seq'), Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_SEQ'))), EqualTo_string(GetVariableSystem.Get('ai_ldm_seq'), Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_LDM'))))))))]"
 								background = { using = entry_bg_simple alpha = 0.88 }
 								textbox = { autoresize = yes multiline = yes max_width = 468 minimumsize = { 468 -1 } align = left|nobaseline using = tooltip_font fontsize = 16 raw_text = "[GetVariableSystem.Get('ai_ldm_player')]" }
 							}
@@ -4429,7 +4429,7 @@ widget = {
 								direction = vertical
 								minimumsize = { 492 -1 }
 								margin = { 12 8 }
-								visible = "[And(Not(EqualTo_string(GetVariableSystem.Get('ai_ldm_seq'), GetVariableSystem.Get('ai_ldm_hidden_seq'))), And4(GetVariableSystem.Exists('ai_ldm_seq'), GetVariableSystem.Exists('ai_ldm_full'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target')), Not(And(And4(GetVariableSystem.Exists('ai_dm_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_dm_idx'))), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1')), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2'))), Or(EqualTo_string(GetVariableSystem.Get('ai_ldm_seq'), Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_SEQ'))), EqualTo_string(GetVariableSystem.Get('ai_ldm_seq'), Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_LDM'))))))))]"
+								visible = "[And(Not(EqualTo_string(GetVariableSystem.Get('ai_ldm_seq'), GetVariableSystem.Get('ai_ldm_hidden_seq'))), And4(GetVariableSystem.Exists('ai_ldm_seq'), GetVariableSystem.Exists('ai_ldm_full'), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target')), Not(And(And(Not(GetVariableSystem.Exists('ai_yml_stale')), And4(GetVariableSystem.Exists('ai_dm_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_dm_idx'))), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1')), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2')))), Or(EqualTo_string(GetVariableSystem.Get('ai_ldm_seq'), Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_SEQ'))), EqualTo_string(GetVariableSystem.Get('ai_ldm_seq'), Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_LDM'))))))))]"
 								background = { using = entry_bg_simple alpha = 0.88 }
 								textbox = { autoresize = yes multiline = yes max_width = 468 minimumsize = { 468 -1 } align = left|nobaseline using = tooltip_font fontsize = 16 raw_text = "[Select_CString(GetVariableSystem.Exists('ai_ldm_step'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '1'), GetVariableSystem.Get('ai_ldm_st1'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '2'), GetVariableSystem.Get('ai_ldm_st2'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '3'), GetVariableSystem.Get('ai_ldm_st3'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '4'), GetVariableSystem.Get('ai_ldm_st4'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '5'), GetVariableSystem.Get('ai_ldm_st5'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '6'), GetVariableSystem.Get('ai_ldm_st6'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '7'), GetVariableSystem.Get('ai_ldm_st7'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '8'), GetVariableSystem.Get('ai_ldm_st8'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '9'), GetVariableSystem.Get('ai_ldm_st9'), GetVariableSystem.Get('ai_ldm_full')))))))))), GetVariableSystem.Get('ai_ldm_full'))]" }
 							}
