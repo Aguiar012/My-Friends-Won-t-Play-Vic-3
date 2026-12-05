@@ -1,0 +1,46 @@
+﻿# Shared helper scripted_effects for ai_gabinete_txch.txt and ai_gabinete_xai.txt
+# Semantically 100% identical to the previously inlined boilerplate; cuts checksummed script footprint dramatically.
+
+ai_txch_clear_globals = {
+	remove_global_variable ?= ai_plan_actor
+	remove_global_variable ?= ai_plan_other
+	remove_global_variable ?= ai_xqa
+	remove_global_variable ?= ai_xqb
+	remove_global_variable ?= ai_xma
+	remove_global_variable ?= ai_xmb
+	remove_global_variable ?= ai_xy
+}
+
+ai_txch_clamp_good_a = {
+	save_temporary_scope_value_as = { name = ai_gt_exp_a value = 0 }
+	save_temporary_scope_value_as = { name = ai_gt_imp_a value = 0 }
+	save_temporary_scope_value_as = { name = ai_gt_cap_a value = 0 }
+	if = {
+		limit = {
+			scope:ai_actor = { exists = market is_junior_in_customs_union = no }
+			scope:ai_other = { exists = market is_junior_in_customs_union = no }
+			scope:ai_actor = { NOT = { market = scope:ai_other.market } }
+		}
+		scope:ai_actor = { market ?= { mg:$GOOD$ ?= { if = { limit = { treaty_exports < market_export_cap } save_temporary_scope_value_as = { name = ai_gt_exp_a value = ai_goods_export_headroom } } } } }
+		scope:ai_other = { market ?= { mg:$GOOD$ ?= { if = { limit = { treaty_imports < market_import_cap } save_temporary_scope_value_as = { name = ai_gt_imp_a value = ai_goods_import_headroom } } } } }
+		save_temporary_scope_value_as = { name = ai_gt_cap_a value = { value = scope:ai_gt_exp_a max = scope:ai_gt_imp_a floor = yes min = 0 } }
+		if = { limit = { scope:ai_gt_cap_a >= 10 } save_temporary_scope_value_as = { name = ai_xqa value = { value = scope:ai_xqa max = scope:ai_gt_cap_a min = 10 floor = yes } } }
+	}
+}
+
+ai_txch_clamp_good_b = {
+	save_temporary_scope_value_as = { name = ai_gt_exp_b value = 0 }
+	save_temporary_scope_value_as = { name = ai_gt_imp_b value = 0 }
+	save_temporary_scope_value_as = { name = ai_gt_cap_b value = 0 }
+	if = {
+		limit = {
+			scope:ai_other = { exists = market is_junior_in_customs_union = no }
+			scope:ai_actor = { exists = market is_junior_in_customs_union = no }
+			scope:ai_other = { NOT = { market = scope:ai_actor.market } }
+		}
+		scope:ai_other = { market ?= { mg:$GOOD$ ?= { if = { limit = { treaty_exports < market_export_cap } save_temporary_scope_value_as = { name = ai_gt_exp_b value = ai_goods_export_headroom } } } } }
+		scope:ai_actor = { market ?= { mg:$GOOD$ ?= { if = { limit = { treaty_imports < market_import_cap } save_temporary_scope_value_as = { name = ai_gt_imp_b value = ai_goods_import_headroom } } } } }
+		save_temporary_scope_value_as = { name = ai_gt_cap_b value = { value = scope:ai_gt_exp_b max = scope:ai_gt_imp_b floor = yes min = 0 } }
+		if = { limit = { scope:ai_gt_cap_b >= 10 } save_temporary_scope_value_as = { name = ai_xqb value = { value = scope:ai_xqb max = scope:ai_gt_cap_b min = 10 floor = yes } } }
+	}
+}

@@ -2181,8 +2181,7 @@ widget = {
 			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_gc_ok'), Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_g')))), 'ai_dm_idx', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_g'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target_name', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_chat_open', 'ai_gc_n'), 'yes')]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_ltyping', 'ai_gc_n'), 'yes')]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_gc_t'), '|'), 'Log.ResetErrorCount AI_SKIP'))]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And3(GetVariableSystem.Exists('ai_gc_ok'), Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_gc_t'), Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), '|;pause', '|')), 'Log.ResetErrorCount AI_SKIP'))]"
 			textbox = { parentanchor = left|vcenter position = { 8 0 } size = { 340 34 } multiline = yes elide = right align = left|nobaseline alwaystransparent = yes using = tooltip_font fontsize = 12 raw_text = "[Select_CString(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_1_unread'), Localize('AI_GCHAT_1_UNREAD')), '1'), '#Y • #!', '')]#gold [Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_1_sender'), Localize('AI_GCHAT_1_SENDER'))]:#! [Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_1_txt'), Localize('AI_GCHAT_1_TEXT'))]" }
 		}
 		button = { name = "ai_gchat_row_2" size = { 356 38 } using = clean_button using = confirm_button_sound visible = "[Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_2_txt'), Localize('AI_GCHAT_2_TEXT'))))]"
@@ -2193,8 +2192,7 @@ widget = {
 			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_gc_ok'), Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_g')))), 'ai_dm_idx', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_g'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target_name', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_chat_open', 'ai_gc_n'), 'yes')]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_ltyping', 'ai_gc_n'), 'yes')]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_gc_t'), '|'), 'Log.ResetErrorCount AI_SKIP'))]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And3(GetVariableSystem.Exists('ai_gc_ok'), Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_gc_t'), Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), '|;pause', '|')), 'Log.ResetErrorCount AI_SKIP'))]"
 			textbox = { parentanchor = left|vcenter position = { 8 0 } size = { 340 34 } multiline = yes elide = right align = left|nobaseline alwaystransparent = yes using = tooltip_font fontsize = 12 raw_text = "[Select_CString(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_2_unread'), Localize('AI_GCHAT_2_UNREAD')), '1'), '#Y • #!', '')]#gold [Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_2_sender'), Localize('AI_GCHAT_2_SENDER'))]:#! [Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_2_txt'), Localize('AI_GCHAT_2_TEXT'))]" }
 		}
 		button = { name = "ai_gchat_row_3" size = { 356 38 } using = clean_button using = confirm_button_sound visible = "[Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_3_txt'), Localize('AI_GCHAT_3_TEXT'))))]"
@@ -2205,8 +2203,7 @@ widget = {
 			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_gc_ok'), Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_g')))), 'ai_dm_idx', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_g'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target_name', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_chat_open', 'ai_gc_n'), 'yes')]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_ltyping', 'ai_gc_n'), 'yes')]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_gc_t'), '|'), 'Log.ResetErrorCount AI_SKIP'))]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And3(GetVariableSystem.Exists('ai_gc_ok'), Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_gc_t'), Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), '|;pause', '|')), 'Log.ResetErrorCount AI_SKIP'))]"
 			textbox = { parentanchor = left|vcenter position = { 8 0 } size = { 340 34 } multiline = yes elide = right align = left|nobaseline alwaystransparent = yes using = tooltip_font fontsize = 12 raw_text = "[Select_CString(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_3_unread'), Localize('AI_GCHAT_3_UNREAD')), '1'), '#Y • #!', '')]#gold [Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_3_sender'), Localize('AI_GCHAT_3_SENDER'))]:#! [Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_3_txt'), Localize('AI_GCHAT_3_TEXT'))]" }
 		}
 		button = { name = "ai_gchat_row_4" size = { 356 38 } using = clean_button using = confirm_button_sound visible = "[Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_4_txt'), Localize('AI_GCHAT_4_TEXT'))))]"
@@ -2217,8 +2214,7 @@ widget = {
 			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_gc_ok'), Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_g')))), 'ai_dm_idx', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_g'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target_name', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_chat_open', 'ai_gc_n'), 'yes')]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_ltyping', 'ai_gc_n'), 'yes')]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_gc_t'), '|'), 'Log.ResetErrorCount AI_SKIP'))]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And3(GetVariableSystem.Exists('ai_gc_ok'), Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_gc_t'), Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), '|;pause', '|')), 'Log.ResetErrorCount AI_SKIP'))]"
 			textbox = { parentanchor = left|vcenter position = { 8 0 } size = { 340 34 } multiline = yes elide = right align = left|nobaseline alwaystransparent = yes using = tooltip_font fontsize = 12 raw_text = "[Select_CString(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_4_unread'), Localize('AI_GCHAT_4_UNREAD')), '1'), '#Y • #!', '')]#gold [Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_4_sender'), Localize('AI_GCHAT_4_SENDER'))]:#! [Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_4_txt'), Localize('AI_GCHAT_4_TEXT'))]" }
 		}
 		button = { name = "ai_gchat_row_5" size = { 356 38 } using = clean_button using = confirm_button_sound visible = "[Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_5_txt'), Localize('AI_GCHAT_5_TEXT'))))]"
@@ -2229,8 +2225,7 @@ widget = {
 			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_gc_ok'), Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_g')))), 'ai_dm_idx', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_g'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target_name', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_chat_open', 'ai_gc_n'), 'yes')]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_ltyping', 'ai_gc_n'), 'yes')]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_gc_t'), '|'), 'Log.ResetErrorCount AI_SKIP'))]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And3(GetVariableSystem.Exists('ai_gc_ok'), Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_gc_t'), Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), '|;pause', '|')), 'Log.ResetErrorCount AI_SKIP'))]"
 			textbox = { parentanchor = left|vcenter position = { 8 0 } size = { 340 34 } multiline = yes elide = right align = left|nobaseline alwaystransparent = yes using = tooltip_font fontsize = 12 raw_text = "[Select_CString(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_5_unread'), Localize('AI_GCHAT_5_UNREAD')), '1'), '#Y • #!', '')]#gold [Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_5_sender'), Localize('AI_GCHAT_5_SENDER'))]:#! [Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_5_txt'), Localize('AI_GCHAT_5_TEXT'))]" }
 		}
 		button = { name = "ai_gchat_row_6" size = { 356 38 } using = clean_button using = confirm_button_sound visible = "[Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_6_txt'), Localize('AI_GCHAT_6_TEXT'))))]"
@@ -2241,8 +2236,7 @@ widget = {
 			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_gc_ok'), Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_g')))), 'ai_dm_idx', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_g'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target_name', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_chat_open', 'ai_gc_n'), 'yes')]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_ltyping', 'ai_gc_n'), 'yes')]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_gc_t'), '|'), 'Log.ResetErrorCount AI_SKIP'))]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And3(GetVariableSystem.Exists('ai_gc_ok'), Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_gc_t'), Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), '|;pause', '|')), 'Log.ResetErrorCount AI_SKIP'))]"
 			textbox = { parentanchor = left|vcenter position = { 8 0 } size = { 340 34 } multiline = yes elide = right align = left|nobaseline alwaystransparent = yes using = tooltip_font fontsize = 12 raw_text = "[Select_CString(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_6_unread'), Localize('AI_GCHAT_6_UNREAD')), '1'), '#Y • #!', '')]#gold [Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_6_sender'), Localize('AI_GCHAT_6_SENDER'))]:#! [Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_6_txt'), Localize('AI_GCHAT_6_TEXT'))]" }
 		}
 		button = { name = "ai_gchat_row_7" size = { 356 38 } using = clean_button using = confirm_button_sound visible = "[Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_7_txt'), Localize('AI_GCHAT_7_TEXT'))))]"
@@ -2253,8 +2247,7 @@ widget = {
 			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_gc_ok'), Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_g')))), 'ai_dm_idx', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_g'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target_name', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_chat_open', 'ai_gc_n'), 'yes')]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_ltyping', 'ai_gc_n'), 'yes')]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_gc_t'), '|'), 'Log.ResetErrorCount AI_SKIP'))]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And3(GetVariableSystem.Exists('ai_gc_ok'), Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_gc_t'), Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), '|;pause', '|')), 'Log.ResetErrorCount AI_SKIP'))]"
 			textbox = { parentanchor = left|vcenter position = { 8 0 } size = { 340 34 } multiline = yes elide = right align = left|nobaseline alwaystransparent = yes using = tooltip_font fontsize = 12 raw_text = "[Select_CString(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_7_unread'), Localize('AI_GCHAT_7_UNREAD')), '1'), '#Y • #!', '')]#gold [Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_7_sender'), Localize('AI_GCHAT_7_SENDER'))]:#! [Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_7_txt'), Localize('AI_GCHAT_7_TEXT'))]" }
 		}
 		button = { name = "ai_gchat_row_8" size = { 356 38 } using = clean_button using = confirm_button_sound visible = "[Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_8_txt'), Localize('AI_GCHAT_8_TEXT'))))]"
@@ -2265,8 +2258,7 @@ widget = {
 			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_gc_ok'), Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_g')))), 'ai_dm_idx', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_g'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target_name', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_chat_open', 'ai_gc_n'), 'yes')]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_ltyping', 'ai_gc_n'), 'yes')]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_gc_t'), '|'), 'Log.ResetErrorCount AI_SKIP'))]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And3(GetVariableSystem.Exists('ai_gc_ok'), Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_gc_t'), Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), '|;pause', '|')), 'Log.ResetErrorCount AI_SKIP'))]"
 			textbox = { parentanchor = left|vcenter position = { 8 0 } size = { 340 34 } multiline = yes elide = right align = left|nobaseline alwaystransparent = yes using = tooltip_font fontsize = 12 raw_text = "[Select_CString(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_8_unread'), Localize('AI_GCHAT_8_UNREAD')), '1'), '#Y • #!', '')]#gold [Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_8_sender'), Localize('AI_GCHAT_8_SENDER'))]:#! [Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_8_txt'), Localize('AI_GCHAT_8_TEXT'))]" }
 		}
 				}
@@ -2283,8 +2275,7 @@ widget = {
 			onclick = "[GetVariableSystem.Set('ai_lobby_target', GetVariableSystem.Get('ai_ib_t'))]" onclick = "[GetVariableSystem.Set('ai_lobby_target_name', GetVariableSystem.Get('ai_ib_n'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_inb_1_full'), 'ai_ldm_tag', 'ai_ib_z'), GetVariableSystem.Get('ai_ib_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_inb_1_full'), 'ai_ldm_full', 'ai_ib_z'), GetVariableSystem.Get('ai_inb_1_full'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_inb_1_full'), 'ai_ldm_seq', 'ai_ib_z'), GetVariableSystem.Get('ai_inb_1_seq'))]"
 			onclick = "[GetVariableSystem.Set('ai_chat_open', 'yes')]" onclick = "[GetVariableSystem.Set('ai_ltyping', 'yes')]" onclick = "[InformationPanelBar.ClosePanel]"
-			onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_ib_t'), '|'))]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_ib_t'), Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), '|;pause', '|')))]"
 			icon = { size = { 10 10 } parentanchor = left|vcenter position = { 8 0 } alwaystransparent = yes visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_unread'), Localize('AI_INBOX_1_UNREAD')), '1')]" texture = "gfx/interface/icons/ai_gabinete/ai_dot_yellow.dds" }
 			textbox = { parentanchor = top|left position = { 24 4 } size = { 324 18 } elide = right align = left|nobaseline alwaystransparent = yes using = header_font fontsize = 14 raw_text = "#gold [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_name'), Localize('AI_INBOX_1_NAME'))]#![Select_CString(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_unread'), Localize('AI_INBOX_1_UNREAD')), '1'), Concatenate3('  #Y ', Localize('AI_UI_INBOX_NEW'), '#!'), '')]" }
 			textbox = { parentanchor = bottom|left position = { 24 -5 } size = { 324 17 } elide = right align = left|nobaseline alwaystransparent = yes using = tooltip_font fontsize = 12 raw_text = "#high [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_1_prev'), Localize('AI_INBOX_1_PREV'))]#!" }
@@ -2297,8 +2288,7 @@ widget = {
 			onclick = "[GetVariableSystem.Set('ai_lobby_target', GetVariableSystem.Get('ai_ib_t'))]" onclick = "[GetVariableSystem.Set('ai_lobby_target_name', GetVariableSystem.Get('ai_ib_n'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_inb_2_full'), 'ai_ldm_tag', 'ai_ib_z'), GetVariableSystem.Get('ai_ib_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_inb_2_full'), 'ai_ldm_full', 'ai_ib_z'), GetVariableSystem.Get('ai_inb_2_full'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_inb_2_full'), 'ai_ldm_seq', 'ai_ib_z'), GetVariableSystem.Get('ai_inb_2_seq'))]"
 			onclick = "[GetVariableSystem.Set('ai_chat_open', 'yes')]" onclick = "[GetVariableSystem.Set('ai_ltyping', 'yes')]" onclick = "[InformationPanelBar.ClosePanel]"
-			onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_ib_t'), '|'))]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_ib_t'), Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), '|;pause', '|')))]"
 			icon = { size = { 10 10 } parentanchor = left|vcenter position = { 8 0 } alwaystransparent = yes visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_unread'), Localize('AI_INBOX_2_UNREAD')), '1')]" texture = "gfx/interface/icons/ai_gabinete/ai_dot_yellow.dds" }
 			textbox = { parentanchor = top|left position = { 24 4 } size = { 324 18 } elide = right align = left|nobaseline alwaystransparent = yes using = header_font fontsize = 14 raw_text = "#gold [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_name'), Localize('AI_INBOX_2_NAME'))]#![Select_CString(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_unread'), Localize('AI_INBOX_2_UNREAD')), '1'), Concatenate3('  #Y ', Localize('AI_UI_INBOX_NEW'), '#!'), '')]" }
 			textbox = { parentanchor = bottom|left position = { 24 -5 } size = { 324 17 } elide = right align = left|nobaseline alwaystransparent = yes using = tooltip_font fontsize = 12 raw_text = "#high [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_2_prev'), Localize('AI_INBOX_2_PREV'))]#!" }
@@ -2311,8 +2301,7 @@ widget = {
 			onclick = "[GetVariableSystem.Set('ai_lobby_target', GetVariableSystem.Get('ai_ib_t'))]" onclick = "[GetVariableSystem.Set('ai_lobby_target_name', GetVariableSystem.Get('ai_ib_n'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_inb_3_full'), 'ai_ldm_tag', 'ai_ib_z'), GetVariableSystem.Get('ai_ib_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_inb_3_full'), 'ai_ldm_full', 'ai_ib_z'), GetVariableSystem.Get('ai_inb_3_full'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_inb_3_full'), 'ai_ldm_seq', 'ai_ib_z'), GetVariableSystem.Get('ai_inb_3_seq'))]"
 			onclick = "[GetVariableSystem.Set('ai_chat_open', 'yes')]" onclick = "[GetVariableSystem.Set('ai_ltyping', 'yes')]" onclick = "[InformationPanelBar.ClosePanel]"
-			onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_ib_t'), '|'))]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_ib_t'), Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), '|;pause', '|')))]"
 			icon = { size = { 10 10 } parentanchor = left|vcenter position = { 8 0 } alwaystransparent = yes visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_unread'), Localize('AI_INBOX_3_UNREAD')), '1')]" texture = "gfx/interface/icons/ai_gabinete/ai_dot_yellow.dds" }
 			textbox = { parentanchor = top|left position = { 24 4 } size = { 324 18 } elide = right align = left|nobaseline alwaystransparent = yes using = header_font fontsize = 14 raw_text = "#gold [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_name'), Localize('AI_INBOX_3_NAME'))]#![Select_CString(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_unread'), Localize('AI_INBOX_3_UNREAD')), '1'), Concatenate3('  #Y ', Localize('AI_UI_INBOX_NEW'), '#!'), '')]" }
 			textbox = { parentanchor = bottom|left position = { 24 -5 } size = { 324 17 } elide = right align = left|nobaseline alwaystransparent = yes using = tooltip_font fontsize = 12 raw_text = "#high [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_3_prev'), Localize('AI_INBOX_3_PREV'))]#!" }
@@ -2325,8 +2314,7 @@ widget = {
 			onclick = "[GetVariableSystem.Set('ai_lobby_target', GetVariableSystem.Get('ai_ib_t'))]" onclick = "[GetVariableSystem.Set('ai_lobby_target_name', GetVariableSystem.Get('ai_ib_n'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_inb_4_full'), 'ai_ldm_tag', 'ai_ib_z'), GetVariableSystem.Get('ai_ib_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_inb_4_full'), 'ai_ldm_full', 'ai_ib_z'), GetVariableSystem.Get('ai_inb_4_full'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_inb_4_full'), 'ai_ldm_seq', 'ai_ib_z'), GetVariableSystem.Get('ai_inb_4_seq'))]"
 			onclick = "[GetVariableSystem.Set('ai_chat_open', 'yes')]" onclick = "[GetVariableSystem.Set('ai_ltyping', 'yes')]" onclick = "[InformationPanelBar.ClosePanel]"
-			onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_ib_t'), '|'))]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_ib_t'), Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), '|;pause', '|')))]"
 			icon = { size = { 10 10 } parentanchor = left|vcenter position = { 8 0 } alwaystransparent = yes visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_unread'), Localize('AI_INBOX_4_UNREAD')), '1')]" texture = "gfx/interface/icons/ai_gabinete/ai_dot_yellow.dds" }
 			textbox = { parentanchor = top|left position = { 24 4 } size = { 324 18 } elide = right align = left|nobaseline alwaystransparent = yes using = header_font fontsize = 14 raw_text = "#gold [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_name'), Localize('AI_INBOX_4_NAME'))]#![Select_CString(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_unread'), Localize('AI_INBOX_4_UNREAD')), '1'), Concatenate3('  #Y ', Localize('AI_UI_INBOX_NEW'), '#!'), '')]" }
 			textbox = { parentanchor = bottom|left position = { 24 -5 } size = { 324 17 } elide = right align = left|nobaseline alwaystransparent = yes using = tooltip_font fontsize = 12 raw_text = "#high [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_4_prev'), Localize('AI_INBOX_4_PREV'))]#!" }
@@ -2339,8 +2327,7 @@ widget = {
 			onclick = "[GetVariableSystem.Set('ai_lobby_target', GetVariableSystem.Get('ai_ib_t'))]" onclick = "[GetVariableSystem.Set('ai_lobby_target_name', GetVariableSystem.Get('ai_ib_n'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_inb_5_full'), 'ai_ldm_tag', 'ai_ib_z'), GetVariableSystem.Get('ai_ib_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_inb_5_full'), 'ai_ldm_full', 'ai_ib_z'), GetVariableSystem.Get('ai_inb_5_full'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_inb_5_full'), 'ai_ldm_seq', 'ai_ib_z'), GetVariableSystem.Get('ai_inb_5_seq'))]"
 			onclick = "[GetVariableSystem.Set('ai_chat_open', 'yes')]" onclick = "[GetVariableSystem.Set('ai_ltyping', 'yes')]" onclick = "[InformationPanelBar.ClosePanel]"
-			onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_ib_t'), '|'))]"
-			onclick = "[ExecuteConsoleCommandsForced(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'TimeKeeper.TogglePause', 'Log.ResetErrorCount AI_SKIP'))]"
+			onclick = "[ExecuteConsoleCommandsForced(Concatenate3('Log.ResetErrorCount AI_REQ|OPEN_DM|', GetVariableSystem.Get('ai_ib_t'), Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), '|;pause', '|')))]"
 			icon = { size = { 10 10 } parentanchor = left|vcenter position = { 8 0 } alwaystransparent = yes visible = "[EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_unread'), Localize('AI_INBOX_5_UNREAD')), '1')]" texture = "gfx/interface/icons/ai_gabinete/ai_dot_yellow.dds" }
 			textbox = { parentanchor = top|left position = { 24 4 } size = { 324 18 } elide = right align = left|nobaseline alwaystransparent = yes using = header_font fontsize = 14 raw_text = "#gold [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_name'), Localize('AI_INBOX_5_NAME'))]#![Select_CString(EqualTo_string(Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_unread'), Localize('AI_INBOX_5_UNREAD')), '1'), Concatenate3('  #Y ', Localize('AI_UI_INBOX_NEW'), '#!'), '')]" }
 			textbox = { parentanchor = bottom|left position = { 24 -5 } size = { 324 17 } elide = right align = left|nobaseline alwaystransparent = yes using = tooltip_font fontsize = 12 raw_text = "#high [Select_CString(GetVariableSystem.Exists('ai_inb_count'), GetVariableSystem.Get('ai_inb_5_prev'), Localize('AI_INBOX_5_PREV'))]#!" }
@@ -4404,7 +4391,7 @@ widget = {
 								textbox = { autoresize = yes multiline = yes max_width = 468 minimumsize = { 468 -1 } align = left|nobaseline using = tooltip_font fontsize = 16 raw_text = "[Select_CString(GetVariableSystem.Exists('ai_ldm_step'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '1'), GetVariableSystem.Get('ai_ldm_st1'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '2'), GetVariableSystem.Get('ai_ldm_st2'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '3'), GetVariableSystem.Get('ai_ldm_st3'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '4'), GetVariableSystem.Get('ai_ldm_st4'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '5'), GetVariableSystem.Get('ai_ldm_st5'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '6'), GetVariableSystem.Get('ai_ldm_st6'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '7'), GetVariableSystem.Get('ai_ldm_st7'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '8'), GetVariableSystem.Get('ai_ldm_st8'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '9'), GetVariableSystem.Get('ai_ldm_st9'), GetVariableSystem.Get('ai_ldm_full')))))))))), GetVariableSystem.Get('ai_ldm_full'))]" }
 							}
 							textbox = { autoresize = yes multiline = yes max_width = 468 margin_left = 8 align = left|nobaseline using = tooltip_font fontsize = 14 alpha = 0.82 visible = "[GetVariableSystem.Exists('ai_await')]" raw_text = "#weak [Select_CString(And3(GetVariableSystem.Exists('ai_dm_stage'), GetVariableSystem.Exists('ai_dm_stage_tag'), EqualTo_string(GetVariableSystem.Get('ai_dm_stage_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_dm_stage'), Localize('AI_UI_TYPING_REPLY'))]#!" }
-							textbox = { autoresize = yes multiline = yes max_width = 488 margin_left = 6 align = left|nobaseline using = fontsize_small alpha = 0.72 raw_text = "#weak [Localize('AI_UI_PRIVATE_TABLE_HINT')]#!" }
+							textbox = { autoresize = yes multiline = yes max_width = 488 margin_left = 6 margin_bottom = 10 align = left|nobaseline using = fontsize_small alpha = 0.72 raw_text = "#weak [Localize('AI_UI_PRIVATE_TABLE_HINT')]#!" }
 						}
 					}
 
@@ -4738,6 +4725,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), Or(Not(GetVariableSystem.Exists('ai_lwi')), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '1')))]"
 						textbox = { size = { 100% 100% } margin_left = 12 alpha = 0.65 alwaystransparent = yes align = left|nobaseline using = tooltip_font visible = "[And3(GetVariableSystem.Exists('ai_ltyping'), Or(Not(GetVariableSystem.Exists('ai_lwi')), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '1')), EqualTo_CVector2f(PdxGetWidgetScreenSize(PdxGuiWidget.AccessParent.AccessParent.FindChild('ai_lemp').Self), PdxGetWidgetScreenSize(PdxGuiWidget.AccessParent.AccessParent.FindChild('ai_lempref').Self)))]" raw_text = "[Localize('AI_UI_TYPE_HERE')]" }
 					}
@@ -4753,6 +4741,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '2'))]"
 					}
 					editbox = {
@@ -4767,6 +4756,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '3'))]"
 					}
 					editbox = {
@@ -4781,6 +4771,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '4'))]"
 					}
 					editbox = {
@@ -4795,6 +4786,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '5'))]"
 					}
 					editbox = {
@@ -4809,6 +4801,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '6'))]"
 					}
 					editbox = {
@@ -4823,6 +4816,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '7'))]"
 					}
 					editbox = {
@@ -4837,6 +4831,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '8'))]"
 					}
 					editbox = {
@@ -4851,6 +4846,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '9'))]"
 					}
 					editbox = {
@@ -4865,6 +4861,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '10'))]"
 					}
 					editbox = {
@@ -4879,6 +4876,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '11'))]"
 					}
 					editbox = {
@@ -4893,6 +4891,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '12'))]"
 					}
 					editbox = {
@@ -4907,6 +4906,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '13'))]"
 					}
 					editbox = {
@@ -4921,6 +4921,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '14'))]"
 					}
 					editbox = {
@@ -4935,6 +4936,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '15'))]"
 					}
 					editbox = {
@@ -4949,6 +4951,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '16'))]"
 					}
 					editbox = {
@@ -4963,6 +4966,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '17'))]"
 					}
 					editbox = {
@@ -4977,6 +4981,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '18'))]"
 					}
 					editbox = {
@@ -4991,6 +4996,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '19'))]"
 					}
 					editbox = {
@@ -5005,6 +5011,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '20'))]"
 					}
 					editbox = {
@@ -5019,6 +5026,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '21'))]"
 					}
 					editbox = {
@@ -5033,6 +5041,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '22'))]"
 					}
 					editbox = {
@@ -5047,6 +5056,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '23'))]"
 					}
 					editbox = {
@@ -5061,6 +5071,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '24'))]"
 					}
 					editbox = {
@@ -5075,6 +5086,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '25'))]"
 					}
 					editbox = {
@@ -5089,6 +5101,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '26'))]"
 					}
 					editbox = {
@@ -5103,6 +5116,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '27'))]"
 					}
 					editbox = {
@@ -5117,6 +5131,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '28'))]"
 					}
 					editbox = {
@@ -5131,6 +5146,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '29'))]"
 					}
 					editbox = {
@@ -5145,6 +5161,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '30'))]"
 					}
 					editbox = {
@@ -5159,6 +5176,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '31'))]"
 					}
 					editbox = {
@@ -5173,6 +5191,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '32'))]"
 					}
 					editbox = {
@@ -5187,6 +5206,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '33'))]"
 					}
 					editbox = {
@@ -5201,6 +5221,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '34'))]"
 					}
 					editbox = {
@@ -5215,6 +5236,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '35'))]"
 					}
 					editbox = {
@@ -5229,6 +5251,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '36'))]"
 					}
 					editbox = {
@@ -5243,6 +5266,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '37'))]"
 					}
 					editbox = {
@@ -5257,6 +5281,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '38'))]"
 					}
 					editbox = {
@@ -5271,6 +5296,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '39'))]"
 					}
 					editbox = {
@@ -5285,6 +5311,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
+						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), EqualTo_string(GetVariableSystem.Get('ai_lwi'), '40'))]"
 					}
 					textbox = { name = "ai_lrref" position = { 0 0 } autoresize = yes alpha = 0 raw_text = "#tooltip:a.#!" }
@@ -5903,6 +5930,37 @@ widget = {
 						visible = "[GetVariableSystem.Exists('ai_lsend')]"
 						raw_text = "[Localize('AI_UI_SENDING')]"
 						raw_tooltip = "[Localize('AI_UI_SENDING_TT')]"
+					}
+					widget = {
+						size = { 1 1 } alwaystransparent = yes
+						state = {
+							name = "ai_enter_do_send_pause"
+							trigger_when = "[And5(GetVariableSystem.Exists('ai_enter_req'), Not(GetVariableSystem.Exists('ai_lsend')), Or(GetVariableSystem.Exists('ai_lhas_text'), Not(EqualTo_CVector2f(PdxGetWidgetScreenSize(PdxGuiWidget.AccessParent.FindChild('ai_lemp').Self), PdxGetWidgetScreenSize(PdxGuiWidget.AccessParent.FindChild('ai_lempref').Self)))), Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'))))]"
+							duration = 0.02 alpha = 1.0
+							on_start = "[GetVariableSystem.Clear('ai_enter_req')]" on_start = "[TimeKeeper.TogglePause]"
+							on_start = "[GetVariableSystem.Set('ai_echo_target', Select_CString(GetVariableSystem.Exists('ai_lobby_target'), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))]"
+							on_start = "[GetVariableSystem.Set('ai_echo_dm', Select_CString(GetVariableSystem.Exists('ai_dm_idx'), GetVariableSystem.Get('ai_dm_idx'), 'PUB'))]"
+							on_start = "[GetVariableSystem.Set('ai_echo_lobby_seq', Localize('AI_LOBBY_SEQ'))]"
+							on_start = "[GetVariableSystem.Clear('ai_send_failed')]" on_start = "[GetVariableSystem.Clear('ai_lhas_text')]" on_start = "[GetVariableSystem.Set('ai_lsend', 'yes')]"
+							on_start = "[GetVariableSystem.Set('ai_await_seq', Localize('AI_REPLY_SEQ'))]" on_start = "[GetVariableSystem.Set('ai_await', 'yes')]"
+						}
+						state = {
+							name = "ai_enter_do_send_live"
+							trigger_when = "[And4(GetVariableSystem.Exists('ai_enter_req'), Not(GetVariableSystem.Exists('ai_lsend')), Or(GetVariableSystem.Exists('ai_lhas_text'), Not(EqualTo_CVector2f(PdxGetWidgetScreenSize(PdxGuiWidget.AccessParent.FindChild('ai_lemp').Self), PdxGetWidgetScreenSize(PdxGuiWidget.AccessParent.FindChild('ai_lempref').Self)))), Or3(IsGamePaused, InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))]"
+							duration = 0.02 alpha = 1.0
+							on_start = "[GetVariableSystem.Clear('ai_enter_req')]"
+							on_start = "[GetVariableSystem.Set('ai_echo_target', Select_CString(GetVariableSystem.Exists('ai_lobby_target'), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))]"
+							on_start = "[GetVariableSystem.Set('ai_echo_dm', Select_CString(GetVariableSystem.Exists('ai_dm_idx'), GetVariableSystem.Get('ai_dm_idx'), 'PUB'))]"
+							on_start = "[GetVariableSystem.Set('ai_echo_lobby_seq', Localize('AI_LOBBY_SEQ'))]"
+							on_start = "[GetVariableSystem.Clear('ai_send_failed')]" on_start = "[GetVariableSystem.Clear('ai_lhas_text')]" on_start = "[GetVariableSystem.Set('ai_lsend', 'yes')]"
+							on_start = "[GetVariableSystem.Set('ai_await_seq', Localize('AI_REPLY_SEQ'))]" on_start = "[GetVariableSystem.Set('ai_await', 'yes')]"
+						}
+						state = {
+							name = "ai_enter_cancel_empty"
+							trigger_when = "[And(GetVariableSystem.Exists('ai_enter_req'), Or(GetVariableSystem.Exists('ai_lsend'), Not(Or(GetVariableSystem.Exists('ai_lhas_text'), Not(EqualTo_CVector2f(PdxGetWidgetScreenSize(PdxGuiWidget.AccessParent.FindChild('ai_lemp').Self), PdxGetWidgetScreenSize(PdxGuiWidget.AccessParent.FindChild('ai_lempref').Self)))))))]"
+							duration = 0.02 alpha = 1.0
+							on_start = "[GetVariableSystem.Clear('ai_enter_req')]"
+						}
 					}
 					button = {
 						using = default_button
