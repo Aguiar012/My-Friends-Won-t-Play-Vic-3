@@ -685,7 +685,7 @@ widget = {
 		}
 		state = {
 			name = "ai_sw_cool_fast"
-			duration = 2.6
+			duration = 1.6
 			alpha = 1.0
 			on_finish = "[GetVariableSystem.Clear('ai_sw_busy')]"
 		}
@@ -6282,7 +6282,7 @@ widget = {
 		}
 		state = {
 			name = "ai_aw_2_wait"
-			duration = 3.6
+			duration = 3.2
 			alpha = 1.0
 			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_3_fire'))]"
 		}
@@ -6301,7 +6301,7 @@ widget = {
 		}
 		state = {
 			name = "ai_aw_3_wait"
-			duration = 4.5
+			duration = 4.0
 			alpha = 1.0
 			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_4_fire'))]"
 		}
