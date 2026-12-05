@@ -15459,8 +15459,8 @@ function enqueueWorldEvent(ev) {
       : null;
     // [FRENTE:kingmaker] fim
     if (involvesPlayer && finalEv.kind !== "treaty_signed") {
-      playerQueue.push({ kind: "world_react", world: finalEv, summary: txt });
-      flushPlayer();
+      lobbyQueue.unshift({ kind: "world_react", world: finalEv, summary: txt });
+      flushLobby();
     } else if (kmQual && kmQual.ok && typeof triggerKingmakerBidding === "function") {
       // [FRENTE:kingmaker] Os dois lados disputam o jogador em DMs concorrentes (2 chamadas noRace)
       pushNotes([txt], { notify: true });
@@ -15477,8 +15477,8 @@ function enqueueWorldEvent(ev) {
       if (crisisEntry.isWorldGpCrisis && typeof triggerWorldGpCrisisBubbles === "function") {
         triggerWorldGpCrisisBubbles(crisisEntry, finalEv, gameState, dispPlayer).catch(e => console.warn("[world_gp_crisis]", e && e.message));
       } else {
-        playerQueue.push({ kind: "regional_crisis", world: finalEv, crisis: crisisEntry, summary: txt });
-        flushPlayer();
+        lobbyQueue.push({ kind: "regional_crisis", world: finalEv, crisis: crisisEntry, summary: txt });
+        flushLobby();
       }
     } else {
       // fato entre IAs ou tratado formal: registra nota (so gera notificacao se for evento maior) e salva para Gazeta e chat
@@ -16366,7 +16366,7 @@ async function pollDebugLog(initialScan) {
           if (d.kind === "treaty" && isBridgeTreatyProposalEcho(d.from)) {
             ponteLogAppend(`[DIPLO-ECHO] ignored kind=treaty from=${String(d.from).toUpperCase()} (bridge ai_tprop)`).catch(() => {});
           } else {
-            playerQueue.push({ kind: "diplo", diplo: d }); flushPlayer();
+            lobbyQueue.unshift({ kind: "diplo", diplo: d }); flushLobby();
           }
         }
       } else if (!initialScan && (line.includes("AI_DEAD|") || line.includes("AI_ACTOR_DEAD|"))) {
@@ -52899,7 +52899,9 @@ function bumpReply(force = false) {
 async function flushPlayer() {
   if (playerBusy || !playerQueue.length) return;
   playerBusy = true;
-  const job = playerQueue.shift();
+  const _pInteractive = new Set(["dm", "group_chat", "reply", "story_write"]);
+  const _pIdx = playerQueue.findIndex(j => j && _pInteractive.has(j.kind));
+  const job = _pIdx >= 0 ? playerQueue.splice(_pIdx, 1)[0] : playerQueue.shift();
   try { await processLobbyJob(job); }
   catch (e) { console.warn("jogador", e); }
   finally {
