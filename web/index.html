@@ -52239,7 +52239,8 @@ async function runPlayerDm(tag, text, snap, countries) {
   renderPlansPanel();
   if ((dmFromCount[tag] || 0) > before) {
     try {
-      const _lastAiMsg = (councilState.secretLog || []).slice().reverse().find(x => x && x.from === tag && (x.to === "PLAYER" || x.to === playerTag));
+      const _lastDmSpeech = (typeof dmThread === "function" ? dmThread(tag) : []).slice().reverse().find(m => m && m.who === tag && m.text);
+      const _lastAiMsg = _lastDmSpeech || (councilState.secretLog || []).slice().reverse().find(x => x && !x.action && x.from === tag && (x.to === "PLAYER" || x.to === playerTag) && x.text);
       const _aiReplyTxt = _lastAiMsg ? _lastAiMsg.text : "";
       const _aiMood = (dynamicFields.dmMood || {})[tag] || "ai_talk";
       queueFunnyRulerVoice(tag, _aiReplyTxt, _aiMood, (c && c.ruler) || "", true);
