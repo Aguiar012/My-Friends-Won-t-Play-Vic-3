@@ -14305,6 +14305,8 @@ let ymlWriteDirty = false;
 let ymlWriteDeferred = false;
 let lastYmlConnectedWritten = false;
 let lastSwReloadWindowUntil = 0; // [FRENTE:ctd_pause] janela de proteção contra escrita de .yml durante switchlanguage/Reloaded localization
+let lastSwStartSeen = 0;         // [FRENTE:ctd_pause] último AI_REQ|SW_START| visto (evita deadlock se SW_END/P_OK ficar no buffer stdio de 4 KB)
+let swEndRecoveryTimer = null;   // [FRENTE:ctd_pause] timer de recuperação pós-switchlanguage caso SW_END/P_OK não faça flush imediato
 let lastGameRunSeen = 0;       // AI_REQ|RUN| (jogo andando, menu, carregamento de save, boot ai_x_boot ou busy)
 let lastGameSafePauseSeen = 0; // AI_REQ|P_OK| (em jogo, pausado estavel >=3s, fora de boot/busy)
 let lastDebugLogActivity = 0;  // ultimo instante em que debug.log recebeu atividade viva do jogo
@@ -16381,6 +16383,7 @@ async function pollDebugLog(initialScan) {
           lastGameRunSeen = nowRun;
           lastDebugLogActivity = nowRun;
           lastGameSafePauseSeen = 0;
+          if (swEndRecoveryTimer) { clearTimeout(swEndRecoveryTimer); swEndRecoveryTimer = null; }
           if (!fwProbeTriggered && !filewatcherDetected && typeof writeLiveBubblesGui === "function") {
             fwProbeTriggered = true;
             writeLiveBubblesGui();
@@ -16392,7 +16395,8 @@ async function pollDebugLog(initialScan) {
           lastGameSafePauseSeen = nowOk;
           lastDebugLogActivity = nowOk;
           lastGameRunSeen = 0;
-          if (ymlWriteDirty && !ymlWriteRunning && typeof writeDynamicYml === "function") {
+          if (swEndRecoveryTimer) { clearTimeout(swEndRecoveryTimer); swEndRecoveryTimer = null; }
+          if ((ymlWriteDirty || ymlWriteDeferred) && !ymlWriteRunning && typeof writeDynamicYml === "function") {
             writeDynamicYml();
           }
           if (!fwProbeTriggered && !filewatcherDetected && typeof writeLiveBubblesGui === "function") {
@@ -16404,8 +16408,10 @@ async function pollDebugLog(initialScan) {
         if (!initialScan) {
           const nowSw = Date.now();
           lastDebugLogActivity = nowSw;
+          lastSwStartSeen = nowSw;
           lastSwReloadWindowUntil = Math.max(lastSwReloadWindowUntil, nowSw + 6000);
           lastGameSafePauseSeen = 0;
+          if (swEndRecoveryTimer) { clearTimeout(swEndRecoveryTimer); swEndRecoveryTimer = null; }
         }
       } else if (line.includes("AI_REQ|SW_END|")) {
         if (!initialScan) {
@@ -16413,6 +16419,7 @@ async function pollDebugLog(initialScan) {
           if (dynamicFields && dynamicFields.replySeq) lastSwLoadedReplySeq = dynamicFields.replySeq;
           lastDebugLogActivity = nowSwEnd;
           lastSwReloadWindowUntil = nowSwEnd + 250;
+          if (swEndRecoveryTimer) { clearTimeout(swEndRecoveryTimer); swEndRecoveryTimer = null; }
           if (!(lastGameRunSeen > 0 && (nowSwEnd - lastGameRunSeen) < 3500)) {
             lastGameSafePauseSeen = nowSwEnd;
           }
@@ -16614,7 +16621,29 @@ async function pollDebugLog(initialScan) {
       } else if (line.includes("switchlanguage ")) {   // [FRENTE:chat_idioma] idioma real carregado pelo motor do jogo
         const mSw = line.match(/switchlanguage\s+(l_[a-z_]+)/i);
         if (mSw) {
-          if (!initialScan) lastSwReloadWindowUntil = Date.now() + 2000;
+          if (!initialScan) {
+            const nowSwCmd = Date.now();
+            // switchlanguage só roda em pausa confirmada (ai_pstable) e leva ~200-400 ms; seus 150 KB de log dão flush até aqui,
+            // mas SW_END/P_OK (~170 bytes) podem ficar presos no buffer stdio de 4 KB até o próximo SW_START (deadlock de 33-50s!).
+            lastSwReloadWindowUntil = nowSwCmd + 1000;
+            if (swEndRecoveryTimer) { clearTimeout(swEndRecoveryTimer); swEndRecoveryTimer = null; }
+            if (!debugModeDetected && typeof setTimeout === "function") {
+              const runAge = lastGameRunSeen > 0 ? Math.max(0, nowSwCmd - lastGameRunSeen) : 99999;
+              const waitMs = Math.min(3600, Math.max(1100, runAge < 3550 ? (3550 - runAge) : 1100));
+              swEndRecoveryTimer = setTimeout(() => {
+                swEndRecoveryTimer = null;
+                if (debugModeDetected) return;
+                if (lastGameRunSeen >= nowSwCmd || lastSwStartSeen > nowSwCmd) return;
+                if (lastGameSafePauseSeen >= nowSwCmd) return;
+                if (lastGameRunSeen > 0 && (Date.now() - lastGameRunSeen) < 3500) return;
+                lastGameRunSeen = 0;
+                lastGameSafePauseSeen = Date.now();
+                if ((ymlWriteDeferred || ymlWriteDirty) && !ymlWriteRunning && typeof writeDynamicYml === "function") {
+                  writeDynamicYml();
+                }
+              }, waitMs);
+            }
+          }
           const swLang = normalizePdxLangCode(mSw[1]);
           if (swLang) setDetectedGameLang(swLang, initialScan ? "switchlanguage_init" : "switchlanguage", mSw[1]);
         }
