@@ -16524,7 +16524,7 @@ async function pollDebugLog(initialScan) {
           const wDate = payload.slice("WEEK|".length).trim();
           if (typeof onWeeklyPulseLog === "function") onWeeklyPulseLog({ date: wDate, tag: (gameState && gameState.tag) || "", source: "gui" });
         } else {
-          onInGameRequest(payload);
+          try { onInGameRequest(payload); } catch (eReq) { console.warn("[onInGameRequest]", String(payload || "").slice(0, 60), eReq && eReq.message || eReq); }
         }
       } else if (!initialScan && (line.includes("Quit from inside game") || line.includes("Transition Game->Empty"))) {
         // Jogo encerrou de vez: limpa travas da partida anterior para o proximo boot no menu principal
@@ -53936,11 +53936,6 @@ function onInGameRequest(payload) {
         || { tag: rawTag, name: (gpCache && gpCache[rawTag] && gpCache[rawTag].name) || rawTag, role: "diplo", flagIcon: (gpCache && gpCache[rawTag] && gpCache[rawTag].flag) || "" };
       ensureDiploSlot(cObj, { pin: true });
       if (typeof markDiplomaticInboxRead === "function") markDiplomaticInboxRead(rawTag, { refreshLive: true }); // [FRENTE:diplomatic_inbox]
-      const _qdmKey = `${rawTag}|${qKey}`;
-      if (!onInGameRequest._lastQdmAt) onInGameRequest._lastQdmAt = {};
-      if (Date.now() - (onInGameRequest._lastQdmAt[_qdmKey] || 0) < 3500) return;
-      onInGameRequest._lastQdmAt[_qdmKey] = Date.now();
-      if (typeof holdReplySeqForGame === "function") holdReplySeqForGame(parts[2] || "");
       if (!cList.some(x => x && x.tag === rawTag)) requestExtraCountryMeta(rawTag, { force: true });
       const extList = cList.some(x => x && x.tag === rawTag) ? cList : cList.concat([cObj]);
       try { dmPublish(extList); } catch {}
