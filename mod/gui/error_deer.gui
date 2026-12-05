@@ -2658,31 +2658,61 @@ widget = {
 					flowcontainer = {
 						direction = vertical
 						spacing = 6
-						margin = { 12 8 }
+						margin = { 10 8 }
 						minimumsize = { 512 -1 }
 						visible = "[And3(GetVariableSystem.Exists('ai_mind_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_mind_idx'))), EqualTo_string(GetVariableSystem.Get('ai_lobby_target'), Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_TAG'))))]"
-						background = { using = entry_bg_simple_solid alpha = 0.94 }
+						using = entry_bg_fancy
 						textbox = { visible = "[Or(StringIsEmpty(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE'))), EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE')), Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE')))]" autoresize = yes max_width = 488 multiline = yes align = left|nobaseline using = tooltip_font fontsize = 13 raw_text = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_HEAD'))]" }
 						textbox = { visible = "[And(Or(StringIsEmpty(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE'))), EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE')), Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE'))), And(Not(StringIsEmpty(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_LEV')))), Not(EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_LEV')), Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_LEV')))))]" autoresize = yes max_width = 488 multiline = yes align = left|nobaseline using = tooltip_font fontsize = 13 raw_text = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_LEV'))]" }
 						widget = {
-							size = { 488 22 }
+							size = { 492 26 }
 							visible = "[And(Not(StringIsEmpty(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE')))), Not(EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE')), Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE'))))]"
 							hbox = {
-								size = { 488 22 }
-								spacing = 10
-								textbox = { autoresize = yes max_width = 185 elide = right fontsize_min = 11 align = left|nobaseline using = tooltip_font fontsize = 13 raw_text = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE'))]" }
-								hbox = { spacing = 3 raw_tooltip = "[Localize('AI_UI_TRUST_TT')]" icon = { size = { 17 17 } texture = "gfx/interface/icons/generic_icons/amenability.dds" } textbox = { autoresize = yes align = left|nobaseline using = tooltip_font fontsize = 13 raw_text = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_TRUST'))]" } }
+								size = { 492 26 }
+								spacing = 6
+								hbox = {
+									spacing = 5
+									margin = { 8 2 }
+									background = { using = dark_area alpha = 0.55 }
+									icon = { size = { 16 16 } texture = "gfx/interface/icons/generic_icons/negotiate.dds" }
+									textbox = { autoresize = yes max_width = 165 elide = right fontsize_min = 11 align = left|nobaseline using = tooltip_font fontsize = 13 raw_text = "#gold [Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE'))]#!" }
+								}
 								expand = {}
-								hbox = { spacing = 4 raw_tooltip = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_MIL_TIP'))]" icon = { size = { 17 17 } texture = "gfx/interface/icons/generic_icons/battalions.dds" } textbox = { autoresize = yes align = left|nobaseline using = tooltip_font fontsize = 13 raw_text = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_MIL'))]" } }
-								hbox = { spacing = 4 raw_tooltip = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_FIN_TIP'))]" icon = { size = { 17 17 } texture = "gfx/interface/icons/generic_icons/money.dds" } textbox = { autoresize = yes align = left|nobaseline using = tooltip_font fontsize = 13 raw_text = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_FIN'))]" } }
+								hbox = {
+									spacing = 6
+									hbox = {
+										spacing = 4
+										margin = { 7 2 }
+										background = { using = dark_area alpha = 0.48 }
+										raw_tooltip = "[Localize('AI_UI_TRUST_TT')]"
+										icon = { size = { 17 17 } texture = "gfx/interface/icons/generic_icons/amenability.dds" }
+										textbox = { autoresize = yes align = left|nobaseline using = tooltip_font fontsize = 13 raw_text = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_TRUST'))]" }
+									}
+									hbox = {
+										spacing = 4
+										margin = { 7 2 }
+										background = { using = dark_area alpha = 0.48 }
+										raw_tooltip = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_MIL_TIP'))]"
+										icon = { size = { 17 17 } texture = "gfx/interface/icons/generic_icons/battalions.dds" }
+										textbox = { autoresize = yes align = left|nobaseline using = tooltip_font fontsize = 13 raw_text = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_MIL'))]" }
+									}
+									hbox = {
+										spacing = 4
+										margin = { 7 2 }
+										background = { using = dark_area alpha = 0.48 }
+										raw_tooltip = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_FIN_TIP'))]"
+										icon = { size = { 17 17 } texture = "gfx/interface/icons/generic_icons/money.dds" }
+										textbox = { autoresize = yes align = left|nobaseline using = tooltip_font fontsize = 13 raw_text = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_FIN'))]" }
+									}
+								}
 							}
 						}
-						divider_clean = { visible = "[And(Not(StringIsEmpty(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE')))), Not(EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE')), Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE'))))]" size = { 488 2 } alpha = 0.45 }
+						divider_clean = { visible = "[And(Not(StringIsEmpty(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE')))), Not(EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE')), Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE'))))]" size = { 492 2 } alpha = 0.45 }
 						widget = {
-							size = { 488 28 }
+							size = { 492 30 }
 							visible = "[And(Not(StringIsEmpty(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE')))), Not(EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE')), Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE'))))]"
 							hbox = {
-								size = { 488 28 }
+								size = { 492 30 }
 								spacing = 8
 								hbox = {
 									spacing = 4
@@ -2697,11 +2727,21 @@ widget = {
 									widget = { size = { 28 28 } visible = "[And(Not(StringIsEmpty(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_IC_GDS')))), Not(EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_IC_GDS')), Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_IC_GDS'))))]" background = { using = entry_bg_simple alpha = 0.85 } raw_tooltip = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_IC_GDS'))]" icon = { parentanchor = center size = { 22 22 } texture = "gfx/interface/icons/diplomatic_treaties_articles_icons/goods_transfer_treaties.dds" } }
 									widget = { size = { 28 28 } visible = "[And(Not(StringIsEmpty(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_IC_WAR')))), Not(EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_IC_WAR')), Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_IC_WAR'))))]" background = { using = entry_bg_simple alpha = 0.85 } raw_tooltip = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_IC_WAR'))]" icon = { parentanchor = center size = { 22 22 } texture = "gfx/interface/icons/generic_icons/mobilize_icon.dds" } }
 								}
-								hbox = { spacing = 5 visible = "[And(Not(StringIsEmpty(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BLK')))), Not(EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BLK')), Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BLK'))))]" raw_tooltip = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BLK_TIP'))]" icon = { size = { 16 16 } texture = "gfx/interface/icons/generic_icons/red_cross.dds" } textbox = { autoresize = yes max_width = 216 elide = right fontsize_min = 11 align = left|nobaseline using = tooltip_font fontsize = 13 raw_text = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BLK'))]" } }
+								hbox = {
+									spacing = 5
+									margin = { 8 3 }
+									visible = "[And(Not(StringIsEmpty(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BLK')))), Not(EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BLK')), Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BLK'))))]"
+									background = { using = entry_bg_simple color = { 0.45 0.14 0.14 0.85 } }
+									raw_tooltip = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BLK_TIP'))]"
+									icon = { size = { 16 16 } texture = "gfx/interface/icons/generic_icons/red_cross.dds" }
+									textbox = { autoresize = yes max_width = 210 elide = right fontsize_min = 11 align = left|nobaseline using = tooltip_font fontsize = 13 raw_text = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BLK'))]" }
+								}
 								expand = {}
 								hbox = {
 									spacing = 5
+									margin = { 8 3 }
 									visible = "[And(Not(StringIsEmpty(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_ASK_TXT')))), Not(EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_ASK_TXT')), Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_ASK_TXT'))))]"
+									background = { using = dark_area alpha = 0.50 }
 									raw_tooltip = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_ASK_TIP'))]"
 									textbox = { autoresize = yes align = left|nobaseline using = tooltip_font fontsize = 12 raw_text = "#weak [Localize('AI_UI_WANTS')]#!" }
 									icon = { size = { 20 20 } visible = "[EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_ASK_KIND')), 'trade')]" texture = "gfx/interface/icons/diplomatic_treaties_articles_icons/trade_agreement_treaties.dds" }
@@ -2710,7 +2750,7 @@ widget = {
 									icon = { size = { 20 20 } visible = "[EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_ASK_KIND')), 'law')]" texture = "gfx/interface/icons/diplomatic_treaties_articles_icons/law_commitment_treaties.dds" }
 									icon = { size = { 20 20 } visible = "[EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_ASK_KIND')), 'war')]" texture = "gfx/interface/icons/generic_icons/capitulate.dds" }
 									icon = { size = { 20 20 } visible = "[EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_ASK_KIND')), 'warn')]" texture = "gfx/interface/icons/generic_icons/warning.dds" }
-									textbox = { autoresize = yes max_width = 162 elide = right fontsize_min = 11 align = left|nobaseline using = tooltip_font fontsize = 13 raw_text = "#V [Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_ASK_TXT'))]#!" }
+									textbox = { autoresize = yes max_width = 165 elide = right fontsize_min = 11 align = left|nobaseline using = tooltip_font fontsize = 13 raw_text = "#V [Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_ASK_TXT'))]#!" }
 								}
 							}
 						}
