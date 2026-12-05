@@ -13439,8 +13439,27 @@ function qrLoadCache() {
 }
 qrLoadCache();
 const QR_MAX_CHARS = 24;
+const QR_PT_ACCENT_FIX = [
+  [/\bnao\b/gi, "não"], [/\bentao\b/gi, "então"], [/\bpreco\b/gi, "preço"], [/\bprecos\b/gi, "preços"],
+  [/\brendicao\b/gi, "rendição"], [/\bcondicao\b/gi, "condição"], [/\bcondicoes\b/gi, "condições"],
+  [/\balianca\b/gi, "aliança"], [/\baliancas\b/gi, "alianças"], [/\bsubsidio\b/gi, "subsídio"],
+  [/\bsubsidios\b/gi, "subsídios"], [/\bnegociacao\b/gi, "negociação"], [/\bdivida\b/gi, "dívida"],
+  [/\bdividas\b/gi, "dívidas"], [/\bexercito\b/gi, "exército"], [/\bexercitos\b/gi, "exércitos"],
+  [/\bterritorio\b/gi, "território"], [/\bimpossivel\b/gi, "impossível"], [/\bpaises\b/gi, "países"],
+  [/\bpais\b/gi, "país"], [/\bestao\b/gi, "estão"], [/\btambem\b/gi, "também"], [/\bsituacao\b/gi, "situação"],
+  [/\bconcessao\b/gi, "concessão"], [/\bconcessoes\b/gi, "concessões"], [/\binfluencia\b/gi, "influência"],
+  [/\bcomercio\b/gi, "comércio"], [/\bprivilegio\b/gi, "privilégio"], [/\bpetroleo\b/gi, "petróleo"]
+];
+function qrFixPtAccents(s) {
+  if (typeof isGameEn === "function" && isGameEn()) return s;
+  let out = s;
+  for (const [re, rep] of QR_PT_ACCENT_FIX) {
+    out = out.replace(re, (m) => m[0] === m[0].toUpperCase() ? (rep[0].toUpperCase() + rep.slice(1)) : rep);
+  }
+  return out;
+}
 function qrClip(t) {
-  let x = lobbyClean(String(t || ""), 80).replace(/["“”‘’]/g, "").replace(/^\s*(?:\d{1,2}[.)]\s*|[-–•]\s*)/, "").replace(/\s+/g, " ").trim();
+  let x = qrFixPtAccents(lobbyClean(String(t || ""), 80).replace(/["“”‘’]/g, "").replace(/^\s*(?:\d{1,2}[.)]\s*|[-–•]\s*)/, "").replace(/\s+/g, " ").trim());
   x = x.replace(/[.;:,]+$/, "").trim();
   if (x.length > QR_MAX_CHARS) {
     const cut = x.slice(0, QR_MAX_CHARS + 1);
@@ -13585,7 +13604,7 @@ async function qrGenerate(tag, gen) {
   ].join("\n") : [
     `Você sugere respostas rápidas para o jogador humano de Victoria 3, que governa ${pName}, numa conversa privada com ${cName}.`,
     `Escreva 3 respostas que ELE mandaria agora para a última fala de ${cName}: na voz dele (1ª pessoa), português do Brasil, tom de chat de multiplayer entre governantes (direto; pode ser informal).`,
-    `Cada resposta: no máximo ${QR_MAX_CHARS - 2} caracteres, sem aspas, sem emoji.`,
+    `Cada resposta: no máximo ${QR_MAX_CHARS - 2} caracteres, com acentuação correta em português (ç, ã, é, ó), sem aspas, sem emoji.`,
     openProp
       ? `Uma proposta formal de tratado de ${cName} JÁ foi enviada à carta diplomática do topo (${propSummary || "tratado"}). NUNCA sugira "Manda a proposta". As 3 devem ser DIFERENTES: 1ª diz que vai assinar ou pergunta um detalhe; 2ª contrapropõe/pede para mudar os termos ou abaixar o preço aqui no chat; 3ª recusa e pede outra oferta.`
       : `As 3 devem ser DIFERENTES: a 1ª aceita, concorda ou pede para seguir; a 2ª negocia, pergunta o preço, a condição ou um detalhe; a 3ª recusa, desconfia ou muda de assunto.`,
