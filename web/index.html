@@ -14198,6 +14198,7 @@ function writeLivePlanGui(opts = {}) {
 let ymlWriteRunning = false;
 let ymlWriteDirty = false;
 let ymlWriteDeferred = false;
+let lastYmlConnectedWritten = false;
 let lastSwReloadWindowUntil = 0; // [FRENTE:ctd_pause] janela de proteção contra escrita de .yml durante switchlanguage/Reloaded localization
 let lastGameRunSeen = 0;       // AI_REQ|RUN| (jogo andando, menu, carregamento de save, boot ai_x_boot ou busy)
 let lastGameSafePauseSeen = 0; // AI_REQ|P_OK| (em jogo, pausado estavel >=3s, fora de boot/busy)
@@ -14221,6 +14222,12 @@ function isYmlWriteBlockedByGame() {
   // Fecha a brecha da Frente C: silencio no debug.log NUNCA libera gravacao de .yml com o jogo andando!
   if (lastSwReloadWindowUntil > now) return true;   // [FRENTE:ctd_pause] não gravar .yml durante switchlanguage/Reloaded localization
   if (isLiveChannelActive()) {
+    // Se o jogo foi fechado abruptamente ou está totalmente ocioso (>20s sem RUN|, LIVE_OK| ou atividade de debug.log),
+    // libera o .yml para não travar AI_BRIDGE_STATUS em UNCONFIGURED para sempre.
+    const idleLong = (!lastGameRunSeen || (now - lastGameRunSeen) > 20000)
+      && (!lastDebugLogActivity || (now - lastDebugLogActivity) > 20000)
+      && (!lastLiveOkTs || (now - lastLiveOkTs) > 20000);
+    if (idleLong) return false;
     if (lastGameRunSeen > 0 && (now - lastGameRunSeen) < 3500) return true;
     if (!lastGameSafePauseSeen) return true;
     if (lastGameSafePauseSeen < lastGameRunSeen) return true;
@@ -14292,6 +14299,7 @@ function writeDynamicYml() {
           setTimeout(() => writeDynamicYml(), 1800);
           break;
         }
+        if (dynamicFields && dynamicFields.bridgeStatus === "CONNECTED") lastYmlConnectedWritten = true;
         if (typeof markPendingFunnyVoiceWritten === "function") markPendingFunnyVoiceWritten();
         // [FRENTE:baloes_mundo] início — marca balões publicados no .yml em pausa estável (base da validade em meses de jogo)
         if (typeof markBubblesSeenOnReload === "function") markBubblesSeenOnReload();
@@ -53732,8 +53740,17 @@ setInterval(() => {
 
 function onInGameRequest(payload) {
   if (payload.startsWith("MENU_PING|")) {
-    // Responde ao menu principal APENAS via gui/ai_live_hb.gui (nunca grava .yml no menu -> 0 risco 0x3DBEE76)
+    // No menu principal não há partida rodando: limpa travas de sessão anterior (ex.: Alt+F4/reinício)
+    lastGameRunSeen = 0;
+    lastGameSafePauseSeen = 0;
+    liveReloadDetected = false;
+    filewatcherDetected = false;
+    debugModeDetected = false;
     if (typeof writeLiveHeartbeatGui === "function") writeLiveHeartbeatGui({ force: true });
+    // Se AI_BRIDGE_STATUS ainda nunca chegou a ser gravado como CONNECTED no disco, grava uma única vez no menu
+    if (dynamicFields && dynamicFields.bridgeStatus === "CONNECTED" && !lastYmlConnectedWritten && typeof writeDynamicYml === "function") {
+      writeDynamicYml();
+    }
     return;
   }
   if (payload.startsWith("PING|")) { bridgeBeat(); return; }
