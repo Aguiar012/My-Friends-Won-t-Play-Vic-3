@@ -15842,7 +15842,7 @@ async function pollDebugLog(initialScan) {
         const kv = parseKvPipe(line.split("AI_GPR|")[1]);
         const last = parsingSnapshot
           ? (parsingSnapshot._lastGpRef || parsingSnapshot.gps[parsingSnapshot.gps.length - 1])
-          : (gameState && Array.isArray(gameState.gps) && gameState.gps.length ? gameState.gps[gameState.gps.length - 1] : null);
+          : (gameState ? (gameState._lastGpRef || (Array.isArray(gameState.gps) && gameState.gps.length ? gameState.gps[gameState.gps.length - 1] : null)) : null);
         if (last) {
           const prevR = (last.tag && gpCache[last.tag]) || {};
           const _gprChanged = !!(kv.ruler && prevR.ruler && String(kv.ruler).trim().toLowerCase() !== String(prevR.ruler).trim().toLowerCase());
@@ -15864,7 +15864,7 @@ async function pollDebugLog(initialScan) {
         const tr = String(kv.t || "").trim().toLowerCase();
         const last = parsingSnapshot
           ? (parsingSnapshot._lastGpRef || parsingSnapshot.gps[parsingSnapshot.gps.length - 1])
-          : (gameState && Array.isArray(gameState.gps) && gameState.gps.length ? gameState.gps[gameState.gps.length - 1] : null);
+          : (gameState ? (gameState._lastGpRef || (Array.isArray(gameState.gps) && gameState.gps.length ? gameState.gps[gameState.gps.length - 1] : null)) : null);
         if (last && tr) {
           if (!Array.isArray(last.rtraits)) last.rtraits = [];
           if (!last.rtraits.includes(tr)) last.rtraits.push(tr);
@@ -15933,7 +15933,11 @@ async function pollDebugLog(initialScan) {
                 const keepRole = roleRank(ex.role) >= roleRank(merged.role) ? ex.role : merged.role;
                 const keepOv = ex.overlord || merged.overlord || "";
                 Object.assign(ex, merged, { role: keepRole, ...(keepOv ? { overlord: keepOv } : {}) });
-              } else gameState.gps.push(merged);
+                gameState._lastGpRef = ex;
+              } else {
+                gameState.gps.push(merged);
+                gameState._lastGpRef = merged;
+              }
             }
             const flagIcon = lobbyFlagIcon(merged.flag);
             const slot = (dynamicFields.lobbyGps || []).find(x => x && x.tag === gt);
