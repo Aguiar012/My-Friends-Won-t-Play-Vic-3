@@ -13617,10 +13617,11 @@ function qrLiveLines() {
   for (let k = 0; k < 3; k++) L.push(`\t\ton_start = "[GetVariableSystem.Set('ai_qr${k + 1}', '${escLiveGuiStr(q.opts[k] || "", 40)}')]"`);
   return L.join("\n") + "\n";
 }
-function qrHandleRequest(rawTag, idx, seq, via) {
+function qrHandleRequest(rawTag, idx, seq, via, awaitSeq) {
   rawTag = String(rawTag || "").trim().toUpperCase();
   seq = String(seq || "").trim();
   const key = `${rawTag}|${idx}|${seq}`;
+  if (typeof holdReplySeqForGame === "function") holdReplySeqForGame(awaitSeq);
   if (qrHandled.has(key)) return;
   const ent = /^[A-Z][A-Z0-9]{2}$/.test(rawTag) ? qrLookup(rawTag, seq) : null;
   const text = ent && ent.opts ? ent.opts[idx - 1] : "";
@@ -16174,18 +16175,14 @@ async function pollDebugLog(initialScan) {
         // The game cannot hand an editbox's text to a mod, but it logs each word as an unknown formatting tag
         // ("#aiwD07palavra#!"): 'aiw' + d/c/l (decree/chat/lobby) + 2-digit index + word (lowercased, accents folded).
         // 23/11: tambem aceita '#aiwlsend|<target>#!' (canal sem console, imune a "You can't add new commands while the console is still running commands").
-        const mQrTag = line.match(/Unknown formatting tag 'aiwqr\|([a-z0-9]{3})\|(\d)\|(qr_[0-9_]+)/i);   // [FRENTE:respostas_rapidas 27/11]
-        if (mQrTag && !initialScan) { try { qrHandleRequest(mQrTag[1], parseInt(mQrTag[2], 10) || 0, mQrTag[3], "tag"); } catch {} }
+        const mQrTag = line.match(/Unknown formatting tag 'aiwqr\|([a-z0-9]{3})\|(\d)\|(qr_[0-9_]+)(?:\|(rep_[0-9a-z_]+))?/i);   // [FRENTE:respostas_rapidas 27/11]
+        if (mQrTag && !initialScan) { try { qrHandleRequest(mQrTag[1], parseInt(mQrTag[2], 10) || 0, mQrTag[3], "tag", mQrTag[4] || ""); } catch {} }
         const mSend = !mQrTag && !initialScan && line.match(/Unknown formatting tag 'aiwlsend\|([^|'\s!]+)/);
         if (mSend) {
           // [FRENTE:chat_fix 24/11] o jogo manda junto o AI_REPLY_SEQ que ele espera mudar: volta a ele e segura até a resposta (máx. 25 s)
           try {
             const mAw = line.match(/aiwlsend\|[^|']+\|(rep_[0-9a-z_]+)/i);
-            if (mAw && Date.now() >= replyHoldUntil) {
-              const awaitSeq = mAw[1];
-              replyHoldUntil = Date.now() + 25000;
-              if (dynamicFields.replySeq !== awaitSeq) { dynamicFields.replySeq = awaitSeq; writeDynamicYml(); }
-            }
+            if (mAw && typeof holdReplySeqForGame === "function") holdReplySeqForGame(mAw[1]);
           } catch {}
           let tgt = String(mSend[1] || "").replace(/[\x00-\x1f!]+/g, "").trim();
           if (tgt) {
@@ -16322,6 +16319,7 @@ async function pollDebugLog(initialScan) {
       } else if (line.includes("AI_REQ|SW_END|")) {
         if (!initialScan) {
           const nowSwEnd = Date.now();
+          if (dynamicFields && dynamicFields.replySeq) lastSwLoadedReplySeq = dynamicFields.replySeq;
           lastDebugLogActivity = nowSwEnd;
           lastSwReloadWindowUntil = nowSwEnd + 250;
           if (!(lastGameRunSeen > 0 && (nowSwEnd - lastGameRunSeen) < 3500)) {
@@ -52846,6 +52844,17 @@ let playerQueue = [], playerBusy = false;
 // que via na hora do envio e relê a cada 1,6 s até ele mudar). Se ele muda por outro motivo antes da resposta, o jogo para de reler e a
 // resposta só aparece na releitura periódica (até 30 s depois). Enquanto há envio esperando resposta, só a resposta muda o marcador.
 let replyHoldUntil = 0;
+let lastSwLoadedReplySeq = "";
+function holdReplySeqForGame(awaitSeq) {
+  const seq = String(awaitSeq || lastSwLoadedReplySeq || "").trim();
+  if (!seq || !/^rep_[0-9a-z_]+$/i.test(seq)) return;
+  if (Date.now() < replyHoldUntil && dynamicFields.replySeq === seq) return;
+  replyHoldUntil = Date.now() + 25000;
+  if (dynamicFields.replySeq !== seq) {
+    dynamicFields.replySeq = seq;
+    writeDynamicYml();
+  }
+}
 function bumpReply(force = false) {
   if (!force && Date.now() < replyHoldUntil) return;
   if (force) replyHoldUntil = 0;
@@ -53906,6 +53915,7 @@ function onInGameRequest(payload) {
         || { tag: rawTag, name: (gpCache && gpCache[rawTag] && gpCache[rawTag].name) || rawTag, role: "diplo", flagIcon: (gpCache && gpCache[rawTag] && gpCache[rawTag].flag) || "" };
       ensureDiploSlot(cObj, { pin: true });
       if (typeof markDiplomaticInboxRead === "function") markDiplomaticInboxRead(rawTag, { refreshLive: true }); // [FRENTE:diplomatic_inbox]
+      if (typeof holdReplySeqForGame === "function") holdReplySeqForGame(parts[2] || "");
       if (!cList.some(x => x && x.tag === rawTag)) requestExtraCountryMeta(rawTag, { force: true });
       const extList = cList.some(x => x && x.tag === rawTag) ? cList : cList.concat([cObj]);
       try { dmPublish(extList); } catch {}
@@ -53917,7 +53927,7 @@ function onInGameRequest(payload) {
   }
   if (payload.startsWith("QR|")) {   // [FRENTE:respostas_rapidas 27/11]
     const parts = payload.slice(3).split("|");
-    qrHandleRequest(parts[0], parseInt(parts[1], 10) || 0, parts[2], parts[3] || "console");
+    qrHandleRequest(parts[0], parseInt(parts[1], 10) || 0, parts[2], parts[3] || "console", parts[4] || "");
     return;
   }
   if (payload.startsWith("QUICK_DM|")) {
@@ -53943,6 +53953,7 @@ function onInGameRequest(payload) {
         || { tag: rawTag, name: (gpCache && gpCache[rawTag] && gpCache[rawTag].name) || rawTag, role: "diplo", flagIcon: (gpCache && gpCache[rawTag] && gpCache[rawTag].flag) || "" };
       ensureDiploSlot(cObj, { pin: true });
       if (typeof markDiplomaticInboxRead === "function") markDiplomaticInboxRead(rawTag, { refreshLive: true }); // [FRENTE:diplomatic_inbox]
+      if (typeof holdReplySeqForGame === "function") holdReplySeqForGame(parts[2] || "");
       if (!cList.some(x => x && x.tag === rawTag)) requestExtraCountryMeta(rawTag, { force: true });
       playerQueue.push({ kind: "dm", target: rawTag, text: msg });
       flushPlayer();
