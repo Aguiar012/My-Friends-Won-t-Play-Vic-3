@@ -13493,7 +13493,7 @@ function qrPublish(tag, opts, meta = null) {
   const q = { seq, opts: opts.slice(0, 3), ...(meta && meta.proposalAware ? { proposalAware: true } : {}) };
   dynamicFields.dmQr[tag] = q;
   qrHist.push({ seq, tag, opts: q.opts });
-  if (qrHist.length > 40) qrHist.splice(0, qrHist.length - 40);
+  if (qrHist.length > 400) qrHist.splice(0, qrHist.length - 400);
   qrLatest = { tag, seq, opts: q.opts };
   try { ponteLogAppend(`[QR] tag=${tag} seq=${seq} ${q.opts.join(" | ")}`).catch(() => {}); } catch {}
   // só reescreve o arquivo ao vivo se ele ainda contém essa mesma resposta (nunca por cima do "pensando...")
@@ -13594,6 +13594,9 @@ function qrLookup(tag, seq) {
   const cur = dynamicFields.dmQr && dynamicFields.dmQr[tag];
   if (cur && cur.seq === seq) return cur;
   for (let i = qrHist.length - 1; i >= 0; i--) if (qrHist[i].seq === seq && qrHist[i].tag === tag) return qrHist[i];
+  // Fallback seguro: se um seq antigo saiu do histórico ou foi renovado, usa a QR mais recente daquele país
+  if (cur && Array.isArray(cur.opts) && cur.opts.length) return cur;
+  for (let i = qrHist.length - 1; i >= 0; i--) if (qrHist[i].tag === tag && Array.isArray(qrHist[i].opts) && qrHist[i].opts.length) return qrHist[i];
   return null;
 }
 function qrLiveLines() {
@@ -17686,6 +17689,7 @@ const typedWords = { d: {}, c: {}, l: {} };
 // [FRENTE:fix_send_race] Snapshot curto do último texto digitado não-vazio (recupera envio quando r1 colide com P_OK e a GUI limpa aiwl01 ! antes de r2/r3)
 const lastTypedNonEmpty = { d: { text: "", at: 0 }, c: { text: "", at: 0 }, l: { text: "", at: 0 } };
 const lastLobbyDeliveredAt = {};
+const lastLobbyDeliveredMsg = {};
 
 function peekTyped(kind) {
   const words = [];
@@ -53962,7 +53966,15 @@ function onInGameRequest(payload) {
     const retryTag = (sep >= 0 ? rest.slice(sep + 1) : "").trim().toLowerCase();
     const msg = assembleTyped("l").trim();
     const normTgtKey = target.toUpperCase();
-    if (msg) lastLobbyDeliveredAt[normTgtKey] = Date.now();
+    const prevDel = lastLobbyDeliveredMsg[normTgtKey];
+    if (msg && prevDel && prevDel.text === msg && (Date.now() - prevDel.at) < 4500) {
+      try { ponteLogAppend(`[SEND-DEDUPE] target=${normTgtKey} via=${retryTag || "console"} dup=${Date.now() - prevDel.at}ms`).catch(() => {}); } catch {}
+      return;
+    }
+    if (msg) {
+      lastLobbyDeliveredAt[normTgtKey] = Date.now();
+      lastLobbyDeliveredMsg[normTgtKey] = { text: msg, at: Date.now() };
+    }
     // [FRENTE:fix_send_race] Se o ultimo retry (r2/r3) chegar vazio e NADA estiver em andamento (nem playerBusy nem fila), destrava ai_await sem cortar resposta em curso!
     if (!msg && (retryTag === "r2" || retryTag === "r3")) {
       const lastOk = lastLobbyDeliveredAt[normTgtKey] || 0;
