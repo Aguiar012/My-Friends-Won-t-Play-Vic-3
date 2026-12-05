@@ -13158,12 +13158,16 @@ function buildDynamicYmlContent(langHeader) {
   _ymlLangOverride = langHeader;
   try {
   const df = (k) => dynamicFieldForLang(k, langHeader);
+  const _saveTag = String((gameState && gameState.tag) || (councilState && councilState.playerTag) || "").trim().toUpperCase();
+  const _saveCamp = String((gameState && gameState.campaign && String(gameState.campaign) !== "0") ? gameState.campaign : ((councilState && councilState.campaign) || "")).replace(/[^0-9]/g, "");
   const extraLangCodeLine = (langHeader !== "l_braz_por" && langHeader !== "l_english") ? ` AI_LANG_CODE:0 "${escYml(langHeader)}"\n` : "";
   return `\uFEFF${langHeader}:
 ${extraLangCodeLine} AI_SEQ:0 "${escYml(dynamicFields.seq)}"
  AI_CMD:0 "${escYml(dynamicFields.cmd)}"
 ${sguiList(dynamicFields.cmd, 24).concat(Array(24).fill("")).slice(0, 24).map((x, i) => ` AI_CMD_C${i + 1}:0 "${escYml(x)}"`).join("\n")}
  AI_BRIDGE_STATUS:0 "${escYml(dynamicFields.bridgeStatus)}"
+ AI_SAVE_TAG:0 "${escYml(_saveTag)}"
+ AI_SAVE_CAMP:0 "${escYml(_saveCamp)}"
  AI_BRIDGE_BADGE:0 "${escYml(df("bridgeBadge"))}"
  AI_STATUS_TEXT:0 "${escYml(df("status"))}"
  AI_EVENT_TITLE:0 "${escYml(df("title"))}"
@@ -13413,6 +13417,21 @@ function enqueueLiveGuiWrite(fileName, taskFn) {
   _liveGuiWriteQueue = next.catch(() => {});
   return next;
 }
+// [FRENTE:ctd_checksum] Protege gui/ e localization/ durante checksum.cpp (boot e toggle debug_mode -> evita VFSOpen Error / crash 0x3DE5631)
+let checksumBusyUntil = 0;
+function markChecksumWindow(ms = 10000) {
+  const until = Date.now() + Math.max(1000, Number(ms) || 10000);
+  if (until > checksumBusyUntil) checksumBusyUntil = until;
+}
+function isChecksumWindowActive() {
+  return Date.now() < checksumBusyUntil;
+}
+async function waitForChecksumWindow(maxWaitMs = 16000) {
+  const deadline = Date.now() + maxWaitMs;
+  while (isChecksumWindowActive() && Date.now() < deadline) {
+    await new Promise(r => setTimeout(r, 200));
+  }
+}
 const LIVE_GUI_RETRY_MS = LIVE_MOVE_RETRY_MS;
 async function writeLiveGuiAtomic(fileHandle, guiText, opts = {}) {
   if (!fileHandle) return false;
@@ -13426,6 +13445,12 @@ async function _writeLiveGuiAtomicInner(fileHandle, guiText, opts = {}) {
   const fileName = String((opts && opts.fileName) || (fileHandle && fileHandle.name) || "");
   const dirHandle = (opts && opts.dirHandle) || modGuiDirHandle || null;
   let lastErr = null;
+  // [FRENTE:ctd_checksum] aguarda janela silenciosa se checksum.cpp estiver varrendo gui/
+  await waitForChecksumWindow(16000);
+  if (isChecksumWindowActive()) {
+    recordBridgeWriteDeferral("gui_checksum", fileName, new Error("checksum active"));
+    return false;
+  }
   // Caminho 1: gancho atomico nativo (Node/harness: temp + rename)
   if (typeof fileHandle.writeAtomic === "function") {
     for (let attempt = 0; attempt <= LIVE_GUI_RETRY_MS.length; attempt++) {
@@ -13467,6 +13492,11 @@ async function _writeLiveGuiAtomicInner(fileHandle, guiText, opts = {}) {
             tmpWritten = true;
           }
           if (!tmpWritten) throw new Error("tmp gui file not written");
+          await waitForChecksumWindow(16000);
+          if (isChecksumWindowActive()) {
+            recordBridgeWriteDeferral("gui_checksum", fileName, new Error("checksum active"));
+            return false;
+          }
           await tmpHandle.move(dirHandle, fileName);
           tmpHandle = null; tmpName = ""; tmpWritten = false;
           recordBridgeWriteSuccess();
@@ -13506,6 +13536,11 @@ async function _writeLiveGuiAtomicInner(fileHandle, guiText, opts = {}) {
   }
   for (let attempt = 0; attempt <= LIVE_GUI_RETRY_MS.length; attempt++) {
     try {
+      await waitForChecksumWindow(16000);
+      if (isChecksumWindowActive()) {
+        recordBridgeWriteDeferral("gui_checksum", fileName, new Error("checksum active"));
+        return false;
+      }
       const w = await fileHandle.createWritable({ keepExistingData: false });
       try {
         await w.write(bytes);
@@ -13529,13 +13564,16 @@ let liveHbWriteRunning = false;
 let liveHbDirty = false;
 let liveHbSeqNum = 0;
 let lastLiveHbWriteAt = 0;
-const HB_INGAME_INTERVAL_MS = 28000;   // [FRENTE:ctd_crswap] em jogo ativo, batimento a cada 28 s em vez de 4 s (86% menos gravações em gui/)
+const HB_INGAME_INTERVAL_MS = 40000;   // [FRENTE:ctd_crswap] em jogo ativo, batimento a cada 40 s (evita colisão com checksum)
 function isGameInActiveMatch() {
   return !!(isLiveChannelActive() || lastGameRunSeen > 0 || lastGameSafePauseSeen > 0);
 }
 function writeLiveHeartbeatGui(opts = {}) {
   if (!modLiveHbGuiHandle) return Promise.resolve();
   const force = !!(opts && opts.force);
+  if (!force && isChecksumWindowActive()) {
+    return Promise.resolve();
+  }
   if (!force && isGameInActiveMatch() && lastLiveHbWriteAt > 0 && (Date.now() - lastLiveHbWriteAt) < HB_INGAME_INTERVAL_MS) {
     return Promise.resolve();
   }
@@ -13726,6 +13764,7 @@ function writeLiveBubblesGui(opts = {}) {
         const bseq = `bub_${Date.now()}_${liveBubblesSeqNum}`;
         cmds.push(`\t\ton_start = "[GetVariableSystem.Set('ai_lb_loaded_seq', '${bseq}')]"`);
         cmds.push(`\t\ton_start = "[GetVariableSystem.Set('ai_lb_seq', '${bseq}')]"`);
+        cmds.push(livePTag ? `\t\ton_start = "[GetVariableSystem.Set('ai_live_save_tag', '${escLiveGuiStr(livePTag, 8)}')]"` : `\t\ton_start = "[GetVariableSystem.Clear('ai_live_save_tag')]"`);
         cmds.push(`\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"`);
         cmds.push(active.length ? `\t\ton_start = "[GetVariableSystem.Set('ai_bubbles_on', 'yes')]"` : `\t\ton_start = "[GetVariableSystem.Clear('ai_bubbles_on')]"` );
         // [FRENTE:ao_vivo] idempotente por ai_lb_loaded_seq + handshake AI_REQ|LIVE_OK|bubbles|<bseq>
@@ -14602,12 +14641,13 @@ function buildLivePlanGuiContent() {
   return { sig, text, seq, gids, len: safeCmds.length, hasRealPlan };
 }
 
-function flushLivePlanGuiNow() {
+function flushLivePlanGuiNow(opts = {}) {
   if (liveGuiDebounceTimer) { clearTimeout(liveGuiDebounceTimer); liveGuiDebounceTimer = null; }
   liveGuiDebounceFirstAt = 0;
   if (!modLiveGuiHandle) return Promise.resolve();
+  const allowEmpty = !!(opts && opts.allowEmpty);
   const built = buildLivePlanGuiContent();
-  if (!built.hasRealPlan || built.sig === lastLiveGuiSig) return Promise.resolve();
+  if ((!built.hasRealPlan && !allowEmpty) || built.sig === lastLiveGuiSig) return Promise.resolve();
   liveGuiWriteDirty = true;
   if (liveGuiWriteRunning) return Promise.resolve();
   liveGuiWriteRunning = true;
@@ -14616,17 +14656,17 @@ function flushLivePlanGuiNow() {
       while (liveGuiWriteDirty) {
         liveGuiWriteDirty = false;
         const cur = buildLivePlanGuiContent();
-        if (!cur.hasRealPlan || cur.sig === lastLiveGuiSig) continue;
+        if ((!cur.hasRealPlan && !allowEmpty) || cur.sig === lastLiveGuiSig) continue;
         // Registra os gids exatos no ledger para onPlanDone drenar somente os grupos executados ao vivo (preservando stories p/ pausa)
-        if (typeof planSeqLedger === "object" && planSeqLedger) {
+        if (cur.hasRealPlan && typeof planSeqLedger === "object" && planSeqLedger) {
           planSeqLedger[cur.seq] = { len: cur.len, gids: cur.gids.slice() };
         }
-        if (typeof planSeqLen === "object" && planSeqLen) {
+        if (cur.hasRealPlan && typeof planSeqLen === "object" && planSeqLen) {
           planSeqLen[cur.seq] = cur.len;
         }
         const okPlan = await writeLiveGuiAtomic(modLiveGuiHandle, cur.text, { fileName: "ai_live_plan.gui" });
         if (!okPlan) {
-          setTimeout(() => writeLivePlanGui({ immediate: true }), 2500);
+          setTimeout(() => writeLivePlanGui({ immediate: true, allowEmpty }), 2500);
           continue;
         }
         lastLiveGuiSig = cur.sig;
@@ -14635,7 +14675,7 @@ function flushLivePlanGuiNow() {
       console.warn("writeLivePlanGui", e && e.message);
     } finally {
       liveGuiWriteRunning = false;
-      if (liveGuiWriteDirty) flushLivePlanGuiNow();
+      if (liveGuiWriteDirty) flushLivePlanGuiNow({ allowEmpty });
     }
   })();
   return Promise.resolve();
@@ -14646,23 +14686,46 @@ const LIVE_PLAN_ACTIONS_ENABLED = true;
 function writeLivePlanGui(opts = {}) {
   if (!LIVE_PLAN_ACTIONS_ENABLED) return Promise.resolve();
   if (!modLiveGuiHandle) return Promise.resolve();
+  const allowEmpty = !!(opts && opts.allowEmpty);
   const built = buildLivePlanGuiContent();
-  if (!built.hasRealPlan || built.sig === lastLiveGuiSig) return Promise.resolve();
+  if ((!built.hasRealPlan && !allowEmpty) || built.sig === lastLiveGuiSig) return Promise.resolve();
   // [FRENTE:perf] 23/11: debounce/coalesce (1.8s, cap 3.5s) agrupa ondas paralelas em 1 unica gravacao de gui/ai_live_plan.gui
   if ((opts && opts.immediate) || typeof setTimeout !== "function") {
-    return flushLivePlanGuiNow();
+    return flushLivePlanGuiNow({ allowEmpty });
   }
   const now = Date.now();
   if (!liveGuiDebounceFirstAt) liveGuiDebounceFirstAt = now;
   const elapsed = now - liveGuiDebounceFirstAt;
   const delay = Math.max(0, Math.min(LIVE_GUI_DEBOUNCE_MS, LIVE_GUI_MAX_WAIT_MS - elapsed));
   if (liveGuiDebounceTimer) { clearTimeout(liveGuiDebounceTimer); liveGuiDebounceTimer = null; }
-  if (delay <= 0) return flushLivePlanGuiNow();
+  if (delay <= 0) return flushLivePlanGuiNow({ allowEmpty });
   liveGuiDebounceTimer = setTimeout(() => {
     liveGuiDebounceTimer = null;
-    flushLivePlanGuiNow();
+    flushLivePlanGuiNow({ allowEmpty });
   }, delay);
   return Promise.resolve();
+}
+
+let menuLiveStubCleared = false;
+function clearLiveSessionFiles(reason = "") {
+  lastLiveDmPayload = null;
+  liveDmPendingPayload = null;
+  liveDmFileSeq = "";
+  lastLiveBubblesBodySig = "";
+  lastLiveGuiSig = "";
+  lastLiveGuiSlotsKey = "";
+  lastLiveGuiSeq = "plan_0";
+  if (typeof writeLiveBubblesGui === "function" && modLiveBubblesGuiHandle) {
+    try { writeLiveBubblesGui({ forceNewSeq: true }); } catch {}
+  }
+  if (modLiveDmGuiHandle && typeof writeLiveGuiAtomic === "function") {
+    const clrSeq = `dm_clear_${Date.now()}`;
+    const dmStub = `\uFEFF# [FRENTE:ao_vivo] Limpeza de canal privado entre campanhas (${String(reason || "reset")})\nwidget = {\n\tname = "ai_live_dm_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = "[IsInGame]"\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_ldm_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(GetVariableSystem.Exists('ai_boot_done')), EqualTo_string(GetVariableSystem.Get('ai_ldm_loaded_seq'), '${clrSeq}')), 'ai_ldm_noop', 'ai_ldm_load'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_ldm_load"\n\t\tduration = 0.15\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_loaded_seq', '${clrSeq}')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_ready')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_playing')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_tag')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_seq')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_player')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_full')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_step')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_qr_tag')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_qr_seq')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_qr1')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_qr2')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_qr3')]"\n\t\ton_finish = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_SKIP')]"\n\t}\n}\n`;
+    writeLiveGuiAtomic(modLiveDmGuiHandle, dmStub, { fileName: "ai_live_dm.gui" }).catch(() => {});
+  }
+  if (modLiveGuiHandle && typeof writeLivePlanGui === "function") {
+    try { writeLivePlanGui({ immediate: true, allowEmpty: true }); } catch {}
+  }
 }
 
 let ymlWriteRunning = false;
@@ -14693,6 +14756,7 @@ function isYmlWriteBlockedByGame() {
   // o .yml SO pode ser gravado em pausa estavel confirmada (AI_REQ|P_OK| recente <= 5s).
   // Fecha a brecha da Frente C: silencio no debug.log NUNCA libera gravacao de .yml com o jogo andando!
   if (lastSwReloadWindowUntil > now) return true;   // [FRENTE:ctd_pause] não gravar .yml durante switchlanguage/Reloaded localization
+  if (isChecksumWindowActive()) return true;        // [FRENTE:ctd_checksum] não gravar .yml durante checksum.cpp
   if (isLiveChannelActive()) {
     // Se o jogo foi fechado abruptamente ou está totalmente ocioso (>20s sem RUN|, LIVE_OK| ou atividade de debug.log),
     // libera o .yml para não travar AI_BRIDGE_STATUS em UNCONFIGURED para sempre.
@@ -16027,6 +16091,7 @@ async function pollDebugLog(initialScan) {
     const rotated = !initialScan && debugLogOffset > 0 && (file.size < debugLogOffset || headChanged);
     if (rotated) {
       // [logrot 27/11] o log pode girar varias vezes entre duas leituras: acha o arquivo lido pelo cabecalho
+      markChecksumWindow(14000);
       try { tail = await readRotatedDebugTail(logsDir, debugLogHeadSig, debugLogOffset); } catch {}
       debugLogOffset = 0;
     }
@@ -16068,7 +16133,17 @@ async function pollDebugLog(initialScan) {
     let completedSnapInChunk = null;   // [FRENTE:sem_pausa] consolida multiplos retratos no mesmo chunk em 1 unica entrega
     const lines = chunkText ? chunkText.split(/\r?\n/) : [];
     for (const line of lines) {
+      if (!initialScan && (
+        line.includes("Starting checksum calculation") ||
+        line.includes("Running console command: debug_mode") ||
+        line.includes("Running console command: reload gui") ||
+        line.includes("Turning debug ON") ||
+        line.includes("Turning debug OFF")
+      )) {
+        markChecksumWindow(line.includes("Turning debug OFF") ? 9500 : 11000);
+      }
       if (line.includes("AI_SNAPSHOT_START|")) {
+        menuLiveStubCleared = false;
         const kv = parseKvPipe(line.split("AI_SNAPSHOT_START|")[1]);
         // [FRENTE:ao_vivo] se a data do jogo avancou fora do scan inicial, o jogo esta andando -> zera pausa estavel
         if (!initialScan && kv.date && gameState && gameState.date && kv.date !== gameState.date) {
@@ -18795,10 +18870,16 @@ function councilResetUi(clearStoryStorage = false, opts = {}) {
   dynamicFields.dmOpenTag = "";
   dynamicFields.dmOpenSeq = "0";
   dynamicFields.dmKeys = [0,1,2,3,4,5,6,7].map(() => ({ seq: "dm_0", mood: "idle", lines: Array(DM_MAX_LINES).fill(""), kinds: Array(DM_MAX_LINES).fill(""), vals: Array(DM_MAX_LINES).fill("") }));
+  dynamicFields.grpKeys = [];
+  dynamicFields.dmQr = {};
+  try { qrLatest = null; } catch {}
+  try { liveDmPendingPayload = null; } catch {}
+  try { liveDmStagePending = null; } catch {}
   dynamicFields.inbox = { count: 0, unreadCount: 0, slots: [] }; // [FRENTE:diplomatic_inbox]
   dynamicFields.gchat = { count: 0, preview: "", lines: [] }; // [FRENTE:general_chat_dock]
   dynamicFields.notes = [];
   dynamicFields.noteSeq = "note_0";
+  dynamicFields.planGroups = [];
   dynamicFields.planQueue = [];
   dynamicFields.planPending = [];
   dynamicFields.planCmd = "event ai_gabinete.3";
@@ -19196,6 +19277,7 @@ function councilStartFresh(tag, key, camp = "") {
   councilState.campaign = camp;
   councilUnpackExtras();
   try { lsSet("vic3_ai_last_council_key", councilKey); } catch {}
+  if (typeof clearLiveSessionFiles === "function") clearLiveSessionFiles("new_campaign");
   renderPlansPanel();
 }
 function syncSnapshotTelemetryToCouncil(snap) {
@@ -54379,7 +54461,7 @@ function onPlanDone(seq) {
 function bridgeBeat() {
   dynamicFields.beat = (dynamicFields.beat + 1) % 999999;
   renderLiveDashboard();
-  if (typeof writeLiveHeartbeatGui === "function") writeLiveHeartbeatGui({ force: true });
+  if (typeof writeLiveHeartbeatGui === "function") writeLiveHeartbeatGui({ force: !isGameInActiveMatch() });
   if (debugModeDetected || isYmlWriteBlockedByGame()) return Promise.resolve();
   return writeDynamicYml();
 }
@@ -54405,6 +54487,10 @@ function onInGameRequest(payload) {
     liveReloadDetected = false;
     filewatcherDetected = false;
     debugModeDetected = false;
+    if (!menuLiveStubCleared && typeof clearLiveSessionFiles === "function") {
+      menuLiveStubCleared = true;
+      clearLiveSessionFiles("menu_ping");
+    }
     if (typeof writeLiveHeartbeatGui === "function") writeLiveHeartbeatGui({ force: true });
     // Se AI_BRIDGE_STATUS ainda nunca chegou a ser gravado como CONNECTED no disco, grava uma única vez no menu
     if (dynamicFields && dynamicFields.bridgeStatus === "CONNECTED" && !lastYmlConnectedWritten && typeof writeDynamicYml === "function") {

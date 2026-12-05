@@ -3,6 +3,8 @@
  AI_CMD:0 "event ai_gabinete.3"
  AI_CMD_C1:0 "ai_sg_ai_gabinete_3"
  AI_BRIDGE_STATUS:0 "UNCONFIGURED"
+ AI_SAVE_TAG:0 ""
+ AI_SAVE_CAMP:0 ""
  AI_BRIDGE_BADGE:0 "#gold AI未設定#!"
  AI_STATUS_TEXT:0 "接続するには https://myfriendswontplayvic3.pages.dev を開いてください。"
  AI_EVENT_TITLE:0 "外交急報"

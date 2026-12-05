@@ -909,10 +909,50 @@ widget = {
 			on_start = "[GetVariableSystem.Clear('ai_pause_seen')]"
 			on_start = "[GetVariableSystem.Clear('ai_pok_sent')]"
 			on_start = "[GetVariableSystem.Set('ai_pstable', 'no')]"
+			on_start = "[GetVariableSystem.Set(Select_CString(Or(StringIsEmpty(Localize('AI_SAVE_TAG')), Not(EqualTo_string(Localize('AI_SAVE_TAG'), GetPlayer.GetTagName))), 'ai_yml_stale', 'ai_yml_stale_noop'), 'yes')]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(Or(StringIsEmpty(Localize('AI_SAVE_TAG')), Not(EqualTo_string(Localize('AI_SAVE_TAG'), GetPlayer.GetTagName))), 'ai_yml_stale_noop', 'ai_yml_stale'))]"
+			on_start = "[GetVariableSystem.Set(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_inb_count'), '0')]"
+			on_start = "[GetVariableSystem.Set(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_inb_unread'), '0')]"
+			on_start = "[GetVariableSystem.Set(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_gchat_count'), '0')]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_gchat_prev'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_inb_1_tag'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_inb_2_tag'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_inb_3_tag'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_inb_4_tag'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_inb_5_tag'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_gchat_1_txt'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_gchat_2_txt'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_gchat_3_txt'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_gchat_4_txt'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_gchat_5_txt'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_gchat_6_txt'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_gchat_7_txt'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_gchat_8_txt'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_lb1_tag'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_lb2_tag'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_lb3_tag'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_ldm_tag'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_ldm_full'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_ldm_seq'))]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_live_save_tag'), GetPlayer.GetTagName), 'ai_stale_noop', 'ai_ldm_player'))]"
 			on_finish = "[GetVariableSystem.Set('ai_plan_applied', Select_CString(GetVariableSystem.Exists('ai_plan_applied'), GetVariableSystem.Get('ai_plan_applied'), Localize('AI_PLAN_SEQ')))]"
 			on_finish = "[GetVariableSystem.Set('ai_live_applied', Select_CString(GetVariableSystem.Exists('ai_live_applied'), GetVariableSystem.Get('ai_live_applied'), 'plan_0'))]"
 			on_finish = "[GetVariableSystem.Clear('ai_x_boot')]"
 			on_finish = "[GetVariableSystem.Clear('ai_x_busy')]"
+		}
+		state = {
+			name = "ai_yml_stale_enter"
+			trigger_when = "[And(Not(GetVariableSystem.Exists('ai_yml_stale')), Or(StringIsEmpty(Localize('AI_SAVE_TAG')), Not(EqualTo_string(Localize('AI_SAVE_TAG'), GetPlayer.GetTagName))))]"
+			duration = 0.05
+			alpha = 1.0
+			on_start = "[GetVariableSystem.Set('ai_yml_stale', 'yes')]"
+		}
+		state = {
+			name = "ai_yml_fresh_clear"
+			trigger_when = "[And(GetVariableSystem.Exists('ai_yml_stale'), EqualTo_string(Localize('AI_SAVE_TAG'), GetPlayer.GetTagName))]"
+			duration = 0.05
+			alpha = 1.0
+			on_start = "[GetVariableSystem.Clear('ai_yml_stale')]"
 		}
 		state = {
 			name = "ai_x_arm"
@@ -1758,7 +1798,7 @@ widget = {
 	widget = {
 		name = "ai_dm_open_watcher"
 		size = { 1 1 }
-		visible = "[And(IsInGame, GetMetaPlayer.GetPlayedOrObservedCountry.IsValid)]"
+		visible = "[And3(IsInGame, GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, Not(GetVariableSystem.Exists('ai_yml_stale')))]"
 		alwaystransparent = yes
 		widget = {
 			size = { 1 1 }
@@ -2660,7 +2700,7 @@ widget = {
 						spacing = 6
 						margin = { 10 8 }
 						minimumsize = { 512 -1 }
-						visible = "[And3(GetVariableSystem.Exists('ai_mind_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_mind_idx'))), EqualTo_string(GetVariableSystem.Get('ai_lobby_target'), Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_TAG'))))]"
+						visible = "[And(Not(GetVariableSystem.Exists('ai_yml_stale')), And3(GetVariableSystem.Exists('ai_mind_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_mind_idx'))), EqualTo_string(GetVariableSystem.Get('ai_lobby_target'), Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_TAG')))))]"
 						using = entry_bg_fancy
 						textbox = { visible = "[Or(StringIsEmpty(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE'))), EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE')), Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE')))]" autoresize = yes max_width = 488 multiline = yes align = left|nobaseline using = tooltip_font fontsize = 13 raw_text = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_HEAD'))]" }
 						textbox = { visible = "[And(Or(StringIsEmpty(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE'))), EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE')), Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_BADGE'))), And(Not(StringIsEmpty(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_LEV')))), Not(EqualTo_string(Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_LEV')), Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_LEV')))))]" autoresize = yes max_width = 488 multiline = yes align = left|nobaseline using = tooltip_font fontsize = 13 raw_text = "[Localize(Concatenate3('AI_MIND_', GetVariableSystem.Get('ai_mind_idx'), '_LEV'))]" }
@@ -2785,7 +2825,7 @@ widget = {
 								margin_left = 10
 								margin_right = 10
 								elide = right
-								visible = "[And4(Not(GetVariableSystem.Exists('ai_chat_hist')), And4(GetVariableSystem.Exists('ai_dm_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_dm_idx'))), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1')), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2'))), Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17'))))]"
+								visible = "[And(Not(GetVariableSystem.Exists('ai_yml_stale')), And4(Not(GetVariableSystem.Exists('ai_chat_hist')), And4(GetVariableSystem.Exists('ai_dm_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_dm_idx'))), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1')), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2'))), Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_L17')))))]"
 								raw_text = "#weak [Localize('AI_UI_OLDER_MSGS')]#!"
 								onclick = "[GetVariableSystem.Set('ai_chat_hist', 'yes')]"
 							}
@@ -2795,7 +2835,7 @@ widget = {
 								margin_left = 10
 								margin_right = 10
 								elide = right
-								visible = "[GetVariableSystem.Exists('ai_chat_hist')]"
+								visible = "[And(Not(GetVariableSystem.Exists('ai_yml_stale')), GetVariableSystem.Exists('ai_chat_hist'))]"
 								raw_text = "#gold [Localize('AI_UI_LATEST_MSGS')]#!"
 								onclick = "[GetVariableSystem.Clear('ai_chat_hist')]"
 							}
@@ -2804,7 +2844,7 @@ widget = {
 							name = "ai_dm_rows_active"
 							direction = vertical
 							spacing = 6
-							visible = "[And4(GetVariableSystem.Exists('ai_dm_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_dm_idx'))), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1')), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2')))]"
+							visible = "[And(Not(GetVariableSystem.Exists('ai_yml_stale')), And4(GetVariableSystem.Exists('ai_dm_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_dm_idx'))), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1')), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2'))))]"
 							flowcontainer = {
 								direction = vertical
 								minimumsize = { 492 -1 }
@@ -3770,7 +3810,7 @@ widget = {
 							name = "ai_grp_rows_active"
 							direction = vertical
 							spacing = 6
-							visible = "[Or(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1'), EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2'))]"
+							visible = "[And(Not(GetVariableSystem.Exists('ai_yml_stale')), Or(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1'), EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2')))]"
 							flowcontainer = {
 								direction = vertical
 								spacing = 4
@@ -4402,7 +4442,7 @@ widget = {
 					spacing = 10
 					margin = { 12 8 }
 					minimumsize = { 512 -1 }
-					visible = "[Or(Not(EqualTo_string(Localize('AI_PROPOSED_CMD'), 'event ai_gabinete.3')), And(And(Not(EqualTo_string(Localize('AI_PROP_QUEUE_POS'), '')), Not(EqualTo_string(Localize('AI_PROP_QUEUE_POS'), 'AI_PROP_QUEUE_POS'))), And3(Not(EqualTo_string(Localize('AI_PROP_QUEUE_LEN'), '')), Not(EqualTo_string(Localize('AI_PROP_QUEUE_LEN'), 'AI_PROP_QUEUE_LEN')), Not(EqualTo_string(Localize('AI_PROP_QUEUE_LEN'), '0')))))]"
+					visible = "[And(Not(GetVariableSystem.Exists('ai_yml_stale')), Or(Not(EqualTo_string(Localize('AI_PROPOSED_CMD'), 'event ai_gabinete.3')), And(And(Not(EqualTo_string(Localize('AI_PROP_QUEUE_POS'), '')), Not(EqualTo_string(Localize('AI_PROP_QUEUE_POS'), 'AI_PROP_QUEUE_POS'))), And3(Not(EqualTo_string(Localize('AI_PROP_QUEUE_LEN'), '')), Not(EqualTo_string(Localize('AI_PROP_QUEUE_LEN'), 'AI_PROP_QUEUE_LEN')), Not(EqualTo_string(Localize('AI_PROP_QUEUE_LEN'), '0'))))))]"
 					background = { using = entry_bg_simple_solid alpha = 0.94 }
 					background = { using = fade_right_colored color = { 0.88 0.68 0.25 1 } alpha = 0.30 }
 					icon = { size = { 26 26 } parentanchor = vcenter texture = "gfx/interface/icons/proposal_icons/proposal_default.dds" }
@@ -6663,7 +6703,7 @@ widget = {
 				direction = vertical
 				minimumsize = { 536 -1 }
 				margin = { 12 8 }
-				visible = "[Not(StringIsEmpty(Localize('AI_NOTE_1')))]"
+				visible = "[And(Not(GetVariableSystem.Exists('ai_yml_stale')), Not(StringIsEmpty(Localize('AI_NOTE_1'))))]"
 				background = { using = entry_bg_simple alpha = 0.88 }
 				textbox = { autoresize = yes multiline = yes max_width = 512 minimumsize = { 512 -1 } align = left|nobaseline using = tooltip_font raw_text = "[Localize('AI_NOTE_1')]" }
 			}
@@ -6671,7 +6711,7 @@ widget = {
 				direction = vertical
 				minimumsize = { 536 -1 }
 				margin = { 12 8 }
-				visible = "[Not(StringIsEmpty(Localize('AI_NOTE_2')))]"
+				visible = "[And(Not(GetVariableSystem.Exists('ai_yml_stale')), Not(StringIsEmpty(Localize('AI_NOTE_2'))))]"
 				background = { using = entry_bg_simple alpha = 0.88 }
 				textbox = { autoresize = yes multiline = yes max_width = 512 minimumsize = { 512 -1 } align = left|nobaseline using = tooltip_font raw_text = "[Localize('AI_NOTE_2')]" }
 			}
@@ -6679,7 +6719,7 @@ widget = {
 				direction = vertical
 				minimumsize = { 536 -1 }
 				margin = { 12 8 }
-				visible = "[Not(StringIsEmpty(Localize('AI_NOTE_3')))]"
+				visible = "[And(Not(GetVariableSystem.Exists('ai_yml_stale')), Not(StringIsEmpty(Localize('AI_NOTE_3'))))]"
 				background = { using = entry_bg_simple alpha = 0.88 }
 				textbox = { autoresize = yes multiline = yes max_width = 512 minimumsize = { 512 -1 } align = left|nobaseline using = tooltip_font raw_text = "[Localize('AI_NOTE_3')]" }
 			}
@@ -6691,7 +6731,7 @@ widget = {
 				align = left|nobaseline
 				using = tooltip_font
 				fontsize = 14
-				visible = "[And3(StringIsEmpty(Localize('AI_NOTE_1')), StringIsEmpty(Localize('AI_NOTE_2')), StringIsEmpty(Localize('AI_NOTE_3')))]"
+				visible = "[Or(GetVariableSystem.Exists('ai_yml_stale'), And3(StringIsEmpty(Localize('AI_NOTE_1')), StringIsEmpty(Localize('AI_NOTE_2')), StringIsEmpty(Localize('AI_NOTE_3'))))]"
 				raw_text = "#weak [Localize('AI_UI_NO_MOVEMENTS')]#!"
 			}
 		}

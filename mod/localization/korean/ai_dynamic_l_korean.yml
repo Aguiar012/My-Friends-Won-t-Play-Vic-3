@@ -3,6 +3,8 @@
  AI_CMD:0 "event ai_gabinete.3"
  AI_CMD_C1:0 "ai_sg_ai_gabinete_3"
  AI_BRIDGE_STATUS:0 "UNCONFIGURED"
+ AI_SAVE_TAG:0 ""
+ AI_SAVE_CAMP:0 ""
  AI_BRIDGE_BADGE:0 "#gold AI 미설정#!"
  AI_STATUS_TEXT:0 "연결하려면 https://myfriendswontplayvic3.pages.dev 를 여세요."
  AI_EVENT_TITLE:0 "외교 전문"
