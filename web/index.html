@@ -10477,6 +10477,18 @@ function normalizeLobbyDly(arr) {
   if (src.length >= LOBBY_MAX_LINES) return src.slice(-LOBBY_MAX_LINES);
   return Array(LOBBY_MAX_LINES - src.length).fill("m").concat(src);
 }
+function dmSanitizeCardSlot(kind, val) {
+  let k = String(kind || "");
+  let v = String(val || "").trim();
+  if (k === "fail" && v) {
+    if (/^(?:(?:consequ[êe]ncia|consequence)\s*·\s*)?(?:diplomatas\s+expulsos|diplomats?\s+expelled|agita[çc][ãa]o|unrest|separatismo|separatism|golpe|coup|repres[áa]lia|reprisal)$/i.test(v)) k = "relations_down";
+    else if (/^(?:(?:consequ[êe]ncia|consequence)\s*·\s*)?(?:jogada\s+diplom[áa]tica|diplomatic\s+play)$/i.test(v)) k = "war";
+  }
+  if (k === "embargo" && /^embargo$/i.test(v)) v = "";
+  else if (k === "rivalry" && /^(?:rivalidade|rivalry)$/i.test(v)) v = "";
+  else if (k === "fail" && /^(?:sem\s+resposta|no\s+reply|no\s+response)$/i.test(v)) v = "";
+  return { kind: k, val: v };
+}
 function normalizeDmSlotArray(d, size) {
   const lines = Array.isArray(d && d.lines) ? d.lines : [];
   const kinds = Array.isArray(d && d.kinds) ? d.kinds : [];
@@ -10484,7 +10496,8 @@ function normalizeDmSlotArray(d, size) {
   const len = Math.max(lines.length, kinds.length, vals.length);
   const items = [];
   for (let i = 0; i < len; i++) {
-    items.push({ text: String(lines[i] || ""), kind: String(kinds[i] || ""), val: String(vals[i] || "") });
+    const clean = dmSanitizeCardSlot(kinds[i], vals[i]);
+    items.push({ text: String(lines[i] || ""), kind: clean.kind, val: clean.val });
   }
   const sliced = items.slice(-size);
   const pad = Math.max(0, size - sliced.length);
@@ -31065,7 +31078,7 @@ function classifyDmEffect(rawText, playerName = "") {
     return { kind: "fail", text: en ? "The bridge does not know this country yet; unpause for a month" : "A ponte ainda não conhece esse país; despause um mês", val: en ? "Unavailable" : "Indisponível", prio: 60 };
   }
   if (/sem\s+resposta|não\s+respondeu|silêncio|ignorou\s+a\s+carta|sem\s+retorno|recusou-se\s+a\s+responder|demorando\s+a\s+responder|no\s+response/.test(low)) {
-    return { kind: "fail", text: dmCleanEffectText(raw.replace(/^(?:sem\s+resposta|no\s+response):\s*/i, "")), val: en ? "No response" : "Sem resposta", prio: 60 };
+    return { kind: "fail", text: dmCleanEffectText(raw.replace(/^(?:sem\s+resposta|no\s+response):\s*/i, "")), val: "", prio: 60 };
   }
 
   // 8) Notas informativas
@@ -37457,14 +37470,14 @@ function onContractJeLog(kind, kv) {
   } else if (res === "quit") {   // [FRENTE:contratos_v2] o jogador rompeu pelo botão do Diário: custo menor, sem boato
     agentAdjustTrust(e.actor, pTag, -12, `rompeu o contrato "${e.title}" antes do prazo`, { date: dateStr });
     agentRemember(e.actor, `o jogador ROMPEU o contrato "${e.title}" (${e.duty}) pelo Diário, antes do prazo.`);
-    dmPush(e.actor, "SYS", isGameEn() ? "Contract abandoned by player (logged in Journal)" : "Contrato rompido pelo jogador (registrado no Diário)", { kind: "fail", val: e.title });
+    dmPush(e.actor, "SYS", isGameEn() ? "Contract abandoned by player (logged in Journal)" : "Contrato rompido pelo jogador (registrado no Diário)", { kind: "relations_down", val: e.title });
     // [FRENTE:consequencias] início
     try { if (typeof onPlayerBreachDetected === "function") onPlayerBreachDetected({ actor: e.actor, actorName: e.actorName, target: pTag, source: "je_contract_quit", title: e.title, reason: `rompeu antes do prazo (${e.duty || e.title})`, severity: "medium" }); } catch {}
     // [FRENTE:consequencias] fim
   } else if (res === "broken") {
     agentAdjustTrust(e.actor, pTag, -28, `quebrou o contrato "${e.title}" (${e.duty})`, { date: dateStr });
     agentRemember(e.actor, `o jogador QUEBROU o contrato "${e.title}" (${e.duty}). Não confie na palavra de ${pTag}.`);
-    dmPush(e.actor, "SYS", isGameEn() ? "Contract broken (logged in Journal)" : "Contrato quebrado (registrado no Diário)", { kind: "fail", val: e.title });
+    dmPush(e.actor, "SYS", isGameEn() ? "Contract broken (logged in Journal)" : "Contrato quebrado (registrado no Diário)", { kind: "relations_down", val: e.title });
     const rumorTxt = isGameEn() ? `Chanceries whisper that ${pName} signed a pledge with ${e.actorName} ("${e.title}") and failed to uphold it.` : `Chancelarias comentam que ${pName} assinou um compromisso com ${e.actorName} ("${e.title}") e não cumpriu.`;
     if (typeof lobbyPushLine === "function") {
       lobbyPushLine(isGameEn() ? "Intelligence" : "Inteligência", "", rumorTxt, false);
@@ -38121,7 +38134,7 @@ function dispatchConsequenceNotice({ kind, actor, actorName, target, actionType,
   }
 
   // 3) DM + memória + worldFeed
-  dmPush(aTag, "SYS", fact, { kind: isReprisal ? (actionType === "embargo" ? "embargo" : actionType === "rivalry" ? "rivalry" : "fail") : "treaty_signed", val: title || (isGameEn() ? (isReprisal ? "Reprisal" : "Reward") : (isReprisal ? "Represália" : "Recompensa")) });
+  dmPush(aTag, "SYS", fact, { kind: isReprisal ? (actionType === "embargo" ? "embargo" : actionType === "rivalry" ? "rivalry" : "relations_down") : "treaty_signed", val: title || (isGameEn() ? (isReprisal ? "Reprisal" : "Reward") : (isReprisal ? "Represália" : "Recompensa")) });
   agentRemember(aTag, fact);
   if (typeof recordWorldEvent === "function") {
     recordWorldEvent({ kind: isReprisal ? "reprisal" : "reward_ally", actor: aTag, actorName: aName, target: pTag, targetName: pName, text: fact, isRumor: false, date: s.date || "" });
@@ -38367,16 +38380,16 @@ const CONSEQ_FOLLOWUP_GLOBAL_GAP_GM = 4;
 const CONSEQ_FOLLOWUP_COUNTRY_GAP_GM = 12;
 const CONSEQ_FAVORABLE_NOTICE_COOLDOWN_GM = 12;
 const CONSEQ_MONITORED_HOSTILE_ACTS = {
-  embargo: { verb: "impôs embargo comercial contra", label: "Embargo", dmKind: "embargo" },
-  rivalry: { verb: "declarou rivalidade formal contra", label: "Rivalidade", dmKind: "rivalry" },
-  expel_diplomats: { verb: "expulsou diplomatas de", label: "Diplomatas expulsos", dmKind: "fail" },
-  incite_unrest: { verb: "financiou agitadores em", label: "Agitação", dmKind: "fail" },
-  support_separatism: { verb: "passou a apoiar separatistas em", label: "Separatismo", dmKind: "fail" },
-  orchestrate_coup: { verb: "tentou articular um golpe em", label: "Golpe", dmKind: "fail" },
-  humiliation_play: { verb: "abriu jogada de humilhação contra", label: "Jogada diplomática", dmKind: "fail" },
-  open_market_play: { verb: "abriu jogada de abertura de mercado contra", label: "Jogada diplomática", dmKind: "fail" },
-  ban_slavery_play: { verb: "abriu jogada abolicionista contra", label: "Jogada diplomática", dmKind: "fail" },
-  conquest_play: { verb: "abriu jogada de conquista contra", label: "Jogada diplomática", dmKind: "fail" }
+  embargo: { verb: "impôs embargo comercial contra", label: "Embargo", labelEn: "Embargo", dmKind: "embargo" },
+  rivalry: { verb: "declarou rivalidade formal contra", label: "Rivalidade", labelEn: "Rivalry", dmKind: "rivalry" },
+  expel_diplomats: { verb: "expulsou diplomatas de", label: "Diplomatas expulsos", labelEn: "Diplomats expelled", dmKind: "relations_down" },
+  incite_unrest: { verb: "financiou agitadores em", label: "Agitação", labelEn: "Unrest", dmKind: "relations_down" },
+  support_separatism: { verb: "passou a apoiar separatistas em", label: "Separatismo", labelEn: "Separatism", dmKind: "relations_down" },
+  orchestrate_coup: { verb: "tentou articular um golpe em", label: "Golpe", labelEn: "Coup", dmKind: "relations_down" },
+  humiliation_play: { verb: "abriu jogada de humilhação contra", label: "Jogada diplomática", labelEn: "Diplomatic play", dmKind: "war" },
+  open_market_play: { verb: "abriu jogada de abertura de mercado contra", label: "Jogada diplomática", labelEn: "Diplomatic play", dmKind: "war" },
+  ban_slavery_play: { verb: "abriu jogada abolicionista contra", label: "Jogada diplomática", labelEn: "Diplomatic play", dmKind: "war" },
+  conquest_play: { verb: "abriu jogada de conquista contra", label: "Jogada diplomática", labelEn: "Diplomatic play", dmKind: "war" }
 };
 const CONSEQ_FAVORABLE_ACTS = {
   lift_embargo: { verb: "suspendeu o embargo comercial contra", label: "Embargo suspenso", highImpact: true },
@@ -38577,7 +38590,13 @@ function onHostileActAgainstPlayer({ actor, actorName, type, target, why = "", s
   }
 
   if (typeof ensureDiploSlot === "function" && isRelevant) ensureDiploSlot(cObj);
-  dmPush(aTag, "SYS", fact, { kind: actDef.dmKind || actType, val: linked ? `Consequência · ${actDef.label}` : actDef.label });
+  const enH = isGameEn();
+  const actLbl = enH ? (actDef.labelEn || actDef.label) : actDef.label;
+  const isSelfTitleKind = actDef.dmKind === "embargo" || actDef.dmKind === "rivalry";
+  const cardVal = isSelfTitleKind
+    ? (linked ? (enH ? "Consequence" : "Consequência") : (enH ? "You" : "Você"))
+    : (linked ? (enH ? `Consequence · ${actLbl}` : `Consequência · ${actLbl}`) : actLbl);
+  dmPush(aTag, "SYS", fact, { kind: actDef.dmKind || actType, val: cardVal });
   let liveBub = null;
   if (isRelevant) {
     const bubHook = linked
@@ -52239,7 +52258,7 @@ async function runPlayerDm(tag, text, snap, countries) {
     if (is429Final) {
       dmPush(tag, "SYS", isGameEn() ? "API key quota exhausted; try again in a few minutes" : "A cota da chave do Gemini acabou; tente em alguns minutos", { kind: "fail", val: isGameEn() ? "API Quota" : "Cota API" });
     } else {
-      dmPush(tag, "SYS", dmNoReplyLine(c.name), { kind: "fail", val: isGameEn() ? "No reply" : "Sem resposta" });
+      dmPush(tag, "SYS", dmNoReplyLine(c.name), { kind: "fail", val: "" });
     }
   }
   // Caminho rapido (Item 38 A2): publica a fala e dispara writeDynamicYml IMEDIATAMENTE, antes do retry de promessa em segundo plano
