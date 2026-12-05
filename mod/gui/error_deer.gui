@@ -2152,7 +2152,7 @@ widget = {
 	# ==========================================================
 	flowcontainer = {
 		name = "ai_gchat_dock"
-		visible = "[And5(IsInGame, Not(IsPauseMenuShown), GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, And(Not(InformationPanelBar.IsAnyPanelOpen), Not(Or(GetVariableSystem.Exists('ai_chat_open'), GetVariableSystem.Exists('ai_ltyping')))), Or4(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'OK'), GetVariableSystem.Exists('ai_beat_live'), And(GetVariableSystem.Exists('ai_gchat_count'), Not(EqualTo_string(GetVariableSystem.Get('ai_gchat_count'), '0'))), And(GetVariableSystem.Exists('ai_inb_count'), Not(EqualTo_string(GetVariableSystem.Get('ai_inb_count'), '0')))))]"
+		visible = "[And5(IsInGame, Not(IsPauseMenuShown), GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, And(Not(InformationPanelBar.IsAnyPanelOpen), Not(Or(GetVariableSystem.Exists('ai_chat_open'), GetVariableSystem.Exists('ai_ltyping')))), Or4(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'CONNECTED'), GetVariableSystem.Exists('ai_beat_live'), And(GetVariableSystem.Exists('ai_gchat_count'), Not(EqualTo_string(GetVariableSystem.Get('ai_gchat_count'), '0'))), And(GetVariableSystem.Exists('ai_inb_count'), Not(EqualTo_string(GetVariableSystem.Get('ai_inb_count'), '0')))))]"
 		parentanchor = bottom|left position = { 70 -14 } direction = vertical spacing = 4 alwaystransparent = no using = clickthrough_blocker
 
 		# PAINEL EXPANDIDO (sobe acima da barra minimizada; layout/draw 100% desligado quando minimizado)
