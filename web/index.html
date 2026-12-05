@@ -6803,8 +6803,9 @@ function markPendingFunnyVoiceWritten(fromLiveGui = false) {
   if (!pendingVoiceUtterance) return;
   pendingVoiceUtterance.writtenAt = Date.now();
   if (fromLiveGui) pendingVoiceUtterance.fromLiveGui = true;
-  // Se o jogador acabou de enviar uma DM (chat aberto na tela), agenda fallback de 650ms caso LIVE_DM_OK atrase ou nao chegue no debug.log
-  if (fromLiveGui && pendingVoiceUtterance.isPlayerReply) {
+  // Se o jogador acabou de enviar uma DM (chat aberto na tela) em modo -filewatcher, agenda fallback de 650ms caso LIVE_DM_OK atrase ou nao chegue no debug.log;
+  // em modo reload_gui a gravação no disco precede o reload gui, então aguardamos LIVE_DM_OK / LIVE_OK|dm para tocar sincronizado com o texto na tela.
+  if (fromLiveGui && pendingVoiceUtterance.isPlayerReply && liveChannelMode === "filewatcher") {
     const tagSnap = pendingVoiceUtterance.tag;
     const queuedSnap = pendingVoiceUtterance.queuedAt;
     if (pendingVoiceFallbackTimer) clearTimeout(pendingVoiceFallbackTimer);
@@ -6821,7 +6822,7 @@ function flushPendingFunnyVoice(reason = "", tagHint = "") {
   const u = pendingVoiceUtterance;
   const tHint = String(tagHint || "").toUpperCase();
   if (tHint && u.tag && tHint !== u.tag) return;
-  if (Date.now() - u.queuedAt > 30000) { pendingVoiceUtterance = null; return; }
+  if (Date.now() - u.queuedAt > 90000) { pendingVoiceUtterance = null; return; }
   if (pendingVoiceFallbackTimer) { clearTimeout(pendingVoiceFallbackTimer); pendingVoiceFallbackTimer = null; }
   pendingVoiceUtterance = null;
   playNativeRulerVoice(u.tag, u.text, u.mood, u.rulerName).catch(e => console.warn("native_vtb_voice", e));
@@ -13469,24 +13470,57 @@ function enqueueLiveGuiWrite(fileName, taskFn) {
   return next;
 }
 // [FRENTE:ctd_checksum] Protege gui/ e localization/ durante checksum.cpp (boot e toggle debug_mode -> evita VFSOpen Error / crash 0x3DE5631)
+// Janela dupla: urgente (ai_live_dm.gui) evita livelock com ai_live_reply_burst; fundo (hb/bubbles/plan/.yml) preserva margem ampla.
 let checksumBusyUntil = 0;
-function markChecksumWindow(ms = 10000) {
-  const until = Date.now() + Math.max(1000, Number(ms) || 10000);
-  if (until > checksumBusyUntil) checksumBusyUntil = until;
-}
-function isChecksumWindowActive() {
-  return Date.now() < checksumBusyUntil;
-}
-async function waitForChecksumWindow(maxWaitMs = 16000) {
-  const deadline = Date.now() + maxWaitMs;
-  while (isChecksumWindowActive() && Date.now() < deadline) {
-    await new Promise(r => setTimeout(r, 200));
+let checksumBgBusyUntil = 0;
+function markChecksumWindow(urgentMs = 3500, bgMs = 7500, opts = {}) {
+  const now = Date.now();
+  const uUntil = now + Math.max(500, Number(urgentMs) || 3500);
+  const bUntil = now + Math.max(1000, Number(bgMs) || 7500);
+  if (opts && opts.clampUrgent) {
+    checksumBusyUntil = uUntil;
+  } else if (uUntil > checksumBusyUntil) {
+    checksumBusyUntil = uUntil;
   }
+  if (bUntil > checksumBgBusyUntil) checksumBgBusyUntil = bUntil;
+}
+function isChecksumWindowActive(urgent = false) {
+  return Date.now() < (urgent ? checksumBusyUntil : checksumBgBusyUntil);
+}
+async function waitForChecksumWindow(maxWaitMs = 5000, urgent = false) {
+  const deadline = Date.now() + maxWaitMs;
+  while (isChecksumWindowActive(urgent) && Date.now() < deadline) {
+    await new Promise(r => setTimeout(r, 120));
+  }
+}
+async function ensureChecksumClearForGuiWrite(fileName, { urgent = false, stageOnly = false } = {}, maxWaitMs = 3000) {
+  if (urgent) {
+    await waitForChecksumWindow(maxWaitMs, true);
+    if (!isChecksumWindowActive(true)) return true;
+    recordBridgeWriteDeferral("gui_checksum", fileName, new Error("checksum active"));
+    return false;
+  }
+  if (!isChecksumWindowActive(stageOnly)) return true;
+  if (!stageOnly) recordBridgeWriteDeferral("gui_checksum", fileName, new Error("checksum active"));
+  return false;
 }
 const LIVE_GUI_RETRY_MS = LIVE_MOVE_RETRY_MS;
 async function writeLiveGuiAtomic(fileHandle, guiText, opts = {}) {
   if (!fileHandle) return false;
   const fileName = String((opts && opts.fileName) || (fileHandle && fileHandle.name) || "");
+  const urgent = !!(opts && opts.urgent);
+  const stageOnly = !!(opts && opts.stageOnly);
+  // Verifica checksum ANTES de entrar na fila FIFO para evitar head-of-line blocking de ai_live_dm.gui
+  if (stageOnly) {
+    if (isChecksumWindowActive(true)) return false;
+  } else if (!urgent) {
+    if (isChecksumWindowActive(false)) {
+      recordBridgeWriteDeferral("gui_checksum", fileName, new Error("checksum active"));
+      return false;
+    }
+  } else {
+    if (!(await ensureChecksumClearForGuiWrite(fileName, { urgent: true }, 5000))) return false;
+  }
   return enqueueLiveGuiWrite(fileName, () => _writeLiveGuiAtomicInner(fileHandle, guiText, opts));
 }
 async function _writeLiveGuiAtomicInner(fileHandle, guiText, opts = {}) {
@@ -13495,11 +13529,11 @@ async function _writeLiveGuiAtomicInner(fileHandle, guiText, opts = {}) {
   const bytes = new TextEncoder().encode("\uFEFF" + clean);
   const fileName = String((opts && opts.fileName) || (fileHandle && fileHandle.name) || "");
   const dirHandle = (opts && opts.dirHandle) || modGuiDirHandle || null;
+  const urgent = !!(opts && opts.urgent);
+  const stageOnly = !!(opts && opts.stageOnly);
   let lastErr = null;
-  // [FRENTE:ctd_checksum] aguarda janela silenciosa se checksum.cpp estiver varrendo gui/
-  await waitForChecksumWindow(16000);
-  if (isChecksumWindowActive()) {
-    recordBridgeWriteDeferral("gui_checksum", fileName, new Error("checksum active"));
+  // [FRENTE:ctd_checksum] aguarda janela silenciosa apenas para escritas urgentes; fundo/stage cedem imediatamente sem travar a fila
+  if (!(await ensureChecksumClearForGuiWrite(fileName, { urgent, stageOnly }, 3000))) {
     return false;
   }
   // Caminho 1: gancho atomico nativo (Node/harness: temp + rename)
@@ -13543,9 +13577,7 @@ async function _writeLiveGuiAtomicInner(fileHandle, guiText, opts = {}) {
             tmpWritten = true;
           }
           if (!tmpWritten) throw new Error("tmp gui file not written");
-          await waitForChecksumWindow(16000);
-          if (isChecksumWindowActive()) {
-            recordBridgeWriteDeferral("gui_checksum", fileName, new Error("checksum active"));
+          if (!(await ensureChecksumClearForGuiWrite(fileName, { urgent, stageOnly }, 3000))) {
             return false;
           }
           await tmpHandle.move(dirHandle, fileName);
@@ -13587,9 +13619,7 @@ async function _writeLiveGuiAtomicInner(fileHandle, guiText, opts = {}) {
   }
   for (let attempt = 0; attempt <= LIVE_GUI_RETRY_MS.length; attempt++) {
     try {
-      await waitForChecksumWindow(16000);
-      if (isChecksumWindowActive()) {
-        recordBridgeWriteDeferral("gui_checksum", fileName, new Error("checksum active"));
+      if (!(await ensureChecksumClearForGuiWrite(fileName, { urgent, stageOnly }, 3000))) {
         return false;
       }
       const w = await fileHandle.createWritable({ keepExistingData: false });
@@ -14578,9 +14608,9 @@ function writeLiveDmGui(payload) {
         const pAnimLines = pSeq ? `\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_pmood', '${pMood}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_pseq', '${pSeq}')]"` : "";
         // [FRENTE:ao_vivo] idempotente por ai_ldm_loaded_seq (nunca reinicia streaming a cada 5s) + handshake AI_REQ|LIVE_OK|dm|<seq>
         const guiText = `\uFEFF# [FRENTE:ao_vivo] Canal de chat privado ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\n# Carrega silenciosamente e SO inicia streaming + boca 3D quando voce abrir e olhar o chat deste pais!\nwidget = {\n\tname = "ai_live_dm_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = "[IsInGame]"\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_ldm_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n${qrLiveLines()}\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(GetVariableSystem.Exists('ai_boot_done')), EqualTo_string(GetVariableSystem.Get('ai_ldm_loaded_seq'), '${seq}')), 'ai_ldm_noop', 'ai_ldm_load'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_ldm_load"\n\t\tduration = 0.20\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_loaded_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_tag', '${tag}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_mood', '${mood}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_player', '${playerLine}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_full', '${full}')]"${pAnimLines}\n${sliceLines}\n\t\ton_start = "[GetVariableSystem.Clear('ai_await')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_story_opening')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_echo_target')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_ltyping')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_lhas_text')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_send_failed')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage_tag')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '1')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_ready', 'yes')]"\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|dm|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_1"\n\t\ttrigger_when = "[${chatVisibleCond}]"\n\t\tduration = 0.31\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_ready')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_playing', 'yes')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_play_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_stream_done', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '1')]"\n\t\ton_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|LIVE_DM_OK|${tag}|')]"\n\t\tnext = "ai_ldm_2"\n\t}\n${stepStates}\n\tstate = {\n\t\tname = "ai_ldm_9"\n\t\tduration = 0.31\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '9')]"\n\t\ton_finish = "[GetVariableSystem.Set('ai_stream_done', '${seq}')]"\n\t\ton_finish = "[GetVariableSystem.Clear('ai_ldm_step')]"\n\t\ton_finish = "[GetVariableSystem.Clear('ai_ldm_playing')]"\n\t}\n}\n`;
-        const okDm = await writeLiveGuiAtomic(modLiveDmGuiHandle, guiText, { fileName: "ai_live_dm.gui" });
+        const okDm = await writeLiveGuiAtomic(modLiveDmGuiHandle, guiText, { fileName: "ai_live_dm.gui", urgent: true });
         if (!okDm) {
-          setTimeout(() => { if (!liveDmPendingPayload) writeLiveDmGui(cur); }, 2500);
+          setTimeout(() => { if (!liveDmPendingPayload) writeLiveDmGui(cur); }, 700);
           continue;
         }
         liveDmFileSeq = seq;   // [FRENTE:respostas_rapidas 27/11]
@@ -14606,14 +14636,14 @@ function writeLiveDmStageGui(payload) {
     }
   } catch {}
   if (!modLiveDmGuiHandle || !payload || !payload.tag) return Promise.resolve();
-  if (liveDmWriteRunning || liveDmPendingPayload) return Promise.resolve(); // nunca atropela resposta final
+  if (liveDmWriteRunning || liveDmPendingPayload || isChecksumWindowActive(true)) return Promise.resolve(); // nunca atropela resposta final nem compete com checksum
   liveDmStagePending = payload;
   if (liveDmStageWriteRunning) return Promise.resolve();
   liveDmStageWriteRunning = true;
   (async () => {
     try {
       while (liveDmStagePending) {
-        if (liveDmWriteRunning || liveDmPendingPayload) { liveDmStagePending = null; break; }
+        if (liveDmWriteRunning || liveDmPendingPayload || isChecksumWindowActive(true)) { liveDmStagePending = null; break; }
         const cur = liveDmStagePending;
         liveDmStagePending = null;
         const tag = escLiveGuiStr(String(cur.tag || "").toUpperCase(), 8);
@@ -14624,8 +14654,8 @@ function writeLiveDmStageGui(payload) {
           ? `\t\ton_start = "[GetVariableSystem.Set('ai_ldm_loaded_seq', '${stgSeq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_dm_stage_tag', '${tag}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_dm_stage', '${cleanStage}')]"`
           : `\t\ton_start = "[GetVariableSystem.Set('ai_ldm_loaded_seq', '${stgSeq}')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage_tag')]"`;
         const guiText = `\uFEFF# [FRENTE:ao_vivo] Status intermediario ao vivo do agente de chat (nao limpa ai_await)\nwidget = {\n\tname = "ai_live_dm_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = "[IsInGame]"\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_ldm_stage_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_loaded_seq'), '${stgSeq}'), 'ai_ldm_stage_noop', 'ai_ldm_stage'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_stage_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_ldm_stage"\n\t\tduration = 0.05\n\t\talpha = 1.0\n${stageBody}\n\t}\n}\n`;
-        if (liveDmWriteRunning || liveDmPendingPayload) continue;
-        const okStg = await writeLiveGuiAtomic(modLiveDmGuiHandle, guiText, { fileName: "ai_live_dm.gui" });
+        if (liveDmWriteRunning || liveDmPendingPayload || isChecksumWindowActive(true)) break;
+        const okStg = await writeLiveGuiAtomic(modLiveDmGuiHandle, guiText, { fileName: "ai_live_dm.gui", stageOnly: true });
         if (okStg) liveDmFileSeq = stgSeq;   // [FRENTE:respostas_rapidas 27/11]
       }
     } catch (e) {
@@ -16142,7 +16172,6 @@ async function pollDebugLog(initialScan) {
     const rotated = !initialScan && debugLogOffset > 0 && (file.size < debugLogOffset || headChanged);
     if (rotated) {
       // [logrot 27/11] o log pode girar varias vezes entre duas leituras: acha o arquivo lido pelo cabecalho
-      markChecksumWindow(14000);
       try { tail = await readRotatedDebugTail(logsDir, debugLogHeadSig, debugLogOffset); } catch {}
       debugLogOffset = 0;
     }
@@ -16184,14 +16213,16 @@ async function pollDebugLog(initialScan) {
     let completedSnapInChunk = null;   // [FRENTE:sem_pausa] consolida multiplos retratos no mesmo chunk em 1 unica entrega
     const lines = chunkText ? chunkText.split(/\r?\n/) : [];
     for (const line of lines) {
-      if (!initialScan && (
-        line.includes("Starting checksum calculation") ||
-        line.includes("Running console command: debug_mode") ||
-        line.includes("Running console command: reload gui") ||
-        line.includes("Turning debug ON") ||
-        line.includes("Turning debug OFF")
-      )) {
-        markChecksumWindow(line.includes("Turning debug OFF") ? 9500 : 11000);
+      if (!initialScan) {
+        if (
+          line.includes("Starting checksum calculation") ||
+          line.includes("Running console command: debug_mode") ||
+          line.includes("Running console command: reload gui")
+        ) {
+          markChecksumWindow(3500, 7500);
+        } else if (line.includes("Turning debug OFF")) {
+          markChecksumWindow(2200, 6500, { clampUrgent: true });
+        }
       }
       if (line.includes("AI_SNAPSHOT_START|")) {
         menuLiveStubCleared = false;
