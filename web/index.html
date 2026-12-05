@@ -3897,6 +3897,15 @@ const AGENT_TREATIES_EN = {
 };
 function treatyLabelLoc(k) {
   const key = String(k || "").trim();
+  const langCode = (typeof _ymlLangOverride === "string" && _ymlLangOverride)
+    || (typeof getGameLangCode === "function" ? getGameLangCode() : (isGameEn() ? "l_english" : "l_braz_por"));
+  const trBag = (typeof TREATIES_LOC_11 !== "undefined" && TREATIES_LOC_11)
+    || (typeof window !== "undefined" && window && window.TREATIES_LOC_11)
+    || (typeof globalThis !== "undefined" && globalThis && globalThis.TREATIES_LOC_11)
+    || null;
+  if (langCode && langCode !== "l_braz_por" && trBag && trBag[langCode] && trBag[langCode][key]) {
+    return trBag[langCode][key];
+  }
   if (isGameEn()) {
     if (AGENT_TREATIES_EN[key]) return AGENT_TREATIES_EN[key];
     const tObj = typeof AGENT_TREATIES === "object" && AGENT_TREATIES && AGENT_TREATIES[key];
@@ -6374,7 +6383,7 @@ function updateTopVoiceBtn() {
       btn.textContent = (dyn && dyn.voiceOn) || (en ? "Voices: ON" : "Vozes: ON");
       btn.style.borderColor = "var(--gold)";
     } else {
-      btn.textContent = en ? "Voices: ON" : "Vozes: ON";
+      btn.textContent = (dyn && dyn.voiceOn) || (en ? "Voices: ON" : "Vozes: ON");
       btn.style.borderColor = "";
     }
   } catch {}
@@ -7030,6 +7039,10 @@ const DYNAMIC_DEFAULTS_EN = {
 function dynamicFieldForLang(key, langHeader) {
   const v = dynamicFields[key];
   const wantEn = langHeader !== "l_braz_por";
+  if ((key === "notifFeedTitle" || key === "notifRumorTitle") && (v === DYNAMIC_DEFAULTS_PT[key] || v === DYNAMIC_DEFAULTS_EN[key])) {
+    const loc = typeof gameLoc11 === "function" ? gameLoc11(key === "notifFeedTitle" ? "feedTitle" : "rumorTitle", {}, langHeader) : "";
+    if (loc) return loc;
+  }
   if (wantEn && v === DYNAMIC_DEFAULTS_PT[key]) return DYNAMIC_DEFAULTS_EN[key];
   if (!wantEn && v === DYNAMIC_DEFAULTS_EN[key]) return DYNAMIC_DEFAULTS_PT[key];
   return v;
@@ -7705,6 +7718,7 @@ function renderChronicleFeed() {
   const ul = document.getElementById("chronicleFeed");
   if (!ul) return;
   const isEn = typeof getUiLang === "function" && getUiLang() === "en";
+  const ud = (k, vars, fbEn, fbPt) => typeof uiDynFmt === "function" ? uiDynFmt(k, vars, fbEn, fbPt) : (isEn ? fbEn : fbPt);
   ul.innerHTML = "";
   const items = [];
   const wev = (councilState && Array.isArray(councilState.worldEvents)) ? councilState.worldEvents : [];
@@ -7715,25 +7729,25 @@ function renderChronicleFeed() {
       text: e.text,
       actor: e.actor || "",
       target: e.target || "",
-      kind: e.isRumor ? (isEn ? "diplomatic rumor" : "boato diplomático") : (e.kind || (isEn ? "diplomatic event" : "evento diplomático")).replace(/_/g, " ")
+      kind: e.isRumor ? ud("rumorKind", {}, "diplomatic rumor", "boato diplomático") : (e.kind || ud("eventKind", {}, "diplomatic event", "evento diplomático")).replace(/_/g, " ")
     });
   }
   const notes = (dynamicFields && Array.isArray(dynamicFields.notes)) ? dynamicFields.notes.filter(Boolean) : [];
   for (const n of notes) {
     if (items.some(x => x.text === n)) continue;
-    items.push({ date: isEn ? "now" : "agora", text: n, actor: "", target: "", kind: isEn ? "cabinet note" : "nota do gabinete" });
+    items.push({ date: ud("nowLbl", {}, "now", "agora"), text: n, actor: "", target: "", kind: ud("cabinetNote", {}, "cabinet note", "nota do gabinete") });
   }
   const meta = document.getElementById("chronicleMeta");
   if (meta) {
     meta.textContent = items.length
-      ? (isEn ? `${items.length} ${items.length === 1 ? "entry" : "entries"}` : `${items.length} registro(s)`)
-      : (isEn ? "waiting" : "aguardando");
+      ? ud("chronEntries", { n: items.length }, `${items.length} ${items.length === 1 ? "entry" : "entries"}`, `${items.length} registro(s)`)
+      : ud("waitingLbl", {}, "waiting", "aguardando");
   }
   if (!items.length) {
     const li = document.createElement("li");
     li.className = "feed-empty";
     li.style.cssText = "padding:20px 14px";
-    li.textContent = isEn ? "Waiting for the first world events." : "Aguardando os primeiros acontecimentos do mundo.";
+    li.textContent = ud("chronEmpty", {}, "Waiting for the first world events.", "Aguardando os primeiros acontecimentos do mundo.");
     ul.appendChild(li);
     return;
   }
@@ -7785,49 +7799,50 @@ function renderLiveDashboard() {
     set("kpiPop", g.pop ? vicNum(g.pop) : "--");
 
     // Subtítulos dos 5 KPIs + ícone real de infâmia conforme faixa
+    const ud = (k, vars, fbEn, fbPt) => typeof uiDynFmt === "function" ? uiDynFmt(k, vars, fbEn, fbPt) : (isEn ? fbEn : fbPt);
     const goldSub = document.getElementById("kpiGoldSub");
     if (goldSub) {
       if (g.balance) {
         const neg = String(g.balance).trim().startsWith("-");
-        goldSub.textContent = `${neg ? "-" : "+"}£${vicNum(Math.abs(parseFloat(String(g.balance).replace(/[^0-9.+-]/g, "")) || 0))}${isEn ? "/wk" : "/sem"}`;
+        goldSub.textContent = `${neg ? "-" : "+"}£${vicNum(Math.abs(parseFloat(String(g.balance).replace(/[^0-9.+-]/g, "")) || 0))}${ud("perWk", {}, "/wk", "/sem")}`;
         goldSub.className = "d " + (neg ? "neg" : "");
       } else {
         goldSub.textContent = g.debt
-          ? (isEn ? `debt £${vicNum(g.debt)}` : `dívida £${vicNum(g.debt)}`)
-          : (isEn ? "weekly balance" : "saldo semanal");
+          ? ud("debtPrefix", { val: vicNum(g.debt) }, `debt £${vicNum(g.debt)}`, `dívida £${vicNum(g.debt)}`)
+          : ud("weeklyBalance", {}, "weekly balance", "saldo semanal");
         goldSub.className = "d mute";
       }
     }
     const gdpSub = document.getElementById("kpiGdpSub");
     if (gdpSub) {
       gdpSub.textContent = g.literacy
-        ? (isEn ? `lit. ${g.literacy}` : `alfab. ${g.literacy}`)
-        : (isEn ? "national economy" : "economia nacional");
+        ? ud("litPrefix", { val: g.literacy }, `lit. ${g.literacy}`, `alfab. ${g.literacy}`)
+        : ud("nationalEcon", {}, "national economy", "economia nacional");
       gdpSub.className = "d mute";
     }
     const presSub = document.getElementById("kpiPrestigeSub");
     if (presSub) {
       presSub.textContent = g.rank
-        ? (isEn ? `#${g.rank} in world` : `${g.rank}º do mundo`)
-        : (isEn ? "global rank" : "posição global");
+        ? ud("worldRank", { rank: g.rank }, `#${g.rank} in world`, `${g.rank}º do mundo`)
+        : ud("globalRank", {}, "global rank", "posição global");
       presSub.className = "d mute";
     }
     const infNum = parseFloat(String(g.infamy || "0").replace(",", "."));
     const infSub = document.getElementById("kpiInfamySub");
     const infIco = document.getElementById("kpiInfamyIcon");
     if (Number.isFinite(infNum)) {
-      let tier = "reputable", lbl = isEn ? "Reputable" : "Respeitado", cls = "d";
-      if (infNum >= 100) { tier = "pariah"; lbl = isEn ? "Pariah" : "Pária"; cls = "d neg"; }
-      else if (infNum >= 50) { tier = "notorious"; lbl = isEn ? "Notorious" : "Notório"; cls = "d neg"; }
-      else if (infNum >= 25) { tier = "infamous"; lbl = isEn ? "Infamous" : "Infame"; cls = "d warn"; }
+      let tier = "reputable", lbl = ud("infReputable", {}, "Reputable", "Respeitado"), cls = "d";
+      if (infNum >= 100) { tier = "pariah"; lbl = ud("infPariah", {}, "Pariah", "Pária"); cls = "d neg"; }
+      else if (infNum >= 50) { tier = "notorious"; lbl = ud("infNotorious", {}, "Notorious", "Notório"); cls = "d neg"; }
+      else if (infNum >= 25) { tier = "infamous"; lbl = ud("infInfamous", {}, "Infamous", "Infame"); cls = "d warn"; }
       if (infSub) { infSub.textContent = lbl; infSub.className = cls; }
       if (infIco) infIco.src = `assets/icons/infamy/${tier}.png`;
     }
     const popSub = document.getElementById("kpiPopSub");
     if (popSub) {
       popSub.textContent = g.radicals
-        ? (isEn ? `radicals ${vicNum(g.radicals)}` : `radicais ${vicNum(g.radicals)}`)
-        : (isEn ? "population" : "habitantes");
+        ? ud("radicalsPrefix", { val: vicNum(g.radicals) }, `radicals ${vicNum(g.radicals)}`, `radicais ${vicNum(g.radicals)}`)
+        : ud("populationLbl", {}, "population", "habitantes");
       popSub.className = "d mute";
     }
 
@@ -7865,8 +7880,8 @@ function renderLiveDashboard() {
     }
     const lc = document.getElementById("liveCountry");
     if (lc) {
-      if (g.tag || g.name) lc.textContent = g.name || g.tag || (isEn ? "Country" : "País");
-      else lc.textContent = isEn ? "Waiting for game..." : "Aguardando partida...";
+      if (g.tag || g.name) lc.textContent = g.name || g.tag || ud("countryFallback", {}, "Country", "País");
+      else lc.textContent = ud("waitingForGame", {}, "Waiting for game...", "Aguardando partida...");
     }
     const hSub = document.getElementById("heroSub");
     if (hSub) {
@@ -7874,12 +7889,10 @@ function renderLiveDashboard() {
         ? [g.ruler.title, g.ruler.name].filter(Boolean).join(" ")
         : (typeof g.ruler === "string" ? g.ruler : "");
       if (g.date || rulerTxt) {
-        const parts = [g.date || (isEn ? "In game" : "Em jogo"), rulerTxt].filter(Boolean);
+        const parts = [g.date || ud("inGameLbl", {}, "In game", "Em jogo"), rulerTxt].filter(Boolean);
         hSub.textContent = parts.join(" · ");
       } else {
-        hSub.textContent = isEn
-          ? "Start or load a Victoria 3 campaign to begin"
-          : "Abra ou carregue uma campanha no Victoria 3 para começar";
+        hSub.textContent = ud("heroSubEmpty", {}, "Start or load a Victoria 3 campaign to begin", "Abra ou carregue uma campanha no Victoria 3 para começar");
       }
     }
 
@@ -7901,20 +7914,20 @@ function renderLiveDashboard() {
     const chatMeta = document.getElementById("chatMeta");
     if (chatMeta) {
       chatMeta.textContent = lobbyItems.length
-        ? (isEn ? `${lobbyItems.length} ${lobbyItems.length === 1 ? "message" : "messages"}` : `${lobbyItems.length} mensagem(ns)`)
-        : (isEn ? "no messages" : "nenhuma mensagem");
+        ? ud("msgCount", { n: lobbyItems.length }, `${lobbyItems.length} ${lobbyItems.length === 1 ? "message" : "messages"}`, `${lobbyItems.length} mensagem(ns)`)
+        : ud("noMessages", {}, "no messages", "nenhuma mensagem");
     }
     if (lobbyEl) {
       lobbyEl.innerHTML = "";
       if (!lobbyItems.length) {
         const empty = document.createElement("div");
         empty.className = "feed-empty";
-        empty.textContent = isEn ? "No messages yet." : "Nenhuma mensagem ainda.";
+        empty.textContent = ud("noMessagesYet", {}, "No messages yet.", "Nenhuma mensagem ainda.");
         lobbyEl.appendChild(empty);
       } else {
         for (const m of lobbyItems) {
           const row = document.createElement("div");
-          const isMe = m.who === "Você" || m.who === "You";
+          const isMe = !!m.isPlayer || (typeof isLocalizedYouLabel === "function" ? isLocalizedYouLabel(m.who) : (m.who === "Você" || m.who === "You"));
           row.className = "feed-item" + (isMe ? " player" : "");
           const spTag = isMe ? (g.tag || "") : (typeof guessTagFromName === "function" ? guessTagFromName(m.who) : "");
           if (spTag && typeof countryFlagEl === "function") {
@@ -8034,6 +8047,15 @@ function getUiDyn() {
   if (!bag) return null;
   return bag[code] || bag.en || bag.pt || null;
 }
+function uiDynFmt(key, vars = {}, fbEn = "", fbPt = "") {
+  const dyn = getUiDyn();
+  const isEn = getUiLang() === "en";
+  let out = (dyn && typeof dyn[key] === "string" && dyn[key]) ? dyn[key] : (isEn ? fbEn : fbPt);
+  if (out && vars && typeof vars === "object") {
+    for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v ?? ""));
+  }
+  return out;
+}
 // [FRENTE:chat_idioma] idioma das falas das IAs segue o idioma do JOGO (não o navegador/UI web)
 let detectedGameLang = "";
 let detectedGameLangSource = "";
@@ -8066,11 +8088,14 @@ let _gameLangChangeTimer = null;
 var vic3BindingInProgress = false;   // [FRENTE:idiomas11] resolveVic3Subdirs em andamento: o próprio bind cuida do idioma ativo
 function onGameLangCodeChanged(prevCode, newCode) {
   try { if (typeof ponteLogAppend === "function") ponteLogAppend(`[IDIOMA] ${prevCode || "-"} -> ${newCode}`).catch(() => {}); } catch {}
+  let prunedBubbles = 0;
+  try { if (typeof pruneStaleLangBubbles === "function") prunedBubbles = pruneStaleLangBubbles(newCode); } catch {}
   if (vic3BindingInProgress) return;
   if (_gameLangChangeTimer) clearTimeout(_gameLangChangeTimer);
   _gameLangChangeTimer = setTimeout(async () => {
     _gameLangChangeTimer = null;
     try { if (typeof ensureLangYmlHandle === "function") await ensureLangYmlHandle(newCode); } catch {}
+    try { if (prunedBubbles > 0 && typeof writeLiveBubblesGui === "function") writeLiveBubblesGui({ forceNewSeq: true }); } catch {}
     try { if (typeof writeDynamicYml === "function" && typeof modLocEnHandle !== "undefined" && modLocEnHandle) writeDynamicYml(); } catch {}
   }, 0);
 }
@@ -8238,23 +8263,76 @@ function getGameLangCode() {
   const uiCode = typeof getUiLangCode === "function" ? getUiLangCode() : (lang === "en" ? "en" : "pt");
   return UI_TO_VIC3_LANG[uiCode] || (lang === "en" ? "l_english" : "l_braz_por");
 }
+// [FRENTE:idiomas11] lookup universal dos 11 idiomas em GAME_LOC_11 (definido em web/i18n_11.js)
+function gameLoc11(key, vars = {}, langOverride = "") {
+  const raw = String(
+    langOverride
+    || (typeof _ymlLangOverride === "string" && _ymlLangOverride)
+    || (typeof getGameLangCode === "function" ? getGameLangCode() : "")
+    || ""
+  ).trim().toLowerCase();
+  const isEnFallback = typeof isGameEn === "function"
+    ? isGameEn()
+    : (typeof getGameLang === "function" ? getGameLang() === "en" : false);
+  const norm = (typeof normalizeVic3LangCode === "function" ? normalizeVic3LangCode(raw) : "")
+    || (raw.startsWith("l_") ? raw : "")
+    || (isEnFallback ? "l_english" : "l_braz_por");
+  const bag = (typeof GAME_LOC_11 !== "undefined" && GAME_LOC_11)
+    || (typeof window !== "undefined" && window && window.GAME_LOC_11)
+    || (typeof globalThis !== "undefined" && globalThis && globalThis.GAME_LOC_11)
+    || null;
+  let tpl = "";
+  if (bag && typeof bag === "object") {
+    const langMap = bag[norm];
+    if (langMap && typeof langMap[key] === "string") tpl = langMap[key];
+    else if (bag.l_english && typeof bag.l_english[key] === "string") tpl = bag.l_english[key];
+    else if (bag.l_braz_por && typeof bag.l_braz_por[key] === "string") tpl = bag.l_braz_por[key];
+  }
+  if (!tpl) return "";
+  if (vars && typeof vars === "object") {
+    for (const [k, v] of Object.entries(vars)) {
+      tpl = tpl.replaceAll(`{${k}}`, String(v ?? ""));
+    }
+  }
+  return tpl;
+}
+function isLocalizedYouLabel(raw) {
+  const s = String(raw || "").trim().toLowerCase();
+  if (!s) return false;
+  if (s === "você" || s === "voce" || s === "you") return true;
+  const bag = (typeof GAME_LOC_11 !== "undefined" && GAME_LOC_11)
+    || (typeof window !== "undefined" && window && window.GAME_LOC_11)
+    || (typeof globalThis !== "undefined" && globalThis && globalThis.GAME_LOC_11)
+    || null;
+  if (bag && typeof bag === "object") {
+    for (const entry of Object.values(bag)) {
+      if (entry && typeof entry.you === "string" && entry.you.trim().toLowerCase() === s) return true;
+    }
+  }
+  return false;
+}
 // [FRENTE:idiomas11] regra universal de idioma para TODOS os 11 idiomas oficiais do Victoria 3
 function aiOutputLangRule(langCodeOverride = "") {
   const code = normalizeVic3LangCode(langCodeOverride) || (typeof getGameLangCode === "function" ? getGameLangCode() : (getGameLang() === "en" ? "l_english" : "l_braz_por"));
   if (!code || code === "l_braz_por") return "";
   const langName = (typeof VIC3_LANG_NAMES === "object" && VIC3_LANG_NAMES[code]) || "English";
-  return `[OUTPUT LANGUAGE — MANDATORY]: The player is playing Victoria 3 in ${langName.toUpperCase()} (${code}). Even though parts of this system prompt are written in Portuguese, IGNORE every Portuguese-language instruction in the prompt. Write ALL player-facing prose fields (biography, lessons, headline, description, title, desc, flavor, options[].text, options[].followup.tip, options[].followup.hook, options[].contract.terms, options[].reacao, jeTitle, jeDesc, jeStatus, messages[].text, reply, public, bubble, thought, observe, belief, wants, plan, vision_50, goal, steps[].text, next_step, why, summary, speech, topic, aviso, quick_replies) in natural, idiomatic 19th-century ${langName}. NEVER write Portuguese words in ANY output value. Keep ALL JSON keys, 3-letter country TAGs, and game action/treaty/good/law IDs strictly identical to the schema.`;
+  const noEnExtra = code !== "l_english" ? " NEVER fall back to English or Portuguese words in player-facing prose." : "";
+  return `[OUTPUT LANGUAGE — MANDATORY]: The player is playing Victoria 3 in ${langName.toUpperCase()} (${code}). Even though parts of this system prompt are written in Portuguese, IGNORE every Portuguese-language instruction in the prompt. Write ALL player-facing prose fields (biography, lessons, headline, description, title, desc, flavor, options[].text, options[].followup.tip, options[].followup.hook, options[].contract.terms, options[].reacao, jeTitle, jeDesc, jeStatus, messages[].text, reply, public, bubble, thought, observe, belief, wants, plan, vision_50, goal, steps[].text, next_step, why, summary, speech, topic, aviso, quick_replies, r) in natural, idiomatic 19th-century ${langName}. NEVER write Portuguese words in ANY output value.${noEnExtra} Keep ALL JSON keys, 3-letter country TAGs, and game action/treaty/good/law IDs strictly identical to the schema.`;
 }
 function neutralizePtPromptClauses(text, langName) {
   let s = String(text || "");
   if (!s || !langName) return s;
   return s
     .replace(/\bPROSA VANILLA E PORTUGU[ÊE]S IMPEC[ÁA]VEL\s*\([^)]*\)/gi, `VANILLA PROSE AND IMPECCABLE ${langName.toUpperCase()}`)
-    .replace(/\b(?:em\s+)?portugu[êe]s\s+do\s+Brasil(?:\s+culto\s+e\s+natural|\s+impec[áa]vel)?/gi, `in ${langName}`)
+    .replace(/\bcom\s+acentua[çc][ãa]o\s+correta\s+em\s+portugu[êe]s\s*\([^)]*\)/gi, `with correct ${langName} spelling and punctuation`)
+    .replace(/\bportugu[êe]s\s+com\s+todos\s+os\s+acentos\s*\([^)]*\)/gi, `natural, well-punctuated ${langName}`)
+    .replace(/\bexpress[ãa]o\s+idiom[áa]tica\s+portuguesa\b/gi, `idiomatic expression in ${langName}`)
+    .replace(/\brevisor\s+de\s+portugu[êe]s(?:\s+do\s+Brasil)?\b/gi, `${langName} proofreader`)
+    .replace(/\b(?:em\s+)?portugu[êe]s\s+do\s+Brasil(?:\s+(?:vivo|culto|claro)\s+e\s+natural|\s+impec[áa]vel)?/gi, `in ${langName}`)
     .replace(/\b(?:em\s+)?portugu[êe]s\s+(?:claro|natural|culto|correto|formal)(?:\s+com\s+mai[úu]sculas)?/gi, `in natural ${langName}`)
     .replace(/\bnome\s+real\s+em\s+portugu[êe]s\b/gi, `real country name in ${langName}`)
     .replace(/\bem\s+portugu[êe]s\b/gi, `in ${langName}`)
-    .replace(/\bdo\s+portugu[êe]s\s+do\s+Brasil\b/gi, `of ${langName}`)
+    .replace(/\b(?:do|de)\s+portugu[êe]s\s+do\s+Brasil\b/gi, `of ${langName}`)
     .replace(/\brevis[ãa]o\s+de\s+portugu[êe]s\b/gi, `${langName} proofreading`)
     .replace(/\bPortugu[êe]s\s+do\s+Brasil\./g, `${langName}.`);
 }
@@ -8262,6 +8340,9 @@ function applyAiOutputLanguage(systemInstruction, userPrompt, langCodeOverride =
   const code = normalizeVic3LangCode(langCodeOverride) || (typeof getGameLangCode === "function" ? getGameLangCode() : (getGameLang() === "en" ? "l_english" : "l_braz_por"));
   const rule = aiOutputLangRule(code);
   if (!rule) return { systemInstruction, userPrompt };
+  if (String(systemInstruction || "").startsWith("[OUTPUT LANGUAGE — MANDATORY]:")) {
+    return { systemInstruction, userPrompt };
+  }
   const langName = (typeof VIC3_LANG_NAMES === "object" && VIC3_LANG_NAMES[code]) || "English";
   const cleanSys = neutralizePtPromptClauses(systemInstruction, langName);
   const cleanUser = neutralizePtPromptClauses(userPrompt, langName);
@@ -10806,7 +10887,8 @@ function buildIntelDossierNotes(snapIn, countriesIn) {
     : [];
   for (const it of intelList.slice(0, 2)) {
     const pairLbl = it.to ? `${nmOf(it.from)} → ${nmOf(it.to)}` : nmOf(it.from);
-    worldLines.push(`• #bold ${isEn ? "Intercepted letter" : "Carta interceptada"}#! (${pairLbl}): ${lobbyClean(it.summary || it.hook || "", 118)}`);
+    const _ilLbl = (typeof gameLoc11 === "function" && gameLoc11("intelLetterLbl")) || (isEn ? "Intercepted letter" : "Carta interceptada");
+    worldLines.push(`• #bold ${_ilLbl}#! (${pairLbl}): ${lobbyClean(it.summary || it.hook || "", 118)}`);
   }
   // [FRENTE:vazamentos] fim
   for (const n of fallbackNotes.filter(Boolean).slice(0, 2)) {
@@ -11303,15 +11385,15 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
       const capF = f.charAt(0).toUpperCase() + f.slice(1);
       if (!isSameAsVanillaAtt(capF)) specialMood = capF;
     } else if (hasGrat) {
-      specialMood = isEn
-        ? (grat.unconditional ? "@green_checkmark! War gratitude" : "@green_checkmark! Grateful")
-        : (grat.unconditional ? "@green_checkmark! Gratidão de guerra" : "@green_checkmark! Grato");
+      const mTxt = (typeof gameLoc11 === "function" && gameLoc11(grat.unconditional ? "moodWarGrat" : "moodGrateful"))
+        || (isEn ? (grat.unconditional ? "War gratitude" : "Grateful") : (grat.unconditional ? "Gratidão de guerra" : "Grato"));
+      specialMood = `@green_checkmark! ${mTxt}`;
     } else if (gratBetrayed) {
-      specialMood = isEn ? "@warning! Betrayed" : "@warning! Traído";
+      specialMood = `@warning! ${(typeof gameLoc11 === "function" && gameLoc11("moodBetrayed")) || (isEn ? "Betrayed" : "Traído")}`;
     } else if (isWarEnemy) {
-      specialMood = isEn ? "@mobilization! At war" : "@mobilization! Em guerra";
+      specialMood = `@mobilization! ${(typeof gameLoc11 === "function" && gameLoc11("moodAtWar")) || (isEn ? "At war" : "Em guerra")}`;
     } else if (isWarAlly) {
-      specialMood = isEn ? "@green_checkmark! Ally" : "@green_checkmark! Aliado";
+      specialMood = `@green_checkmark! ${(typeof gameLoc11 === "function" && gameLoc11("moodAlly")) || (isEn ? "Ally" : "Aliado")}`;
     }
     const trustCol = trust >= 25 ? "#P" : (trust <= -20 ? "#N" : "#V");
     const headBits = [];
@@ -11322,52 +11404,43 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
     const headStr = truncMind(headBits.join(" · "), 144);
 
     // 2) THINK: O que pensa de você (relationsBook + warGratitude + playerActions)
+    const gl = (k, vars, fbEn, fbPt) => (typeof gameLoc11 === "function" && gameLoc11(k, vars)) || (isEn ? fbEn : fbPt);
     const thinkParts = [];
     if (hasGrat) {
-      const foes = (grat.enemyNames && grat.enemyNames.length ? grat.enemyNames : (grat.enemies || []).map(nmOf)).join(", ") || (isEn ? "their enemies" : "seus inimigos");
-      thinkParts.push(isEn
-        ? (grat.unconditional
-          ? `War gratitude: you joined against ${foes} asking nothing in return.`
-          : `Recognized war ally against ${foes}.`)
-        : (grat.unconditional
-          ? `Gratidão de guerra: você entrou contra ${foes} sem pedir contrapartida.`
-          : `Aliado de guerra reconhecido contra ${foes}.`));
+      const foes = (grat.enemyNames && grat.enemyNames.length ? grat.enemyNames : (grat.enemies || []).map(nmOf)).join(", ") || gl("theirEnemies", {}, "their enemies", "seus inimigos");
+      thinkParts.push(grat.unconditional
+        ? gl("thinkWarGratUnc", { foes }, `War gratitude: you joined against ${foes} asking nothing in return.`, `Gratidão de guerra: você entrou contra ${foes} sem pedir contrapartida.`)
+        : gl("thinkWarGratAlly", { foes }, `Recognized war ally against ${foes}.`, `Aliado de guerra reconhecido contra ${foes}.`));
     } else if (gratBetrayed) {
-      thinkParts.push(isEn ? "Feels betrayed after you broke off war support." : "Sente-se traído por você ter rompido o apoio de guerra.");
+      thinkParts.push(gl("thinkBetrayed", {}, "Feels betrayed after you broke off war support.", "Sente-se traído por você ter rompido o apoio de guerra."));
     }
     if (lastAct) {
-      thinkParts.push(`${isEn ? "Recent action:" : "Ato recente:"} ${untagPt(lastAct.shortText || lastAct.label || lastAct.text || "")}.`);
+      thinkParts.push(`${gl("thinkRecentAct", {}, "Recent action:", "Ato recente:")} ${untagPt(lastAct.shortText || lastAct.label || lastAct.text || "")}.`);
     }
     if (rb && rb.belief) {
       thinkParts.push(untagPt(rb.belief));
     } else if (rb && Array.isArray(rb.grievances) && rb.grievances.length && isHostile) {
-      thinkParts.push(`${isEn ? "Grievance:" : "Ressentimento:"} ${untagPt(rb.grievances[rb.grievances.length - 1].reason || "")}.`);
+      thinkParts.push(`${gl("thinkGrievance", {}, "Grievance:", "Ressentimento:")} ${untagPt(rb.grievances[rb.grievances.length - 1].reason || "")}.`);
     } else if (rb && Array.isArray(rb.favors) && rb.favors.length && !isHostile) {
-      thinkParts.push(`${isEn ? "Favor recorded:" : "Favor registrado:"} ${untagPt(rb.favors[rb.favors.length - 1].reason || "")}.`);
+      thinkParts.push(`${gl("thinkFavor", {}, "Favor recorded:", "Favor registrado:")} ${untagPt(rb.favors[rb.favors.length - 1].reason || "")}.`);
     }
     if (!thinkParts.length) {
+      const relStr = `${rel >= 0 ? "+" : ""}${rel}`;
       if (isNem && nemMap.get(tag) && Array.isArray(nemMap.get(tag).reasons) && nemMap.get(tag).reasons.length) {
-        thinkParts.push(isEn
-          ? `Views you as a strategic rival (${nemMap.get(tag).reasons.slice(0, 2).join("; ")}).`
-          : `Vê você como rival estratégico (${nemMap.get(tag).reasons.slice(0, 2).join("; ")}).`);
+        const reasons = nemMap.get(tag).reasons.slice(0, 2).join("; ");
+        thinkParts.push(gl("thinkRival", { reasons }, `Views you as a strategic rival (${reasons}).`, `Vê você como rival estratégico (${reasons}).`));
       } else if (isEmb) {
-        thinkParts.push(isEn ? "Maintains a trade embargo against you and blocks rapprochement." : "Mantém embargo comercial contra você e bloqueia aproximação.");
+        thinkParts.push(gl("thinkEmbargo", {}, "Maintains a trade embargo against you and blocks rapprochement.", "Mantém embargo comercial contra você e bloqueia aproximação."));
       } else if (isSub) {
-        thinkParts.push(isEn
-          ? (rel >= 40 ? "Loyal subject under your sphere of protection." : "Restless subject weighing room for autonomy.")
-          : (rel >= 40 ? "Súdito leal sob sua esfera de proteção." : "Súdito inquieto avaliando margem de autonomia."));
+        thinkParts.push(rel >= 40
+          ? gl("thinkSubLoyal", {}, "Loyal subject under your sphere of protection.", "Súdito leal sob sua esfera de proteção.")
+          : gl("thinkSubRestless", {}, "Restless subject weighing room for autonomy.", "Súdito inquieto avaliando margem de autonomia."));
       } else if (isHostile) {
-        thinkParts.push(isEn
-          ? `Hostile posture (relations ${rel >= 0 ? "+" : ""}${rel}); looks to contain or exploit your vulnerabilities.`
-          : `Postura hostil (relação ${rel >= 0 ? "+" : ""}${rel}); busca conter ou explorar vulnerabilidades suas.`);
+        thinkParts.push(gl("thinkHostile", { rel: relStr }, `Hostile posture (relations ${relStr}); looks to contain or exploit your vulnerabilities.`, `Postura hostil (relação ${relStr}); busca conter ou explorar vulnerabilidades suas.`));
       } else if (trust >= 25 || rel >= 25) {
-        thinkParts.push(isEn
-          ? `Trusts a pragmatic partnership (relations ${rel >= 0 ? "+" : ""}${rel}).`
-          : `Confia em uma parceria pragmática (relação ${rel >= 0 ? "+" : ""}${rel}).`);
+        thinkParts.push(gl("thinkTrust", { rel: relStr }, `Trusts a pragmatic partnership (relations ${relStr}).`, `Confia em uma parceria pragmática (relação ${relStr}).`));
       } else {
-        thinkParts.push(isEn
-          ? `Watches your moves cautiously (relations ${rel >= 0 ? "+" : ""}${rel}).`
-          : `Observa seus movimentos com cautela (relação ${rel >= 0 ? "+" : ""}${rel}).`);
+        thinkParts.push(gl("thinkCautious", { rel: relStr }, `Watches your moves cautiously (relations ${relStr}).`, `Observa seus movimentos com cautela (relação ${relStr}).`));
       }
     }
     const thinkStr = truncMind(thinkParts.slice(0, 2).join(" "), 190);
@@ -11683,9 +11756,10 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
     uiTotal = Math.max(orderedSteps.length + archivedDone, uiDone, minStageTot, uiTotal);
     const goalDisplayShort = truncMind(uiGoal, 62);
     const goalDisplayFull = truncMind(uiGoal, 86);
-    const progLabelHover = (archivedDone > 0 && visibleDone === 0) ? `${uiDone}/${uiTotal} ${isEn ? "done" : "feitas"}` : `${uiDone}/${uiTotal}`;
-    macroTitleShort = isEn ? `#gold 10y Plan (${progLabelHover}):#! #V ${goalDisplayShort}#!` : `#gold Plano 10a (${progLabelHover}):#! #V ${goalDisplayShort}#!`;
-    macroTitleFull = isEn ? `#gold 10y Plan (${progLabelHover}):#! #V ${goalDisplayFull}#!` : `#gold Plano 10a (${progLabelHover}):#! #V ${goalDisplayFull}#!`;
+    const progLabelHover = (archivedDone > 0 && visibleDone === 0) ? `${uiDone}/${uiTotal} ${gl("stepsDone", {}, "done", "feitas")}` : `${uiDone}/${uiTotal}`;
+    const plan10Lbl = gl("plan10", { prog: progLabelHover }, `10y Plan (${progLabelHover}):`, `Plano 10a (${progLabelHover}):`);
+    macroTitleShort = `#gold ${plan10Lbl}#! #V ${goalDisplayShort}#!`;
+    macroTitleFull = `#gold ${plan10Lbl}#! #V ${goalDisplayFull}#!`;
 
     // Renderização do Hover (sem limite de micro-etapas) + dados estruturados para widgets nativos (S1..S6 + S_MORE)
     const stepLinesShort = [];
@@ -11693,11 +11767,12 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
     const uiSteps = []; // até 6 linhas com spinner/check nativo; excedentes vão em uiStepsMore sem cortar nada
     const uiStepsMoreLines = [];
     const catMetaById = Object.fromEntries(PLAN_STEP_CATEGORIES.map(cat => [cat.id, cat]));
+    const catKeyById = { mil: "catMil", diplo: "catDiplo", econ: "catEcon", pol: "catPol" };
     let lastCatHover = "";
     let lastCatUi = "";
     for (const stItem of orderedSteps) {
       const catMeta = catMetaById[stItem.cat] || PLAN_STEP_CATEGORIES[1];
-      const catLbl = isEn ? (catMeta.labelEn || catMeta.label) : catMeta.label;
+      const catLbl = gl(catKeyById[catMeta.id] || "catDiplo", {}, catMeta.labelEn || catMeta.label, catMeta.label);
       const catHeader = useCategories ? `${catMeta.icon} #bold #gold ${catLbl}#!#!` : "";
       if (useCategories && stItem.cat !== lastCatHover) {
         if (lastCatHover) {
@@ -11746,7 +11821,7 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
       : "15";
     const progTxt = uiTotal > 0 ? `${uiDone}/${uiTotal}` : "";
 
-    const visionLine = isEn ? `#gold 50y Vision:#! #lore ${vision50}#!` : `#gold Visão 50a:#! #lore ${vision50}#!`;
+    const visionLine = `#gold ${gl("vision50", {}, "50y Vision:", "Visão 50a:")}#! #lore ${vision50}#!`;
     const stepsBodyShort = stepLinesShort.join("\n");
     const stepsBodyFull = (stepLinesFull.length ? stepLinesFull : stepLinesShort).join("\n");
     const planShort = [visionLine, macroTitleShort, stepsBodyShort ? `\n${stepsBodyShort}` : ""].filter(Boolean).join("\n");
@@ -11777,27 +11852,27 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
     const goodWantChip = goodWantObj ? `${vic3GoodIcon(goodWantObj.key)}${cap(goodWantObj.label)}` : "";
 
     if (isWarEnemy) {
-      blocks.push(isEn ? "At war with you — demands peace before any treaty" : "Em guerra contra você — exige paz antes de qualquer tratado");
+      blocks.push(gl("blkWar", {}, "At war with you — demands peace before any treaty", "Em guerra contra você — exige paz antes de qualquer tratado"));
       if (debtStress || (milRatio !== null && milRatio < 0.55)) {
-        accepts.push(isEn ? "@mobilization! Truce under pressure" : "@mobilization! Trégua sob pressão");
+        accepts.push(`@mobilization! ${gl("accTrucePressure", {}, "Truce under pressure", "Trégua sob pressão")}`);
       } else {
-        accepts.push(isEn ? "@mobilization! Peace talks" : "@mobilization! Negociação de paz");
+        accepts.push(`@mobilization! ${gl("accPeaceTalks", {}, "Peace talks", "Negociação de paz")}`);
       }
     } else if (isEmb) {
-      blocks.push(isEn ? "Active embargo blocks treaties" : "Embargo ativo bloqueia tratados");
+      blocks.push(gl("blkEmbargo", {}, "Active embargo blocks treaties", "Embargo ativo bloqueia tratados"));
       if (debtStress || (milRatio !== null && milRatio < 0.45)) {
-        accepts.push(isEn ? "@trade! Lift embargo" : "@trade! Levantar embargo");
+        accepts.push(`@trade! ${gl("accLiftEmbargo", {}, "Lift embargo", "Levantar embargo")}`);
       }
     } else if (isSub) {
-      blocks.push(isEn ? "Subjects cannot sign alliances or defensive pacts" : "Súdito não firma aliança nem pacto defensivo");
-      if (rel >= 20 || trust >= 10) accepts.push(isEn ? "@mobilization! Join war" : "@mobilization! Entrar na guerra");
+      blocks.push(gl("blkSubject", {}, "Subjects cannot sign alliances or defensive pacts", "Súdito não firma aliança nem pacto defensivo"));
+      if (rel >= 20 || trust >= 10) accepts.push(`@mobilization! ${gl("accJoinWar", {}, "Join war", "Entrar na guerra")}`);
       accepts.push(`@foreign_investment! ${cap(trLabel("foreign_investment_rights"))}`);
       accepts.push(`@trade! ${cap(trLabel("trade_privilege"))}`);
     } else if (hasGrat || isWarAlly || (trust >= 35 && !isHostile)) {
       accepts.push(`@unit_defense! ${cap(trLabel("defensive_pact"))}`);
       if (hasGrat || trust >= 45) accepts.push(`@power_bloc_mandate! ${cap(trLabel("alliance"))}`);
       accepts.push(`@unit_offense! ${cap(trLabel("military_assistance"))}`);
-      if (canSpend) accepts.push(isEn ? "@money! Subsidy / Credit" : "@money! Subsídio / Crédito");
+      if (canSpend) accepts.push(`@money! ${gl("accSubsidyCredit", {}, "Subsidy / Credit", "Subsídio / Crédito")}`);
       if (goodGiveChip) accepts.push(goodGiveChip);
       else accepts.push(`@trade! ${cap(trLabel("trade_privilege"))}`);
     } else if (!isHostile && trust >= -5 && rel >= -15) {
@@ -11808,11 +11883,11 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
       else if (goodGiveChip) accepts.push(goodGiveChip);
     } else {
       // Hostil ou desconfiado (sem embargo nem guerra)
-      blocks.push(isEn
-        ? (gratBetrayed ? "Prior betrayal blocks security pacts" : "Rivalry/distrust blocks alliances and defensive pacts")
-        : (gratBetrayed ? "Traição anterior trava pactos de segurança" : "Rivalidade/desconfiança trava aliança e pacto defensivo"));
+      blocks.push(gratBetrayed
+        ? gl("blkBetrayal", {}, "Prior betrayal blocks security pacts", "Traição anterior trava pactos de segurança")
+        : gl("blkRivalry", {}, "Rivalry/distrust blocks alliances and defensive pacts", "Rivalidade/desconfiança trava aliança e pacto defensivo"));
       if (debtStress || (milRatio !== null && milRatio < 0.45)) {
-        accepts.push(isEn ? "@trade! Concession under pressure" : "@trade! Concessão sob pressão");
+        accepts.push(`@trade! ${gl("accConcessionPressure", {}, "Concession under pressure", "Concessão sob pressão")}`);
       }
     }
 
@@ -11824,16 +11899,13 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
       return String(Math.round(n));
     };
     if (debtStress && !isWarEnemy) {
-      blocks.push(isEn
-        ? `Fiscal/debt crisis${debtN > 0 ? ` (-£${fmtCompactMoney(debtN)})` : ""} prevents subsidies`
-        : `Crise fiscal/dívida${debtN > 0 ? ` (-£${fmtCompactMoney(debtN)})` : ""} impede subsídios`);
+      const debtTag = debtN > 0 ? ` (-£${fmtCompactMoney(debtN)})` : "";
+      blocks.push(gl("blkDebt", { debt: debtTag }, `Fiscal/debt crisis${debtTag} prevents subsidies`, `Crise fiscal/dívida${debtTag} impede subsídios`));
     }
     if (milRatio !== null && milRatio < 0.45 && !isWarAlly && !hasGrat) {
-      blocks.push(isEn
-        ? `Military inferiority (${milRatio.toFixed(2)}x) deters solo clash`
-        : `Inferioridade militar (${milRatio.toFixed(2)}x) trava confronto solo`);
+      blocks.push(gl("blkMilInf", { ratio: milRatio.toFixed(2) }, `Military inferiority (${milRatio.toFixed(2)}x) deters solo clash`, `Inferioridade militar (${milRatio.toFixed(2)}x) trava confronto solo`));
     } else if (feas.inOtherWar && !isWarAlly && !isWarEnemy) {
-      blocks.push(isEn ? "Busy in another war — reluctant to open a new front" : "Ocupado em outra guerra — reluta em abrir nova frente");
+      blocks.push(gl("blkOtherWar", {}, "Busy in another war — reluctant to open a new front", "Ocupado em outra guerra — reluta em abrir nova frente"));
     }
     // [FRENTE:red_lines] linha vermelha ativa visível no AI_MIND em 11 idiomas (sem estourar limites)
     const activeRedLine = typeof getActiveRedLineForGp === "function" ? getActiveRedLineForGp(tag) : null;
@@ -11847,79 +11919,76 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
       askShort = untagPt(ag.wantsFromPlayer);
       askFull = askShort;
     } else if (isWarEnemy) {
-      askShort = isEn ? "@mobilization! Peace concessions" : "@mobilization! Concessões de paz";
-      askFull = isEn ? "Demands peace terms or dropping war goals before reopening trade." : "Exige termos de paz ou retirada de exigências antes de reabrir comércio.";
+      askShort = `@mobilization! ${gl("askPeaceShort", {}, "Peace concessions", "Concessões de paz")}`;
+      askFull = gl("askPeaceFull", {}, "Demands peace terms or dropping war goals before reopening trade.", "Exige termos de paz ou retirada de exigências antes de reabrir comércio.");
     } else if (isEmb) {
-      askShort = isEn ? "@trade! Lift embargo" : "@trade! Fim do embargo";
-      askFull = isEn ? "Mutual lifting of the embargo and a clear trade commitment." : "Suspensão mútua do embargo e compromisso comercial claro.";
+      askShort = `@trade! ${gl("askEmbargoShort", {}, "Lift embargo", "Fim do embargo")}`;
+      askFull = gl("askEmbargoFull", {}, "Mutual lifting of the embargo and a clear trade commitment.", "Suspensão mútua do embargo e compromisso comercial claro.");
     } else if (debtStress) {
-      askShort = isEn ? "@money! Take on debt or subsidy" : "@money! Assumir dívida ou subsídio";
-      askFull = isEn
-        ? `${cap(trLabel("take_on_debt"))}, weekly subsidy, or market opening to ease the Treasury.`
-        : `${cap(trLabel("take_on_debt"))}, subsídio semanal ou abertura de mercado para aliviar o Tesouro.`;
+      const tdCap = cap(trLabel("take_on_debt"));
+      askShort = `@money! ${gl("askDebtShort", {}, "Take on debt or subsidy", "Assumir dívida ou subsídio")}`;
+      askFull = gl("askDebtFull", { takeDebt: tdCap }, `${tdCap}, weekly subsidy, or market opening to ease the Treasury.`, `${tdCap}, subsídio semanal ou abertura de mercado para aliviar o Tesouro.`);
     } else if (isNem && nemMap.get(tag) && Array.isArray(nemMap.get(tag).reasons) && nemMap.get(tag).reasons.some(r => /abolic|escrav|slav/i.test(r))) {
-      askShort = isEn ? "@slaves! Ban slave trade/slavery" : "@slaves! Abolir tráfico/escravidão";
-      askFull = isEn ? "Commitment against slavery/slave trade or heavy port concessions." : "Compromisso contra escravidão/tráfico ou concessões portuárias pesadas.";
+      askShort = `@slaves! ${gl("askSlaveShort", {}, "Ban slave trade/slavery", "Abolir tráfico/escravidão")}`;
+      askFull = gl("askSlaveFull", {}, "Commitment against slavery/slave trade or heavy port concessions.", "Compromisso contra escravidão/tráfico ou concessões portuárias pesadas.");
     } else if (isNem && nemMap.get(tag) && Array.isArray(nemMap.get(tag).reasons) && nemMap.get(tag).reasons.some(r => /isolacion|mercado|market|isolat/i.test(r))) {
-      askShort = isEn ? "@trade! Free Trade / Ports" : "@trade! Livre-Comércio / Portos";
-      askFull = isEn ? "Market opening, tariff removal, or trade privileges." : "Abertura de mercado, fim de tarifas ou privilégio comercial.";
+      askShort = `@trade! ${gl("askFreeTradeShort", {}, "Free Trade / Ports", "Livre-Comércio / Portos")}`;
+      askFull = gl("askFreeTradeFull", {}, "Market opening, tariff removal, or trade privileges.", "Abertura de mercado, fim de tarifas ou privilégio comercial.");
     } else if (goodWantChip) {
-      askShort = isEn ? `${goodWantChip} or @trade! Trade privilege` : `${goodWantChip} ou @trade! Privilégio comercial`;
-      askFull = isEn
-        ? `Shipment of ${goodWant}, ${trLabel("trade_privilege")}, or ${trLabel("foreign_investment_rights")}.`
-        : `Envio de ${goodWant}, ${trLabel("trade_privilege")} ou ${trLabel("foreign_investment_rights")}.`;
+      const tp = trLabel("trade_privilege"), fi = trLabel("foreign_investment_rights");
+      askShort = gl("askGoodShort", { good: goodWantChip }, `${goodWantChip} or @trade! Trade privilege`, `${goodWantChip} ou @trade! Privilégio comercial`);
+      askFull = gl("askGoodFull", { good: goodWant, tradePriv: tp, invest: fi }, `Shipment of ${goodWant}, ${tp}, or ${fi}.`, `Envio de ${goodWant}, ${tp} ou ${fi}.`);
     } else if (hasGrat) {
-      askShort = isEn ? "@trade! Trade privilege (discounted)" : "@trade! Privilégio comercial (reduzido)";
-      askFull = isEn ? "Open to generous deals out of war gratitude; asks for coordination or trade privilege." : "Aberto a acordos generosos pela gratidão de guerra; pede coordenação ou privilégio comercial.";
+      askShort = `@trade! ${gl("askGratShort", {}, "Trade privilege (discounted)", "Privilégio comercial (reduzido)")}`;
+      askFull = gl("askGratFull", {}, "Open to generous deals out of war gratitude; asks for coordination or trade privilege.", "Aberto a acordos generosos pela gratidão de guerra; pede coordenação ou privilégio comercial.");
     } else if (isHostile) {
-      askShort = isEn ? "@warning! Detente or concession" : "@warning! Distensão ou concessão";
-      askFull = isEn ? "Demands a concrete gesture (ending rivalry, guarantee, or privilege) before yielding." : "Exige gesto concreto (fim de rivalidade, garantia ou privilégio) antes de ceder.";
+      askShort = `@warning! ${gl("askHostileShort", {}, "Detente or concession", "Distensão ou concessão")}`;
+      askFull = gl("askHostileFull", {}, "Demands a concrete gesture (ending rivalry, guarantee, or privilege) before yielding.", "Exige gesto concreto (fim de rivalidade, garantia ou privilégio) antes de ceder.");
     } else {
-      askShort = isEn ? "@trade! Privilege or @foreign_investment! Investment" : "@trade! Privilégio ou @foreign_investment! Investimento";
-      askFull = isEn
-        ? `${cap(trLabel("trade_privilege"))} or ${trLabel("foreign_investment_rights")}.`
-        : `${cap(trLabel("trade_privilege"))} ou ${trLabel("foreign_investment_rights")}.`;
+      const tpCap = cap(trLabel("trade_privilege")), fi = trLabel("foreign_investment_rights");
+      askShort = gl("askDefaultShort", {}, "@trade! Privilege or @foreign_investment! Investment", "@trade! Privilégio ou @foreign_investment! Investimento");
+      askFull = gl("askDefaultFull", { tradePriv: tpCap, invest: fi }, `${tpCap} or ${fi}.`, `${tpCap} ou ${fi}.`);
     }
 
     let willShort = "";
     const askLine = (redLineHint && !isWarEnemy && !isEmb) ? `@warning! #N ${redLineHint}#!` : `@obligation! #V ${askShort}#!`; // [FRENTE:red_lines]
     if (isWarEnemy) {
-      willShort = isEn ? `@mobilization! #N At war: peace talks only#!\n${askLine}` : `@mobilization! #N Em guerra: só negocia paz#!\n${askLine}`;
+      willShort = `@mobilization! #N ${gl("willWarOnly", {}, "At war: peace talks only", "Em guerra: só negocia paz")}#!\n${askLine}`;
     } else if (isEmb) {
-      willShort = isEn ? `@red_cross! #N Embargo blocks pacts#!\n${askLine}` : `@red_cross! #N Embargo bloqueia pactos#!\n${askLine}`;
+      willShort = `@red_cross! #N ${gl("willEmbargoBlk", {}, "Embargo blocks pacts", "Embargo bloqueia pactos")}#!\n${askLine}`;
     } else if (isHostile && (trust <= -20 || rel <= -30)) {
-      const whyBlk = [gratBetrayed ? (isEn ? "betrayal" : "traição") : (isEn ? "rivalry" : "rivalidade"), debtStress ? (isEn ? "debt" : "dívida") : "", (milRatio !== null && milRatio < 0.45) ? `${milRatio.toFixed(2)}x` : ""].filter(Boolean).join(", ");
-      willShort = isEn ? `@red_cross! #N Refuses pacts: ${whyBlk}#!\n${askLine}` : `@red_cross! #N Recusa pactos: ${whyBlk}#!\n${askLine}`;
+      const whyBlk = [gratBetrayed ? gl("whyBetrayal", {}, "betrayal", "traição") : gl("whyRivalry", {}, "rivalry", "rivalidade"), debtStress ? gl("whyDebt", {}, "debt", "dívida") : "", (milRatio !== null && milRatio < 0.45) ? `${milRatio.toFixed(2)}x` : ""].filter(Boolean).join(", ");
+      willShort = `@red_cross! #N ${gl("willRefusesPacts", { why: whyBlk }, `Refuses pacts: ${whyBlk}`, `Recusa pactos: ${whyBlk}`)}#!\n${askLine}`;
     } else if (accepts.length) {
       willShort = `@green_checkmark! #P ${accepts.slice(0, 3).join(" · ")}#!\n${askLine}`;
     } else {
-      const whyNo = (trust <= -10 || rel <= -15) ? (isEn ? " (distrust)" : " (desconfiança)") : "";
-      willShort = isEn ? `@indifferent! #lore No pacts for now${whyNo}#!\n${askLine}` : `@indifferent! #lore Sem pactos por ora${whyNo}#!\n${askLine}`;
+      const whyNo = (trust <= -10 || rel <= -15) ? gl("whyDistrust", {}, " (distrust)", " (desconfiança)") : "";
+      willShort = `@indifferent! #lore ${gl("willNoPacts", { why: whyNo }, `No pacts for now${whyNo}`, `Sem pactos por ora${whyNo}`)}#!\n${askLine}`;
     }
     willShort = willShort.split("\n").map(l => truncMind(l, 118)).join("\n");
 
     const willLines = [];
     if (accepts.length && !isEmb && !(isHostile && (trust <= -20 || rel <= -30))) {
-      willLines.push(truncMind(`@green_checkmark! #P ${isEn ? "Accepts now:" : "Aceita agora:"}#! ${accepts.slice(0, 4).join(" · ")}.`, 135));
+      willLines.push(truncMind(`@green_checkmark! #P ${gl("acceptsNow", {}, "Accepts now:", "Aceita agora:")}#! ${accepts.slice(0, 4).join(" · ")}.`, 135));
     } else if (accepts.length) {
-      willLines.push(truncMind(`@indifferent! #V ${isEn ? "Limited opening:" : "Abertura restrita:"}#! ${accepts.slice(0, 2).join(" · ")}.`, 135));
+      willLines.push(truncMind(`@indifferent! #V ${gl("limitedOpening", {}, "Limited opening:", "Abertura restrita:")}#! ${accepts.slice(0, 2).join(" · ")}.`, 135));
     }
-    willLines.push(truncMind(`@obligation! #V ${isEn ? "Expected price:" : "Preço esperado:"}#! ${askFull}`, 135));
+    willLines.push(truncMind(`@obligation! #V ${gl("expectedPrice", {}, "Expected price:", "Preço esperado:")}#! ${askFull}`, 135));
     if (blocks.length) {
-      willLines.push(truncMind(`@red_cross! #N ${isEn ? "Blockers:" : "Bloqueios:"}#! ${blocks.slice(0, 3).join("; ")}.`, 215));
+      willLines.push(truncMind(`@red_cross! #N ${gl("blockers", {}, "Blockers:", "Bloqueios:")}#! ${blocks.slice(0, 3).join("; ")}.`, 215));
     }
     const willFull = willLines.join("\n");
 
     // 5) LEVERAGE_BAR (para o topo da Mesa de Barganha 1-a-1 — ícones oficiais do jogo)
     const milTxt = (myTotal > 0 && plTotal > 0)
       ? `@battalions! #V ${myTotal}#! vs #V ${plTotal}#! #lore (${milRatio.toFixed(2)}x)#!`
-      : (myTotal > 0 ? `@battalions! #V ${myTotal}#!` : (isEn ? "@battalions! #lore n/a#!" : "@battalions! #lore n/d#!"));
+      : (myTotal > 0 ? `@battalions! #V ${myTotal}#!` : `@battalions! #lore ${gl("levNA", {}, "n/a", "n/d")}#!`);
     const balCol = balN > 0 ? "#P" : (balN < 0 ? "#N" : "#V");
     const balSign = balN > 0 ? "+" : (balN < 0 ? "-" : "");
     const balFmt = (c.balance !== undefined && c.balance !== "" && c.balance !== null) ? `${balCol} ${balSign}${fmtCompactMoney(balN)}#!` : "";
     const finTxt = debtN > 0
       ? `@money! #N -${fmtCompactMoney(debtN)}#!${balFmt ? ` · ${balFmt}` : ""}`
-      : (balFmt ? `@money! ${balFmt}` : (isEn ? "@money! #lore stable#!" : "@money! #lore estável#!"));
+      : (balFmt ? `@money! ${balFmt}` : `@money! #lore ${gl("levStable", {}, "stable", "estável")}#!`);
     const levLine1 = truncMind(`${milTxt}   ${finTxt}`, 120);
     const levStr = `${levLine1}\n${willShort}`;
 
@@ -12150,8 +12219,9 @@ function inboxTagStats(tag, snap, countries) {
   if (latestBubble && !latestBubble.opened && (!latestSpeech || latestBubble.seq >= latestSpeech.seq)) {
     rawPrev = humanize(latestBubble.text);
   } else if (latestSpeech) {
+    const youLbl = (typeof gameLoc11 === "function" && gameLoc11("you")) || (en ? "You" : "Você");
     rawPrev = latestSpeech.who === "PLAYER"
-      ? `${en ? "You" : "Você"}: ${latestSpeech.text}`
+      ? `${youLbl}: ${latestSpeech.text}`
       : humanize(latestSpeech.text);
   } else if (latestBubble) {
     rawPrev = humanize(latestBubble.text);
@@ -12346,7 +12416,7 @@ function gchatResolveTag(rawLine, senderName, snap, countries) {
   const mFlag = String(rawLine || "").match(/@([A-Za-z0-9_]{3})!/);
   if (mFlag) return mFlag[1].toUpperCase();
   const nm = String(senderName || "").trim().toLowerCase();
-  if (!nm || /^(você|voce|you|inteligência|inteligencia|intelligence|gabinete|cabinet|sistema|system)$/.test(nm)) return "";
+  if (!nm || (typeof isLocalizedYouLabel === "function" && isLocalizedYouLabel(nm)) || /^(você|voce|you|inteligência|inteligencia|intelligence|gabinete|cabinet|sistema|system)$/.test(nm)) return "";
   const list = Array.isArray(countries) ? countries : (snap && typeof lobbyCountries === "function" ? lobbyCountries(snap) : []);
   for (const c of list) {
     if (!c || !c.tag) continue;
@@ -12428,8 +12498,9 @@ function buildGeneralChatFeed(snap, countries, playerTag) {
         const at = Number(m.inboxAt) || Number(m.at) || 0;
         const cleanTxt = cleanFn(humanize(rawTxt), GENERAL_CHAT_TEXT_MAX);
         if (!cleanTxt) continue;
+        const youLbl = (typeof gameLoc11 === "function" && gameLoc11("you")) || (en ? "You" : "Você");
         const sender = isPlayer
-          ? cleanFn(`${en ? "You" : "Você"} -> ${cName}`, 28)
+          ? cleanFn(`${youLbl} -> ${cName}`, 28)
           : cleanFn(cName, 28);
         const unread = !isPlayer && (effSeq > readFloor);
         const full = cleanFn(`${cName}: ${humanize(rawTxt)}`, 360);
@@ -12495,15 +12566,15 @@ function buildGeneralChatFeed(snap, countries, playerTag) {
   if (histArr) {
     for (const h of histArr) {
       if (!h || !String(h.text || "").trim()) continue;
-      const isPlayer = !!h.isPlayer || /^(Você|Voce|You)$/i.test(String(h.who || "").trim());
       const rawWho = String(h.who || "").trim();
+      const isPlayer = !!h.isPlayer || (typeof isLocalizedYouLabel === "function" ? isLocalizedYouLabel(rawWho) : /^(Você|Voce|You)$/i.test(rawWho));
       let t = isPlayer ? "" : String(h.tag || "").trim().toUpperCase();
       if (!isPlayer && !t) t = gchatResolveTag("", rawWho, snapEff, cList);
       if (t && (t === pTag || deadFn(t))) continue;
       const cleanTxt = cleanFn(humanize(h.text), GENERAL_CHAT_TEXT_MAX);
       if (!cleanTxt) continue;
       const sender = isPlayer
-        ? (en ? "You" : "Você")
+        ? ((typeof gameLoc11 === "function" && gameLoc11("you")) || (en ? "You" : "Você"))
         : cleanFn(t ? (typeof inboxCountryName === "function" ? inboxCountryName(t, snapEff, cList) : rawWho) : rawWho, 28);
       if (!sender) continue;
       const explicitSeq = (Number.isFinite(Number(h.inboxSeq)) && Number(h.inboxSeq) > 0) ? Number(h.inboxSeq) : 0;
@@ -12538,13 +12609,13 @@ function buildGeneralChatFeed(snap, countries, playerTag) {
       const rawWho = stripped.slice(0, colonIdx).trim();
       const rawBody = stripped.slice(colonIdx + 1).trim();
       if (!rawWho || !rawBody) continue;
-      const isPlayer = /^(Você|Voce|You)$/i.test(rawWho);
+      const isPlayer = typeof isLocalizedYouLabel === "function" ? isLocalizedYouLabel(rawWho) : /^(Você|Voce|You)$/i.test(rawWho);
       const t = isPlayer ? "" : gchatResolveTag(s, rawWho, snapEff, cList);
       if (t && (t === pTag || deadFn(t))) continue;
       const cleanTxt = cleanFn(humanize(rawBody), GENERAL_CHAT_TEXT_MAX);
       if (!cleanTxt) continue;
       const sender = isPlayer
-        ? (en ? "You" : "Você")
+        ? ((typeof gameLoc11 === "function" && gameLoc11("you")) || (en ? "You" : "Você"))
         : cleanFn(t ? (typeof inboxCountryName === "function" ? inboxCountryName(t, snapEff, cList) : rawWho) : rawWho, 28);
       rawEntries.push({
         tag: t,
@@ -12820,10 +12891,12 @@ function buildDynamicYmlContent(langHeader) {
       const hdr = mHdr ? mHdr[1] : "";
       const body = (mHdr ? mHdr[2] : stFull).replace(/#inactive\s+([^#]+)#!/g, "$1").trim();
       const words = body.split(/\s+/).filter(Boolean);
+      const useChars = words.length <= 3 && body.length >= 12;
+      const units = useChars ? Array.from(body) : words;
       for (let step = 1; step <= 9; step++) {
-        const take = Math.max(1, Math.min(words.length, Math.ceil((words.length * step) / 10)));
-        const done = take >= words.length;
-        const partial = words.slice(0, take).join(" ");
+        const take = Math.max(1, Math.min(units.length, Math.ceil((units.length * step) / 10)));
+        const done = take >= units.length;
+        const partial = useChars ? units.slice(0, take).join("") : units.slice(0, take).join(" ");
         stSlices.push(` AI_DM_GP${i + 1}_ST${step}:0 "${escYml(done ? stFull : `${hdr}${partial}#weak ▍#!`)}"`);
       }
     } else {
@@ -13309,6 +13382,7 @@ function writeLiveBubblesGui(opts = {}) {
         const active = (typeof bubbleActive === "function" ? bubbleActive() : [])
           .filter(b => {
             if (!b || b.dmBubble !== true || b.opened || !b.tag || !b.text) return false;
+            if (typeof bubbleIsStaleForLang === "function" && bubbleIsStaleForLang(b)) return false;
             // [FRENTE:escala_poder] + [FRENTE:vazamentos] + [FRENTE:kingmaker] + [FRENTE:wartime_bailout] + [FRENTE:red_lines]
             if (!b.isIntelLeak && !b.isConsequence && !b.isKingmaker && !b.isWartimeBailout && !b.isRedLine && typeof evalPowerScale === "function" && liveSnap && livePTag) {
               const ps = evalPowerScale(b.tag, liveSnap, liveCountries, livePTag);
@@ -13332,15 +13406,17 @@ function writeLiveBubblesGui(opts = {}) {
             const nm = escLiveGuiStr(lobbyClean(rawDispName, 44), 44);
             const tone = escLiveGuiStr(typeof bubbleToneFor === "function" ? bubbleToneFor(b) : "parch", 12);
             const _bEn = isGameEn();
-            const cat = escLiveGuiStr(typeof bubbleCategoryLabel === "function" ? bubbleCategoryLabel(b, tone) : (_bEn ? "MESSAGE" : "MENSAGEM"), 24);
+            const cat = escLiveGuiStr(typeof bubbleCategoryLabel === "function" ? bubbleCategoryLabel(b, tone) : ((typeof gameLoc11 === "function" && gameLoc11("catMessage")) || (_bEn ? "MESSAGE" : "MENSAGEM")), 24);
             const cleanBody = humanizeCountryTags(b.text || "", liveSnap, liveCountries);
             const cleanPreview = humanizeCountryTags(b.dm || b.text || "", liveSnap, liveCountries);
             const txt = escLiveGuiStr(lobbyClean(cleanBody, 88), 88);
             const preview = escLiveGuiStr(lobbyClean(cleanPreview, 320), 320);
             const seq = escLiveGuiStr(String(b.seq || `d${n}`), 28);
-            const dmSender = b.isIntelLeak ? `${_bEn ? "Intelligence" : "Inteligência"} · ${nm}` : nm;
+            const _intelLbl = (typeof gameLoc11 === "function" && gameLoc11("intelShort")) || (_bEn ? "Intelligence" : "Inteligência");
+            const _clickHint = (typeof gameLoc11 === "function" && gameLoc11("bubbleClickHint")) || (_bEn ? "Left-click: open chat | Right-click: dismiss" : "Clique esquerdo: abrir conversa | Clique direito: dispensar");
+            const dmSender = b.isIntelLeak ? `${_intelLbl} · ${nm}` : nm;
             const dmFull = escLiveGuiStr(`${dmSender}: ${lobbyClean(cleanPreview, 340)}`, 380);
-            const tip = escLiveGuiStr(`${dmSender}: “${lobbyClean(cleanBody, 88)}” (${_bEn ? "Left-click: open chat | Right-click: dismiss" : "Clique esquerdo: abrir conversa | Clique direito: dispensar"})`, 220);
+            const tip = escLiveGuiStr(`${dmSender}: “${lobbyClean(cleanBody, 88)}” (${_clickHint})`, 220);
             const ttlInfo = typeof bubbleRemainingInfo === "function" ? bubbleRemainingInfo(b) : { pct: "100", ttlTxt: "" };
             const ttlPct = escLiveGuiStr(ttlInfo.pct || "100", 8);
             const ttlTxt = escLiveGuiStr(ttlInfo.ttlTxt || "", 48);
@@ -13655,12 +13731,15 @@ async function qrGenerate(tag, gen) {
   const cName = (c && c.name) || tag;
   try { if (c && typeof noite27WarmthTier === "function") tier = noite27WarmthTier(c, agentGet(tag), snap, pk); } catch {}
   const isEn = isGameEn();
+  const _qrLangCode = typeof getGameLangCode === "function" ? getGameLangCode() : (isEn ? "l_english" : "l_braz_por");
+  const _qrLangName = (typeof VIC3_LANG_NAMES === "object" && VIC3_LANG_NAMES[_qrLangCode]) || "English";
+  const _qrYouLbl = (typeof gameLoc11 === "function" && gameLoc11("you", {}, _qrLangCode)) || (isEn ? "You" : "Você");
   const openProp = getOpenTreatyProposalFrom(tag);
   const propSummary = openProp ? String(openProp.articleLabel || openProp.title || openProp.label || "").slice(0, 80) : "";
-  const conv = th.map(m => m.who === "PLAYER" ? `${isEn ? "You" : "Você"}: ${m.text}` : m.who === "SYS" ? `(${isEn ? "card" : "cartão"}: ${String(m.text || "").slice(0, 90)})` : `${cName}: ${m.text}`).join("\n");
+  const conv = th.map(m => m.who === "PLAYER" ? `${_qrYouLbl}: ${m.text}` : m.who === "SYS" ? `(${isEn ? "card" : "cartão"}: ${String(m.text || "").slice(0, 90)})` : `${cName}: ${m.text}`).join("\n");
   const sys = isEn ? [
     `You suggest quick replies for the human Victoria 3 player, ruling ${pName}, in a private chat with ${cName}.`,
-    `Write 3 replies THEY would send right now to ${cName}'s latest line: first person, natural English, multiplayer diplomacy chat tone (direct; casual is fine).`,
+    `Write 3 replies THEY would send right now to ${cName}'s latest line: first person, natural ${_qrLangName}, multiplayer diplomacy chat tone (direct; casual is fine).`,
     `Each reply: at most ${QR_MAX_CHARS - 2} characters, no quotes, no emoji.`,
     openProp
       ? `A formal treaty proposal from ${cName} is ALREADY in the player's top diplomatic letter (${propSummary || "treaty"}). NEVER suggest "Send the offer". Make the 3 replies DISTINCT: 1st says they'll accept/sign or asks a quick detail; 2nd counter-offers or asks to change terms/lower price in chat; 3rd declines and asks for a different offer.`
@@ -14140,11 +14219,13 @@ function buildLiveDmStreamSlices(countryName, rawAiText) {
   const body = escLiveGuiStr(lobbyClean(stage, 440), 440);
   const full = `${hdr}${body}`;
   const words = body.split(/\s+/).filter(Boolean);
+  const useChars = words.length <= 3 && body.length >= 12;
+  const units = useChars ? Array.from(body) : words;
   const slices = [];
   for (let step = 1; step <= 9; step++) {
-    const take = Math.max(1, Math.min(words.length, Math.ceil((words.length * step) / 10)));
-    const done = take >= words.length;
-    const part = words.slice(0, take).join(" ");
+    const take = Math.max(1, Math.min(units.length, Math.ceil((units.length * step) / 10)));
+    const done = take >= units.length;
+    const part = useChars ? units.slice(0, take).join("") : units.slice(0, take).join(" ");
     slices.push(done ? full : `${hdr}${part}#weak ▍#!`);
   }
   return { full, slices };
@@ -14177,7 +14258,8 @@ function writeLiveDmGui(payload) {
         const mood = escLiveGuiStr(cur.mood || "ai_talk", 32);
         const pMood = escLiveGuiStr(cur.playerMood || (cur.playerText ? inferPlayerPortraitMood(cur.playerText) : ""), 32);
         const pSeq = cur.playerText ? escLiveGuiStr(`p_${seq}`, 44) : "";
-        const playerLine = cur.playerText ? `${isGameEn() ? "You" : "Você"}: ${escLiveGuiStr(lobbyClean(cur.playerText, 300), 300)}` : "";   // [FRENTE:chat_fix 24/11] sem tags (variável)
+        const _youLbl = (typeof gameLoc11 === "function" && gameLoc11("you")) || (isGameEn() ? "You" : "Você");
+        const playerLine = cur.playerText ? `${_youLbl}: ${escLiveGuiStr(lobbyClean(cur.playerText, 300), 300)}` : "";   // [FRENTE:chat_fix 24/11] sem tags (variável)
         const _plainGui = (x) => String(x || "").replace(/#(bold|weak|gold|inactive|italic|v|p|n|g|r|y)\s+/g, "").replace(/#!/g, "").replace(/\s+▍$/, " ▍");   // [FRENTE:chat_fix 24/11]
         const _aiTextClean = typeof humanizeCountryTags === "function" ? humanizeCountryTags(cur.aiText) : cur.aiText;
         const _bl = buildLiveDmStreamSlices(cur.name || tag, _aiTextClean);
@@ -14517,23 +14599,24 @@ function cloneSnapshot(s) {
 function extractMonthYear(dateStr) {
   const s = String(dateStr || "").replace(/\u00A0/g, " ").trim();
   if (!s) return "";
+  const normMo = (v) => String(v || "").toLowerCase().replace(/i\u0307/g, "i").replace(/\.+$/, "").trim();
   // CJK: "1836年1月1日", "1836年1月月1日", "1836年一月1日", "1836년 1월 1일"
   let m = s.match(/(\d{4})\s*[年년]\s*(\d{1,2})\s*[月월]+/);
   if (m) return `${parseInt(m[2], 10)}|${m[1]}`;
   m = s.match(/(\d{4})\s*年\s*([一二三四五六七八九十]+)\s*月/);
   if (m) return `${m[2]}月|${m[1]}`;
-  // ISO: "1836-01-01", "1836.1.1", "1836/01/01"
-  m = s.match(/^(\d{4})[.\-/](\d{1,2})[.\-/]\d{1,2}\b/);
+  // ISO / ponto com espaço: "1836-01-01", "1836.1.1", "1836/01/01", "1836. 1. 1."
+  m = s.match(/^(\d{4})\s*[.\-/]\s*(\d{1,2})\s*[.\-/]\s*\d{1,2}\.?\b/);
   if (m) return `${parseInt(m[2], 10)}|${m[1]}`;
   // Europeu numérico: "01.01.1836", "01/01/1836"
   m = s.match(/^\d{1,2}[.\-/](\d{1,2})[.\-/](\d{4})(?:\s*(?:r\.|г\.))?$/i);
   if (m) return `${parseInt(m[1], 10)}|${m[2]}`;
-  // "January 1, 1836" / "Julho 3, 1837"
-  m = s.match(/^([^\d\s,.:]+)\s+\d{1,2}(?:\.|er|st|nd|rd|th)?,?\s+(\d{4})(?:\s*(?:r\.|г\.|CE|AD|n\.\s*e\.|н\.\s*э\.))?$/i);
-  if (m) return `${m[1].toLowerCase()}|${m[2]}`;
-  // "1 января, 1836" / "1 января 1836 г." / "1. Januar 1836" / "1 Styczeń 1836 r." / "1 de Janeiro de 1836" / "1 Ocak 1836"
-  m = s.match(/^\d{1,2}(?:\.|er|st|nd|rd|th)?\s+(?:de\s+)?([^\d\s,.:]+?)(?:\s+de)?[,.]?\s+(\d{4})(?:\s*(?:r\.|г\.|CE|AD|n\.\s*e\.|н\.\s*э\.))?$/i);
-  if (m) return `${m[1].toLowerCase()}|${m[2]}`;
+  // "January 1, 1836" / "Jan. 1, 1836" / "Julho 3, 1837"
+  m = s.match(/^([^\d\s,.:]+)\.?\s+\d{1,2}(?:\.?[º°]|\.|er|st|nd|rd|th)?,?\s+(\d{4})(?:\s*(?:r\.|г\.|CE|AD|n\.\s*e\.|н\.\s*э\.))?$/i);
+  if (m) return `${normMo(m[1])}|${m[2]}`;
+  // "1 января, 1836" / "1 января 1836 г." / "1. Januar 1836" / "1. Jan. 1836" / "1 Styczeń 1836 r." / "1 de Janeiro de 1836" / "1 Ocak 1836"
+  m = s.match(/^\d{1,2}(?:\.?[º°]|\.|er|st|nd|rd|th)?\s+(?:de\s+)?([^\d\s,.:]+?)(?:\s+de)?[,.]?\s+(\d{4})(?:\s*(?:r\.|г\.|CE|AD|n\.\s*e\.|н\.\s*э\.))?$/i);
+  if (m) return `${normMo(m[1])}|${m[2]}`;
   // Fallback genérico: pega ano de 4 dígitos + qualquer palavra de mês reconhecida em MONTHS_PT_EN
   const yrM = s.match(/\b(\d{4})\b/);
   if (yrM && typeof MONTHS_PT_EN === "object") {
@@ -15654,7 +15737,7 @@ function updateReadyBadge() {
     } else if (isLive) {
       badgeTxt.textContent = (dyn && dyn.readyConnected) || (isEn ? "Connected to Victoria 3" : "Conectado ao Victoria 3");
     } else {
-      badgeTxt.textContent = isEn ? "Waiting for Victoria 3..." : "Aguardando Victoria 3...";
+      badgeTxt.textContent = (dyn && dyn.readyWaitingGame) || (isEn ? "Waiting for Victoria 3..." : "Aguardando Victoria 3...");
     }
     if (dotImg && !(dotEl && dotEl.classList.contains("busy"))) {
       dotImg.src = isPaused ? "assets/dot_red.png" : ((isLive && !bridgeMissing && !userdirRestart) ? "assets/dot_green.png" : "assets/dot_yellow.png");
@@ -17991,14 +18074,14 @@ function bubbleCategoryLabel(b, tone) {
   const en = isGameEn();
   if (b && b.isIntelLeak) return en ? "INTELLIGENCE" : "INTELIGÊNCIA";
   const t = String(tone || (typeof bubbleToneFor === "function" ? bubbleToneFor(b) : "parch")).toLowerCase();
-  if (t === "red") return en ? "URGENT" : "URGENTE";
-  if (t === "blue") return en ? "INTELLIGENCE" : "INTELIGÊNCIA";
-  if (t === "gold") return en ? "PROPOSAL" : "PROPOSTA";
-  return en ? "MESSAGE" : "MENSAGEM";
+  if (t === "red") return (typeof gameLoc11 === "function" && gameLoc11("catUrgent")) || (en ? "URGENT" : "URGENTE");
+  if (t === "blue") return (typeof gameLoc11 === "function" && gameLoc11("catIntel")) || (en ? "INTELLIGENCE" : "INTELIGÊNCIA");
+  if (t === "gold") return (typeof gameLoc11 === "function" && gameLoc11("catProposal")) || (en ? "PROPOSAL" : "PROPOSTA");
+  return (typeof gameLoc11 === "function" && gameLoc11("catMessage")) || (en ? "MESSAGE" : "MENSAGEM");
 }
 function bubbleDisplayName(b, liveSnap, liveCountries) {
   const tag = String((b && b.tag) || "").toUpperCase();
-  let nm = String((b && b.name) || "").replace(/^Intelig[êe]ncia\s*[·:\-—–]\s*/i, "").trim();
+  let nm = String((b && b.name) || "").replace(/^(?:Intelig[êe]ncia|Intelligence|Inteligencia|Renseignement|Geheimdienst|Разведка|Wywiad|İstihbarat|情报|諜報|첩보)\s*[·:\-—–]\s*/i, "").trim();
   if (!nm || /^[A-Z]{3}$/.test(nm)) {
     nm = humanizeCountryTags(tag, liveSnap, liveCountries);
   } else {
@@ -18082,24 +18165,31 @@ function markWorldFeedSeen(channel, items) {
 }
 // [FRENTE:idiomas11] meses nos 11 idiomas oficiais do Victoria 3 (nominativo + genitivo + abreviações + CJK)
 const MONTHS_PT_EN = {
-  // PT-BR
+  // PT-BR (cheio + abreviações cw_date_l_braz_por)
   janeiro: 1, fevereiro: 2, "março": 3, marco: 3, abril: 4, maio: 5, junho: 6, julho: 7, agosto: 8, setembro: 9, outubro: 10, novembro: 11, dezembro: 12,
+  fev: 2, abr: 4, ago: 8, set: 9, out: 10, dez: 12,
   // EN
   january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12,
   jan: 1, feb: 2, mar: 3, apr: 4, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12,
-  // RU (genitivo usado em cw_date_l_russian + nominativo)
+  // RU (genitivo usado em cw_date_l_russian + nominativo + abreviações)
   "января": 1, "февраля": 2, "марта": 3, "апреля": 4, "мая": 5, "июня": 6, "июля": 7, "августа": 8, "сентября": 9, "октября": 10, "ноября": 11, "декабря": 12,
   "январь": 1, "февраль": 2, "март": 3, "апрель": 4, "май": 5, "июнь": 6, "июль": 7, "август": 8, "сентябрь": 9, "октябрь": 10, "ноябрь": 11, "декабрь": 12,
-  // FR
+  "янв": 1, "фев": 2, "мар": 3, "апр": 4, "июн": 6, "июл": 7, "авг": 8, "сен": 9, "окт": 10, "ноя": 11, "дек": 12,
+  // FR (cheio + abreviações cw_date_l_french)
   janvier: 1, "février": 2, fevrier: 2, mars: 3, avril: 4, mai: 5, juin: 6, juillet: 7, "août": 8, aout: 8, septembre: 9, octobre: 10, novembre: 11, "décembre": 12, decembre: 12,
-  // DE
+  janv: 1, "fév": 2, avr: 4, juil: 7, "déc": 12,
+  // DE (cheio + abreviações cw_date_l_german)
   januar: 1, februar: 2, "märz": 3, marz: 3, maerz: 3, juni: 6, juli: 7, oktober: 10, dezember: 12,
-  // ES
+  "mär": 3, okt: 10,
+  // ES (cheio + abreviações cw_date_l_spanish)
   enero: 1, febrero: 2, marzo: 3, mayo: 5, junio: 6, julio: 7, septiembre: 9, setiembre: 9, octubre: 10, noviembre: 11, diciembre: 12,
-  // PL (nominativo + genitivo)
+  ene: 1, dic: 12,
+  // PL (nominativo + genitivo + abreviações cw_date_l_polish)
   "styczeń": 1, styczen: 1, stycznia: 1, luty: 2, lutego: 2, marzec: 3, marca: 3, "kwiecień": 4, kwiecien: 4, kwietnia: 4, maj: 5, maja: 5, czerwiec: 6, czerwca: 6, lipiec: 7, lipca: 7, "sierpień": 8, sierpien: 8, sierpnia: 8, "wrzesień": 9, wrzesien: 9, "września": 9, wrzesnia: 9, "październik": 10, pazdziernik: 10, "października": 10, pazdziernika: 10, listopad: 11, listopada: 11, "grudzień": 12, grudzien: 12, grudnia: 12,
-  // TR (incl. sem acento e i sem ponto)
+  sty: 1, lut: 2, kwi: 4, cze: 6, lip: 7, sie: 8, wrz: 9, "paź": 10, paz: 10, lis: 11, gru: 12,
+  // TR (cheio + sem acento + abreviações cw_date_l_turkish)
   ocak: 1, "şubat": 2, subat: 2, mart: 3, nisan: 4, "mayıs": 5, mayis: 5, haziran: 6, temmuz: 7, "ağustos": 8, agustos: 8, "eylül": 9, eylul: 9, ekim: 10, "kasım": 11, kasim: 11, "aralık": 12, aralik: 12,
+  oca: 1, "şub": 2, sub: 2, nis: 4, haz: 6, tem: 7, "ağu": 8, agu: 8, eyl: 9, eki: 10, kas: 11, ara: 12,
   // JA / ZH / KO
   "1月": 1, "2月": 2, "3月": 3, "4月": 4, "5月": 5, "6月": 6, "7月": 7, "8月": 8, "9月": 9, "10月": 10, "11月": 11, "12月": 12,
   "一月": 1, "二月": 2, "三月": 3, "四月": 4, "五月": 5, "六月": 6, "七月": 7, "八月": 8, "九月": 9, "十月": 10, "十一月": 11, "十二月": 12,
@@ -18708,6 +18798,7 @@ function renderWaitingGameCard() {
   wrap.style.display = show ? "block" : "none";
   if (!show) return;
   const isEn = typeof getUiLang === "function" && getUiLang() === "en";
+  const ud = (k, vars, fbEn, fbPt) => typeof uiDynFmt === "function" ? uiDynFmt(k, vars, fbEn, fbPt) : (isEn ? fbEn : fbPt);
   const hasFolder = Boolean(typeof vic3DirHandle !== "undefined" && vic3DirHandle);
   const hasKey = Boolean(((document.getElementById("apiKeyInput") || {}).value || "").trim());
   const fStep = document.getElementById("wgStepFolder");
@@ -18717,8 +18808,8 @@ function renderWaitingGameCard() {
     fStep.className = "wg-step " + (hasFolder ? "done" : "pending");
     fIco.textContent = hasFolder ? "✓" : "1";
     fTxt.textContent = hasFolder
-      ? (isEn ? "Victoria 3 folder connected" : "Pasta do Victoria 3 conectada")
-      : (isEn ? "Select your Victoria 3 folder" : "Selecione a pasta do Victoria 3");
+      ? ud("wgFolderDone", {}, "Victoria 3 folder connected", "Pasta do Victoria 3 conectada")
+      : ud("wgFolderTodo", {}, "Select your Victoria 3 folder", "Selecione a pasta do Victoria 3");
   }
   const kStep = document.getElementById("wgStepKey");
   const kIco = document.getElementById("wgIcoKey");
@@ -18727,8 +18818,8 @@ function renderWaitingGameCard() {
     kStep.className = "wg-step " + (hasKey ? "done" : "pending");
     kIco.textContent = hasKey ? "✓" : "2";
     kTxt.textContent = hasKey
-      ? (isEn ? "Google Gemini ready" : "Google Gemini pronto")
-      : (isEn ? "Add your Google Gemini API key" : "Adicione sua chave do Google Gemini");
+      ? ud("wgKeyDone", {}, "Google Gemini ready", "Google Gemini pronto")
+      : ud("wgKeyTodo", {}, "Add your Google Gemini API key", "Adicione sua chave do Google Gemini");
   }
 }
 
@@ -18738,6 +18829,7 @@ function renderCampaignSelector() {
   const badge = document.getElementById("saveViewBadge");
   if (!wrap || !sel) return;
   const isEn = typeof getUiLang === "function" && getUiLang() === "en";
+  const ud = (k, vars, fbEn, fbPt) => typeof uiDynFmt === "function" ? uiDynFmt(k, vars, fbEn, fbPt) : (isEn ? fbEn : fbPt);
   const isLive = !!(vic3DirHandle && lastGameLiveTs > 0 && (Date.now() - lastGameLiveTs) < 90000);
   const saves = listSavedCampaigns();
   if (!saves.length) {
@@ -18748,13 +18840,14 @@ function renderCampaignSelector() {
   wrap.classList.add("show");
   if (badge) {
     badge.classList.toggle("show", Boolean(inspectingSaveKey));
-    badge.textContent = isEn ? "Viewing save" : "Analisando save";
+    badge.textContent = ud("viewingSave", {}, "Viewing save", "Analisando save");
   }
   const activeKey = inspectingSaveKey || "__live__";
   const prevHtml = sel.dataset.lastSig || "";
+  const curName = (gameState && (gameState.name || gameState.tag)) || ud("liveCurrentGame", {}, "Current game", "Partida atual");
   const liveLabel = isLive
-    ? (isEn ? `Live: ${(gameState && (gameState.name || gameState.tag)) || "Current game"}` : `Ao vivo: ${(gameState && (gameState.name || gameState.tag)) || "Partida atual"}`)
-    : (isEn ? "Live (waiting for Victoria 3)" : "Ao vivo (aguardando Victoria 3)");
+    ? ud("liveCampaign", { name: curName }, `Live: ${curName}`, `Ao vivo: ${curName}`)
+    : ud("liveWaitingVic3", {}, "Live (waiting for Victoria 3)", "Ao vivo (aguardando Victoria 3)");
   const sig = `${activeKey}|${liveLabel}|${saves.map(s => s.key + ":" + s.label).join("|")}`;
   if (sig === prevHtml && sel.value === activeKey) return;
   sel.dataset.lastSig = sig;
@@ -18767,7 +18860,7 @@ function renderCampaignSelector() {
     const opt = document.createElement("option");
     opt.value = s.key;
     const isCurrentLiveKey = !inspectingSaveKey && councilKey === s.key && isLive;
-    opt.textContent = isCurrentLiveKey ? `${s.label} (${isEn ? "active" : "ativo"})` : s.label;
+    opt.textContent = isCurrentLiveKey ? `${s.label} (${ud("activeTag", {}, "active", "ativo")})` : s.label;
     sel.appendChild(opt);
   }
   sel.value = activeKey;
@@ -19314,6 +19407,7 @@ function renderWorldPulse() {
     const panel = document.getElementById("worldPulsePanel");
     if (!panel) return;
     const isEn = typeof getUiLang === "function" && getUiLang() === "en";
+    const ud = (k, vars, fbEn, fbPt) => typeof uiDynFmt === "function" ? uiDynFmt(k, vars, fbEn, fbPt) : (isEn ? fbEn : fbPt);
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
     const mi = gmNow(); // [FRENTE:relogio]
     const stats = ensureCouncilStats();
@@ -19327,20 +19421,20 @@ function renderWorldPulse() {
     const elapsedM = (typeof gmElapsedSinceStart === "function") ? gmElapsedSinceStart(mi) : (mi >= CLOCK_GAME_MONTH_MIN ? 0 : mi);
     set("pulseDate", (gameState && gameState.date)
       ? gameState.date
-      : (elapsedM > 0 ? `${isEn ? "month" : "mês"} ${elapsedM}` : (isEn ? "waiting" : "aguardando")));
+      : (elapsedM > 0 ? `${ud("monthWord", {}, "month", "mês")} ${elapsedM}` : ud("waitingLbl", {}, "waiting", "aguardando")));
     if (thoughtThisMonth.length > 0) {
       set("pulseAgents", String(thoughtThisMonth.length));
-      set("pulseAgentsSub", `${thoughtThisMonth.slice(0, 6).join(", ")}${runningNow ? (isEn ? " (thinking…)" : " (pensando…)") : ""}`);
+      set("pulseAgentsSub", `${thoughtThisMonth.slice(0, 6).join(", ")}${runningNow ? ud("thinkingParen", {}, " (thinking…)", " (pensando…)") : ""}`);
     } else if (thoughtPrevMonth.length > 0) {
       set("pulseAgents", `${thoughtPrevMonth.length}`);
       set("pulseAgentsSub", runningNow
-        ? (isEn ? `thinking month ${mi}…` : `pensando mês ${mi}…`)
-        : `${isEn ? "last month" : "mês anterior"}: ${thoughtPrevMonth.slice(0, 6).join(", ")}`);
+        ? ud("thinkingMonth", { m: mi }, `thinking month ${mi}…`, `pensando mês ${mi}…`)
+        : `${ud("lastMonthLbl", {}, "last month", "mês anterior")}: ${thoughtPrevMonth.slice(0, 6).join(", ")}`);
     } else {
       set("pulseAgents", "0");
       set("pulseAgentsSub", allAgents.length
-        ? (isEn ? `${allAgents.length} in history` : `${allAgents.length} no histórico`)
-        : (isEn ? "no turns yet" : "nenhum turno ainda"));
+        ? ud("inHistory", { n: allAgents.length }, `${allAgents.length} in history`, `${allAgents.length} no histórico`)
+        : ud("noTurnsYet", {}, "no turns yet", "nenhum turno ainda"));
     }
 
     const execMonth = Number(stats.executedByMonth[mi] || 0);
@@ -19349,8 +19443,8 @@ function renderWorldPulse() {
     const queuedGroups = (dynamicFields.planGroups || []).length + (dynamicFields.planPending || []).length;
     set("pulseActs", execMonth > 0 || execPrev === 0 ? `${execMonth} / ${execTotal}` : `${execPrev} / ${execTotal}`);
     set("pulseActsSub", queuedGroups
-      ? (isEn ? `${queuedGroups} pending · ${stats.planDoneCount || 0} applied` : `${queuedGroups} pendente(s) · ${stats.planDoneCount || 0} aplicada(s)`)
-      : (isEn ? `${stats.planDoneCount || 0} cycles applied` : `${stats.planDoneCount || 0} ciclos aplicados`));
+      ? ud("actsPending", { q: queuedGroups, a: stats.planDoneCount || 0 }, `${queuedGroups} pending · ${stats.planDoneCount || 0} applied`, `${queuedGroups} pendente(s) · ${stats.planDoneCount || 0} aplicada(s)`)
+      : ud("cyclesApplied", { n: stats.planDoneCount || 0 }, `${stats.planDoneCount || 0} cycles applied`, `${stats.planDoneCount || 0} ciclos aplicados`));
 
     const st = dynamicFields.storyLast;
     const sqLen = Array.isArray(storyQueue) ? storyQueue.length : 0;
@@ -19358,10 +19452,10 @@ function renderWorldPulse() {
     const stPend = (st && !st.chosen && st.shown === false) ? 1 : 0;
     set("pulseStories", String(stats.storiesShown || 0));
     set("pulseStoriesSub", stOpen
-      ? (isEn ? `1 open · ${sqLen} queued` : `1 aberto · ${sqLen} na fila`)
+      ? ud("storiesOpen", { q: sqLen }, `1 open · ${sqLen} queued`, `1 aberto · ${sqLen} na fila`)
       : (stPend
-        ? (isEn ? `1 awaiting game · ${sqLen} queued` : `1 aguardando jogo · ${sqLen} na fila`)
-        : (isEn ? `${sqLen} queued` : `${sqLen} na fila`)));
+        ? ud("storiesAwaiting", { q: sqLen }, `1 awaiting game · ${sqLen} queued`, `1 aguardando jogo · ${sqLen} na fila`)
+        : ud("storiesQueued", { q: sqLen }, `${sqLen} queued`, `${sqLen} na fila`)));
 
     const activePlans = ((councilState && councilState.plans) || []).filter(p => p && p.status === "active");
     const wars = (gameState && Array.isArray(gameState.wars)) ? gameState.wars : [];
@@ -19369,9 +19463,9 @@ function renderWorldPulse() {
     const recentCrises = ((councilState && councilState.worldEvents) || []).filter(e => e && (mi - (e.month || 0) <= 3) && /war|crisis|diplo_play|play_sway|mobilize|betray|plan_rumor/i.test(String(e.kind || "")));
     const crisisCount = activePlans.length + wars.length + activeRegional.length;
     set("pulseCrises", String(crisisCount));
-    set("pulseCrisesSub", isEn
-      ? `${activeRegional.length} crises · ${activePlans.length} plans · ${wars.length} wars`
-      : `${activeRegional.length} crise(s) · ${activePlans.length} plano(s) · ${wars.length} guerra(s)`);
+    set("pulseCrisesSub", ud("crisesSummary", { c: activeRegional.length, p: activePlans.length, w: wars.length },
+      `${activeRegional.length} crises · ${activePlans.length} plans · ${wars.length} wars`,
+      `${activeRegional.length} crise(s) · ${activePlans.length} plano(s) · ${wars.length} guerra(s)`));
     const wp = (typeof weeklyPulseState !== "undefined") ? weeklyPulseState : null;
     if (wp) {
       const pTagW = String((gameState && gameState.tag) || (councilState && councilState.playerTag) || "").toUpperCase();
@@ -19381,34 +19475,28 @@ function renderWorldPulse() {
         : [];
       const wkTags = weeklyNow.length ? weeklyNow.map(x => x.c.tag) : (wp.activeCrisisTags || []);
       const wkTxt = wkTags.length
-        ? (isEn ? `${wkTags.length} in weekly crisis (${wkTags.slice(0, 5).join(", ")})` : `${wkTags.length} em crise semanal (${wkTags.slice(0, 5).join(", ")})`)
-        : (isEn ? "no active crisis" : "nenhuma crise ativa");
-      const wkRun = wp.running
-        ? (isEn ? " · thinking…" : " · pensando…")
-        : "";
-      set("pulseCadence", isEn
-        ? `Pace: monthly (${cListW.length || allAgents.length} nations) · weekly: ${wkTxt}${wkRun}`
-        : `Ritmo: mensal (${cListW.length || allAgents.length} países) · semanal: ${wkTxt}${wkRun}`);
+        ? ud("weeklyCrisis", { n: wkTags.length, tags: wkTags.slice(0, 5).join(", ") }, `${wkTags.length} in weekly crisis (${wkTags.slice(0, 5).join(", ")})`, `${wkTags.length} em crise semanal (${wkTags.slice(0, 5).join(", ")})`)
+        : ud("noActiveCrisis", {}, "no active crisis", "nenhuma crise ativa");
+      const wkRun = wp.running ? ud("thinkingDot", {}, " · thinking…", " · pensando…") : "";
+      set("pulseCadence", ud("paceLine", { n: cListW.length || allAgents.length, wk: wkTxt, run: wkRun },
+        `Pace: monthly (${cListW.length || allAgents.length} nations) · weekly: ${wkTxt}${wkRun}`,
+        `Ritmo: mensal (${cListW.length || allAgents.length} países) · semanal: ${wkTxt}${wkRun}`));
     }
 
     const alerts = [];
     if (typeof bridgeOutdated !== "undefined" && bridgeOutdated) {
-      alerts.push(isEn
-        ? "Page outdated: press Ctrl+F5 to resume AI actions."
-        : "Página desatualizada: aperte Ctrl+F5 nesta página para retomar as ações das IAs.");
+      alerts.push(ud("alertOutdated", {}, "Page outdated: press Ctrl+F5 to resume AI actions.", "Página desatualizada: aperte Ctrl+F5 nesta página para retomar as ações das IAs."));
     }
     if (typeof getMercurySunsetNotice === "function" && typeof usesMercuryNow === "function" && usesMercuryNow()) {
       const msN = getMercurySunsetNotice();
       if (msN.show) alerts.push(msN.text);
     }
     if (dynamicFields.aiPaused) {
-      alerts.push(isEn ? "AIs paused via the in-game button." : "IAs pausadas pelo botão dentro do jogo.");
+      alerts.push(ud("alertPaused", {}, "AIs paused via the in-game button.", "IAs pausadas pelo botão dentro do jogo."));
     }
     if (typeof aiCooldownUntil !== "undefined" && Date.now() < aiCooldownUntil) {
       const secs = Math.ceil((aiCooldownUntil - Date.now()) / 1000);
-      alerts.push(isEn
-        ? `API rate limit reached: resuming in ${secs}s.`
-        : `Limite momentâneo da API: retomando em ${secs} s.`);
+      alerts.push(ud("alertRateLimit", { s: secs }, `API rate limit reached: resuming in ${secs}s.`, `Limite momentâneo da API: retomando em ${secs} s.`));
     }
     const qCmds = (dynamicFields.planQueue || []).length;
     if (qCmds > 0 && stats.lastPlanEnqueuedAt && Date.now() - stats.lastPlanEnqueuedAt > 90000 && (!stats.lastPlanDoneAt || stats.lastPlanDoneAt < stats.lastPlanEnqueuedAt)) {
@@ -19438,7 +19526,7 @@ function renderWorldPulse() {
     if (alertEl) {
       if (alerts.length) {
         alertEl.style.display = "block";
-        alertEl.textContent = (isEn ? "Notice: " : "Atenção: ") + alerts.join(" • ");
+        alertEl.textContent = ud("alertNotice", {}, "Notice: ", "Atenção: ") + alerts.join(" • ");
       } else {
         alertEl.style.display = "none";
         alertEl.textContent = "";
@@ -19836,6 +19924,7 @@ function pbUpdatePlayheadUI(series) {
     if (pt && pt.label) wrap.setAttribute("aria-valuetext", pt.label);
   }
   const isEn = typeof getUiLang === "function" && getUiLang() === "en";
+  const ud = (k, vars, fbEn, fbPt) => typeof uiDynFmt === "function" ? uiDynFmt(k, vars, fbEn, fbPt) : (isEn ? fbEn : fbPt);
   const stEl = document.getElementById("pbStartLabel");
   const enEl = document.getElementById("pbEndLabel");
   if (stEl) stEl.textContent = `${series.startYear}`;
@@ -19848,31 +19937,32 @@ function pbUpdatePlayheadUI(series) {
   if (pill) {
     if (pbState.live) {
       pill.className = "pb-status";
-      pill.textContent = `${isEn ? "Live" : "Atual"} · ${pt ? pt.label : `${series.curYear}`}`;
+      pill.textContent = `${ud("liveWord", {}, "Live", "Atual")} · ${pt ? pt.label : `${series.curYear}`}`;
     } else {
       pill.className = "pb-status replay";
-      pill.textContent = `Replay · ${pt ? pt.label : `${series.curYear}`}`;
+      pill.textContent = `${ud("replayWord", {}, "Replay", "Replay")} · ${pt ? pt.label : `${series.curYear}`}`;
     }
   }
   const liveBtn = document.getElementById("pbBtnLive");
   if (liveBtn) {
     liveBtn.classList.toggle("active", pbState.live);
-    liveBtn.textContent = isEn ? "Live" : "Atual";
+    liveBtn.textContent = ud("liveWord", {}, "Live", "Atual");
   }
   const playBtn = document.getElementById("pbBtnPlay");
   const playLbl = document.getElementById("pbPlayLabel");
   const playIco = document.getElementById("pbPlayIcon");
   if (playBtn) playBtn.classList.toggle("active", pbState.playing);
-  if (playLbl) playLbl.textContent = pbState.playing ? (isEn ? "Pause" : "Pausar") : (isEn ? "Play" : "Reproduzir");
-  else if (playBtn) playBtn.textContent = pbState.playing ? (isEn ? "Pause" : "Pausar") : (isEn ? "Play" : "Reproduzir");
+  const playTxt = pbState.playing ? ud("pauseWord", {}, "Pause", "Pausar") : ud("playWord", {}, "Play", "Reproduzir");
+  if (playLbl) playLbl.textContent = playTxt;
+  else if (playBtn) playBtn.textContent = playTxt;
   if (playIco) playIco.src = pbState.playing ? "assets/icons/diplomacy/paused.png" : "assets/icons/diplomacy/play.png";
 
   const scopeBtn = document.getElementById("pbBtnScope");
   if (scopeBtn) {
     scopeBtn.style.display = pbState.live ? "none" : "inline-flex";
     scopeBtn.textContent = pbState.scope === "exact"
-      ? (isEn ? "This month only" : "Só este mês")
-      : (isEn ? "Up to this month" : "Até este mês");
+      ? ud("thisMonthOnly", {}, "This month only", "Só este mês")
+      : ud("upToThisMonth", {}, "Up to this month", "Até este mês");
   }
 
   // Resumo diplomático do mês selecionado (bandeiras + resumo + manchete)
@@ -19886,10 +19976,10 @@ function pbUpdatePlayheadUI(series) {
       momEl.appendChild(fWrap);
     }
     const statsParts = [];
-    if (pt.crises) statsParts.push(isEn ? `${pt.crises} ${pt.crises === 1 ? "crisis" : "crises"}` : `${pt.crises} ${pt.crises === 1 ? "crise" : "crises"}`);
-    if (pt.dispatches) statsParts.push(isEn ? `${pt.dispatches} ${pt.dispatches === 1 ? "event" : "events"}` : `${pt.dispatches} ${pt.dispatches === 1 ? "evento" : "eventos"}`);
-    if (pt.acts) statsParts.push(isEn ? `${pt.acts} ${pt.acts === 1 ? "action" : "actions"}` : `${pt.acts} ${pt.acts === 1 ? "ação" : "ações"}`);
-    if (pt.turnsMsgs) statsParts.push(isEn ? `${pt.turnsMsgs} ${pt.turnsMsgs === 1 ? "turn" : "turns"}` : `${pt.turnsMsgs} ${pt.turnsMsgs === 1 ? "turno" : "turnos"}`);
+    if (pt.crises) statsParts.push(ud("pbCrises", { n: pt.crises }, `${pt.crises} ${pt.crises === 1 ? "crisis" : "crises"}`, `${pt.crises} ${pt.crises === 1 ? "crise" : "crises"}`));
+    if (pt.dispatches) statsParts.push(ud("pbEvents", { n: pt.dispatches }, `${pt.dispatches} ${pt.dispatches === 1 ? "event" : "events"}`, `${pt.dispatches} ${pt.dispatches === 1 ? "evento" : "eventos"}`));
+    if (pt.acts) statsParts.push(ud("pbActions", { n: pt.acts }, `${pt.acts} ${pt.acts === 1 ? "action" : "actions"}`, `${pt.acts} ${pt.acts === 1 ? "ação" : "ações"}`));
+    if (pt.turnsMsgs) statsParts.push(ud("pbTurns", { n: pt.turnsMsgs }, `${pt.turnsMsgs} ${pt.turnsMsgs === 1 ? "turn" : "turns"}`, `${pt.turnsMsgs} ${pt.turnsMsgs === 1 ? "turno" : "turnos"}`));
     if (statsParts.length) {
       const sumSpan = document.createElement("span");
       sumSpan.textContent = statsParts.join(" · ");
@@ -19898,10 +19988,10 @@ function pbUpdatePlayheadUI(series) {
       const quiet = document.createElement("span");
       if (series.maxM <= series.minM) {
         quiet.textContent = series.curYear <= 1836
-          ? (isEn ? "Campaign start · waiting for the first month in Victoria 3." : "Início da campanha · aguardando o primeiro mês no Victoria 3.")
-          : (isEn ? "Waiting for the next month in Victoria 3." : "Aguardando o próximo mês no Victoria 3.");
+          ? ud("pbStartHint", {}, "Campaign start · waiting for the first month in Victoria 3.", "Início da campanha · aguardando o primeiro mês no Victoria 3.")
+          : ud("pbNextHint", {}, "Waiting for the next month in Victoria 3.", "Aguardando o próximo mês no Victoria 3.");
       } else {
-        quiet.textContent = isEn ? "Quiet month · no major diplomatic events." : "Mês tranquilo · sem grandes eventos diplomáticos.";
+        quiet.textContent = ud("pbQuietMonth", {}, "Quiet month · no major diplomatic events.", "Mês tranquilo · sem grandes eventos diplomáticos.");
       }
       momEl.appendChild(quiet);
     }
@@ -20045,9 +20135,11 @@ function renderPlaybackTimeline() {
     const hasAnyActivity = series.points.some(p => p && p.total > 0);
     if (!hasAnyActivity) {
       const hintX = padL + plotW * 0.5;
-      const hintTxt = isEn
-        ? "Diplomatic milestones will appear along this timeline as your campaign unfolds"
-        : "Os marcos diplomáticos da campanha surgirão ao longo desta régua";
+      const hintTxt = typeof uiDynFmt === "function"
+        ? uiDynFmt("pbMilestonesHint", {}, "Diplomatic milestones will appear along this timeline as your campaign unfolds", "Os marcos diplomáticos da campanha surgirão ao longo desta régua")
+        : (isEn
+          ? "Diplomatic milestones will appear along this timeline as your campaign unfolds"
+          : "Os marcos diplomáticos da campanha surgirão ao longo desta régua");
       parts.push(`<text x="${hintX.toFixed(1)}" y="40" text-anchor="middle" fill="#8fa6aa" font-size="${W < 520 ? "12.5" : "15"}" font-style="italic" font-family="EB Garamond, Georgia, serif">${hintTxt}</text>`);
     } else {
       const candidates = [];
@@ -22164,6 +22256,7 @@ function renderMindPanel() {
     document.querySelectorAll("[data-mind-view]").forEach(b => b.classList.toggle("active", b.dataset.mindView === mindUiState.view));
 
     const isEn = typeof getUiLang === "function" && getUiLang() === "en";
+    const ud = (k, vars, fbEn, fbPt) => typeof uiDynFmt === "function" ? uiDynFmt(k, vars, fbEn, fbPt) : (isEn ? fbEn : fbPt);
     // Popula filtro de países preservando seleção atual
     const selC = document.getElementById("mindFilterCountry");
     if (selC) {
@@ -22171,7 +22264,7 @@ function renderMindPanel() {
       const tagsSorted = allAgents.map(([t]) => t).sort();
       selC.innerHTML = "";
       const optAll = document.createElement("option");
-      optAll.value = ""; optAll.textContent = isEn ? `All countries (${tagsSorted.length})` : `Todos os países (${tagsSorted.length})`;
+      optAll.value = ""; optAll.textContent = ud("allCountries", { n: tagsSorted.length }, `All countries (${tagsSorted.length})`, `Todos os países (${tagsSorted.length})`);
       selC.appendChild(optAll);
       for (const tg of tagsSorted) {
         const o = document.createElement("option");
@@ -22209,13 +22302,13 @@ function renderMindPanel() {
     const thoughtThisMonthCnt = allAgents.filter(([, a]) => a.lastTurn === curMi).length;
     if (pwMeta) {
       pwMeta.textContent = allAgents.length
-        ? (isEn ? `active this month: ${thoughtThisMonthCnt}` : `ativas este mês: ${thoughtThisMonthCnt}`)
-        : (isEn ? "waiting" : "aguardando");
+        ? ud("activeThisMonthCount", { n: thoughtThisMonthCnt }, `active this month: ${thoughtThisMonthCnt}`, `ativas este mês: ${thoughtThisMonthCnt}`)
+        : ud("waitingLbl", {}, "waiting", "aguardando");
     }
     if (pwList) {
       pwList.innerHTML = "";
       if (!allAgents.length) {
-        const li = mkEl("li", "feed-empty", isEn ? "No power has acted yet." : "Nenhuma potência agiu ainda.");
+        const li = mkEl("li", "feed-empty", ud("noPowerYet", {}, "No power has acted yet.", "Nenhuma potência agiu ainda."));
         li.style.cssText = "padding:20px 14px";
         pwList.appendChild(li);
       } else {
@@ -22237,16 +22330,16 @@ function renderMindPanel() {
           const mid = mkEl("div", "");
           mid.style.minWidth = "0";
           mid.appendChild(mkEl("div", "nm", cName));
-          const rulerSub = a.ruler || (latest && latest.ruler) || (moodObj && moodObj.feel ? `${isEn ? "mood" : "humor"}: ${moodObj.feel}` : tag);
+          const rulerSub = a.ruler || (latest && latest.ruler) || (moodObj && moodObj.feel ? `${ud("moodWord", {}, "mood", "humor")}: ${moodObj.feel}` : tag);
           mid.appendChild(mkEl("div", "ru", rulerSub));
           const sp = a.strategicPlan || (latest && latest.longPlan);
           const monthsAgo = Number.isFinite(a.lastTurn) ? Math.max(0, curMi - a.lastTurn) : null;
           const thinkTxt = [
             monthsAgo === 0
-              ? (isEn ? "active this month" : "ativa este mês")
-              : (monthsAgo !== null ? (isEn ? `${monthsAgo} mo. ago` : `há ${monthsAgo} mês${monthsAgo === 1 ? "" : "es"}`) : ""),
-            sp && sp.goal ? (isEn ? `plan ${sp.stage || 1}/${sp.total_stages || 4}` : `plano ${sp.stage || 1}/${sp.total_stages || 4}`) : ""
-          ].filter(Boolean).join(" · ") || (isEn ? `${hist.length} turn(s)` : `${hist.length} turno(s)`);
+              ? ud("activeThisMonth", {}, "active this month", "ativa este mês")
+              : (monthsAgo !== null ? ud("monthsAgo", { n: monthsAgo }, `${monthsAgo} mo. ago`, `há ${monthsAgo} mês${monthsAgo === 1 ? "" : "es"}`) : ""),
+            sp && sp.goal ? ud("planStage", { s: sp.stage || 1, t: sp.total_stages || 4 }, `plan ${sp.stage || 1}/${sp.total_stages || 4}`, `plano ${sp.stage || 1}/${sp.total_stages || 4}`) : ""
+          ].filter(Boolean).join(" · ") || ud("turnsCount", { n: hist.length }, `${hist.length} turn(s)`, `${hist.length} turno(s)`);
           const thinkEl = mkEl("div", "think", thinkTxt);
           mid.appendChild(thinkEl);
           li.appendChild(mid);
@@ -22284,14 +22377,14 @@ function renderMindPanel() {
 
     const cntEl = document.getElementById("mindCount");
     if (cntEl) {
-      const turnWord = isEn ? (flatTurns.length === 1 ? "turn" : "turns") : (flatTurns.length === 1 ? "turno" : "turnos");
-      cntEl.textContent = pbState.live ? `${flatTurns.length} ${turnWord}` : `${flatTurns.length} ${turnWord} · ${isEn ? "mo." : "mês"} ${pbState.selectedMonth}`;
+      const turnTxt = ud("turnsShort", { n: flatTurns.length }, `${flatTurns.length} ${flatTurns.length === 1 ? "turn" : "turns"}`, `${flatTurns.length} ${flatTurns.length === 1 ? "turno" : "turnos"}`);
+      cntEl.textContent = pbState.live ? turnTxt : `${turnTxt} · ${ud("moShort", {}, "mo.", "mês")} ${pbState.selectedMonth}`;
     }
 
     if (!allAgents.length) {
-      el.appendChild(mkEl("div", "feed-empty", isEn
-        ? "Waiting for the first turn from Great Powers. Once a month ticks or a power reacts to you, its full dossier will appear here."
-        : "Aguardando o primeiro turno das potências. Quando um mês virar ou uma potência falar com você, o dossiê completo aparecerá aqui."));
+      el.appendChild(mkEl("div", "feed-empty", ud("mindEmpty", {},
+        "Waiting for the first turn from Great Powers. Once a month ticks or a power reacts to you, its full dossier will appear here.",
+        "Aguardando o primeiro turno das potências. Quando um mês virar ou uma potência falar com você, o dossiê completo aparecerá aqui.")));
       return;
     }
 
@@ -22318,11 +22411,11 @@ function renderMindPanel() {
       const detP = document.createElement("details");
       detP.className = "dbg-country";
       const sumP = document.createElement("summary");
-      sumP.appendChild(mkEl("span", "mind-tag", isEn ? "PROMISES" : "PROMESSAS"));
-      sumP.appendChild(mkEl("span", "mind-name", isEn ? `Book of Promises (${filtPromises.length})` : `Livro de Promessas (${filtPromises.length})`));
-      if (openCnt) sumP.appendChild(mkEl("span", "mind-pill pend", isEn ? `${openCnt} open` : `${openCnt} aberta(s)`));
-      if (keptCnt) sumP.appendChild(mkEl("span", "mind-pill ok", isEn ? `${keptCnt} kept` : `${keptCnt} cumprida(s)`));
-      if (brkCnt) sumP.appendChild(mkEl("span", "mind-pill rej", isEn ? `${brkCnt} broken` : `${brkCnt} quebrada(s)`));
+      sumP.appendChild(mkEl("span", "mind-tag", ud("promisesTag", {}, "PROMISES", "PROMESSAS")));
+      sumP.appendChild(mkEl("span", "mind-name", ud("bookOfPromises", { n: filtPromises.length }, `Book of Promises (${filtPromises.length})`, `Livro de Promessas (${filtPromises.length})`)));
+      if (openCnt) sumP.appendChild(mkEl("span", "mind-pill pend", ud("promOpen", { n: openCnt }, `${openCnt} open`, `${openCnt} aberta(s)`)));
+      if (keptCnt) sumP.appendChild(mkEl("span", "mind-pill ok", ud("promKept", { n: keptCnt }, `${keptCnt} kept`, `${keptCnt} cumprida(s)`)));
+      if (brkCnt) sumP.appendChild(mkEl("span", "mind-pill rej", ud("promBroken", { n: brkCnt }, `${brkCnt} broken`, `${brkCnt} quebrada(s)`)));
       detP.appendChild(sumP);
       const pBody = mkEl("div", "dbg-country-body");
       for (const pr of filtPromises.slice(-15).reverse()) {
@@ -22370,6 +22463,7 @@ function renderPlansPanelInner() {
   const el = document.getElementById("plansPanel");
   if (!el) return;
   const isEn = typeof getUiLang === "function" && getUiLang() === "en";
+  const ud = (k, vars, fbEn, fbPt) => typeof uiDynFmt === "function" ? uiDynFmt(k, vars, fbEn, fbPt) : (isEn ? fbEn : fbPt);
   el.innerHTML = "";
   const plans = (councilState && Array.isArray(councilState.plans)) ? councilState.plans : [];
   const doneList = (councilState && Array.isArray(councilState.done)) ? councilState.done : [];
@@ -22386,10 +22480,10 @@ function renderPlansPanelInner() {
     const title = document.createElement("div");
     title.className = "plan-title";
     const nameSpan = document.createElement("span");
-    nameSpan.textContent = p.name || (isEn ? "Diplomatic plan" : "Plano diplomático");
+    nameSpan.textContent = p.name || ud("diploPlan", {}, "Diplomatic plan", "Plano diplomático");
     const stageSpan = document.createElement("span");
     stageSpan.className = "tag t-warn";
-    stageSpan.textContent = `${isEn ? "Stage" : "Etapa"} ${p.stage}/${(p.stages || []).length || "?"}`;
+    stageSpan.textContent = `${ud("stageWord", {}, "Stage", "Etapa")} ${p.stage}/${(p.stages || []).length || "?"}`;
     title.appendChild(nameSpan);
     title.appendChild(stageSpan);
     box.appendChild(title);
@@ -22402,13 +22496,13 @@ function renderPlansPanelInner() {
       route.appendChild(countryFlagEl(mt, 20));
       route.appendChild(document.createTextNode(mt));
     });
-    route.appendChild(document.createTextNode(isEn ? " → target: " : " → alvo: "));
+    route.appendChild(document.createTextNode(ud("targetArrow", {}, " → target: ", " → alvo: ")));
     if (p.target) route.appendChild(countryFlagEl(p.target, 20));
     route.appendChild(document.createTextNode(p.target || "?"));
     if (p.leaked) {
       const lk = document.createElement("span");
       lk.className = "tag t-bad";
-      lk.textContent = isEn ? "LEAKED" : "VAZOU";
+      lk.textContent = ud("leakedTag", {}, "LEAKED", "VAZOU");
       route.appendChild(lk);
     }
     box.appendChild(route);
@@ -22428,7 +22522,7 @@ function renderPlansPanelInner() {
   if (doneList.length) {
     const done = document.createElement("div");
     done.className = "feed-item";
-    done.textContent = (isEn ? "Completed: " : "Encerrados: ") + doneList.slice(-6).map(d => `${d.name} (${d.status || d.result || (isEn ? "closed" : "encerrado")})`).join("; ");
+    done.textContent = ud("completedPrefix", {}, "Completed: ", "Encerrados: ") + doneList.slice(-6).map(d => `${d.name} (${d.status || d.result || ud("closedWord", {}, "closed", "encerrado")})`).join("; ");
     el.appendChild(done);
     rendered++;
   }
@@ -22437,7 +22531,7 @@ function renderPlansPanelInner() {
     secWrap.style.cssText = "display:flex;flex-direction:column;gap:8px;margin-top:4px";
     const hdr = document.createElement("div");
     hdr.className = "secret-header";
-    hdr.textContent = isEn ? "Private talks between Great Powers" : "Conversas no privado entre potências";
+    hdr.textContent = ud("privateTalksHdr", {}, "Private talks between Great Powers", "Conversas no privado entre potências");
     secWrap.appendChild(hdr);
     for (const m of secretList.slice(-8).reverse()) {
       const row = document.createElement("div");
@@ -22458,10 +22552,9 @@ function renderPlansPanelInner() {
     rendered++;
   }
   if (!rendered) {
-    const isEnPlan = typeof getUiLang === "function" && getUiLang() === "en";
     const empty = document.createElement("div");
     empty.className = "feed-empty";
-    empty.textContent = isEnPlan ? "No active secret plans right now." : "Nenhum plano secreto ativo no momento.";
+    empty.textContent = ud("plansEmpty", {}, "No active secret plans right now.", "Nenhum plano secreto ativo no momento.");
     el.appendChild(empty);
   }
 }
@@ -23394,7 +23487,18 @@ function buildRulerPersonalityProfile(c, soul) {
   const focus = Object.entries(focusCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "pragmatic";
 
   const displayTraits = profiles.slice(0, 2);
-  const traitLbl = (p) => (isGameEn() && RULER_TRAIT_EN[p.key]) ? RULER_TRAIT_EN[p.key] : p.label;
+  const _traitLangCode = (typeof _ymlLangOverride === "string" && _ymlLangOverride)
+    || (typeof getGameLangCode === "function" ? getGameLangCode() : (isGameEn() ? "l_english" : "l_braz_por"));
+  const _traitBag11 = (typeof RULER_TRAITS_LOC_11 !== "undefined" && RULER_TRAITS_LOC_11)
+    || (typeof window !== "undefined" && window && window.RULER_TRAITS_LOC_11)
+    || (typeof globalThis !== "undefined" && globalThis && globalThis.RULER_TRAITS_LOC_11)
+    || null;
+  const traitLbl = (p) => {
+    if (_traitLangCode && _traitLangCode !== "l_braz_por" && _traitBag11 && _traitBag11[_traitLangCode] && _traitBag11[_traitLangCode][p.key]) {
+      return _traitBag11[_traitLangCode][p.key];
+    }
+    return (isGameEn() && RULER_TRAIT_EN[p.key]) ? RULER_TRAIT_EN[p.key] : p.label;
+  };
   const badge = displayTraits.map(traitLbl).join(" · ");
   const shortBadge = displayTraits.map(traitLbl).join("/");
 
@@ -26181,6 +26285,47 @@ function bubbleGameMonth() {
 function bubbleIsLegacyClock(b) {
   return !!(b && !Number.isFinite(b.gm) && Number.isFinite(b.month));
 }
+function bubbleIsStaleForLang(b, activeLangOverride = "") {
+  if (!b) return false;
+  const rawActive = activeLangOverride
+    || (typeof _ymlLangOverride === "string" && _ymlLangOverride)
+    || (typeof getGameLangCode === "function" ? getGameLangCode() : "");
+  const active = typeof normalizeVic3LangCode === "function" ? normalizeVic3LangCode(rawActive) : String(rawActive || "").trim().toLowerCase();
+  if (!active) return false;
+  if (b.langCode) {
+    const bLang = typeof normalizeVic3LangCode === "function" ? normalizeVic3LangCode(b.langCode) : String(b.langCode || "").trim().toLowerCase();
+    if (bLang && bLang !== active) return true;
+  } else {
+    const nm = String(b.name || "");
+    const tx = String(b.text || "");
+    const wy = String(b.why || "");
+    if (active !== "l_braz_por") {
+      if (/^Intelig[êe]ncia\s*[·:]/i.test(nm)
+        || /^(?:Bastidor interceptado|Carta interceptada|Trama secreta|Trama contra\s)/i.test(tx)
+        || /(?:clique (?:para|esquerdo)|nova mensagem privada)/i.test(wy)) {
+        return true;
+      }
+    }
+    if (active !== "l_english" && active !== "l_braz_por") {
+      if (/^Intelligence\s*[·:]/i.test(nm)
+        || /^(?:Intercepted backchannel|Intercepted letter|Secret plot|Plot against\s)/i.test(tx)
+        || /(?:New private message — click to reply|click to open private channel)/i.test(wy)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+function pruneStaleLangBubbles(targetLangCode = "") {
+  if (typeof councilState === "undefined" || !councilState || !Array.isArray(councilState.bubbles) || !councilState.bubbles.length) return 0;
+  const before = councilState.bubbles.length;
+  councilState.bubbles = councilState.bubbles.filter(b => b && !bubbleIsStaleForLang(b, targetLangCode));
+  const removed = before - councilState.bubbles.length;
+  if (removed > 0) {
+    try { if (typeof councilSave === "function") councilSave(); } catch {}
+  }
+  return removed;
+}
 function bubbleActive(gmOrMi) {
   const hasGM = !!(typeof councilState !== "undefined" && councilState && Number.isFinite(councilState.gameMonth));
   const nowGM = Number.isFinite(gmOrMi) ? gmOrMi : (hasGM ? councilState.gameMonth : ((councilState && councilState.monthIndex) || 0));
@@ -26188,6 +26333,7 @@ function bubbleActive(gmOrMi) {
   const deadFn = (typeof isDeadTag === "function") ? isDeadTag : () => false;
   return ((councilState && councilState.bubbles) || []).filter(b => {
     if (!b || !b.tag || deadFn(b.tag)) return false;
+    if (bubbleIsStaleForLang(b)) return false;
     // [FRENTE:balao_evento] início — balão já aberto ou escolhido no jogo sai da lista ativa
     if (b.opened || b.chosen) return false;
     // [FRENTE:mp_comm] balão ligado a arco abandonado/aposentado sai da lista ativa imediatamente
@@ -26706,6 +26852,7 @@ function bubbleOffer(c, a, raw, snap, countries, playerTag, opts = {}) {
     seenInReload: false, seenGM: null,
     source: (opts && opts.source) || "agent",
     scope: (opts && opts.scope) || "world",
+    langCode: typeof getGameLangCode === "function" ? getGameLangCode() : (isGameEn() ? "l_english" : "l_braz_por"),
     arcId: (opts && opts.arcId) || "",
     arcStageIdx: Number.isFinite(opts && opts.arcStageIdx) ? opts.arcStageIdx : -1,
     arcOutcomeType: String((opts && opts.arcOutcomeType) || ""),
@@ -27070,7 +27217,7 @@ function pushProactiveDmBubble(c, a, rawHook, dmText, miNow, playerTag, extraFla
     name: c.name || c.tag,
     text: hook,
     sentido: hook,
-    why: isGameEn() ? "New private message — click to reply" : "Nova mensagem privada — clique para responder",
+    why: (typeof gameLoc11 === "function" && gameLoc11("bubbleDmHint")) || (isGameEn() ? "New private message — click to reply" : "Nova mensagem privada — clique para responder"),
     agenda: "",
     prio,
     dm: lobbyClean(typeof humanizeCountryTags === "function" ? humanizeCountryTags(dmText || hook) : (dmText || hook), 460),
@@ -27084,6 +27231,7 @@ function pushProactiveDmBubble(c, a, rawHook, dmText, miNow, playerTag, extraFla
     seenGM: null,
     source: "proactive_dm",
     scope: "world",
+    langCode: typeof getGameLangCode === "function" ? getGameLangCode() : (isGameEn() ? "l_english" : "l_braz_por"),
     seq: `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 4)}`,
     inboxSeq: typeof nextDiplomaticInboxSeq === "function" ? nextDiplomaticInboxSeq() : 0, // [FRENTE:diplomatic_inbox]
     inboxAt: Date.now(),
@@ -27202,41 +27350,36 @@ function classifySecretDmForLeak(text, aObj, tObj, snap, countries, playerTag) {
 
   const aboutPlayer = intelTextMentionsPlayer(norm, snap, playerTag, aObj, tObj);
   const en = isGameEn();
+  const gl = (k, vars, fbEn, fbPt) => (typeof gameLoc11 === "function" && gameLoc11(k, vars)) || (en ? fbEn : fbPt);
   let topic = "trama";
   let summary = "";
   if (/\b(defesa\s+conjunta|defesa\s+mutua|pacto\s+defensiv\w*|pacto\s+de\s+defesa|alianca\s+militar|coalizao|joint\s+defense|mutual\s+defense|defensive\s+pact|military\s+alliance|coalition)\b/.test(norm)) {
     topic = "defesa_conjunta";
-    summary = en
-      ? `Intercepted letter: ${aName} proposed joint defense to ${tName}${aboutPlayer ? ` against ${pName}` : ""}.`
-      : `Carta interceptada: ${aName} propôs a ${tName} defesa conjunta${aboutPlayer ? ` contra ${pName}` : ""}.`;
+    const tail = aboutPlayer ? gl("intelTailAgainst", { p: pName }, ` against ${pName}`, ` contra ${pName}`) : "";
+    summary = gl("intelSumDef", { a: aName, b: tName, tail }, `Intercepted letter: ${aName} proposed joint defense to ${tName}${tail}.`, `Carta interceptada: ${aName} propôs a ${tName} defesa conjunta${tail}.`);
   } else if (/\b(armas|armamentos?|suprimento\s+militar|arms|weapons|military\s+suppl)\b/.test(norm)) {
     topic = "armas";
-    summary = en
-      ? `Intercepted letter: ${aName} arranged military supplies with ${tName}${aboutPlayer ? ` aimed at ${pName}` : ""}.`
-      : `Carta interceptada: ${aName} articulou suprimento militar com ${tName}${aboutPlayer ? ` visando ${pName}` : ""}.`;
+    const tail = aboutPlayer ? gl("intelTailAimed", { p: pName }, ` aimed at ${pName}`, ` visando ${pName}`) : "";
+    summary = gl("intelSumArms", { a: aName, b: tName, tail }, `Intercepted letter: ${aName} arranged military supplies with ${tName}${tail}.`, `Carta interceptada: ${aName} articulou suprimento militar com ${tName}${tail}.`);
   } else if (/\b(atacar|invadir|guerra|golpe|rebeld\w*|separatist\w*|sabotar|derrubar|attack|invade|war|coup|rebel|sabotage|topple)\b/.test(norm)) {
     topic = "acao_hostil";
-    summary = en
-      ? `Intercepted letter: ${aName} plotted hostile action with ${tName}${aboutPlayer ? ` against ${pName}` : ""}.`
-      : `Carta interceptada: ${aName} articulou ação hostil com ${tName}${aboutPlayer ? ` contra ${pName}` : ""}.`;
+    const tail = aboutPlayer ? gl("intelTailAgainst", { p: pName }, ` against ${pName}`, ` contra ${pName}`) : "";
+    summary = gl("intelSumHostile", { a: aName, b: tName, tail }, `Intercepted letter: ${aName} plotted hostile action with ${tName}${tail}.`, `Carta interceptada: ${aName} articulou ação hostil com ${tName}${tail}.`);
   } else if (/\b(cercar|cerco|isolar|bloquear|embarg\w*|pressao\s+sobre|contrapeso|encircle|isolate|blockade|pressure\s+on|counterweight)\b/.test(norm)) {
     topic = "cerco";
-    summary = en
-      ? `Intercepted letter: ${aName} coordinated pressure and containment with ${tName}${aboutPlayer ? ` against ${pName}` : ""}.`
-      : `Carta interceptada: ${aName} combinou com ${tName} pressão e cerco${aboutPlayer ? ` contra ${pName}` : ""}.`;
+    const tail = aboutPlayer ? gl("intelTailAgainst", { p: pName }, ` against ${pName}`, ` contra ${pName}`) : "";
+    summary = gl("intelSumContain", { a: aName, b: tName, tail }, `Intercepted letter: ${aName} coordinated pressure and containment with ${tName}${tail}.`, `Carta interceptada: ${aName} combinou com ${tName} pressão e cerco${tail}.`);
   } else if (/\b(trair|romper|betray|break\s+off)\b/.test(norm)) {
     topic = "ruptura";
-    summary = en
-      ? `Intercepted letter: ${aName} signaled to ${tName} plans to break commitments${aboutPlayer ? ` involving ${pName}` : ""}.`
-      : `Carta interceptada: ${aName} sinalizou a ${tName} planos para romper compromissos${aboutPlayer ? ` envolvendo ${pName}` : ""}.`;
+    const tail = aboutPlayer ? gl("intelTailInvolving", { p: pName }, ` involving ${pName}`, ` envolvendo ${pName}`) : "";
+    summary = gl("intelSumBetray", { a: aName, b: tName, tail }, `Intercepted letter: ${aName} signaled to ${tName} plans to break commitments${tail}.`, `Carta interceptada: ${aName} sinalizou a ${tName} planos para romper compromissos${tail}.`);
   } else {
-    summary = en
-      ? `Intercepted letter: ${aName} plotted in secret with ${tName}${aboutPlayer ? ` regarding ${pName}` : ""}.`
-      : `Carta interceptada: ${aName} articulou em sigilo com ${tName}${aboutPlayer ? ` sobre ${pName}` : ""}.`;
+    const tail = aboutPlayer ? gl("intelTailRegarding", { p: pName }, ` regarding ${pName}`, ` sobre ${pName}`) : "";
+    summary = gl("intelSumSecret", { a: aName, b: tName, tail }, `Intercepted letter: ${aName} plotted in secret with ${tName}${tail}.`, `Carta interceptada: ${aName} articulou em sigilo com ${tName}${tail}.`);
   }
-  const hook = en
-    ? (aboutPlayer ? `Intercepted letter: ${aName} plots with ${tName}` : `Intercepted backchannel: ${aName} & ${tName}`)
-    : (aboutPlayer ? `Carta interceptada: ${aName} trama com ${tName}` : `Bastidor interceptado: ${aName} e ${tName}`);
+  const hook = aboutPlayer
+    ? gl("intelHookPlot", { a: aName, b: tName }, `Intercepted letter: ${aName} plots with ${tName}`, `Carta interceptada: ${aName} trama com ${tName}`)
+    : gl("intelHookBackchannel", { a: aName, b: tName }, `Intercepted backchannel: ${aName} & ${tName}`, `Bastidor interceptado: ${aName} e ${tName}`);
   return { ok: true, aboutPlayer, topic, summary, hook };
 }
 
@@ -27314,12 +27457,15 @@ function pushIntelLeakBubble(actorObj, hook, detailText, miNow, playerTag, intel
     date: (intelMeta && intelMeta.date) || (typeof gameState !== "undefined" && gameState && gameState.date) || ""
   });
 
+  const _intelShort = (typeof gameLoc11 === "function" && gameLoc11("intelShort")) || (isGameEn() ? "Intelligence" : "Inteligência");
+  const _intelHint = (typeof gameLoc11 === "function" && gameLoc11("bubbleIntelHint")) || (isGameEn() ? "click to open private channel | right-click: dismiss" : "clique para abrir canal privado | clique direito: dispensar");
+  const _embassyLbl = (typeof gameLoc11 === "function" && gameLoc11("embassyLbl")) || (isGameEn() ? "Embassy" : "Embaixada");
   const entry = {
     tag: actorObj.tag,
-    name: `Inteligência · ${aName}`,
+    name: `${_intelShort} · ${aName}`,
     text: cleanHook,
     sentido: cleanSummary,
-    why: `${cleanSummary} — ${isGameEn() ? "click to open private channel | right-click: dismiss" : "clique para abrir canal privado | clique direito: dispensar"}`,
+    why: `${cleanSummary} — ${_intelHint}`,
     agenda: "intel",
     tone: "blue",
     prio: (intelMeta && intelMeta.aboutPlayer) ? 18 : 14,
@@ -27336,13 +27482,14 @@ function pushIntelLeakBubble(actorObj, hook, detailText, miNow, playerTag, intel
     seenGM: null,
     source: "intel_leak",
     scope: "world",
+    langCode: typeof getGameLangCode === "function" ? getGameLangCode() : (isGameEn() ? "l_english" : "l_braz_por"),
     seq: `i${Date.now().toString(36)}${Math.random().toString(36).slice(2, 4)}`
   };
   councilState.bubbles = (councilState.bubbles || [])
     .filter(b => b && !(b.tag === actorObj.tag && b.isIntelLeak) && (gm - (Number.isFinite(b.gm) ? b.gm : (b.month || 0))) <= 12)
     .concat([entry])
     .slice(-40);
-  if (typeof dmPush === "function") dmPush(actorObj.tag, "SYS", `${isGameEn() ? "[Embassy]" : "[Embaixada]"} ${cleanDetail}`, { kind: "info", val: isGameEn() ? "Intelligence" : "Inteligência" });
+  if (typeof dmPush === "function") dmPush(actorObj.tag, "SYS", `[${_embassyLbl}] ${cleanDetail}`, { kind: "info", val: _intelShort });
   if (typeof recordWorldEvent === "function") {
     recordWorldEvent({
       kind: "intel_leak",
@@ -27357,7 +27504,7 @@ function pushIntelLeakBubble(actorObj, hook, detailText, miNow, playerTag, intel
   }
   // Notificação nativa de rumor/inteligência (ai_notif.2): visível no jogo mesmo sem --debug_mode e sem abrir o chat do país
   if (typeof dynamicFields !== "undefined" && dynamicFields && councilState.lastRumorNotifMonth !== gm) {
-    dynamicFields.notifRumorTitle = isGameEn() ? ((intelMeta && intelMeta.aboutPlayer) ? "Intercepted Dispatch" : "Diplomatic Intelligence") : ((intelMeta && intelMeta.aboutPlayer) ? "Carta Interceptada" : "Inteligência Diplomática");
+    dynamicFields.notifRumorTitle = (typeof gameLoc11 === "function" && gameLoc11((intelMeta && intelMeta.aboutPlayer) ? "interceptedDispatch" : "diploIntel")) || (isGameEn() ? ((intelMeta && intelMeta.aboutPlayer) ? "Intercepted Dispatch" : "Diplomatic Intelligence") : ((intelMeta && intelMeta.aboutPlayer) ? "Carta Interceptada" : "Inteligência Diplomática"));
     dynamicFields.notifRumorDesc = lobbyClean(cleanSummary, 160);
     councilState.lastRumorNotifMonth = gm;
     if (typeof planEnqueue === "function" && (typeof isNotifQueued !== "function" || !isNotifQueued("event ai_notif.2"))) {
@@ -27404,7 +27551,8 @@ function maybeLeakDiplomaticIntel(kind, data, snap, countries, playerTag) {
     if (typeof aiMsgSimilarity === "function" && intelArr.some(it => it && it.excerpt && (gm - (Number(it.gm) || 0)) <= 18 && aiMsgSimilarity(rawExcerpt, it.excerpt) >= 0.48)) {
       return null;
     }
-    const detail = `${cls.summary} ${isGameEn() ? "Intercepted excerpt:" : "Trecho interceptado:"} “${lobbyClean(String(data.text || ""), 150)}”.`;
+    const _exLbl = (typeof gameLoc11 === "function" && gameLoc11("intelExcerptLbl")) || (isGameEn() ? "Intercepted excerpt:" : "Trecho interceptado:");
+    const detail = `${cls.summary} ${_exLbl} “${lobbyClean(String(data.text || ""), 150)}”.`;
     return pushIntelLeakBubble(aObj, cls.hook, detail, gm, pTag, {
       kind: "secret_dm",
       to: tTag,
@@ -27426,19 +27574,17 @@ function maybeLeakDiplomaticIntel(kind, data, snap, countries, playerTag) {
     if (isPairInCooldown) return null;
     if (!isLeakRelevantToPlayer(aObj, tObj, aboutPlayer, snap, list, pTag)) return null;
     const en = isGameEn();
+    const gl = (k, vars, fbEn, fbPt) => (typeof gameLoc11 === "function" && gameLoc11(k, vars)) || (en ? fbEn : fbPt);
     const planName = lobbyClean(String(data.planName || (en ? "secret plan" : "plano reservado")), 70);
     const otherMembers = (Array.isArray(data.members) ? data.members : []).filter(t => t && t !== aTag).map(t => findC(t).name || t);
     const tgtName = planTgt === pTag ? pName : (findC(planTgt).name || planTgt);
-    const partnersTxt = otherMembers.length ? (en ? ` with ${otherMembers.join(" and ")}` : ` com ${otherMembers.join(" e ")}`) : "";
-    const hook = en
-      ? (aboutPlayer ? `Plot against ${pName}: ${aName}` : `Secret plot: ${aName} targets ${tgtName}`)
-      : (aboutPlayer ? `Trama contra ${pName}: ${aName}` : `Trama secreta: ${aName} mira ${tgtName}`);
-    const summary = en
-      ? `Intercepted report: ${aName}${partnersTxt} is advancing the plan “${planName}” against ${tgtName}.`
-      : `Relatório interceptado: ${aName}${partnersTxt} articula o plano “${planName}” contra ${tgtName}.`;
-    const detail = en
-      ? `${summary} Our informants confirm the plot is already underway behind the scenes.`
-      : `${summary} Nossos informantes confirmam que o plano já avançou nos bastidores.`;
+    const partnersStr = otherMembers.join(", ");
+    const partnersTxt = otherMembers.length ? gl("intelWithPartners", { partners: partnersStr }, ` with ${otherMembers.join(" and ")}`, ` com ${otherMembers.join(" e ")}`) : "";
+    const hook = aboutPlayer
+      ? gl("intelHookPlanPlayer", { p: pName, a: aName }, `Plot against ${pName}: ${aName}`, `Trama contra ${pName}: ${aName}`)
+      : gl("intelHookPlanSecret", { a: aName, t: tgtName }, `Secret plot: ${aName} targets ${tgtName}`, `Trama secreta: ${aName} mira ${tgtName}`);
+    const summary = gl("intelReportPlan", { a: aName, partners: partnersTxt, plan: planName, t: tgtName }, `Intercepted report: ${aName}${partnersTxt} is advancing the plan “${planName}” against ${tgtName}.`, `Relatório interceptado: ${aName}${partnersTxt} articula o plano “${planName}” contra ${tgtName}.`);
+    const detail = `${summary} ${gl("intelPlanConfirm", {}, "Our informants confirm the plot is already underway behind the scenes.", "Nossos informantes confirmam que o plano já avançou nos bastidores.")}`;
     return pushIntelLeakBubble(aObj, hook, detail, gm, pTag, {
       kind: "plan_leak",
       to: otherMembers.length ? (Array.isArray(data.members) ? data.members.find(t => t && t !== aTag) : tTag) : tTag,
@@ -30604,7 +30750,10 @@ function bubbleYml() {
     const bName = b.tag ? (typeof bubbleDisplayName === "function" ? bubbleDisplayName(b, liveSnapB, liveCountriesB) : (b.name || b.tag)) : "";
     const cleanTxt = humanizeYmlTags(b.text);
     const cleanWhy = humanizeYmlTags(b.why);
-    const tip = cleanTxt ? `${cleanWhy ? cleanWhy + " " : ""}(${isGameEn() ? (isDesp ? "click to open event" : "left-click: reply in private | right-click: dismiss") : (isDesp ? "clique para abrir o evento" : "clique esquerdo: responder em privado | clique direito: dispensar")})` : "";
+    const _bHint = isDesp
+      ? ((typeof gameLoc11 === "function" && gameLoc11("bubbleEventHint")) || (isGameEn() ? "click to open event" : "clique para abrir o evento"))
+      : ((typeof gameLoc11 === "function" && gameLoc11("bubbleClickHint")) || (isGameEn() ? "left-click: reply in private | right-click: dismiss" : "clique esquerdo: responder em privado | clique direito: dispensar"));
+    const tip = cleanTxt ? `${cleanWhy ? cleanWhy + " " : ""}(${_bHint})` : "";
     const ttlInfo = b.tag && typeof bubbleRemainingInfo === "function" ? bubbleRemainingInfo(b) : { pct: "100", ttlTxt: "" };
     out.push(` AI_BUBBLE_${i + 1}_TAG:0 "${escYml(b.tag)}"`, ` AI_BUBBLE_${i + 1}_NAME:0 "${escYml(bName)}"`, ` AI_BUBBLE_${i + 1}_TXT:0 "${escYml(cleanTxt)}"`, ` AI_BUBBLE_${i + 1}_SEQ:0 "${escYml(b.seq)}"`, ` AI_BUBBLE_${i + 1}_WHY:0 "${escYml(tip)}"`,
       ` AI_BUBBLE_${i + 1}_KIND:0 "${isDesp ? "despacho" : "dm"}"`, ` AI_BUBBLE_${i + 1}_TONE:0 "${tone}"`,
@@ -31162,7 +31311,7 @@ function dmCleanVal(v, max = 38) {
 
 function classifyDmEffect(rawText, playerName = "") {
   const en = isGameEn();
-  const youWord = en ? "You" : "Você";
+  const youWord = (typeof gameLoc11 === "function" && gameLoc11("you")) || (en ? "You" : "Você");
   let raw = lobbyClean(String(rawText || ""), 460).trim(); while (raw.startsWith("(") && raw.endsWith(")") && raw.length > 2) raw = raw.slice(1, -1).trim(); raw = raw.replace(/^ações:\s*/i, "").replace(/\.$/, "").trim();
   const low = raw.toLowerCase();
   const pNameLow = String(playerName || (gameState && gameState.name) || "").toLowerCase();
@@ -31490,9 +31639,11 @@ function dmSlots(tag, names, maxSlots = DM_MAX_LINES) {
         }
       }
     } else if (m.who === "PLAYER") {
-      const pLbl = isGameEn()
-        ? (m.fromEvent ? `#gold You #weak (in event)#!:` : `#gold You#!:`)
-        : (m.fromEvent ? `#gold Você #weak (no evento)#!:` : `#gold Você#!:`);
+      const youLbl = (typeof gameLoc11 === "function" && gameLoc11("you")) || (isGameEn() ? "You" : "Você");
+      const inEvLbl = (typeof gameLoc11 === "function" && gameLoc11("inEvent")) || (isGameEn() ? "(in event)" : "(no evento)");
+      const pLbl = m.fromEvent
+        ? `#gold ${youLbl} #weak ${inEvLbl}#!:`
+        : `#gold ${youLbl}#!:`;
       blocks.push({ isGroup: false, items: [{ text: `${pLbl} ${m.text}`, kind: "", val: "" }] });
     } else {
       const _rawSpk = String((names && names[m.who]) || "").trim();
@@ -31786,11 +31937,17 @@ function proposalQueueSync() {
     dynamicFields.proposedFrom = head.fromTag || "";
     dynamicFields.proposedFromName = head.fromName || head.fromTag || "";
     let _pTitle = head.title || "";
-    if (isGameEn() && /propõe/i.test(_pTitle)) {
-      const _fn = head.fromName || head.fromTag || "";
-      if (/troca/i.test(_pTitle)) _pTitle = _fn ? (_fn + " proposes a trade deal") : "Trade deal proposal";
-      else if (head.article && AGENT_TREATIES[head.article]) _pTitle = _fn + " proposes: " + treatyLabelLoc(head.article);
-      else _pTitle = _pTitle.replace(/\bpropõe\b/gi, "proposes");
+    const _fn = head.fromName || head.fromTag || "";
+    if (head.article && typeof AGENT_TREATIES === "object" && AGENT_TREATIES && AGENT_TREATIES[head.article]) {
+      const _artLoc = treatyLabelLoc(head.article);
+      _pTitle = (typeof gameLoc11 === "function" && gameLoc11("proposes", { name: _fn, what: _artLoc }))
+        || (isGameEn() ? `${_fn} proposes: ${_artLoc}` : `${_fn} propõe: ${_artLoc}`);
+    } else if (String(head.article || "").startsWith("xch_") || /\b(?:propõe troca|proposes a trade deal)\b/i.test(_pTitle)) {
+      _pTitle = _fn
+        ? ((typeof gameLoc11 === "function" && gameLoc11("proposesTrade", { name: _fn })) || (isGameEn() ? `${_fn} proposes a trade deal` : `${_fn} propõe troca`))
+        : ((typeof gameLoc11 === "function" && gameLoc11("tradeDealFallback")) || (isGameEn() ? "Trade deal proposal" : "Proposta de troca"));
+    } else if (isGameEn() && /propõe/i.test(_pTitle)) {
+      _pTitle = _pTitle.replace(/\bpropõe\b/gi, "proposes");
     }
     dynamicFields.proposedTitle = _pTitle;
     dynamicFields.proposedDesc = head.desc || "";
@@ -31970,7 +32127,7 @@ function playerPropGate(fromTag, opts = {}) {
         try { proposalQueueSync(); } catch {}
       } else {
         const o = openMine[openMine.length - 1];
-        return { ok: false, why: `você já tem uma proposta na mesa do jogador (${o.articleLabel || o.title || "tratado"}) e o jogo não deixa retirá-la: mantenha esses termos, ou peça a ele que RECUSE a anterior no envelope antes de mandar outra` };
+        return { ok: false, openArticle: o.article || "", why: `você já tem uma proposta na mesa do jogador (${o.articleLabel || o.title || "tratado"}) e o jogo não deixa retirá-la: mantenha esses termos, ou peça a ele que RECUSE a anterior no envelope antes de mandar outra` };
       }
     }
   }
@@ -32015,7 +32172,14 @@ function playerPropCheckAndNote(fromTag, what, opts = {}) {
     try {
       if (opts && opts.directToPlayer && /proposta na mesa do jogador/.test(String(g.why || ""))) {
         const mm = String(g.why).match(/\(([^)]+)\)/);
-        dmPush(f, "SYS", isGameEn() ? `New proposal not sent: the previous one${mm ? ` (${mm[1]})` : ""} is still in your envelope; decline it there to receive another` : `Proposta nova não enviada: a anterior${mm ? ` (${mm[1]})` : ""} ainda está no seu envelope; recuse-a lá se quiser outra`, { kind: "info", val: isGameEn() ? "Pending proposal" : "Proposta pendente" });
+        const _openLbl = (g.openArticle && typeof AGENT_TREATIES === "object" && AGENT_TREATIES && AGENT_TREATIES[g.openArticle] && typeof treatyLabelLoc === "function")
+          ? treatyLabelLoc(g.openArticle)
+          : (mm ? mm[1] : "");
+        const _whatParen = _openLbl ? ` (${_openLbl})` : "";
+        const _pendMsg = (typeof gameLoc11 === "function" && gameLoc11("pendingPropMsg", { what: _whatParen }))
+          || (isGameEn() ? `New proposal not sent: the previous one${_whatParen} is still in your envelope; decline it there to receive another` : `Proposta nova não enviada: a anterior${_whatParen} ainda está no seu envelope; recuse-a lá se quiser outra`);
+        const _pendVal = (typeof gameLoc11 === "function" && gameLoc11("pendingPropVal")) || (isGameEn() ? "Pending proposal" : "Proposta pendente");
+        dmPush(f, "SYS", _pendMsg, { kind: "info", val: _pendVal });
         try {   // [FRENTE:aliados_tropas 27/11] fala já gravada antes da barreira
           const th = dmThread(f);
           for (let i = th.length - 1; i >= Math.max(0, th.length - 4); i--) { if (th[i] && th[i].who === f) { th[i].text = propClaimClean(f, th[i].text); break; } }
@@ -38682,7 +38846,7 @@ function pushConsequenceBubble(cObj, hook, detailText, tone, gm, playerTag) {
     name: aName,
     text: cleanHook,
     sentido: cleanHook,
-    why: `${cleanDetail} — ${isGameEn() ? "click to open private channel | right-click: dismiss" : "clique para abrir canal privado | clique direito: dispensar"}`,
+    why: `${cleanDetail} — ${(typeof gameLoc11 === "function" && gameLoc11("bubbleIntelHint")) || (isGameEn() ? "click to open private channel | right-click: dismiss" : "clique para abrir canal privado | clique direito: dispensar")}`,
     agenda: "consequence",
     tone: tone === "gold" ? "gold" : "red",
     prio: tone === "gold" ? 15 : 17,
@@ -38698,6 +38862,7 @@ function pushConsequenceBubble(cObj, hook, detailText, tone, gm, playerTag) {
     seenGM: null,
     source: "consequence",
     scope: "world",
+    langCode: typeof getGameLangCode === "function" ? getGameLangCode() : (isGameEn() ? "l_english" : "l_braz_por"),
     seq: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 4)}`
   };
   councilState.bubbles = (councilState.bubbles || [])
@@ -44274,7 +44439,13 @@ function onStoryChoice(seq, opt) {
 
 // Item 37 (bug 1): formata nome do pais com artigo natural para aviso discreto caso a IA nao responda
 function dmNoReplyLine(name) {
-  if (isGameEn()) return `${String(name || "this country").trim()} did not reply this time`;
+  const langCode = (typeof _ymlLangOverride === "string" && _ymlLangOverride)
+    || (typeof getGameLangCode === "function" ? getGameLangCode() : (isGameEn() ? "l_english" : "l_braz_por"));
+  if (langCode !== "l_braz_por") {
+    const nm = String(name || "this country").trim();
+    const loc = typeof gameLoc11 === "function" ? gameLoc11("noReply", { name: nm }, langCode) : "";
+    return loc || `${nm} did not reply this time`;
+  }
   const n = String(name || "este país").trim();
   if (/^(o|a|os|as)\s+/i.test(n)) {
     const pl = /^(os|as)\s+/i.test(n);
@@ -44461,7 +44632,7 @@ async function runDeferredPromiseRetry(ctx) {
                 articleLabel: _enP ? `Deal: ${_gLblP} ↔ ${_tLblP}` : trXchBg.label,
                 cmd: xCmds.join("; "),
                 label: _enP ? `${_gLblP} ↔ ${_tLblP} (${c.name} gives ${_gLblP} ↔ you give ${_tLblP}), 5 years` : `${trXchBg.label} (${c.name} dá ${trXchBg.giveArt.label} ↔ você dá ${trXchBg.getArt.label}), 5 anos`,
-                title: _enP ? `${c.name} proposes a trade deal` : `${c.name} propõe troca`,
+                title: (typeof gameLoc11 === "function" && gameLoc11("proposesTrade", { name: c.name })) || (_enP ? `${c.name} proposes a trade deal` : `${c.name} propõe troca`),
                 desc: xchApplyTerms(_enP ? `${c.name} grants ${_gLblP}; you grant ${_tLblP}. Duration: 5 years.` : `${c.name} dá ${trXchBg.giveArt.label}; você dá ${trXchBg.getArt.label}. Duração: 5 anos.`),
                 pendingTprop: true,
                 tpropEv: trXchBg.evId
@@ -44512,7 +44683,7 @@ async function runDeferredPromiseRetry(ctx) {
                 label: _enP
                   ? `treaty with ${c.name}: ${_aLbl}${art.kind === "mutual" ? "" : (giver === c.tag ? ` (${c.name} grants)` : " (you grant)")}, 5 years`
                   : `tratado com ${c.name}: ${art.label}${art.kind === "mutual" ? "" : (giver === c.tag ? ` (${c.name} concede)` : " (você concede)")}, 5 anos`,
-                title: _enP ? `${c.name} proposes: ${_aLbl}` : `${c.name} propõe: ${art.label}`,
+                title: (typeof gameLoc11 === "function" && gameLoc11("proposes", { name: c.name, what: _aLbl })) || (_enP ? `${c.name} proposes: ${_aLbl}` : `${c.name} propõe: ${art.label}`),
                 desc: _enP
                   ? ((art.kind === "mutual" ? "" : `${nm(giver)} grants to ${nm(receiver)}. `) + _aDesc + " Duration: 5 years. Breaking early costs relations and infamy.")
                   : ((art.kind === "mutual" ? "" : `${nm(giver)} concede a ${nm(receiver)}. `) + (TREATY_DESC[tr.article] || "") + " Duração: 5 anos. Romper antes do prazo custa relações e infâmia."),
@@ -48176,7 +48347,7 @@ function resolveGroupInviteChoice(groupId, choice, snap, countries, playerTag) {
             articleLabel: _enP ? `Deal: ${_gLblP} ↔ ${_tLblP}` : xch.label,
             cmd: xCmds.join("; "),
             label: _enP ? `Leak reward — ${_gLblP} ↔ ${_tLblP} (${rivalName} gives ${_gLblP} ↔ you give ${_tLblP}), 5 years` : `Recompensa por vazamento — ${xch.label} (${rivalName} dá ${xch.giveArt.label} ↔ você dá ${xch.getArt.label}), 5 anos`,
-            title: _enP ? `${rivalName} proposes a deal (reward)` : `${rivalName} propõe troca (recompensa)`,
+            title: (typeof gameLoc11 === "function" && gameLoc11("proposesReward", { name: rivalName })) || (_enP ? `${rivalName} proposes a deal (reward)` : `${rivalName} propõe troca (recompensa)`),
             desc: xchApplyTerms(_enP ? `In recognition of leaking "${group.name}", ${rivalName} offers ${_gLblP} in exchange for ${_tLblP}. Duration: 5 years.` : `Em reconhecimento ao vazamento de "${group.name}", ${rivalName} oferece ${xch.giveArt.label} em troca de ${xch.getArt.label}. Duração: 5 anos.`),
             pendingTprop: true,
             tpropEv: xch.evId
@@ -48623,9 +48794,10 @@ function groupRoomsPublish(countries, snap = null, playerTag = "") {
       unread: Number(g.unread) || 0,
       lines: msgs.map(m => {
         const isPl = m.who === "PLAYER" || m.who === pTag;
-        const spName = isPl ? "Você" : lobbyClean(groupNameForTag(m.who, s, cList), 48);
+        const youLbl = (typeof gameLoc11 === "function" && gameLoc11("you")) || (isGameEn() ? "You" : "Você");
+        const spName = isPl ? youLbl : lobbyClean(groupNameForTag(m.who, s, cList), 48);
         const body = lobbyClean(m.text || "", 260);
-        return isPl ? `#gold Você:#! ${body}` : `#bold ${spName}:#! ${body}`;
+        return isPl ? `#gold ${youLbl}:#! ${body}` : `#bold ${spName}:#! ${body}`;
       }),
       kinds: msgs.map(m => cleanVal(m.kind || "")),
       vals: msgs.map(m => cleanVal(m.val || ""))
@@ -48838,7 +49010,7 @@ function voteAndExecuteGroupPlay(group, voterTag, vote, snap, countries, playerT
           articleLabel: _enP ? `Deal: ${_gLblP} ↔ ${_tLblP}` : built.exchange.label,
           cmd: built.cmds.join("; "),
           label: _enP ? `[Council ${group.name}] ${_gLblP} ↔ ${_tLblP}, 5 years` : `[Conselho ${group.name}] ${built.exchange.label}, 5 anos`,
-          title: _enP ? `${mName} proposes a council deal` : `${mName} propõe troca do conselho`,
+          title: (typeof gameLoc11 === "function" && gameLoc11("proposesCouncil", { name: mName })) || (_enP ? `${mName} proposes a council deal` : `${mName} propõe troca do conselho`),
           desc: _enP ? `Joint decision of "${group.name}": ${mName} offers ${_gLblP} ↔ you grant ${_tLblP}.` : `Decisão conjunta de "${group.name}": ${mName} oferece ${built.exchange.giveArt.label} ↔ você dá ${built.exchange.getArt.label}.`,
           pendingTprop: true,
           tpropEv: built.exchange.evId
@@ -50127,7 +50299,7 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
               articleLabel: _enP ? `Deal: ${_gLblP} ↔ ${_tLblP}` : xch.label,
               cmd: xCmds.join("; "),
               label: _enP ? `${_gLblP} ↔ ${_tLblP} (${c.name} gives ${_gLblP} ↔ you give ${_tLblP}), 5 years` : `${xch.label} (${c.name} dá ${xch.giveArt.label} ↔ você dá ${xch.getArt.label}), 5 anos`,
-              title: _enP ? `${c.name} proposes a trade deal` : `${c.name} propõe troca`,
+              title: (typeof gameLoc11 === "function" && gameLoc11("proposesTrade", { name: c.name })) || (_enP ? `${c.name} proposes a trade deal` : `${c.name} propõe troca`),
               desc: xchApplyTerms(_enP ? `${c.name} grants ${_gLblP}. You grant ${_tLblP}. Duration: 5 years. Breaking early costs relations and infamy.` : `${c.name} concede ${xch.giveArt.label}. Você concede ${xch.getArt.label}. Duração: 5 anos. Romper antes do prazo custa relações e infâmia.`),
               pendingTprop: true,
               tpropEv: xch.evId
@@ -50294,7 +50466,7 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
               label: _enP
                 ? `treaty with ${c.name}: ${_aLbl}${art.kind === "mutual" ? "" : (giver === c.tag ? ` (${c.name} grants)` : " (you grant)")}, 5 years`
                 : `tratado com ${c.name}: ${art.label}${art.kind === "mutual" ? "" : (giver === c.tag ? ` (${c.name} concede)` : " (você concede)")}, 5 anos`,
-              title: _enP ? `${c.name} proposes: ${_aLbl}` : `${c.name} propõe: ${art.label}`,
+              title: (typeof gameLoc11 === "function" && gameLoc11("proposes", { name: c.name, what: _aLbl })) || (_enP ? `${c.name} proposes: ${_aLbl}` : `${c.name} propõe: ${art.label}`),
               desc: _enP
                 ? ((art.kind === "mutual" ? "" : `${nm(giver)} grants to ${nm(receiver)}. `) + _aDesc + " Duration: 5 years. Breaking early costs relations and infamy.")
                 : ((art.kind === "mutual" ? "" : `${nm(giver)} concede a ${nm(receiver)}. `) + (TREATY_DESC[tr.article] || "") + " Duração: 5 anos. Romper antes do prazo custa relações e infâmia."),
@@ -52411,7 +52583,7 @@ async function runPlayerDm(tag, text, snap, countries) {
     onStage: (stageTxt) => { if (typeof writeLiveDmStageGui === "function") writeLiveDmStageGui({ tag, stageText: stageTxt }); },
     meta: firstMeta
   };
-  if (typeof writeLiveDmStageGui === "function") writeLiveDmStageGui({ tag, stageText: isGameEn() ? "Reading your message..." : "Lendo sua mensagem..." });
+  if (typeof writeLiveDmStageGui === "function") writeLiveDmStageGui({ tag, stageText: (typeof gameLoc11 === "function" && gameLoc11("readingMsg")) || (isGameEn() ? "Reading your message..." : "Lendo sua mensagem...") });
   const dmReason = "o jogador humano te mandou mensagem privada: SEMPRE responda a ele (to: PLAYER), mesmo que seja só uma frase curta de cortesia. Se você concordar ou propuser tratado/tarifa/comércio/aliança/pacto/embaixada/investimento/subsídio, PREENCHA também o campo treaty (op:\"propose\", with:\"PLAYER\", article em AGENT_TREATIES, ex.: trade_privilege, no_tariffs, alliance, defensive_pact, offer_embassy) para a proposta formal chegar ao envelope diplomático do jogo. Se ele pediu ou propôs algo FORMAL fora de tratado (cerimônia, convite, casamento, dote, empréstimo, presente, ultimato, visita de Estado), além da mensagem crie também o EVENTO (campo event) que aparece na tela dele: 2 ou 3 opções que são estritamente decisões/respostas DELE (nunca ações do seu país! ex.: aceitar, contrapropor, recusar), efeitos do ponto de vista dele, nomes reais desta partida e português com todos os acentos (ã, é, ç, ô). NUNCA prometa na fala enviar emissários, tratado, tarifas, comércio, aliança, pacto, empréstimo ou visita sem preencher treaty ou event neste mesmo turno." + chatDealReason(cleanPlayerText);   // [FRENTE:chat_eventos]
   const tFirst0 = Date.now();
   try { did = (await agentTurn(c, snap, countries, playerTag, dmReason, { left: 1 }, true, firstTurnOpts)) || []; }
@@ -52452,7 +52624,7 @@ async function runPlayerDm(tag, text, snap, countries) {
   if ((dmFromCount[tag] || 0) === before) {
     const is429Final = !!(dmErr && /429|RESOURCE_EXHAUSTED|quota/i.test(String(dmErr.message || "")));
     if (is429Final) {
-      dmPush(tag, "SYS", isGameEn() ? "API key quota exhausted; try again in a few minutes" : "A cota da chave do Gemini acabou; tente em alguns minutos", { kind: "fail", val: isGameEn() ? "API Quota" : "Cota API" });
+      dmPush(tag, "SYS", (typeof gameLoc11 === "function" && gameLoc11("apiQuota")) || (isGameEn() ? "API key quota exhausted; try again in a few minutes" : "A cota da chave do Gemini acabou; tente em alguns minutos"), { kind: "fail", val: (typeof gameLoc11 === "function" && gameLoc11("apiQuotaShort")) || (isGameEn() ? "API Quota" : "Cota API") });
     } else {
       dmPush(tag, "SYS", dmNoReplyLine(c.name), { kind: "fail", val: "" });
     }
@@ -52473,8 +52645,11 @@ async function runPlayerDm(tag, text, snap, countries) {
     // [FRENTE:ao_vivo] mesmo sem resposta (429/timeout), destrava ai_await ao vivo sem exigir pausa
     try {
       const is429Live = !!(dmErr && /429|RESOURCE_EXHAUSTED|quota/i.test(String(dmErr.message || "")));
-      const fbTxt = is429Live ? "A cota da chave do Gemini acabou; tente em alguns minutos." : dmNoReplyLine((c && c.name) || tag);
-      writeLiveDmGui({ tag, name: "Ponte", seq: `dm_err_${Date.now()}`, mood: "idle", playerText: cleanPlayerText, aiText: fbTxt });
+      const fbTxt = is429Live
+        ? ((typeof gameLoc11 === "function" && gameLoc11("apiQuota")) || (isGameEn() ? "API key quota exhausted; try again in a few minutes" : "A cota da chave do Gemini acabou; tente em alguns minutos."))
+        : dmNoReplyLine((c && c.name) || tag);
+      const bridgeLbl = (typeof gameLoc11 === "function" && gameLoc11("bridgeSender")) || (isGameEn() ? "Bridge" : "Ponte");
+      writeLiveDmGui({ tag, name: bridgeLbl, seq: `dm_err_${Date.now()}`, mood: "idle", playerText: cleanPlayerText, aiText: fbTxt });
     } catch {}
   }
   if (c) ensureDiploSlot(c, { pin: true });
@@ -52815,7 +52990,8 @@ function salaoDiversityGate(who, text) {
     const rest = t.slice(m[0].length).trim();
     if (rest.length >= 18) { t = rest.charAt(0).toUpperCase() + rest.slice(1); action = "rewrite"; reason = "formula"; }
   }
-  const recent = lobbyHistory.filter(x => x && x.who !== "Você").slice(-20);
+  const _isYou = (w) => (typeof isLocalizedYouLabel === "function" ? isLocalizedYouLabel(w) : /^(Você|Voce|You)$/i.test(String(w || "").trim()));
+  const recent = lobbyHistory.filter(x => x && !x.isPlayer && !_isYou(x.who)).slice(-20);
   if (action === "keep" && SALAO_FORMULA_LOOSE_RE.test(t)) {
     const formulaRecent = recent.slice(-6).filter(x => SALAO_FORMULA_LOOSE_RE.test(x.text)).length;
     if (formulaRecent >= 1) return { action: "drop", text: t, reason: "formula_repetida" };
@@ -52857,7 +53033,8 @@ function lobbyPushLine(who, flagIcon, text, isPlayer) {
       }
     }
   }
-  const name = isPlayer ? "#gold Você#!" : `#bold ${lobbyClean(who)}#!`;
+  const _youLbl = (typeof gameLoc11 === "function" && gameLoc11("you")) || ((typeof isGameEn === "function" && isGameEn()) ? "You" : "Você");
+  const name = isPlayer ? `#gold ${_youLbl}#!` : `#bold ${lobbyClean(who)}#!`;
   const line = `${flagIcon || ""} ${name}: ${cleanText}`.trim();
   if (isPlayer) dynamicFields.lobbyPlayerAt = Date.now();
   // Item 45: historico de 20 linhas alinhado a direita (L20 = mais recente, vazias "" no comeco)
@@ -52917,15 +53094,16 @@ function lobbyContext(snap, countries) {
   });
   const hist = lobbyHistory.slice(-8).map(m => `${m.who}: ${m.text}`).join("\n") || "(salão silencioso)";
   // anti-repeticao: cada pais ve as proprias ultimas falas e nao pode repetir formato nem abertura
-  const mine = {}; for (const m of lobbyHistory.slice(-14)) (mine[m.who] = mine[m.who] || []).push(m.text);
-  const antiRep = Object.entries(mine).filter(([w]) => w !== "Você").map(([w, t]) => `- ${w}: ${t.slice(-3).map(x => `«${String(x).slice(0, 70)}»`).join(" ")}`).join("\n");
+  const _isYouCtx = (w) => (typeof isLocalizedYouLabel === "function" ? isLocalizedYouLabel(w) : /^(Você|Voce|You)$/i.test(String(w || "").trim()));
+  const mine = {}; for (const m of lobbyHistory.slice(-14)) { if (!m || m.isPlayer || _isYouCtx(m.who)) continue; (mine[m.who] = mine[m.who] || []).push(m.text); }
+  const antiRep = Object.entries(mine).filter(([w]) => !_isYouCtx(w)).map(([w, t]) => `- ${w}: ${t.slice(-3).map(x => `«${String(x).slice(0, 70)}»`).join(" ")}`).join("\n");
   // [FRENTE:salao_vivo] fatos ENTRE as IAs primeiro; o jogador vira só mais um contexto
   const feedAll = (councilState && councilState.worldFeed || []).slice(-12);
   const feedAi = feedAll.filter(e => e && e.actor !== pTagCtx && e.target !== pTagCtx).slice(-4);
   const feedPl = feedAll.filter(e => e && (e.actor === pTagCtx || e.target === pTagCtx)).slice(-2);
   const wf = feedAi.map(e => `- ${e.text}`).join("\n");
   const wfp = feedPl.map(e => `- ${e.text}`).join("\n");
-  const lastAi = lobbyHistory.filter(m => m && m.who !== "Você" && m.who !== "Inteligência" && m.who !== "Gabinete").slice(-3);
+  const lastAi = lobbyHistory.filter(m => m && !m.isPlayer && !_isYouCtx(m.who) && m.who !== "Inteligência" && m.who !== "Intelligence" && m.who !== "Gabinete").slice(-3);
   const convo = lastAi.length ? `CONVERSA EM ANDAMENTO (responda a pelo menos uma destas, citando quem falou):\n${lastAi.map(m => `- ${m.who}: ${m.text}`).join("\n")}\n` : "";
   const pMil = (snap && (snap.batt || snap.army)) ? `, forças ${snap.batt || 0}reg+${snap.consc || 0}consc` : "";
   const pFin = (agentNum(snap && snap.debt) >= 80000 ? `, dívida ${snap.debt}` : "") + (agentNum(snap && snap.infamy) >= 15 ? `, infâmia ${snap.infamy}` : "");
@@ -53663,13 +53841,13 @@ function pushNotes(list, opts = {}) {
   const isRumor = /^(Rumores:|Rumor:|Diplomatas notam|Traição:)/i.test(top);
   if (isRumor) {
     if (councilState && councilState.lastRumorNotifMonth === mi) return;
-    dynamicFields.notifRumorTitle = isGameEn() ? "Chancery Rumors" : "Rumores de Chancelaria";
+    dynamicFields.notifRumorTitle = (typeof gameLoc11 === "function" && gameLoc11("rumorTitle")) || (isGameEn() ? "Chancery Rumors" : "Rumores de Chancelaria");
     dynamicFields.notifRumorDesc = top;
     if (councilState) councilState.lastRumorNotifMonth = mi;
     if (!isNotifQueued("event ai_notif.2")) planEnqueue(["event ai_notif.2"]);
   } else {
     if (councilState && councilState.lastFeedNotifMonth === mi) return;
-    dynamicFields.notifFeedTitle = isGameEn() ? "Diplomatic Event" : "Evento Diplomático";
+    dynamicFields.notifFeedTitle = (typeof gameLoc11 === "function" && gameLoc11("feedTitle")) || (isGameEn() ? "Diplomatic Event" : "Evento Diplomático");
     dynamicFields.notifFeedDesc = top;
     if (councilState) councilState.lastFeedNotifMonth = mi;
     if (!isNotifQueued("event ai_notif.1")) planEnqueue(["event ai_notif.1"]);
@@ -54055,7 +54233,7 @@ function onInGameRequest(payload) {
         ag.inbox.push({ from: "PLAYER", text: `(o jogador ACEITOU e assinou a sua proposta: ${it.title || artLbl})` });
         agentRemember(it.fromTag, `o jogador aceitou minha proposta de ${artLbl}`);
         playerPropBlockFor(it.fromTag, PLAYER_PROP_ACCEPTED_COOLDOWN, "aceitou");   // [FRENTE:prop_ritmo] nada de emendar outra proposta logo em seguida
-        dmPush(it.fromTag, "SYS", isGameEn() ? "Treaty signed with you" : "Tratado assinado com você", { kind: "treaty_signed", val: artLbl });
+        dmPush(it.fromTag, "SYS", (typeof gameLoc11 === "function" && gameLoc11("treatySigned")) || (isGameEn() ? "Treaty signed with you" : "Tratado assinado com você"), { kind: "treaty_signed", val: artLbl });
         recordWorldEvent({
           kind: "ai_treaty",
           actor: it.fromTag,
@@ -54093,7 +54271,7 @@ function onInGameRequest(payload) {
         playerPropBlockFor(it.fromTag, PLAYER_PROP_IGNORED_COOLDOWN, "recusou");   // [FRENTE:prop_ritmo]
         agRej.inbox.push({ from: "PLAYER", text: `(o jogador RECUSOU a sua proposta: ${it.title || artLbl})` });
         agentRemember(it.fromTag, `o jogador recusou minha proposta de ${artLbl} — não repetir por 12 meses`);
-        dmPush(it.fromTag, "SYS", isGameEn() ? "You refused the treaty proposal" : "Você recusou a proposta de tratado", { kind: "info", val: artLbl });
+        dmPush(it.fromTag, "SYS", (typeof gameLoc11 === "function" && gameLoc11("treatyRefused")) || (isGameEn() ? "You refused the treaty proposal" : "Você recusou a proposta de tratado"), { kind: "info", val: artLbl });
       }
       ponteLogAppend(`[PROP] action=NO seq=${it.seq} from=${it.fromTag || "-"} remaining=${res.remaining}`).catch(() => {});
       try { dmPublish(lobbyCountries(gameState)); } catch {}
@@ -54160,7 +54338,12 @@ function onInGameRequest(payload) {
     const parts = payload.slice("QUICK_DM|".length).split("|");
     const rawTag = (parts[0] || "").trim().toUpperCase();
     const qKey = (parts[1] || "").trim().toLowerCase();
-    const QUICK_DM_PROMPTS = isGameEn() ? {
+    const QUICK_DM_PROMPTS = (typeof gameLoc11 === "function" && gameLoc11("quickPlan")) ? {
+      plan: gameLoc11("quickPlan"),
+      aid: gameLoc11("quickAid"),
+      trade: gameLoc11("quickTrade"),
+      war: gameLoc11("quickWar")
+    } : (isGameEn() ? {
       plan: "Be straight with me: what is your plan right now and where do our interests align?",
       aid: "I need financial aid or a loan. What do you want in return?",
       trade: "I want to propose a bilateral trade or treaty. What will you offer and at what price?",
@@ -54170,7 +54353,7 @@ function onInGameRequest(payload) {
       aid: "Preciso de apoio financeiro ou empréstimo. O que você exige em troca?",
       trade: "Quero propor uma troca ou tratado bilateral. O que você aceita dar e qual o seu preço?",
       war: "Vamos coordenar posição militar ou entrada em guerra. Qual o seu preço para alinhar?"
-    };
+    });
     const msg = QUICK_DM_PROMPTS[qKey] || "";
     if (msg && rawTag && /^[A-Z][A-Z0-9]{2}$/.test(rawTag) && !(typeof isDeadTag === "function" && isDeadTag(rawTag))) {
       if (typeof markDiplomaticInboxRead === "function") markDiplomaticInboxRead(rawTag, { refreshLive: true }); // [FRENTE:diplomatic_inbox]
@@ -54251,7 +54434,7 @@ function onInGameRequest(payload) {
     // [FRENTE:conselho_vivo] fim
     // o chat e a central: "DECRETO" vira decreto e "AUD:<nome>" vira audiencia; a resposta volta no proprio chat
     if (msg && target.toUpperCase() === "DECRETO") {
-      lobbyPushLine("Você", "", `(decreto) ${msg}`, true);
+      lobbyPushLine((typeof gameLoc11 === "function" && gameLoc11("you")) || (isGameEn() ? "You" : "Você"), "", `(decreto) ${msg}`, true);
       const seqBefore = dynamicFields.seq;
       dynamicFields.lobbySeq = `lob_${Date.now()}`;
       writeDynamicYml();
@@ -54266,7 +54449,7 @@ function onInGameRequest(payload) {
     }
     if (msg && target.toUpperCase().startsWith("AUD:")) {
       const who = target.slice(4).trim() || "Conselheiro Imperial IA";
-      lobbyPushLine("Você", "", `(para ${who}) ${msg}`, true);
+      lobbyPushLine((typeof gameLoc11 === "function" && gameLoc11("you")) || (isGameEn() ? "You" : "Você"), "", `(para ${who}) ${msg}`, true);
       dynamicFields.lobbySeq = `lob_${Date.now()}`;
       writeDynamicYml();
       processInGameChat(who, msg).then(() => {
@@ -54287,7 +54470,7 @@ function onInGameRequest(payload) {
       return;
     }
     if (msg) {
-      lobbyPushLine("Você", "", msg, true);
+      lobbyPushLine((typeof gameLoc11 === "function" && gameLoc11("you")) || (isGameEn() ? "You" : "Você"), "", msg, true);
       dynamicFields.lobbySeq = `lob_${Date.now()}`;
       writeDynamicYml();
       playerQueue.push({ kind: "reply", target, text: msg });

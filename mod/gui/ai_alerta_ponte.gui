@@ -54,6 +54,8 @@ widget = {
 			color = { 0.78 0.25 0.25 1 }
 			effectname = "NoHighlight"
 			using = current_situation_button_sound
+			tooltip = "AI_ALERT_BRIDGE_TT"
+			using = tooltip_below
 			onclick = "[GetVariableSystem.Set('ai_gabinete_open', 'yes')]"
 			allow_outside = yes
 
@@ -111,9 +113,8 @@ widget = {
 			icon = {
 				size = { 63 63 }
 				parentanchor = center
+				alwaystransparent = yes
 				texture = "gfx/interface/icons/ai_gabinete/ai_alert_disconnected.dds"
-				tooltip = "AI_ALERT_BRIDGE_TT"
-				using = tooltip_below
 			}
 
 			# "!" de urgencia no canto (o mesmo do current situation com alertas nao lidos)

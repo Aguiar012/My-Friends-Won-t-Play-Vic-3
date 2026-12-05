@@ -280,7 +280,7 @@ types country_panel_types
 					visible = "[Not(GetMetaPlayer.IsPlayedOrObservedCountry(Country.Self))]"
 
 					button = {
-						size = { 265 50 }
+						size = { 300 50 }
 						using = default_button_primary
 						onclick = "[InformationPanelBar.OpenTreatyDraftPanelForNewDraft(GetPlayer.Self, Country.Self)]"
 						enabled = "[And(Not(GetMetaPlayer.IsObserver), GetPlayer.CanSignTreatyWith(Country.Self))]"
@@ -300,8 +300,9 @@ types country_panel_types
 								parentanchor = vcenter
 								autoresize = yes
 								align = nobaseline
-								using = elide_fontsize_min
-								max_width = 200
+								elide = right
+								fontsize_min = 12
+								max_width = 240
 								using = fontsize_large
 								text = "DRAFT_A_TREATY"
 							}
@@ -310,7 +311,7 @@ types country_panel_types
 
 					button = {
 						name = "ai_barganhar_button"
-						size = { 265 50 }
+						size = { 230 50 }
 						using = default_button_primary_action
 						using = confirm_button_sound
 						enabled = "[And3(IsInGame, Not(GetMetaPlayer.IsObserver), GetScriptedGui('ai_sg_is_normal_country').IsShown(GuiScope.SetRoot(Country.MakeScope).End))]"
@@ -343,7 +344,7 @@ types country_panel_types
 
 							icon = {
 								parentanchor = vcenter
-								size = { 32 32 }
+								size = { 34 34 }
 								texture = "gfx/interface/icons/generic_icons/negotiate.dds"
 							}
 
@@ -351,8 +352,9 @@ types country_panel_types
 								parentanchor = vcenter
 								autoresize = yes
 								align = nobaseline
-								using = elide_fontsize_min
-								max_width = 200
+								elide = right
+								fontsize_min = 12
+								max_width = 170
 								using = fontsize_large
 								raw_text = "[Localize('AI_UI_TALK')]"
 							}

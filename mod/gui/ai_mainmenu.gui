@@ -184,18 +184,26 @@ types ai_mainmenu_types
 
 			flowcontainer = {
 				direction = vertical
-				margin = { 12 7 }
-				spacing = 1
+				margin = { 14 8 }
+				spacing = 2
 
 				textbox = {
 					autoresize = yes
+					max_width = 256
+					elide = right
+					fontsize_min = 12
 					align = right|nobaseline
 					parentanchor = right
+					using = header_font
+					fontsize = 15
 					text = "AI_MENU_CORNER_TITLE"
-					default_format = "#medium;glow_color:{0,0,0,1}"
+					default_format = "#gold;glow_color:{0,0,0,1}"
 				}
 				textbox = {
 					autoresize = yes
+					max_width = 256
+					elide = right
+					fontsize_min = 11
 					align = right|nobaseline
 					parentanchor = right
 					text = "[Select_CString(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'), Localize('AI_MENU_CORNER_SETUP'), Select_CString(GetVariableSystem.Exists('ai_menu_live'), Localize('AI_MENU_CORNER_OK'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_menu_checking'), 'yes'), Localize('AI_MENU_CORNER_CHECKING'), Localize('AI_MENU_CORNER_OFFLINE'))))]"
@@ -396,7 +404,10 @@ types ai_mainmenu_types
 						button = {
 							using = default_button_primary_action
 							using = confirm_button_sound
-							size = { 245 42 }
+							size = { 252 42 }
+							margin_left = 10
+							margin_right = 10
+							elide = right
 							text = "AI_MENU_WELCOME_CHECK"
 							tooltip = "AI_MENU_WELCOME_CHECK_TT"
 							enabled = "[And3(Not(GetVariableSystem.Exists('ai_menu_boot_busy')), Not(GetVariableSystem.Exists('ai_sw_busy')), And(Not(StringIsEmpty(Localize('AI_LANG_CODE'))), Not(EqualTo_string(Localize('AI_LANG_CODE'), 'AI_LANG_CODE'))))]"
@@ -406,7 +417,10 @@ types ai_mainmenu_types
 						button = {
 							using = default_button_action
 							using = close_button_sound
-							size = { 215 42 }
+							size = { 220 42 }
+							margin_left = 10
+							margin_right = 10
+							elide = right
 							text = "AI_MENU_WELCOME_LATER"
 							onclick = "[GetVariableSystem.Clear('ai_menu_modal_open')]"
 							onclick = "[GetVariableSystem.Set('ai_menu_dismissed', 'yes')]"
@@ -440,10 +454,19 @@ types ai_mainmenu_types
 							}
 							textbox = {
 								autoresize = yes
+								max_width = 415
+								elide = right
+								fontsize_min = 14
 								align = left|nobaseline
+								using = header_font
 								using = fontsize_large
 								text = "[Select_CString(EqualTo_string(GetVariableSystem.Get('ai_menu_checking'), 'yes'), Localize('AI_MENU_CHECKING_TITLE'), Localize('AI_MENU_OFFLINE_TITLE'))]"
 							}
+						}
+
+						divider_gold = {
+							size = { 430 2 }
+							alpha = 0.50
 						}
 
 						text_multi = {
@@ -484,7 +507,10 @@ types ai_mainmenu_types
 						button = {
 							using = default_button_primary_action
 							using = confirm_button_sound
-							size = { 245 42 }
+							size = { 252 42 }
+							margin_left = 10
+							margin_right = 10
+							elide = right
 							text = "AI_MENU_OFFLINE_CHECK"
 							tooltip = "AI_MENU_OFFLINE_CHECK_TT"
 							onclick = "[GetVariableSystem.Set('ai_menu_recheck_hb', 'yes')]"
@@ -492,7 +518,10 @@ types ai_mainmenu_types
 						button = {
 							using = default_button_action
 							using = close_button_sound
-							size = { 215 42 }
+							size = { 220 42 }
+							margin_left = 10
+							margin_right = 10
+							elide = right
 							text = "AI_MENU_WELCOME_LATER"
 							onclick = "[GetVariableSystem.Clear('ai_menu_modal_open')]"
 							onclick = "[GetVariableSystem.Set('ai_menu_dismissed', 'yes')]"
@@ -520,10 +549,19 @@ types ai_mainmenu_types
 							}
 							textbox = {
 								autoresize = yes
+								max_width = 415
+								elide = right
+								fontsize_min = 14
 								align = left|nobaseline
+								using = header_font
 								using = fontsize_large
 								text = "AI_MENU_OK_TITLE"
 							}
+						}
+
+						divider_gold = {
+							size = { 430 2 }
+							alpha = 0.50
 						}
 
 						text_multi = {
@@ -540,6 +578,9 @@ types ai_mainmenu_types
 						using = default_button_primary_action
 						using = confirm_button_sound
 						size = { 260 42 }
+						margin_left = 12
+						margin_right = 12
+						elide = right
 						text = "AI_MENU_OK_CLOSE"
 						onclick = "[GetVariableSystem.Clear('ai_menu_modal_open')]"
 						onclick = "[GetVariableSystem.Set('ai_menu_dismissed', 'yes')]"

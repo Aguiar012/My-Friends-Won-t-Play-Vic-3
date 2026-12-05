@@ -38,23 +38,22 @@ types country_panel_types
 			name = "ai_chancellery_mind_panel"
 			parentanchor = hcenter
 			direction = vertical
-			margin_bottom = 8
+			margin_bottom = 10
 			visible = "[And3(IsInGame, Country.IsValid, Not(Country.IsLocalPlayer))]"
 			flowcontainer = {
 				direction = vertical
 				spacing = 6
-				margin = { 14 10 }
+				margin = { 14 12 }
 				minimumsize = { @panel_width -1 }
 				maximumsize = { @panel_width -1 }
 				visible = "[And(Not(StringIsEmpty(Country.GetTagName)), Or3(Or4(EqualTo_string(Country.GetTagName, Localize('AI_MIND_1_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_2_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_3_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_4_TAG'))), Or4(EqualTo_string(Country.GetTagName, Localize('AI_MIND_5_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_6_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_7_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_8_TAG'))), Or4(EqualTo_string(Country.GetTagName, Localize('AI_MIND_9_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_10_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_11_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_12_TAG')))))]"
 
-				background = {
-					using = entry_bg_fancy
-				}
+				using = entry_bg_fancy
 
 				flowcontainer = {
 					direction = horizontal
 					spacing = 8
+					margin = { 4 2 }
 					minimumsize = { 512 28 }
 
 					icon = {
@@ -65,22 +64,13 @@ types country_panel_types
 
 					textbox = {
 						autoresize = yes
-						parentanchor = vcenter
-						align = left|nobaseline
-						using = header_font
-						fontsize = 16
-						raw_text = "#gold [Localize('AI_UI_RULER')]#!"
-					}
-
-					textbox = {
-						autoresize = yes
-						max_width = 365
-						elide = right
+						max_width = 472
+						multiline = yes
 						parentanchor = vcenter
 						align = left|nobaseline
 						using = tooltip_font
-						fontsize = 14
-						raw_text = "· [Localize(Concatenate(Concatenate('AI_MIND_', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_1_TAG')), '1', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_2_TAG')), '2', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_3_TAG')), '3', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_4_TAG')), '4', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_5_TAG')), '5', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_6_TAG')), '6', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_7_TAG')), '7', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_8_TAG')), '8', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_9_TAG')), '9', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_10_TAG')), '10', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_11_TAG')), '11', '12')))))))))))), '_HEAD'))]"
+						fontsize = 15
+						raw_text = "#gold [Localize('AI_UI_RULER')]:#! [Localize(Concatenate(Concatenate('AI_MIND_', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_1_TAG')), '1', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_2_TAG')), '2', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_3_TAG')), '3', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_4_TAG')), '4', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_5_TAG')), '5', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_6_TAG')), '6', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_7_TAG')), '7', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_8_TAG')), '8', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_9_TAG')), '9', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_10_TAG')), '10', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_11_TAG')), '11', '12')))))))))))), '_HEAD'))]"
 					}
 				}
 
@@ -88,61 +78,64 @@ types country_panel_types
 					size = { 512 2 }
 				}
 
-				flowcontainer = {
-					direction = vertical
-					spacing = 2
-					margin = { 8 5 }
-					minimumsize = { 512 -1 }
-					background = { using = dark_area alpha = 0.45 }
+				textbox = {
+					autoresize = yes
+					min_width = 512
+					max_width = 512
+					multiline = yes
+					margin = { 10 7 }
+					align = left|nobaseline
+					using = tooltip_font
+					fontsize = 14
+					raw_text = "#bold [Localize('AI_UI_THINKS_OF_YOU')]#! [Localize(Concatenate(Concatenate('AI_MIND_', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_1_TAG')), '1', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_2_TAG')), '2', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_3_TAG')), '3', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_4_TAG')), '4', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_5_TAG')), '5', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_6_TAG')), '6', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_7_TAG')), '7', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_8_TAG')), '8', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_9_TAG')), '9', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_10_TAG')), '10', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_11_TAG')), '11', '12')))))))))))), '_THINK'))]"
 
-					textbox = {
-						autoresize = yes
-						max_width = 496
-						multiline = yes
-						align = left|nobaseline
-						using = tooltip_font
-						fontsize = 14
-						raw_text = "#bold [Localize('AI_UI_THINKS_OF_YOU')]#! [Localize(Concatenate(Concatenate('AI_MIND_', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_1_TAG')), '1', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_2_TAG')), '2', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_3_TAG')), '3', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_4_TAG')), '4', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_5_TAG')), '5', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_6_TAG')), '6', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_7_TAG')), '7', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_8_TAG')), '8', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_9_TAG')), '9', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_10_TAG')), '10', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_11_TAG')), '11', '12')))))))))))), '_THINK'))]"
+					background = {
+						using = dark_area
+						alpha = 0.35
+					}
+				}
+
+				textbox = {
+					autoresize = yes
+					min_width = 512
+					max_width = 512
+					multiline = yes
+					margin = { 10 8 }
+					align = left|nobaseline
+					using = tooltip_font
+					fontsize = 14
+					raw_text = "[Localize(Concatenate(Concatenate('AI_MIND_', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_1_TAG')), '1', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_2_TAG')), '2', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_3_TAG')), '3', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_4_TAG')), '4', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_5_TAG')), '5', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_6_TAG')), '6', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_7_TAG')), '7', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_8_TAG')), '8', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_9_TAG')), '9', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_10_TAG')), '10', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_11_TAG')), '11', '12')))))))))))), '_PLAN_FULL'))]"
+
+					background = {
+						using = dark_area
+						alpha = 0.35
 					}
 				}
 
 				flowcontainer = {
 					direction = vertical
-					spacing = 4
-					margin = { 8 6 }
+					spacing = 3
+					margin = { 10 8 }
 					minimumsize = { 512 -1 }
-					background = { using = dark_area alpha = 0.45 }
+					maximumsize = { 512 -1 }
+
+					background = {
+						using = entry_bg_simple
+					}
 
 					textbox = {
 						autoresize = yes
-						max_width = 496
+						max_width = 492
 						multiline = yes
 						align = left|nobaseline
 						using = tooltip_font
-						fontsize = 13
-						raw_text = "[Localize(Concatenate(Concatenate('AI_MIND_', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_1_TAG')), '1', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_2_TAG')), '2', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_3_TAG')), '3', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_4_TAG')), '4', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_5_TAG')), '5', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_6_TAG')), '6', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_7_TAG')), '7', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_8_TAG')), '8', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_9_TAG')), '9', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_10_TAG')), '10', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_11_TAG')), '11', '12')))))))))))), '_PLAN_FULL'))]"
-					}
-				}
-
-				flowcontainer = {
-					direction = vertical
-					spacing = 2
-					margin = { 8 6 }
-					minimumsize = { 512 -1 }
-					background = { using = dark_area alpha = 0.55 }
-
-					textbox = {
-						autoresize = yes
-						max_width = 496
-						align = left|nobaseline
-						using = tooltip_font
-						fontsize = 14
+						fontsize = 15
 						raw_text = "#gold [Localize('AI_UI_WILLING_NOW')]#!"
 					}
 
 					textbox = {
 						autoresize = yes
-						max_width = 496
+						max_width = 492
 						multiline = yes
 						align = left|nobaseline
 						using = tooltip_font
@@ -154,18 +147,17 @@ types country_panel_types
 			flowcontainer = {
 				direction = vertical
 				spacing = 6
-				margin = { 14 10 }
+				margin = { 14 12 }
 				minimumsize = { @panel_width -1 }
 				maximumsize = { @panel_width -1 }
 				visible = "[And(Not(StringIsEmpty(Country.GetTagName)), Or3(Or4(EqualTo_string(Country.GetTagName, Localize('AI_MIND_13_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_14_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_15_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_16_TAG'))), Or4(EqualTo_string(Country.GetTagName, Localize('AI_MIND_17_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_18_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_19_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_20_TAG'))), Or4(EqualTo_string(Country.GetTagName, Localize('AI_MIND_21_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_22_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_23_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_24_TAG')))))]"
 
-				background = {
-					using = entry_bg_fancy
-				}
+				using = entry_bg_fancy
 
 				flowcontainer = {
 					direction = horizontal
 					spacing = 8
+					margin = { 4 2 }
 					minimumsize = { 512 28 }
 
 					icon = {
@@ -176,22 +168,13 @@ types country_panel_types
 
 					textbox = {
 						autoresize = yes
-						parentanchor = vcenter
-						align = left|nobaseline
-						using = header_font
-						fontsize = 16
-						raw_text = "#gold [Localize('AI_UI_RULER')]#!"
-					}
-
-					textbox = {
-						autoresize = yes
-						max_width = 365
-						elide = right
+						max_width = 472
+						multiline = yes
 						parentanchor = vcenter
 						align = left|nobaseline
 						using = tooltip_font
-						fontsize = 14
-						raw_text = "· [Localize(Concatenate(Concatenate('AI_MIND_', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_13_TAG')), '13', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_14_TAG')), '14', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_15_TAG')), '15', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_16_TAG')), '16', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_17_TAG')), '17', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_18_TAG')), '18', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_19_TAG')), '19', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_20_TAG')), '20', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_21_TAG')), '21', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_22_TAG')), '22', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_23_TAG')), '23', '24')))))))))))), '_HEAD'))]"
+						fontsize = 15
+						raw_text = "#gold [Localize('AI_UI_RULER')]:#! [Localize(Concatenate(Concatenate('AI_MIND_', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_13_TAG')), '13', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_14_TAG')), '14', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_15_TAG')), '15', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_16_TAG')), '16', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_17_TAG')), '17', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_18_TAG')), '18', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_19_TAG')), '19', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_20_TAG')), '20', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_21_TAG')), '21', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_22_TAG')), '22', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_23_TAG')), '23', '24')))))))))))), '_HEAD'))]"
 					}
 				}
 
@@ -199,61 +182,64 @@ types country_panel_types
 					size = { 512 2 }
 				}
 
-				flowcontainer = {
-					direction = vertical
-					spacing = 2
-					margin = { 8 5 }
-					minimumsize = { 512 -1 }
-					background = { using = dark_area alpha = 0.45 }
+				textbox = {
+					autoresize = yes
+					min_width = 512
+					max_width = 512
+					multiline = yes
+					margin = { 10 7 }
+					align = left|nobaseline
+					using = tooltip_font
+					fontsize = 14
+					raw_text = "#bold [Localize('AI_UI_THINKS_OF_YOU')]#! [Localize(Concatenate(Concatenate('AI_MIND_', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_13_TAG')), '13', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_14_TAG')), '14', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_15_TAG')), '15', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_16_TAG')), '16', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_17_TAG')), '17', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_18_TAG')), '18', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_19_TAG')), '19', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_20_TAG')), '20', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_21_TAG')), '21', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_22_TAG')), '22', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_23_TAG')), '23', '24')))))))))))), '_THINK'))]"
 
-					textbox = {
-						autoresize = yes
-						max_width = 496
-						multiline = yes
-						align = left|nobaseline
-						using = tooltip_font
-						fontsize = 14
-						raw_text = "#bold [Localize('AI_UI_THINKS_OF_YOU')]#! [Localize(Concatenate(Concatenate('AI_MIND_', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_13_TAG')), '13', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_14_TAG')), '14', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_15_TAG')), '15', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_16_TAG')), '16', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_17_TAG')), '17', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_18_TAG')), '18', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_19_TAG')), '19', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_20_TAG')), '20', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_21_TAG')), '21', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_22_TAG')), '22', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_23_TAG')), '23', '24')))))))))))), '_THINK'))]"
+					background = {
+						using = dark_area
+						alpha = 0.35
+					}
+				}
+
+				textbox = {
+					autoresize = yes
+					min_width = 512
+					max_width = 512
+					multiline = yes
+					margin = { 10 8 }
+					align = left|nobaseline
+					using = tooltip_font
+					fontsize = 14
+					raw_text = "[Localize(Concatenate(Concatenate('AI_MIND_', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_13_TAG')), '13', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_14_TAG')), '14', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_15_TAG')), '15', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_16_TAG')), '16', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_17_TAG')), '17', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_18_TAG')), '18', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_19_TAG')), '19', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_20_TAG')), '20', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_21_TAG')), '21', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_22_TAG')), '22', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_23_TAG')), '23', '24')))))))))))), '_PLAN_FULL'))]"
+
+					background = {
+						using = dark_area
+						alpha = 0.35
 					}
 				}
 
 				flowcontainer = {
 					direction = vertical
-					spacing = 4
-					margin = { 8 6 }
+					spacing = 3
+					margin = { 10 8 }
 					minimumsize = { 512 -1 }
-					background = { using = dark_area alpha = 0.45 }
+					maximumsize = { 512 -1 }
+
+					background = {
+						using = entry_bg_simple
+					}
 
 					textbox = {
 						autoresize = yes
-						max_width = 496
+						max_width = 492
 						multiline = yes
 						align = left|nobaseline
 						using = tooltip_font
-						fontsize = 13
-						raw_text = "[Localize(Concatenate(Concatenate('AI_MIND_', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_13_TAG')), '13', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_14_TAG')), '14', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_15_TAG')), '15', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_16_TAG')), '16', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_17_TAG')), '17', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_18_TAG')), '18', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_19_TAG')), '19', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_20_TAG')), '20', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_21_TAG')), '21', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_22_TAG')), '22', Select_CString(EqualTo_string(Country.GetTagName, Localize('AI_MIND_23_TAG')), '23', '24')))))))))))), '_PLAN_FULL'))]"
-					}
-				}
-
-				flowcontainer = {
-					direction = vertical
-					spacing = 2
-					margin = { 8 6 }
-					minimumsize = { 512 -1 }
-					background = { using = dark_area alpha = 0.55 }
-
-					textbox = {
-						autoresize = yes
-						max_width = 496
-						align = left|nobaseline
-						using = tooltip_font
-						fontsize = 14
+						fontsize = 15
 						raw_text = "#gold [Localize('AI_UI_WILLING_NOW')]#!"
 					}
 
 					textbox = {
 						autoresize = yes
-						max_width = 496
+						max_width = 492
 						multiline = yes
 						align = left|nobaseline
 						using = tooltip_font
@@ -264,27 +250,26 @@ types country_panel_types
 			}
 			flowcontainer = {
 				direction = horizontal
-				spacing = 8
-				margin = { 12 8 }
+				spacing = 10
+				margin = { 14 10 }
 				minimumsize = { @panel_width -1 }
 				maximumsize = { @panel_width -1 }
 				visible = "[Or(StringIsEmpty(Country.GetTagName), Not(Or(Or3(Or4(EqualTo_string(Country.GetTagName, Localize('AI_MIND_1_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_2_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_3_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_4_TAG'))), Or4(EqualTo_string(Country.GetTagName, Localize('AI_MIND_5_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_6_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_7_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_8_TAG'))), Or4(EqualTo_string(Country.GetTagName, Localize('AI_MIND_9_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_10_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_11_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_12_TAG')))), Or3(Or4(EqualTo_string(Country.GetTagName, Localize('AI_MIND_13_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_14_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_15_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_16_TAG'))), Or4(EqualTo_string(Country.GetTagName, Localize('AI_MIND_17_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_18_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_19_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_20_TAG'))), Or4(EqualTo_string(Country.GetTagName, Localize('AI_MIND_21_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_22_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_23_TAG')), EqualTo_string(Country.GetTagName, Localize('AI_MIND_24_TAG')))))))]"
 
 				background = {
-					using = dark_area
-					alpha = 0.55
+					using = entry_bg_simple
 				}
 
 				icon = {
-					size = { 20 20 }
+					size = { 22 22 }
 					parentanchor = vcenter
-					alpha = 0.75
+					alpha = 0.8
 					texture = "gfx/interface/icons/generic_icons/negotiate.dds"
 				}
 
 				textbox = {
 					autoresize = yes
-					max_width = 486
+					max_width = 480
 					multiline = yes
 					parentanchor = vcenter
 					align = left|nobaseline

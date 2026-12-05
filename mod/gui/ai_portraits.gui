@@ -142,18 +142,18 @@ widget = {
 				onmousehierarchyleave = "[GetVariableSystem.Clear('ai_portrait_hover')]"
 				filter_mouse = all
 				using = entry_bg_fancy_solid_bg
-				blockoverride "entry_bg_fancy_bg_alpha" { alpha = 0.96 }
+				blockoverride "entry_bg_fancy_bg_alpha" { alpha = 0.97 }
 
 				# Moldura com scissor = yes para conter o shake de mesa e o zoom dramatico sem vazar da caixa!
 				widget = {
-					size = { 296 376 }
+					size = { 296 368 }
 					position = { 4 4 }
 					scissor = yes
 
 					# FX 1: SHAKE DE MESA (treme o retrato quando grita / fica furioso / ameaca!)
 					widget = {
 						name = "ai_fx_shake_wrap"
-						size = { 296 376 }
+						size = { 296 368 }
 						position = { 0 0 }
 						state = {
 							name = "ai_shk_1"
@@ -172,7 +172,7 @@ widget = {
 						# FX 2: ZOOM DRAMATICO ESTILO THE OFFICE (aproxima rapido no rosto em choque / deboche / side-eye / fofoca!)
 						widget = {
 							name = "ai_fx_zoom_wrap"
-							size = { 296 376 }
+							size = { 296 368 }
 							parentanchor = center
 							widgetanchor = center
 							position = { 0 0 }
@@ -211,10 +211,10 @@ widget = {
 								alpha = "[Select_float(GetVariableSystem.Exists('ai_anim_bridge'), '(float)1.0', '(float)0.004')]"
 								alwaystransparent = yes
 								datacontext = "[Country.GetRuler]"
-								size = { 296 376 }
+								size = { 296 368 }
 								position = { 0 0 }
-								blockoverride "portrait_position" { position = { 0 6 } }
-								blockoverride "portrait_size" { size = { 338 380 } }
+								blockoverride "portrait_position" { position = { 0 4 } }
+								blockoverride "portrait_size" { size = { 336 376 } }
 								blockoverride "portrait_texture" {
 									portrait_texture = "[Character.GetPortrait('ruler_environment', 'camera_torso', Select_CString(GetVariableSystem.Exists('ai_anim_prev'), GetVariableSystem.Get('ai_anim_prev'), 'ai_proud'), GetPortraitRenderSize(PdxGuiWidget.Self))]"
 								}
@@ -227,10 +227,10 @@ widget = {
 							character_portrait_base = {
 								visible = "[And5(Or4(GetVariableSystem.Exists('ai_chat_open'), GetVariableSystem.Exists('ai_ltyping'), GetVariableSystem.Exists('ai_pick_leader'), GetVariableSystem.Exists('ai_sala_mode')), Not(InformationPanelBar.IsAnyPanelOpen), EqualTo_string(Country.GetTagName, Select_CString(And(GetVariableSystem.Exists('ai_lobby_target'), Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target')))), GetVariableSystem.Get('ai_lobby_target'), Localize(Concatenate(Concatenate('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx')), '_TAG')))), Not(GetVariableSystem.Exists('ai_dance_stage')), Not(GetVariableSystem.Exists('ai_anim_bridge')))]"
 								datacontext = "[Country.GetRuler]"
-								size = { 296 376 }
+								size = { 296 368 }
 								position = { 0 0 }
-								blockoverride "portrait_position" { position = { 0 6 } }
-								blockoverride "portrait_size" { size = { 338 380 } }
+								blockoverride "portrait_position" { position = { 0 4 } }
+								blockoverride "portrait_size" { size = { 336 376 } }
 								blockoverride "portrait_texture" {
 									portrait_texture = "[Character.GetAnimatedPortrait('ruler_environment', 'camera_torso', Select_CString(GetVariableSystem.Exists('ai_anim_shown'), GetVariableSystem.Get('ai_anim_shown'), 'ai_proud'), GetPortraitRenderSize(PdxGuiWidget.Self))]"
 								}
@@ -245,42 +245,59 @@ widget = {
 				widget = {
 					parentanchor = bottom|left
 					position = { 4 -4 }
-					size = { 296 78 }
-					background = { using = entry_bg_simple_solid alpha = 1.0 }
+					size = { 296 84 }
+					background = { using = entry_bg_simple_solid alpha = 0.98 }
+					divider_gold = {
+						parentanchor = top|hcenter
+						size = { 296 3 }
+						alpha = 0.72
+					}
 					textbox = {
-						position = { 12 6 }
-						size = { 274 22 }
+						position = { 12 9 }
+						size = { 272 22 }
 						align = left|nobaseline
 						elide = right
+						fontsize_min = 13
 						using = header_font
 						fontsize = 17
 						raw_text = "#gold [Country.GetRuler.GetFullNameWithTitleNoFormatting]#!"
 					}
 					textbox = {
-						position = { 12 30 }
-						size = { 274 20 }
+						position = { 12 32 }
+						size = { 272 19 }
 						align = left|nobaseline
 						elide = right
+						fontsize_min = 12
 						using = tooltip_font
 						fontsize = 14
-						raw_text = "[Country.GetFlagTextIcon] [Country.GetNameNoFormatting] #weak [Localize('AI_UI_PRIVATE_TAG')]#!"
+						raw_text = "[Country.GetFlagTextIcon] #high [Country.GetNameNoFormatting]#! #weak [Localize('AI_UI_PRIVATE_TAG')]#!"
 					}
-					icon = { visible = "[GetPlayer.IsValid]" position = { 12 52 } size = { 20 20 } texture = "[Country.GetAttitudeTowards(GetPlayer).GetTexture]" tooltip = "[Country.GetAttitudeTowards(GetPlayer).GetTooltip]" }
-					textbox = { visible = "[GetPlayer.IsValid]" position = { 36 52 } size = { 250 20 } align = left|nobaseline elide = right using = tooltip_font fontsize = 14 tooltip = "[Country.GetAttitudeTowards(GetPlayer).GetTooltip]" raw_text = "#bold [Country.GetAttitudeTowards(GetPlayer).GetName]#!  ·  [Country.GetRelationsWithDesc(GetPlayer)]" }
+					divider_clean = {
+						position = { 12 54 }
+						size = { 272 2 }
+						alpha = 0.35
+					}
+					icon = { visible = "[GetPlayer.IsValid]" position = { 12 58 } size = { 19 19 } texture = "[Country.GetAttitudeTowards(GetPlayer).GetTexture]" tooltip = "[Country.GetAttitudeTowards(GetPlayer).GetTooltip]" }
+					textbox = { visible = "[GetPlayer.IsValid]" position = { 36 58 } size = { 248 20 } align = left|nobaseline elide = right fontsize_min = 11 using = tooltip_font fontsize = 13 tooltip = "[Country.GetAttitudeTowards(GetPlayer).GetTooltip]" raw_text = "#bold [Country.GetAttitudeTowards(GetPlayer).GetName]#!  ·  [Country.GetRelationsWithDesc(GetPlayer)]" }
 				}
 
-				# Indicador vivo discreto do estado atual da conversa (Ouvindo / Pensando / Falando / Reacao)
-				widget = {
+				# Indicador vivo discreto do estado atual da conversa (auto-ajusta largura para todos os 11 idiomas!)
+				flowcontainer = {
 					parentanchor = bottom|right
-					position = { -10 -86 }
-					size = { 116 20 }
+					position = { -10 -92 }
+					margin = { 10 3 }
 					alwaystransparent = yes
 					visible = "[Or3(GetVariableSystem.Exists('ai_lhas_text'), GetVariableSystem.Exists('ai_await'), Or3(Or3(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_talk'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_talk_happy'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_talk_angry')), Or3(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_talk_scheming'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_laugh'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_cry_laugh')), Or3(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_shock'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_eyes_pop'), Or3(Or3(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_facepalm'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_sideeye'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_whisper_look')), Or(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_deep_sigh'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_patronize')), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_smirk')))))]"
-					background = { using = dark_area alpha = 0.72 }
+					background = { using = dark_area_rounded alpha = 0.84 }
+					background = { using = entry_bg_simple alpha = 0.50 }
 					textbox = {
-						size = { 100% 100% }
+						autoresize = yes
+						max_width = 216
+						elide = right
+						fontsize_min = 10
 						align = center|nobaseline
-						using = fontsize_xsmall
+						using = tooltip_font
+						fontsize = 12
 						raw_text = "[Select_CString(GetVariableSystem.Exists('ai_lhas_text'), Localize('AI_UI_PORT_LISTENING'), Select_CString(Or(GetVariableSystem.Exists('ai_await'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_thinking')), Localize('AI_UI_PORT_THINKING'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_talk_angry'), Localize('AI_UI_PORT_FURIOUS'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_cry_laugh'), Localize('AI_UI_PORT_LAUGHING_HARD'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_laugh'), Localize('AI_UI_PORT_LAUGHING'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_eyes_pop'), Localize('AI_UI_PORT_WHAT'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_shock'), Localize('AI_UI_PORT_SHOCKED'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_deep_sigh'), Localize('AI_UI_PORT_PATIENCE'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_patronize'), Localize('AI_UI_PORT_POOR_THING'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_facepalm'), Localize('AI_UI_PORT_FACEPALM'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_sideeye'), Localize('AI_UI_PORT_SUSPICIOUS'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_smirk'), Localize('AI_UI_PORT_MOCKING'), Select_CString(Or(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_whisper_look'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_talk_scheming')), Localize('AI_UI_PORT_WHISPERING'), Localize('AI_UI_PORT_SPEAKING'))))))))))))))]"
 					}
 				}
@@ -294,7 +311,10 @@ widget = {
 					spacing = 4
 					button = {
 						using = default_button
-						size = { 82 22 }
+						size = { 96 24 }
+						margin_left = 6
+						margin_right = 6
+						elide = right
 						fontsize = 11
 						raw_text = "[Localize('AI_UI_STAGE_NEON')]"
 						raw_tooltip = "[Localize('AI_UI_STAGE_NEON_TT')]"
@@ -305,7 +325,10 @@ widget = {
 					}
 					button = {
 						using = default_button
-						size = { 56 22 }
+						size = { 56 24 }
+						margin_left = 6
+						margin_right = 6
+						elide = right
 						fontsize = 11
 						raw_text = "[Localize('AI_UI_STAGE_VIBE')]"
 						raw_tooltip = "[Localize('AI_UI_STAGE_VIBE_TT')]"
@@ -316,7 +339,10 @@ widget = {
 					button = {
 						visible = "[Or3(EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_dance'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_dance_party'), EqualTo_string(GetVariableSystem.Get('ai_anim_shown'), 'ai_dance_neon'))]"
 						using = default_button
-						size = { 46 22 }
+						size = { 58 24 }
+						margin_left = 6
+						margin_right = 6
+						elide = right
 						fontsize = 11
 						raw_text = "[Localize('AI_UI_STAGE_STOP')]"
 						onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_proud')]"
@@ -462,42 +488,60 @@ widget = {
 
 			button = {
 				using = default_button
-				size = { 104 26 }
+				size = { 108 26 }
+				margin_left = 6
+				margin_right = 6
+				elide = right
 				fontsize = 12
 				raw_text = "[Localize('AI_UI_STAGE_DANCE1')]"
 				onclick = "[GetVariableSystem.Set('ai_stage_anim', 'ai_dance_neon')]"
 			}
 			button = {
 				using = default_button
-				size = { 104 26 }
+				size = { 108 26 }
+				margin_left = 6
+				margin_right = 6
+				elide = right
 				fontsize = 12
 				raw_text = "[Localize('AI_UI_STAGE_DANCE2')]"
 				onclick = "[GetVariableSystem.Set('ai_stage_anim', 'ai_dance_party')]"
 			}
 			button = {
 				using = default_button
-				size = { 74 26 }
+				size = { 70 26 }
+				margin_left = 6
+				margin_right = 6
+				elide = right
 				fontsize = 12
 				raw_text = "[Localize('AI_UI_STAGE_VIBE')]"
 				onclick = "[GetVariableSystem.Set('ai_stage_anim', 'ai_dance')]"
 			}
 			button = {
 				using = default_button
-				size = { 114 26 }
+				size = { 140 26 }
+				margin_left = 6
+				margin_right = 6
+				elide = right
 				fontsize = 12
 				raw_text = "[Select_CString(GetVariableSystem.Exists('ai_stage_cam_med'), Localize('AI_UI_STAGE_CAM_MED'), Localize('AI_UI_STAGE_CAM_FULL'))]"
 				onclick = "[GetVariableSystem.Toggle('ai_stage_cam_med')]"
 			}
 			button = {
 				using = default_button
-				size = { 56 26 }
+				size = { 66 26 }
+				margin_left = 6
+				margin_right = 6
+				elide = right
 				fontsize = 12
 				raw_text = "[Localize('AI_UI_STAGE_STOP')]"
 				onclick = "[GetVariableSystem.Set('ai_stage_anim', 'ai_proud')]"
 			}
 			button = {
 				using = default_button
-				size = { 64 26 }
+				size = { 76 26 }
+				margin_left = 6
+				margin_right = 6
+				elide = right
 				fontsize = 12
 				raw_text = "[Localize('AI_UI_CLOSE')]"
 				onclick = "[GetVariableSystem.Set('ai_anim_target', 'ai_proud')]"

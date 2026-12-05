@@ -1,2 +1,2 @@
 ﻿l_german:
- AI_ALERT_BRIDGE_TT:0 "#header AI disconnected#!\n$TOOLTIP_DELIMITER$\nThe AI bridge is not responding. Open #gold https://myfriendswontplayvic3.pages.dev#! in Chrome or Edge and keep the tab open while you play. Without it, the powers do not talk, send events or act.\n\n#instruction Click to open the My Friends Won't Play Vic 3 settings (Reconnect button)#!"
+ AI_ALERT_BRIDGE_TT:0 "#header KI getrennt#!\n$TOOLTIP_DELIMITER$\nDie KI-Brücke reagiert nicht. Öffne #gold https://myfriendswontplayvic3.pages.dev#! in Chrome oder Edge und lass den Tab beim Spielen geöffnet. Ohne sie sprechen, senden und handeln die Großmächte nicht.\n\n#instruction Klicken, um die Einstellungen von My Friends Won't Play Vic 3 zu öffnen (Schaltfläche Neu verbinden)#!"
