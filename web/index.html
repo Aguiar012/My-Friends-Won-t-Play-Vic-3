@@ -15348,7 +15348,7 @@ function enqueueWorldEvent(ev) {
   ev.target = String(ev.target || "").toUpperCase();
   if (!ev.actor && !ev.target) return;
   const curDate = (gameState && gameState.date) || "";
-  if (ev.kind === "annex" && ev.target) markCountryDead(ev.target, curDate);
+  if (ev.kind === "annex" && ev.target && ev.actor !== ev.target) markCountryDead(ev.target, curDate);
   const pTag = String((gameState && gameState.tag) || "").toUpperCase();
   // [FRENTE:treaty_sync] tratado nativo assinado com o jogador: limpa proposalQueue (1/1) e grava na memória da IA imediatamente
   if (ev.kind === "treaty_signed" && pTag && (ev.actor === pTag || ev.target === pTag)) {
@@ -27994,10 +27994,13 @@ async function triggerKingmakerBidding(ev, crisisEntry, snap, countries, playerT
 function isPlayerConfirmingJoinPlay(text) {
   const nfc = String(text || "").normalize("NFC").toLowerCase().trim();
   if (!nfc) return false;
+  if (/[?？]\s*$/.test(nfc)) return false;
   const ascii = nfc.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const neg = /(?:\b(?:n[aã]o\s+(?:vou|entro|aceito|apoio|quero)|recuso|rejeito|fico\s+(?:de\s+)?fora|neutr\w*|won'?t\s+join|no\s+deal|decline|refuse|stay(?:ing)?\s+(?:out|neutral))\b|не\s+встану|不加入|不会加入|味方につかな|편에\s*서지\s*않)/i;
+  const cond = /\b(?:se\s+(?:voc[eê]s?|vossa|aumentar|subir|pagar|der|oferecer|garantir)|if\s+you|si\s+(?:vous|tu|aument|pag)|wenn\s+(?:ihr|sie))\b/i;
+  if (cond.test(nfc) || cond.test(ascii)) return false;
+  const neg = /(?:\b(?:n[aã]o\s+(?:vou|entro|aceito|apoio|quero|podemos|poderemos)|recuso|rejeito|fico\s+(?:de\s+)?fora|neutr\w*|won'?t\s+join|no\s+deal|decline|refuse|stay(?:ing)?\s+(?:out|neutral))\b|не\s+встану|不加入|不会加入|味方につかな|편에\s*서지\s*않)/i;
   if (neg.test(nfc) || neg.test(ascii)) return false;
-  const pos = /(?:\b(?:entro\s+(?:(?:do|ao)\s+(?:seu\s+)?lado|com\s+voc[eê]|na\s+jogada)|conte\s+comigo|fechado|aceito\s+(?:entrar|apoiar|a\s+oferta)|vou\s+apoiar|apoio\s+voc[eê]s|join\s+your\s+side|count\s+me\s+in|i'?ll\s+join|i\s+join\s+you|(?:it'?s|we\s+have)\s+a\s+deal|me\s+uno|je\s+vous\s+rejoins|ich\s+trete\s+euch\s+bei|do[łl]acz[eę]|yan[ıi]n[ıi]zday[ıi]m)\b|^\s*deal\s*[!.]*$|встану\s+на\s+вашу|味方につこう|편에\s*서겠소|我加入你们)/i;
+  const pos = /(?:\b(?:entro\s+(?:(?:do|ao)\s+(?:seu\s+)?lado|com\s+voc[eê]|na\s+jogada)|conte\s+comigo|fechado|combinado|de\s+acordo|marcharemos\s+juntos|estamos\s+juntos|(?:podemos|poderemos|vamos|vou)\s+aceitar(?:\s+(?:isso|isto|a\s+oferta|os?\s+termos?|vossos?\s+termos?|o\s+acordo|o\s+subs[ií]dio|a\s+proposta))?|aceit(?:o|amos)(?:\s+(?:entrar|apoiar|isso|isto|a\s+oferta|os?\s+termos?|vossos?\s+termos?|o\s+acordo|o\s+subs[ií]dio|a\s+proposta))?|vou\s+apoiar|apoio\s+voc[eê]s|join\s+your\s+side|count\s+me\s+in|i'?ll\s+join|i\s+join\s+you|(?:i|we)(?:\s+can|\s+will|'ll)?\s+accept(?:\s+(?:this|that|it|the\s+offer|your\s+terms|the\s+deal|the\s+subsidy))?|we\s+march\s+together|agreed|accepted|(?:it'?s|we\s+have)\s+a\s+deal|me\s+uno|acepto|de\s+acuerdo|je\s+vous\s+rejoins|j'?accepte|d'?accord|ich\s+trete\s+euch\s+bei|einverstanden|akzeptiert|do[łl]acz[eę]|zgoda|yan[ıi]n[ıi]zday[ıi]m|kabul)\b|^\s*deal\s*[!.]*$|встану\s+на\s+вашу|согласен|味方につこう|受け入れよう|편에\s*서겠소|수락하겠소|我加入你们|我接受|同意)/i;
   return pos.test(nfc) || pos.test(ascii);
 }
 
@@ -28094,6 +28097,16 @@ function reconcileKingmakerDmResponse(res, c, snap, countries, playerTag, player
     const giverRaw = String(tr.giver || "ME").trim().toUpperCase();
     const playerGivesUni = !rawGive && !rawGet && (giverRaw === "PLAYER" || (!!pTag && giverRaw === pTag));
 
+    const _kmSpoken = String((res && (res.reply || (Array.isArray(res.messages) && res.messages[0] && res.messages[0].text))) || "").toLowerCase();
+    const _kmMentionsForbidden = (k) => {
+      if (!_kmSpoken || !k) return false;
+      if (/join_power_bloc/i.test(k)) return /\b(?:bloco\s+de\s+poder|nosso\s+bloco|power\s+bloc|bloc\s+de\s+pouvoir|machtblock)\b/i.test(_kmSpoken);
+      if (/military_access/i.test(k)) return /\b(?:acesso\s+militar|passagem\s+militar|military\s+access)\b/i.test(_kmSpoken);
+      if (/take_on_debt/i.test(k)) return /\b(?:assumir\s+(?:nossa|a)\s+d[ií]vida|take\s+on\s+(?:our|my)\s+debt)\b/i.test(_kmSpoken);
+      if (/state_transfer|treaty_port|transfer_subject/i.test(k)) return /\b(?:porto\s+de\s+tratado|treaty\s+port|ceder\s+(?:estado|territ[oó]rio|col[oô]nia|vassalo)|cede\s+(?:state|territory|port))\b/i.test(_kmSpoken);
+      if (/law_commitment_/i.test(k)) return /\b(?:mudar\s+(?:a|sua)\s+lei|aprovar\s+a\s+lei|law\s+commitment)\b/i.test(_kmSpoken);
+      return false;
+    };
     if (rawGive === "join_play_side" || rawGet === "join_play_side" || rawArt === "join_play_side") {
       res.treaty = null;
     } else if (rawGive || rawGet) {
@@ -28101,7 +28114,7 @@ function reconcileKingmakerDmResponse(res, c, snap, countries, playerTag, player
       const getKey = typeof normalizeTreatyArticleKey === "function" ? normalizeTreatyArticleKey(rawGet) : rawGet;
       const validGive = !!(giveKey && typeof AGENT_TREATIES === "object" && AGENT_TREATIES[giveKey] && !_KM_FORBIDDEN_PLAYER_OBLIG_RE.test(giveKey));
       if (!validGive || getKey !== storedGet) {
-        if (getKey && getKey !== storedGet) issues.push(`contraproposta bloqueada na disputa: nova obrigação ao jogador (${getKey}) fora da oferta`);
+        if (getKey && getKey !== storedGet && _kmMentionsForbidden(getKey)) issues.push(`contraproposta bloqueada na disputa: nova obrigação ao jogador (${getKey}) fora da oferta`);
         res.treaty = null;
       } else {
         res.treaty = storedGet
@@ -28112,7 +28125,7 @@ function reconcileKingmakerDmResponse(res, c, snap, countries, playerTag, player
       const artKey = typeof normalizeTreatyArticleKey === "function" ? normalizeTreatyArticleKey(rawArt) : rawArt;
       const validArt = !!(artKey && typeof AGENT_TREATIES === "object" && AGENT_TREATIES[artKey]);
       if (!validArt || playerGivesUni || _KM_FORBIDDEN_PLAYER_OBLIG_RE.test(artKey) || storedGet) {
-        if (playerGivesUni || _KM_FORBIDDEN_PLAYER_OBLIG_RE.test(artKey)) issues.push(`contraproposta bloqueada na disputa: obrigação ao jogador (${artKey || rawArt}) fora da oferta`);
+        if ((playerGivesUni || _KM_FORBIDDEN_PLAYER_OBLIG_RE.test(artKey)) && _kmMentionsForbidden(artKey || rawArt)) issues.push(`contraproposta bloqueada na disputa: obrigação ao jogador (${artKey || rawArt}) fora da oferta`);
         res.treaty = null;
       } else {
         res.treaty = { op: tr.op || "propose", with: "PLAYER", article: artKey, giver: aTag };
@@ -28164,6 +28177,7 @@ function buildKingmakerDmBlock(c, snap, countries, playerTag) {
       `- Você sabe que ${rivalName} TAMBÉM está disputando ${pName}, mas NÃO conhece os termos privados de ${rivalName} (só o que ${pName} disser agora).`,
       `- Se ${pName} disser que ${rivalName} ofereceu mais ou pedir oferta melhor: decida se cobre o lance dentro do seu teto fiscal real (ou desmascara o blefe). Nunca prometa dinheiro fora do seu teto.`,
       `- Se ${pName} CONFIRMAR agora que entra do seu lado: emita "action":{"type":"join_play_side","actor":"PLAYER","target":"${aTag}","why":"acordo na disputa"} e o "treaty" combinado no mesmo JSON.`,
+      `- PROIBIDO exigir novas obrigações do jogador (join_power_bloc, military_access, take_on_debt, state_transfer, treaty_port, law_commitment) em "treaty" durante a disputa — use apenas sua oferta atual (ou "treaty": null enquanto negociam).`,
       `- Se ${pName} concordar em ficar neutro: reconheça a promessa (o tratado só sai após o desfecho da jogada; não mande dinheiro grátis antes).`
     ].join("\n");
   } catch { return ""; }
@@ -52539,6 +52553,8 @@ function pruneDeadPlans() {
 function markCountryDead(tag, dateStr) {
   const t = String(tag || "").toUpperCase();
   if (!t) return;
+  const pTagNow = String((typeof gameState !== "undefined" && gameState && gameState.tag) || (councilState && councilState.playerTag) || "").toUpperCase();
+  if (pTagNow && t === pTagNow) return;
   if (!councilState) councilState = COUNCIL_FRESH();
   if (!Array.isArray(councilState.deadTags)) councilState.deadTags = [];
   if (!councilState.deadTags.includes(t)) councilState.deadTags.push(t);

@@ -567,7 +567,17 @@ ai_gab_world_war_start = {
 ai_gab_world_wargoal = {
 	effect = {
 		if = {
-			limit = { scope:target ?= { is_country_alive = no } }
+			limit = {
+				scope:target ?= {
+					is_country_alive = no
+					NOT = {
+						any_country = {
+							is_country_alive = yes
+							country_definition = prev.country_definition
+						}
+					}
+				}
+			}
 			scope:target = { debug_log = "AI_DEAD|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
 		}
 		# Item 35: suditos e companhias nao geram linha propria de wargoal/anexacao
@@ -590,7 +600,17 @@ ai_gab_world_wargoal = {
 			scope:target ?= { save_scope_as = ai_wt }
 			scope:diplomatic_play ?= { region ?= { save_scope_as = ai_wr } }
 			if = {
-				limit = { scope:target ?= { is_country_alive = no } }
+				limit = {
+					scope:target ?= {
+						is_country_alive = no
+						NOT = {
+							any_country = {
+								is_country_alive = yes
+								country_definition = prev.country_definition
+							}
+						}
+					}
+				}
 				debug_log = "AI_WORLD_START|kind=annex"
 			}
 			else = {
@@ -638,7 +658,17 @@ ai_gab_world_wargoal = {
 				}
 			}
 			if = {
-				limit = { scope:target ?= { is_country_alive = no } }
+				limit = {
+					scope:target ?= {
+						is_country_alive = no
+						NOT = {
+							any_country = {
+								is_country_alive = yes
+								country_definition = prev.country_definition
+							}
+						}
+					}
+				}
 				debug_log = "AI_WORLD_END|kind=annex"
 			}
 			else = {
@@ -654,7 +684,15 @@ ai_gab_world_won_war = {
 		# So registra para o lider da guerra independente (is_subject = no + is_warleader) ou jogador.
 		if = {
 			limit = {
-				scope:enemy_country ?= { is_country_alive = no }
+				scope:enemy_country ?= {
+					is_country_alive = no
+					NOT = {
+						any_country = {
+							is_country_alive = yes
+							country_definition = prev.country_definition
+						}
+					}
+				}
 				OR = {
 					is_player = yes
 					AND = {
@@ -691,7 +729,17 @@ ai_gab_world_won_war = {
 			scope:enemy_country ?= { save_scope_as = ai_wt }
 			scope:diplomatic_play ?= { region ?= { save_scope_as = ai_wr } }
 			if = {
-				limit = { scope:enemy_country ?= { is_country_alive = no } }
+				limit = {
+					scope:enemy_country ?= {
+						is_country_alive = no
+						NOT = {
+							any_country = {
+								is_country_alive = yes
+								country_definition = prev.country_definition
+							}
+						}
+					}
+				}
 				debug_log = "AI_WORLD_START|kind=annex"
 			}
 			else = {
@@ -739,7 +787,17 @@ ai_gab_world_won_war = {
 				}
 			}
 			if = {
-				limit = { scope:enemy_country ?= { is_country_alive = no } }
+				limit = {
+					scope:enemy_country ?= {
+						is_country_alive = no
+						NOT = {
+							any_country = {
+								is_country_alive = yes
+								country_definition = prev.country_definition
+							}
+						}
+					}
+				}
 				debug_log = "AI_WORLD_END|kind=annex"
 			}
 			else = {
@@ -752,11 +810,31 @@ ai_gab_world_won_war = {
 ai_gab_world_war_end = {
 	effect = {
 		if = {
-			limit = { scope:target ?= { is_country_alive = no } }
+			limit = {
+				scope:target ?= {
+					is_country_alive = no
+					NOT = {
+						any_country = {
+							is_country_alive = yes
+							country_definition = prev.country_definition
+						}
+					}
+				}
+			}
 			scope:target = { debug_log = "AI_DEAD|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
 		}
 		if = {
-			limit = { scope:actor ?= { is_country_alive = no } }
+			limit = {
+				scope:actor ?= {
+					is_country_alive = no
+					NOT = {
+						any_country = {
+							is_country_alive = yes
+							country_definition = prev.country_definition
+						}
+					}
+				}
+			}
 			scope:actor = { debug_log = "AI_DEAD|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
 		}
 		scope:actor ?= { save_scope_as = ai_wa }
