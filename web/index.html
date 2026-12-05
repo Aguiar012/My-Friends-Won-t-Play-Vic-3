@@ -12006,7 +12006,7 @@ function inboxTagStats(tag, snap, countries) {
   if (!t || typeof councilState === "undefined" || !councilState) return empty;
   const th = (councilState.dms && Array.isArray(councilState.dms[t])) ? councilState.dms[t] : [];
   const bubs = Array.isArray(councilState.bubbles)
-    ? councilState.bubbles.filter(b => b && b.dmBubble === true && String(b.tag || "").toUpperCase() === t && (b.dm || b.text))
+    ? councilState.bubbles.filter(b => b && b.dmBubble === true && !b.isIntelLeak && b.source !== "intel_leak" && String(b.tag || "").toUpperCase() === t && (b.dm || b.text))
     : [];
   if (!th.length && !bubs.length) return empty;
 
@@ -12077,6 +12077,7 @@ function inboxTagStats(tag, snap, countries) {
   const effectiveReadFloor = Math.max(seenSeq, lastPlayerSeq);
   const unread = (lastAiSeq > effectiveReadFloor) || (hasUnopenedBubble && seenSeq < lastSeq);
 
+  if (!latestSpeech && !latestBubble) return empty;
   const en = typeof isGameEn === "function" ? isGameEn() : false;
   const humanize = (txt) => typeof humanizeCountryTags === "function" ? humanizeCountryTags(txt, snap, countries) : String(txt || "");
   let rawPrev = "";
@@ -12181,7 +12182,7 @@ function buildDiplomaticInboxSlots(snap, countries, playerTag) {
     if (t) tagSet.add(t);
   }
   for (const b of (Array.isArray(councilState.bubbles) ? councilState.bubbles : [])) {
-    if (!b || b.dmBubble !== true) continue;
+    if (!b || b.dmBubble !== true || b.isIntelLeak || b.source === "intel_leak") continue;
     const t = String(b.tag || "").trim().toUpperCase();
     if (t) tagSet.add(t);
   }
