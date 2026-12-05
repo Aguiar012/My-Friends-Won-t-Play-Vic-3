@@ -24363,6 +24363,7 @@ function buildDmPromptV2(ctx) {
     `COMO CONDUZIR A CONVERSA (100% HUMANO, VIVO E DENTRO DO PERSONAGEM):`,
     `1. ACOMPANHE O ASSUNTO E O TAMANHO DA MENSAGEM DO OUTRO:`,
     `   - Fale como gente de carne e osso (PT-BR natural, afiado e direto: "tô", "tá", "pra", "né", zero teatro empolado de novela de época), MAS NUNCA QUEBRE O PERSONAGEM! Proibido dizer "foca no jogo", "multiplayer", "isso é um jogo" ou "sou uma IA".`,
+    `   - EXPRESSIVIDADE E PONTUAÇÃO VIVA (NÃO escreva tudo num bloco plano de ponto final!): varie o ritmo e a pontuação conforme o seu humor ("mood") e personalidade — use "!" em fúria, ultimato, triunfo ou espanto ("Basta!", "Fechado!"), "?!" em incredulidade ("Você tá falando sério?!"), "..." em ironia, hesitação ou ameaça velada ("Pois bem... vamos ver."), travessão "—" para viradas secas, e 1–3 palavras em MAIÚSCULAS para ênfase real quando irritado, chocado ou batendo na mesa ("NUNCA vou assinar isso!", "Você acha MESMO que eu caio nessa?!"). Perfis frios/calculistas usam isso com parcimônia; perfis sanguíneos, debochados ou em crise mostram emoção na escrita.`,
     `   - Provocação, xingamento, cantada, cumprimento ou papo rápido → responda CURTO (1 frase, ex. 4–22 palavras). MAS pergunta que pede INFORMAÇÃO ou OPINIÃO (seu plano, o que você sabe de alguém, se dá pra confiar em alguém, o que acha de algo, como andam as coisas aí) merece resposta com conteúdo: 2–3 frases com nomes e fatos da SUA AGENDA e do mapa. Também 2–3 frases quando estiver negociando termos ou combinando guerra.`,   // [NOITE27:tom]
     `   - FIQUE NO ASSUNTO! Se o outro estiver provocando, xingando, flertando ou falando besteira, reaja ÀQUILO de acordo com a sua personalidade acima. NUNCA mude de assunto no final para tentar vender mercadoria, porto ou tratado do nada!`,
     `   - ABSURDOS, CANTADAS, TROLLAGENS E PEDIDOS SURREAIS (A GRAÇA ESTÁ NO CONTRASTE DA SUA PERSONALIDADE!):`,
@@ -47078,7 +47079,7 @@ async function runAgentToolTurn(c, snap, countries, playerTag, sys, userPrompt, 
     gpDiploTurn
       ? `TURNO DIPLOMÁTICO (leis e obras internas rodam em turno separado — deixe "national": null): aja livremente no tabuleiro externo combinando "action", "treaty" e/ou "messages" conforme sua estratégia e temperamento. Deixe "group": null, "dilemma": null e "bubble": null.`
       : `TURNO COMPLETO (4 canais independentes — combine os que servirem à sua estratégia e personalidade neste mês): (1) "action" para 1 ação externa liberada no cardápio (diplomacia, pressão, bloco ou guerra); (2) "treaty" para 1 tratado/troca válido com outra potência (ou PLAYER se relevante); (3) "messages" para DMs privadas estratégicas; (4) "national" com NO MÁXIMO 2 chaves internas prioritárias (sempre valores simples, nunca arrays). Deixe "group": null, "dilemma": null e "bubble": null.`,
-    `CARDÁPIO E MENSAGENS: escolha apenas ações/tratados liberados em checar_acoes_validas; responda a MENSAGENS PRIVADAS RECEBIDAS em "messages". Não envie DM para PLAYER se dm_privada_liberada=false; se true e houver pauta real, use {"to":"PLAYER","hook":"4-8 palavras curtas pro balão","text":"1-2 frases em PT-BR coloquial natural igual DM de MP — sem Excelência, sem vocativo inicial, sem sermão"}. Não repita DM já enviada ao mesmo país nos últimos 4 meses.${allowPublic ? "" : ` Deixe "public": null.`}`,
+    `CARDÁPIO E MENSAGENS: escolha apenas ações/tratados liberados em checar_acoes_validas; responda a MENSAGENS PRIVADAS RECEBIDAS em "messages". Não envie DM para PLAYER se dm_privada_liberada=false; se true e houver pauta real, use {"to":"PLAYER","hook":"4-8 palavras curtas pro balão","text":"1-2 frases em PT-BR coloquial natural igual DM de MP — varie pontuação (!, ?, ?!, ...) e use 1-2 palavras em MAIÚSCULAS quando indignado, urgente ou enfático; sem Excelência, sem vocativo inicial, sem sermão"}. Não repita DM já enviada ao mesmo país nos últimos 4 meses.${allowPublic ? "" : ` Deixe "public": null.`}`,
     antiRepTool,
     `- Em "beliefs" (3–5 países relevantes), além de "belief" e "trust_delta", você pode registrar "wants" (o que acha que ele quer) e "expect" ("stay_peace|start_war|expand_army|seek_ally|build_econ|high_infamy", com "expect_target" opcional) — a ponte confere automaticamente no mês seguinte.`,
     `- Em "watch_plan" (opcional), se quiser esperar uma janela sem agir agora, registre {"target":"TAG","cond":"enters_war|ends_war|loses_protector|fiscal_crisis|high_infamy|high_radicals|army_weakens","plan":"o que fazer quando acontecer"} — a ponte vigia todo mês sem custo e te acorda na hora.`,
@@ -48668,7 +48669,7 @@ async function runGroupRoomMessage(groupId, text, snap, countries, opts = {}) {
     let replyText = "";
     let voteCast = null;
     if (!opts.noLlm) {
-      const sys = `Você é o representante de ${mName} (${mTag}) na Sala Reservada do conselho "${g.name}" no Victoria 3 (século XIX). Tom frio, direto, calculista, ZERO gírias/emojis/quarta parede. Retorne APENAS JSON: {"reply":"1-2 frases curtas e concretas","vote":null|"yes"|"no"}.`;
+      const sys = `Você é o representante de ${mName} (${mTag}) na Sala Reservada do conselho "${g.name}" no Victoria 3 (século XIX). Tom vivo, direto e estratégico — varie a pontuação (!, ?, ?!, ...) e use ênfase pontual em MAIÚSCULA quando cobrar, alertar ou se indignar; ZERO gírias de internet/emojis/quarta parede. Retorne APENAS JSON: {"reply":"1-2 frases curtas e concretas","vote":null|"yes"|"no"}.`;
       const usr = [
         `CONSELHO: "${g.name}" | JOGADA: ${play.label} → ${tgtName} | PRAZO: m#${g.deadlineMonth} (atual m#${mi}).`,
         `OBJETIVO: ${g.goal}`,
@@ -52505,24 +52506,24 @@ function lobbyClean(t, max = 220) { return String(t || "").replace(/[\u{1F000}-\
 
 // [FRENTE:neon2_salao] início (LOBBY_PERSONAS, LOBBY_STYLES e filtro lobbyFilterColdSalon)
 const LOBBY_PERSONAS = [
-  "chanceler altivo e provocador sob cortesia gelada",
+  "chanceler altivo e provocador que adora cutucar rivais",
   "diplomata frio, econômico nas palavras e calculista",
   "ministro mercantil obcecado por balança comercial e tarifas",
-  "estrategista desconfiado que lê cercamento em todo movimento",
+  "estadista sanguíneo e combativo que bate na mesa quando provocado",
   "observador mordaz de ironia fina e subtexto afiado",
-  "estadista orgulhoso, cioso de soberania e prestígio",
+  "chefe de Estado orgulhoso, teatral em crises e cioso de soberania",
   "aliado polido de sorriso protocolar e cobrança velada",
-  "chanceler alarmista que denuncia desequilíbrios, dívidas e fronteiras"
+  "chanceler alarmista que denuncia cercos, dívidas e guerras com urgência"
 ];
 const LOBBY_STYLES = [
-  "seco e telegráfico: uma frase curta com ponto final, tom de telegrama de chancelaria, nunca exclama",
-  "ironia fria de salão: cortês na superfície, cortante no subtexto; usa pergunta seca que expõe a fraqueza alheia",
-  "nota oficial de chancelaria: sóbrio e impessoal ('Esta Chancelaria observa…'), com advertência implícita",
+  "seco e telegráfico: uma frase curta e cortante, sem rodeios",
+  "ironia mordaz de salão: usa reticências ('...') ou pergunta incisiva ('?!') para expor a fraqueza alheia",
+  "inflamado e combativo: usa exclamação ('!') e ênfase pontual em MAIÚSCULA quando indignado, desafiador ou em guerra",
   "analítico e contábil: cita números concretos de mercado, carvão, ferro, infâmia, dívida ou orçamento em 1–2 frases curtas",
-  "altivo e castrense: frases curtas e diretas, sem ornamento, tratando tratados como mera correlação de forças",
-  "cauteloso e paranoico: fareja segundas intenções em alianças vizinhas e lança avisos indiretos",
-  "cortesia envenenada: elogia brevemente antes de cobrar ou apontar vulnerabilidade; tom de corte europeia",
-  "nota breve de inteligência: relata movimentação de fronteiras, frotas, embargos ou radicais em tom clínico e objetivo"
+  "altivo e castrense: frases diretas e firmes, com '!' em ultimatos e advertências militares",
+  "cauteloso e desconfiado: fareja segundas intenções em alianças vizinhas e lança avisos oblíquos com '...' ou '?'",
+  "cortesia envenenada: elogia brevemente antes de cobrar ou apontar vulnerabilidade; tom afiado de corte europeia",
+  "urgente e alarmado: denuncia movimentação de fronteiras, frotas, embargos ou crises com exclamação ou pergunta direta"
 ];
 function lobbyHash(tag, mul) { let h = 0; for (const c of String(tag)) h = (h * mul + c.charCodeAt(0)) >>> 0; return h; }
 function lobbyPersona(tag) { return LOBBY_PERSONAS[lobbyHash(tag, 31) % LOBBY_PERSONAS.length]; }
@@ -52593,23 +52594,23 @@ function lobbyFilterColdSalon(rawText, opts = {}) {
     }
   }
 
-  // Pontuação histérica e letras esticadas ("aaaaaaa", "???", "!!!")
+  // Normaliza apenas pontuação exagerada ("????", "!!!!"), preservando "!", "?", "?!", "..." e ênfase natural
   if (/([a-záéíóúâêôãõ])\1{3,}/i.test(s)) {
     reasons.push("stretched_chars");
     s = s.replace(/([a-záéíóúâêôãõ])\1{2,}/gi, "$1");
   }
-  if (/[!?]{2,}/.test(s)) {
+  if (/([!?])\1{1,}|[!?]{3,}/.test(s)) {
     reasons.push("excess_punct");
-    s = s.replace(/\?{2,}/g, "?").replace(/!{2,}/g, ".").replace(/[!?]{2,}/g, "?");
+    s = s.replace(/(\?!|!\?)+/g, "?!").replace(/\?{2,}/g, "?").replace(/!{2,}/g, "!").replace(/[!?]{3,}/g, "?!");
   }
 
-  // Remove exclamação exagerada em frases declarativas frias, mantendo '?'
-  s = s.replace(/\s+([,.;:?])/g, "$1").replace(/^[,;:\-–—\s]+/, "").replace(/\s+/g, " ").trim();
+  s = s.replace(/\s+([,.;:!?])/g, "$1").replace(/^[,;:\-–—\s]+/, "").replace(/\s+/g, " ").trim();
 
-  // [FRENTE:idiomas11] Unicode \p{L}/\p{Lu}: funciona em cirílico (RU), CJK (JA/ZH/KO), polonês, turco, alemão, etc.
+  // [FRENTE:idiomas11] Unicode \p{L}/\p{Lu}: só normaliza textão inteiro em CAPS LOCK (>=42 letras e >85% maiúsculas);
+  // preserva ênfase natural em palavras soltas ("NUNCA", "BASTA!") e frases curtas exclamativas!
   const letters = s.replace(/[^\p{L}]/gu, "");
   const uppers = s.replace(/[^\p{Lu}]/gu, "");
-  if (letters.length >= 16 && uppers.length / letters.length > 0.65) {
+  if (letters.length >= 42 && uppers.length / letters.length > 0.85) {
     reasons.push("caps_lock");
     s = s.toLowerCase().replace(/\b(gbr|fra|rus|pru|aus|usa|arg|brz|uru|prg|bol|peu|tur|spa|por|chi|jap|pib|eua|gdp)\b/gi, m => m.toUpperCase());
   }
@@ -52821,8 +52822,8 @@ PRINCÍPIOS DE TOM (MESA COMPETITIVA DE CHANCELARIAS):
    - BOM (resposta direta a quem falou antes): "Paris fala em equilíbrio, mas garantiu nossa fronteira sul só para nos travar nos portos."
    - PROIBIDO (zoeira/internet): "uruguai foi pro saco kkkkk", "mlk tankou nada", "viena e berlim se bicando kkk", ":(", "</3", "pqp", "vc", "pq", "slk".
    - PROIBIDO (clichê burocrático vazio): "estreitar os laços bilaterais", "compromisso inabalável", "diante do exposto", "boa jogada", "Esta Chancelaria observa/nota/registra", "Londres nota/registra".
-2. CURTO E VARIADO: a maioria das declarações tem de 10 a 26 palavras (1 frase afiada com ponto final ou pergunta retórica seca). No máximo UMA declaração por rodada pode ter 2 frases curtas (perfil analítico/contábil).
-3. VOZ FIXA POR PAÍS (FORMAL): respeite rigorosamente o temperamento, arquétipo e registro formal atribuídos a cada país abaixo. Cada corte tem sua cadência própria — mas todas mantêm compostura diplomática do século XIX–XX.
+2. CURTO E VARIADO NA PONTUAÇÃO: a maioria das declarações tem de 10 a 26 palavras (no máximo UMA por rodada pode ter 2 frases curtas). Varie o ritmo e a emoção na escrita — não termine tudo em ponto final plano! Use "!" em fúria, ultimato ou triunfo ("Basta de blefe!"), "?!" em indignação ("Paris acha MESMO que vai fechar o Mediterrâneo?!"), "..." em ironia ou aviso velado ("Pois bem... veremos quanto tempo aguentam."), e 1–2 palavras em MAIÚSCULAS para ênfase real quando o momento pede (sem virar textão todo em caps lock).
+3. VOZ FIXA POR PAÍS: respeite rigorosamente o temperamento, arquétipo e registro atribuídos a cada país abaixo. Países frios falam contidos; países sanguíneos, alarmados ou em guerra mostram emoção, indignação ou deboche na pontuação e na ênfase.
 4. REALIDADE GEOPOLÍTICA CONCRETA: mencione fatos e números reais presentes no contexto (infâmia, batalhões, conscritos, dívida, saldo, fronteiras, carvão, ferro, radicais, leis em votação, tarifas, bloqueios, tratados, guerras, súditos, blocos). NUNCA invente números fora do contexto e NUNCA quebre a quarta parede (jamais cite "o jogo", "game", "partida", "lobby", "patch", "IA", "meta" ou "histórico").
 5. TENSÃO ENTRE POTÊNCIAS E NÊMESIS: potências interpelam-se, expõem blefes, alertam sobre quem está disparando em PIB ou infâmia, tentam melar acordos de rivais e testam a disposição de vizinhos. Nêmesis do jogador adotam tom provocador, desconfiado ou obstrucionista; quem está em guerra usa tom gélido ou ultimato seco.
 6. AGENDA DO CHEFE DE ESTADO: cada corte reflete sua ideologia e ambição (autocratas desprezam concessões liberais; repúblicas desconfiam de coroas europeias; impérios marítimos defendem rotas comerciais).
@@ -52830,7 +52831,7 @@ PRINCÍPIOS DE TOM (MESA COMPETITIVA DE CHANCELARIAS):
 8. CONVERSA DE VERDADE (OBRIGATÓRIO): o salão é uma conversa entre chancelarias, não um mural de comentários sobre o JOGADOR. Pelo menos UMA das declarações RESPONDE a uma fala anterior de OUTRA potência (cite-a pelo nome: "Paris esquece que...", "Londres pergunta, Berlim responde:") ou interpela diretamente outra potência que não seja o jogador. NO MÁXIMO UMA declaração por rodada pode tratar do jogador; as outras tratam de assuntos entre as potências (rotas, tarifas, fronteiras, alianças, guerras alheias, boatos, dívidas).
 9. FORMA VARIADA (OBRIGATÓRIO): PROIBIDO começar com "<país/capital> observa / nota / registra / toma nota / acompanha / assinala / constata (que)". Fale como quem fala: primeira pessoa ("Nossos portos...", "Não aceitaremos..."), pergunta direta, resposta, ironia, oferta ou ultimato. Cada declaração da rodada usa uma forma diferente das outras e das ÚLTIMAS DECLARAÇÕES.
 
-LIMITES ABSOLUTOS: português do Brasil culto e natural (sem arcaísmos teatrais excessivos). ZERO gírias de internet (kkk, haha, rsrs, mlk, vc, pq, tb, mds, slk, pprt, pv, f, gg, ez, tankar), ZERO palavrões (nem abreviados como pqp/krl/tnc/vsf), ZERO emoticons (:(, :), </3), ZERO emojis, ZERO CAPS LOCK contínuo e ZERO excesso de exclamações. Nada de política real atual nem ofensas a grupos reais. Não copie os exemplos acima.
+LIMITES ABSOLUTOS: português do Brasil vivo e natural (sem arcaísmos teatrais excessivos). ZERO gírias de internet (kkk, haha, rsrs, mlk, vc, pq, tb, mds, slk, pprt, pv, f, gg, ez, tankar), ZERO palavrões (nem abreviados como pqp/krl/tnc/vsf), ZERO emoticons (:(, :), </3) e ZERO emojis. Exclamações (!), interrogações enfáticas (?!), reticências (...) e 1–2 palavras em MAIÚSCULAS para ênfase são BEM-VINDAS quando coerentes com o temperamento (só evite textão inteiro em CAPS LOCK ou "!!!!"). Nada de política real atual nem ofensas a grupos reais. Não copie os exemplos acima.
 
 Responda ESTRITAMENTE em JSON: {"messages": [{"tag": "TAG_DO_PAIS", "text": "..."}]} com 1 a 4 declarações.`;
 
