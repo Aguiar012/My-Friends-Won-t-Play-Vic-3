@@ -11971,26 +11971,32 @@ function inboxCleanPreview(rawText, maxLen = DIPLOMATIC_INBOX_PREV_MAX) {
 function inboxCountryName(tag, snap, countries) {
   const t = String(tag || "").trim().toUpperCase();
   if (!t) return "";
+  const okName = (v) => { const s = inboxCleanPreview(v, 40); return (s && s.toUpperCase() !== t) ? s : ""; };
   const list = Array.isArray(countries) ? countries : (snap && typeof lobbyCountries === "function" ? lobbyCountries(snap) : []);
   const hit = list.find(x => x && String(x.tag || "").toUpperCase() === t);
-  if (hit && hit.name) return inboxCleanPreview(hit.name, 40);
+  if (hit && hit.name) { const s = okName(hit.name); if (s) return s; }
   if (typeof findCountryByTag === "function") {
     const fc = findCountryByTag(t, snap, list);
-    if (fc && fc.name) return inboxCleanPreview(fc.name, 40);
+    if (fc && fc.name) { const s = okName(fc.name); if (s) return s; }
   }
   const cache = (typeof gpCache !== "undefined" && gpCache && gpCache[t]) ? gpCache[t] : null;
-  if (cache && cache.name) return inboxCleanPreview(cache.name, 40);
+  if (cache && cache.name) { const s = okName(cache.name); if (s) return s; }
   const g = (typeof dynamicFields !== "undefined" && dynamicFields && Array.isArray(dynamicFields.lobbyGps))
     ? dynamicFields.lobbyGps.find(x => x && String(x.tag || "").toUpperCase() === t)
     : null;
   if (g && g.label) {
     const stripped = String(g.label).replace(/@[^!]*!/g, "").trim();
-    if (stripped) return inboxCleanPreview(stripped, 40);
+    const s = okName(stripped);
+    if (s) return s;
   }
   const bub = (typeof councilState !== "undefined" && councilState && Array.isArray(councilState.bubbles))
     ? councilState.bubbles.slice().reverse().find(b => b && String(b.tag || "").toUpperCase() === t && b.name)
     : null;
-  if (bub && bub.name) return inboxCleanPreview(bub.name, 40);
+  if (bub && bub.name) { const s = okName(bub.name); if (s) return s; }
+  const en = typeof isGameEn === "function" ? isGameEn() : false;
+  if (en && typeof ESCRITOR_TAG_FALLBACK_EN === "object" && ESCRITOR_TAG_FALLBACK_EN && ESCRITOR_TAG_FALLBACK_EN[t]) return ESCRITOR_TAG_FALLBACK_EN[t];
+  if (!en && typeof VIC3_TAG_NAMES_PT === "object" && VIC3_TAG_NAMES_PT && VIC3_TAG_NAMES_PT[t]) return VIC3_TAG_NAMES_PT[t];
+  if (!en && typeof ESCRITOR_TAG_FALLBACK_PT === "object" && ESCRITOR_TAG_FALLBACK_PT && ESCRITOR_TAG_FALLBACK_PT[t]) return ESCRITOR_TAG_FALLBACK_PT[t];
   return t;
 }
 
@@ -17778,14 +17784,15 @@ function humanizeCountryTags(raw, snap = null, countries = null) {
   return withRev.replace(/\b([A-Z]{3})\b/g, (m, code) => {
     if (_NON_COUNTRY_ACRONYMS.has(code)) return m;
     if (isAllCapsSentence && _AMBIGUOUS_CAPS_PT_TAGS.has(code)) return m;
-    const hit = Array.isArray(list) ? list.find(c => c && String(c.tag || "").toUpperCase() === code && c.name) : null;
-    if (hit) return hit.name;
+    const realNm = (nm) => (nm && String(nm).trim().toUpperCase() !== code) ? String(nm).trim() : "";
+    const hit = Array.isArray(list) ? list.find(c => c && String(c.tag || "").toUpperCase() === code && realNm(c.name)) : null;
+    if (hit) return realNm(hit.name);
     if (typeof findCountryByTag === "function" && liveSnap) {
       const found = findCountryByTag(code, liveSnap, list);
-      if (found && found.name) return found.name;
+      if (found && realNm(found.name)) return realNm(found.name);
     }
-    if (typeof gpCache === "object" && gpCache && gpCache[code] && gpCache[code].name) return gpCache[code].name;
-    if (liveSnap && String(liveSnap.tag || "").toUpperCase() === code && liveSnap.name) return liveSnap.name;
+    if (typeof gpCache === "object" && gpCache && gpCache[code] && realNm(gpCache[code].name)) return realNm(gpCache[code].name);
+    if (liveSnap && String(liveSnap.tag || "").toUpperCase() === code && realNm(liveSnap.name)) return realNm(liveSnap.name);
     if (code === "BLZ") {
       const pTag = String((liveSnap && liveSnap.tag) || (typeof councilState === "object" && councilState && councilState.playerTag) || "").toUpperCase();
       if (pTag === "BRZ" || (typeof gpCache === "object" && gpCache && gpCache.BRZ)) {
@@ -17793,6 +17800,7 @@ function humanizeCountryTags(raw, snap = null, countries = null) {
       }
       return "Belize";
     }
+    if (isGameEn() && typeof ESCRITOR_TAG_FALLBACK_EN === "object" && ESCRITOR_TAG_FALLBACK_EN && ESCRITOR_TAG_FALLBACK_EN[code]) return ESCRITOR_TAG_FALLBACK_EN[code];
     if (VIC3_TAG_NAMES_PT[code]) return VIC3_TAG_NAMES_PT[code];
     return m;
   });
