@@ -2629,6 +2629,7 @@ widget = {
 						blockoverride "icon_size" { size = { 86% 86% } }
 						raw_tooltip = "[Localize('AI_UI_MOVEMENTS_ICON_TT')]"
 						onclick = "[GetVariableSystem.Toggle('ai_note_open')]"
+						onclick = "[GetVariableSystem.Clear('ai_gabinete_open')]"
 						onclick = "[GetVariableSystem.Set('ai_note_seen', Localize('AI_NOTE_SEQ'))]"
 					}
 					button_icon_round = {
@@ -2638,6 +2639,7 @@ widget = {
 						blockoverride "icon_size" { size = { 65% 65% } }
 						raw_tooltip = "[Localize('AI_UI_SETTINGS_ICON_TT')]"
 						onclick = "[GetVariableSystem.Toggle('ai_gabinete_open')]"
+						onclick = "[GetVariableSystem.Clear('ai_note_open')]"
 					}
 					close_button = {
 						size = { 26 26 }
