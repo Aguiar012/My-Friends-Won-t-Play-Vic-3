@@ -13410,6 +13410,34 @@ const qrGen = {}, qrTimers = {}, qrPending = {};
 const qrHandled = new Set();
 const qrCallTimes = [];
 let qrSeqN = 0;
+const QR_CACHE_KEY = "vic3_ai_dmqr_v1";
+function qrSaveCache() {
+  try {
+    if (typeof lsSet !== "function") return;
+    const dmQr = (typeof dynamicFields !== "undefined" && dynamicFields && dynamicFields.dmQr) || {};
+    lsSet(QR_CACHE_KEY, JSON.stringify({ dmQr, hist: qrHist.slice(-120) }));
+  } catch {}
+}
+function qrLoadCache() {
+  try {
+    if (typeof lsGet !== "function") return;
+    const raw = lsGet(QR_CACHE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.dmQr && typeof parsed.dmQr === "object" && typeof dynamicFields !== "undefined" && dynamicFields) {
+      dynamicFields.dmQr = Object.assign({}, parsed.dmQr, dynamicFields.dmQr || {});
+    }
+    if (parsed && Array.isArray(parsed.hist)) {
+      for (const h of parsed.hist) {
+        if (h && h.seq && h.tag && Array.isArray(h.opts) && h.opts.length && !qrHist.some(x => x.seq === h.seq && x.tag === h.tag)) {
+          qrHist.push({ seq: String(h.seq), tag: String(h.tag).toUpperCase(), opts: h.opts.slice(0, 3) });
+        }
+      }
+      if (qrHist.length > 400) qrHist.splice(0, qrHist.length - 400);
+    }
+  } catch {}
+}
+qrLoadCache();
 const QR_MAX_CHARS = 24;
 function qrClip(t) {
   let x = lobbyClean(String(t || ""), 80).replace(/["“”‘’]/g, "").replace(/^\s*(?:\d{1,2}[.)]\s*|[-–•]\s*)/, "").replace(/\s+/g, " ").trim();
@@ -13523,6 +13551,7 @@ function qrPublish(tag, opts, meta = null) {
   qrHist.push({ seq, tag, opts: q.opts });
   if (qrHist.length > 400) qrHist.splice(0, qrHist.length - 400);
   qrLatest = { tag, seq, opts: q.opts };
+  if (typeof qrSaveCache === "function") qrSaveCache();
   try { ponteLogAppend(`[QR] tag=${tag} seq=${seq} ${q.opts.join(" | ")}`).catch(() => {}); } catch {}
   // só reescreve o arquivo ao vivo se ele ainda contém essa mesma resposta (nunca por cima do "pensando...")
   try { if (lastLiveDmPayload && liveDmFileSeq && liveDmFileSeq === lastLiveDmPayload.seq) writeLiveDmGui(lastLiveDmPayload); } catch {}
@@ -13587,6 +13616,7 @@ function qrNote(tag, who) {
     clearTimeout(qrTimers[tag]);
     delete dynamicFields.dmQr[tag];
     if (qrLatest && qrLatest.tag === tag) qrLatest = null;
+    if (typeof qrSaveCache === "function") qrSaveCache();
     return;
   }
   if (String(who || "").toUpperCase() !== tag) return;
@@ -13644,9 +13674,21 @@ function qrHandleRequest(rawTag, idx, seq, via, awaitSeq) {
   if (typeof holdReplySeqForGame === "function") holdReplySeqForGame(awaitSeq);
   if (qrHandled.has(key)) return;
   const ent = /^[A-Z][A-Z0-9]{2}$/.test(rawTag) ? qrLookup(rawTag, seq) : null;
-  const text = ent && ent.opts ? ent.opts[idx - 1] : "";
+  let text = ent && ent.opts ? ent.opts[idx - 1] : "";
+  let recovered = false;
+  if (!text && /^[A-Z][A-Z0-9]{2}$/.test(rawTag) && idx >= 1 && idx <= 3 && !(typeof isDeadTag === "function" && isDeadTag(rawTag))) {
+    try {
+      const th = typeof dmThread === "function" ? dmThread(rawTag) : [];
+      const lastAi = th.slice().reverse().find(m => m && m.who === rawTag && m.text);
+      const openP = typeof getOpenTreatyProposalFrom === "function" ? getOpenTreatyProposalFrom(rawTag) : null;
+      const fb = qrFallback(lastAi ? lastAi.text : "", !!openP);
+      text = fb[idx - 1] || fb[0] || "";
+      if (text) recovered = true;
+    } catch {}
+  }
   if (!text || (typeof isDeadTag === "function" && isDeadTag(rawTag))) {
     ponteLogAppend(`[QR-MISS] tag=${rawTag || "-"} idx=${idx} seq=${seq || "-"} via=${via}`).catch(() => {});
+    if (typeof bumpReply === "function") { try { bumpReply(true); writeDynamicYml(); } catch {} }
     return;
   }
   qrHandled.add(key);
@@ -13654,12 +13696,12 @@ function qrHandleRequest(rawTag, idx, seq, via, awaitSeq) {
   const snapNow = (typeof gameState !== "undefined" && gameState) || {};
   const cList = typeof lobbyCountries === "function" ? lobbyCountries(snapNow) : [];
   const cObj = (typeof findCountryByTag === "function" ? findCountryByTag(rawTag, snapNow, cList) : null)
-    || { tag: rawTag, name: (gpCache && gpCache[rawTag] && gpCache[rawTag].name) || rawTag, role: "diplo", flagIcon: (gpCache && gpCache[rawTag] && gpCache[rawTag].flag) || "" };
+    || { tag: rawTag, name: (typeof inboxCountryName === "function" ? inboxCountryName(rawTag, snapNow, cList) : rawTag), role: "diplo", flagIcon: (gpCache && gpCache[rawTag] && gpCache[rawTag].flag) || "" };
   ensureDiploSlot(cObj, { pin: true });
   if (!cList.some(x => x && x.tag === rawTag)) requestExtraCountryMeta(rawTag, { force: true });
   playerQueue.push({ kind: "dm", target: rawTag, text });
   flushPlayer();
-  ponteLogAppend(`[QR-SEND] tag=${rawTag} idx=${idx} seq=${seq} via=${via} text=${text}`).catch(() => {});
+  ponteLogAppend(`[${recovered ? "QR-RECOVER" : "QR-SEND"}] tag=${rawTag} idx=${idx} seq=${seq} via=${via} text=${text}`).catch(() => {});
 }
 // [FRENTE:respostas_rapidas 27/11] fim
 
