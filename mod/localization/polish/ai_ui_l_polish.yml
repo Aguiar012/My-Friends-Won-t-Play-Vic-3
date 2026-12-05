@@ -202,7 +202,7 @@
  AI_UI_INBOX_BTN_TT:0 "#bold Poczta Dyplomatyczna#! — przeglądaj nieprzeczytane wiadomości od władców SI i wznawiaj ostatnie prywatne rozmowy."
  AI_UI_INBOX_UNREAD_FMT:0 "nieprzecz."
  AI_UI_INBOX_NEW:0 "NOWE"
- AI_UI_INBOX_ROW_TT:0 "Kliknij, aby otworzyć lub wznowić tę prywatną rozmowę."
+ AI_UI_INBOX_ROW_TT:0 "Kliknij, aby otworzyć tę rozmowę. #weak (Pokazuje 5 najnowszych; inne kraje kliknij na mapie.)#!"
  AI_UI_INBOX_SWITCH_TT:0 "#bold Poczta Dyplomatyczna#! — przełącz na inną rozmowę lub sprawdź nieprzeczytane wiadomości."
  AI_UI_GCHAT_TITLE:0 "Czat Dyplomatyczny"
  AI_UI_GCHAT_TAB_GENERAL:0 "Czat Ogólny"

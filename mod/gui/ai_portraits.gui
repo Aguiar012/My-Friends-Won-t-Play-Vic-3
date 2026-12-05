@@ -11,7 +11,7 @@ widget = {
 	alwaystransparent = no
 	onmousehierarchyenter = "[GetVariableSystem.Set('ai_portrait_hover', 'yes')]"
 	onmousehierarchyleave = "[GetVariableSystem.Clear('ai_portrait_hover')]"
-	using = clickthrough_blocker
+	filter_mouse = all
 	using = entry_bg_fancy_solid_bg
 	blockoverride "entry_bg_fancy_bg_alpha" { alpha = 0.96 }
 
@@ -423,7 +423,7 @@ widget = {
 	parentanchor = center
 	size = { 760 880 }
 	alwaystransparent = no
-	using = clickthrough_blocker
+	filter_mouse = all
 	using = entry_bg_fancy_solid_bg
 	blockoverride "entry_bg_fancy_bg_alpha" { alpha = 0.98 }
 

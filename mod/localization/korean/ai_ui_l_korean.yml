@@ -202,7 +202,7 @@
  AI_UI_INBOX_BTN_TT:0 "#bold 외교 수신함#! — AI 통치자의 읽지 않은 메시지를 확인하고 최근 개인 대화를 다시 이어갑니다."
  AI_UI_INBOX_UNREAD_FMT:0 "미확인"
  AI_UI_INBOX_NEW:0 "새 글"
- AI_UI_INBOX_ROW_TT:0 "클릭하여 이 개인 대화를 열거나 이어갑니다."
+ AI_UI_INBOX_ROW_TT:0 "클릭하여 이 대화를 엽니다. #weak (최근 5개만 표시되며, 다른 국가는 지도에서 클릭하세요.)#!"
  AI_UI_INBOX_SWITCH_TT:0 "#bold 외교 수신함#! — 다른 대화로 전환하거나 읽지 않은 메시지를 확인합니다."
  AI_UI_GCHAT_TITLE:0 "외교 채팅"
  AI_UI_GCHAT_TAB_GENERAL:0 "전체 채팅"

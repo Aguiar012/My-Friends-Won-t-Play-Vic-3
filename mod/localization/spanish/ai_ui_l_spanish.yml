@@ -202,7 +202,7 @@
  AI_UI_INBOX_BTN_TT:0 "#bold Correo Diplomático#! — consulta mensajes no leídos de gobernantes IA y retoma conversaciones privadas recientes."
  AI_UI_INBOX_UNREAD_FMT:0 "sin leer"
  AI_UI_INBOX_NEW:0 "NUEVO"
- AI_UI_INBOX_ROW_TT:0 "Haz clic para abrir o retomar esta conversación privada."
+ AI_UI_INBOX_ROW_TT:0 "Haz clic para abrir esta conversación. #weak (Muestra las 5 más recientes; haz clic en otros países en el mapa.)#!"
  AI_UI_INBOX_SWITCH_TT:0 "#bold Correo Diplomático#! — cambia a otra conversación o revisa los mensajes sin leer."
  AI_UI_GCHAT_TITLE:0 "Chat Diplomático"
  AI_UI_GCHAT_TAB_GENERAL:0 "Chat General"

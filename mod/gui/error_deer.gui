@@ -2153,11 +2153,11 @@ widget = {
 	flowcontainer = {
 		name = "ai_gchat_dock"
 		visible = "[And5(IsInGame, Not(IsPauseMenuShown), GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, And(Not(InformationPanelBar.IsAnyPanelOpen), Not(Or(GetVariableSystem.Exists('ai_chat_open'), GetVariableSystem.Exists('ai_ltyping')))), Or4(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'CONNECTED'), GetVariableSystem.Exists('ai_beat_live'), And(GetVariableSystem.Exists('ai_gchat_count'), Not(EqualTo_string(GetVariableSystem.Get('ai_gchat_count'), '0'))), And(GetVariableSystem.Exists('ai_inb_count'), Not(EqualTo_string(GetVariableSystem.Get('ai_inb_count'), '0')))))]"
-		parentanchor = bottom|left position = { 92 -24 } direction = vertical spacing = 4 alwaystransparent = no using = clickthrough_blocker
+		parentanchor = bottom|left position = { 92 -24 } direction = vertical spacing = 4 alwaystransparent = no filter_mouse = all
 
 		# PAINEL EXPANDIDO (sobe acima da barra minimizada; layout/draw 100% desligado quando minimizado)
 		flowcontainer = {
-			name = "ai_gchat_expanded" visible = "[GetVariableSystem.Exists('ai_gchat_open')]" direction = vertical spacing = 5 margin = { 8 8 } minimumsize = { 352 -1 } alwaystransparent = no using = clickthrough_blocker using = entry_bg_fancy_solid_bg
+			name = "ai_gchat_expanded" visible = "[GetVariableSystem.Exists('ai_gchat_open')]" direction = vertical spacing = 5 margin = { 8 8 } minimumsize = { 352 -1 } alwaystransparent = no filter_mouse = all using = entry_bg_fancy_solid_bg
 			blockoverride "entry_bg_fancy_bg_alpha" { alpha = 0.96 }
 
 			flowcontainer = { direction = horizontal spacing = 4
@@ -6479,7 +6479,8 @@ widget = {
 			minimumsize = { 568 -1 }
 			using = entry_bg_fancy_solid_bg
 			blockoverride "entry_bg_fancy_bg_alpha" { alpha = 0.96 }
-			using = clickthrough_blocker
+			alwaystransparent = no
+			filter_mouse = all
 
 			flowcontainer = {
 				direction = horizontal

@@ -202,7 +202,7 @@
  AI_UI_INBOX_BTN_TT:0 "#bold 外交受信箱#! — AI統治者からの未読メッセージを確認し、最近の個別会話を再開します。"
  AI_UI_INBOX_UNREAD_FMT:0 "件未読"
  AI_UI_INBOX_NEW:0 "新着"
- AI_UI_INBOX_ROW_TT:0 "クリックしてこの個別会話を開く、または再開します。"
+ AI_UI_INBOX_ROW_TT:0 "クリックしてこの会話を開きます。#weak (最新5件を表示。他の国はマップ上でクリックしてください。)#!"
  AI_UI_INBOX_SWITCH_TT:0 "#bold 外交受信箱#! — 別の会話に切り替えるか、未読メッセージを確認します。"
  AI_UI_GCHAT_TITLE:0 "外交チャット"
  AI_UI_GCHAT_TAB_GENERAL:0 "全体チャット"

@@ -202,7 +202,7 @@
  AI_UI_INBOX_BTN_TT:0 "#bold Diplomatik Posta#! — YZ liderlerinden gelen okunmamış mesajları görün ve son özel sohbetlere devam edin."
  AI_UI_INBOX_UNREAD_FMT:0 "okunmamış"
  AI_UI_INBOX_NEW:0 "YENİ"
- AI_UI_INBOX_ROW_TT:0 "Bu özel sohbeti açmak veya devam ettirmek için tıklayın."
+ AI_UI_INBOX_ROW_TT:0 "Bu sohbeti açmak için tıklayın. #weak (En son 5 sohbet gösterilir; diğer ülkeler için haritadan tıklayın.)#!"
  AI_UI_INBOX_SWITCH_TT:0 "#bold Diplomatik Posta#! — başka bir sohbete geçin veya okunmamış mesajları kontrol edin."
  AI_UI_GCHAT_TITLE:0 "Diplomatik Sohbet"
  AI_UI_GCHAT_TAB_GENERAL:0 "Genel Sohbet"

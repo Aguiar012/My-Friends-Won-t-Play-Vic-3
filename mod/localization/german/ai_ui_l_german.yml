@@ -202,7 +202,7 @@
  AI_UI_INBOX_BTN_TT:0 "#bold Diplomatische Post#! — ungelesene Nachrichten von KI-Herrschern ansehen und kürzliche Privatgespräche fortsetzen."
  AI_UI_INBOX_UNREAD_FMT:0 "ungelesen"
  AI_UI_INBOX_NEW:0 "NEU"
- AI_UI_INBOX_ROW_TT:0 "Klicken, um dieses Privatgespräch zu öffnen oder fortzusetzen."
+ AI_UI_INBOX_ROW_TT:0 "Klicken, um dieses Gespräch zu öffnen. #weak (Zeigt die 5 aktuellsten; weitere Länder auf der Karte anklicken.)#!"
  AI_UI_INBOX_SWITCH_TT:0 "#bold Diplomatische Post#! — zu einem anderen Gespräch wechseln oder ungelesene Nachrichten prüfen."
  AI_UI_GCHAT_TITLE:0 "Diplomatischer Chat"
  AI_UI_GCHAT_TAB_GENERAL:0 "Allgemeiner Chat"
