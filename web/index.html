@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://api.inceptionlabs.ai https://api.groq.com https://openrouter.ai https://api.deepseek.com https://api.mistral.ai https://api.together.xyz https://api.together.ai https://api.openai.com http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'none';" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'none';" />
 <meta name="description" content="Local browser bridge for the My Friends Won't Play Vic 3 mod: AI-powered Great Powers with real-time diplomacy, events, treaties, and a living campaign chronicle." />
 <title>My Friends Won't Play Vic 3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -395,7 +395,7 @@
   /* Provider segmented selector (Stage 2) */
   .provider-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     border: 1px solid var(--line);
     border-radius: 4px;
     overflow: hidden;
@@ -2969,18 +2969,18 @@
 
     <div id="mercurySunsetBanner" class="sunset-banner" style="display:none"></div>
 
-    <div class="provider-grid" role="radiogroup" aria-label="AI Provider" style="display:none">
+    <div class="provider-grid" role="radiogroup" aria-label="AI Provider">
       <div class="prov-card selected" data-prov="gemini" onclick="selectProvider('gemini')">
         <strong>Google Gemini</strong>
         <span>Grátis · Recomendado (alta cota diária)</span>
       </div>
-      <div class="prov-card" data-prov="inception" onclick="selectProvider('inception')">
+      <div class="prov-card" data-prov="inception" onclick="selectProvider('inception')" style="display:none">
         <strong>Inception (Mercury)</strong>
         <span>Opcional · ultra-rápido (1–2 s) · até 28/12/2026</span>
       </div>
       <div class="prov-card" data-prov="openai_compat" onclick="selectProvider('openai_compat')">
         <strong>Compatível com OpenAI</strong>
-        <span>Groq, OpenRouter, DeepSeek, Mistral…</span>
+        <span>OpenRouter, DeepSeek, Groq, Mistral…</span>
       </div>
     </div>
 
@@ -3037,9 +3037,9 @@
     <div id="openaiCompatWrap" class="compat-box" style="display:none">
       <label class="field-label"><span id="lblOpenAiPreset">Provedor</span>
         <select id="openaiPresetSelect" onchange="applyOpenAiPreset(this.value)">
-          <option value="groq">Groq: gpt-oss-120b (grátis · só chat e eventos)</option>
-          <option value="openrouter">OpenRouter: Gemma 4 31B (grátis · ~50/dia)</option>
+          <option value="openrouter" selected>OpenRouter: Gemma 4 31B (grátis · ~50/dia)</option>
           <option value="openrouter_nemotron">OpenRouter: Nemotron 3 Ultra (grátis · ~50/dia)</option>
+          <option value="groq">Groq: gpt-oss-120b (grátis · só chat e eventos)</option>
           <option value="deepseek">DeepSeek: deepseek-chat (pago por uso)</option>
           <option value="mistral">Mistral: mistral-small-latest</option>
           <option value="together">Together: Llama 3.3 70B</option>
@@ -3128,6 +3128,13 @@
           </select>
         </label>
         <!-- [FRENTE:neon2_salao] fim -->
+        <label class="field-label"><span id="lblPortraitAnim">Animações dos retratos 3D</span>
+          <select id="portraitAnimSelect" onchange="onPortraitAnimModeChange(this.value)">
+            <option value="expressive" selected>Expressivas (reações completas e gestos)</option>
+            <option value="formal">Diplomacia discreta (sem memes, zoom ou tremor)</option>
+            <option value="minimal">Mínimas (postura calma neutra)</option>
+          </select>
+        </label>
         <label class="field-label"><span id="lblMatchPrompt">Instruções extras para a campanha (opcional)</span>
           <textarea id="matchPromptInput" rows="2" maxlength="600" style="resize:vertical" placeholder="ex.: Europa à beira da guerra; Rússia paranoica com a Grã-Bretanha"></textarea>
         </label>
@@ -3256,6 +3263,7 @@
           <label class="campaign-picker-lbl" for="campaignSelect" id="lblCampaignSelect">Save:</label>
           <select id="campaignSelect" class="campaign-select" onchange="selectSavedCampaign(this.value)"></select>
         </div>
+        <button type="button" class="iconbtn" id="btnResetCampaign" onclick="resetCurrentCampaignRun()" style="margin-left:8px;white-space:nowrap" title="Limpa memória e mensagens desta partida para começar uma nova run">Nova run</button>
       </nav>
     </div>
 
@@ -6828,20 +6836,59 @@ function flushPendingFunnyVoice(reason = "", tagHint = "") {
   playNativeRulerVoice(u.tag, u.text, u.mood, u.rulerName).catch(e => console.warn("native_vtb_voice", e));
 }
 
+const PORTRAIT_ANIM_PREF_KEY = "vic3_portrait_anim_mode";
+function getPortraitAnimMode() {
+  try {
+    const sel = typeof document !== "undefined" ? document.getElementById("portraitAnimSelect") : null;
+    const raw = (sel && sel.value) || (typeof localStorage !== "undefined" && localStorage.getItem(PORTRAIT_ANIM_PREF_KEY)) || "expressive";
+    return (raw === "formal" || raw === "minimal") ? raw : "expressive";
+  } catch {
+    return "expressive";
+  }
+}
+function applyPortraitAnimMode(mood, opts = {}) {
+  const mode = getPortraitAnimMode();
+  const raw = String(mood || "").trim();
+  if (mode === "minimal") return opts.isPlayer ? "" : "idle";
+  if (mode === "formal") {
+    if (opts.isPlayer) return raw ? "ai_talk" : "";
+    if (raw === "ai_happy" || raw === "ai_proud" || raw === "ai_boastful" || raw === "ai_talk_happy") return "ai_happy";
+    return "idle";
+  }
+  return raw;
+}
+function onPortraitAnimModeChange(val) {
+  const norm = (val === "formal" || val === "minimal") ? val : "expressive";
+  try { if (typeof localStorage !== "undefined") localStorage.setItem(PORTRAIT_ANIM_PREF_KEY, norm); } catch {}
+  try { if (typeof saveConfigLocal === "function") saveConfigLocal(); } catch {}
+  try {
+    if (typeof gameState !== "undefined" && gameState && gameState.tag && typeof dmPublish === "function") {
+      dmPublish(typeof lobbyCountries === "function" ? lobbyCountries(gameState) : []);
+    }
+    if (typeof writeDynamicYml === "function" && typeof modLocEnHandle !== "undefined" && (modLocEnHandle || modLocPtHandle)) {
+      writeDynamicYml();
+    }
+  } catch {}
+}
+
 function inferPlayerPortraitMood(playerText = "") {
   const pt = String(playerText || "");
-  if (!pt.trim()) return "ai_talk";
-  if (/(guerra|destruir|invadir|esmagar|anexar|ultimato|traidor|burro|idiota|ot[aá]rio|imbecil|porra|merda|cala a boca|lixo|palha[çc]o|desgra[çc]ad)/i.test(pt)) return "ai_talk_angry";
-  if (/(ha\s*ha|hahaha|kkkk|rsrs|hehe|piada|engra[çc]ad|morri de rir)/i.test(pt)) return "ai_laugh";
-  if (/(coitado|duvido|tenta a sorte|fala s[eé]rio|sonha|blefe|chora|boa sorte)/i.test(pt)) return "ai_smirk";
-  if (/(segredo|entre n[oó]s|bastidor|conspir|em sigilo|sem que saibam|por baixo)/i.test(pt)) return "ai_whisper_look";
-  if (/(seu corpo|teu corpo|rosto lindo|gostos[ao]|casa comigo|beij|princesa|putinh)/i.test(pt)) return "ai_smirk";
-  if (/(dinheiro|ouro|libras|empr[eé]stimo|pagar|suborno|cofre|\d+\s*k)/i.test(pt)) return "ai_greedy";
-  if (/(obrigad|acordo|fechado|alian[çc]a|amigo|parceiro|aceito|paz|excelente|combinado)/i.test(pt)) return "ai_talk_happy";
-  return "ai_talk";
+  let chosen = "ai_talk";
+  if (!pt.trim()) chosen = "ai_talk";
+  else if (/(guerra|destruir|invadir|esmagar|anexar|ultimato|traidor|burro|idiota|ot[aá]rio|imbecil|porra|merda|cala a boca|lixo|palha[çc]o|desgra[çc]ad)/i.test(pt)) chosen = "ai_talk_angry";
+  else if (/(ha\s*ha|hahaha|kkkk|rsrs|hehe|piada|engra[çc]ad|morri de rir)/i.test(pt)) chosen = "ai_laugh";
+  else if (/(coitado|duvido|tenta a sorte|fala s[eé]rio|sonha|blefe|chora|boa sorte)/i.test(pt)) chosen = "ai_smirk";
+  else if (/(segredo|entre n[oó]s|bastidor|conspir|em sigilo|sem que saibam|por baixo)/i.test(pt)) chosen = "ai_whisper_look";
+  else if (/(seu corpo|teu corpo|rosto lindo|gostos[ao]|casa comigo|beij|princesa|putinh)/i.test(pt)) chosen = "ai_smirk";
+  else if (/(dinheiro|ouro|libras|empr[eé]stimo|pagar|suborno|cofre|\d+\s*k)/i.test(pt)) chosen = "ai_greedy";
+  else if (/(obrigad|acordo|fechado|alian[çc]a|amigo|parceiro|aceito|paz|excelente|combinado)/i.test(pt)) chosen = "ai_talk_happy";
+  return applyPortraitAnimMode(chosen, { isPlayer: true });
 }
 
 function resolveExpressiveDmMood(rawMood, replyText = "", playerText = "", relDelta = 0, trustVal = 0, voiceArchetype = "") {
+  return applyPortraitAnimMode(_resolveExpressiveDmMoodInner(rawMood, replyText, playerText, relDelta, trustVal, voiceArchetype));
+}
+function _resolveExpressiveDmMoodInner(rawMood, replyText = "", playerText = "", relDelta = 0, trustVal = 0, voiceArchetype = "") {
   let m = String(rawMood || "").toLowerCase().trim().replace(/^ai_/, "");
   if (m === "whisper") m = "whisper_look";
   if (m === "wtf" || m === "mindblown" || m === "disbelief") m = "eyes_pop";
@@ -7567,11 +7614,16 @@ function applyOpenAiPreset(presetId, opts = {}) {
     hintEl.style.display = hintTxt ? "block" : "none";
   }
   // Groq grátis (8k tok/min, 200k/dia): só para conversas/eventos curtos; massa vai automaticamente para Gemini
-  if (p.dmOnly && !opts.keepRouting) {
+  if (!opts.keepRouting) {
     const rb = document.getElementById("routeBulkSelect");
     const rd = document.getElementById("routeDmSelect");
-    if (rb && (rb.value === "primary" || rb.value === "openai_compat")) rb.value = "gemini";
-    if (rd && currentProvider === "openai_compat") rd.value = "primary";
+    if (p.dmOnly) {
+      if (rb && (rb.value === "primary" || rb.value === "openai_compat")) rb.value = "gemini";
+      if (rd && currentProvider === "openai_compat") rd.value = "primary";
+    } else if (currentProvider === "openai_compat") {
+      if (rb) rb.value = "primary";
+      if (rd) rd.value = "primary";
+    }
   }
   if (currentProvider === "openai_compat") {
     const link = document.getElementById("getKeyLink");
@@ -7618,7 +7670,14 @@ function selectProvider(prov, preferredModel = null) {
   currentProvider = prov;
   document.querySelectorAll(".prov-card").forEach(el => {
     el.classList.toggle("selected", el.dataset.prov === prov);
+    if (el.dataset.prov === "inception") el.style.display = prov === "inception" ? "" : "none";
   });
+  const gemSubEl = document.getElementById("geminiOnlySub");
+  if (gemSubEl) gemSubEl.style.display = prov === "gemini" ? "" : "none";
+  const gemPillEl = document.getElementById("geminiFreePill");
+  if (gemPillEl && gemPillEl.parentElement) gemPillEl.parentElement.style.display = prov === "gemini" ? "" : "none";
+  const gemGuideEl = document.getElementById("geminiGuideDetails");
+  if (gemGuideEl) gemGuideEl.style.display = prov === "gemini" ? "" : "none";
   const spec = PROVIDER_SPECS[prov];
   const isEnUi = typeof getUiLang === "function" && getUiLang() === "en";
   const dynProv = typeof getUiDyn === "function" && getUiDyn() && getUiDyn().prov ? getUiDyn().prov[prov] : null;
@@ -7649,7 +7708,7 @@ function selectProvider(prov, preferredModel = null) {
     }
   }
   if (prov === "openai_compat") {
-    const curPreset = legacyPreset || ((document.getElementById("openaiPresetSelect") || {}).value) || "groq";
+    const curPreset = legacyPreset || ((document.getElementById("openaiPresetSelect") || {}).value) || "openrouter";
     const urlEl = document.getElementById("customBaseUrlInput");
     const modEl = document.getElementById("customModelInput");
     if (legacyPreset || (urlEl && !urlEl.value.trim())) {
@@ -8445,7 +8504,7 @@ const UI_I18N_MAP = [
   [".prov-card[data-prov='gemini'] > span", "text", "Grátis · Recomendado (alta cota diária)", "Free · Recommended (generous daily quota)"],
   [".prov-card[data-prov='inception'] > span", "text", "Opcional · ultra-rápido (1–2 s) · até 28/12/2026", "Optional · ultra-fast (1-2s) · until Dec 28, 2026"],
   [".prov-card[data-prov='openai_compat'] strong", "text", "Compatível com OpenAI", "OpenAI-Compatible"],
-  [".prov-card[data-prov='openai_compat'] > span", "text", "Groq, OpenRouter, DeepSeek, Mistral…", "Groq, OpenRouter, DeepSeek, Mistral…"],
+  [".prov-card[data-prov='openai_compat'] > span", "text", "OpenRouter, DeepSeek, Groq, Mistral…", "OpenRouter, DeepSeek, Groq, Mistral…"],
   ["#apiKeyInput", "placeholder", "Cole sua API Key do Gemini aqui...", "Paste your Gemini API Key here..."],
   ["#lblOpenAiPreset", "text", "Provedor", "Provider"],
   ["#openaiPresetSelect option[value='groq']", "text", "Groq: gpt-oss-120b (grátis · só chat e eventos)", "Groq: gpt-oss-120b (free · chats & events only)"],
@@ -8490,6 +8549,10 @@ const UI_I18N_MAP = [
   ["#aiStyleSelect option[value='mixed']", "text", "Diplomacia fria (formal, calculista, sem gíria)", "Cold diplomacy (formal, calculating, no slang)"],
   ["#aiStyleSelect option[value='roleplay']", "text", "Século XIX (roleplay histórico solene)", "19th-Century Roleplay (solemn historical prose)"],
   ["#aiStyleSelect option[value='players']", "text", "Descontraído (estilo multiplayer entre amigos)", "Casual multiplayer banter (friends in voice chat)"],
+  ["#lblPortraitAnim", "text", "Animações dos retratos 3D", "3D Portrait Animations"],
+  ["#portraitAnimSelect option[value='expressive']", "text", "Expressivas (reações completas e gestos)", "Expressive (full reactions & gestures)"],
+  ["#portraitAnimSelect option[value='formal']", "text", "Diplomacia discreta (sem memes, zoom ou tremor)", "Subtle diplomacy (no meme poses, zoom or shake)"],
+  ["#portraitAnimSelect option[value='minimal']", "text", "Mínimas (postura calma neutra)", "Minimal (calm neutral stance)"],
   ["#matchPromptInput", "placeholder", "ex.: Europa à beira da guerra; Rússia paranoica com a Grã-Bretanha", "e.g., Europe on the brink of war; Russia paranoid about Britain"],
   ["#btnTestAiLabel", "text", "Testar conexão", "Test connection"],
   ["#btnConnectAiLabel", "text", "Conectar ao Gabinete", "Connect to Cabinet"],
@@ -8498,6 +8561,7 @@ const UI_I18N_MAP = [
   // Step 3 Topbar & Hero & Tabs & Sidebar & Timeline
   ["#btnTopFolder", "text", "Pasta do jogo", "Game folder"],
   ["#btnTopKeys", "text", "Configurar IA", "AI Setup"],
+  ["#btnResetCampaign", "text", "Nova run", "New Run"],
   ["#liveCountry", "text", "Aguardando partida...", "Waiting for game..."],
   ["#heroSub", "text", "Abra ou carregue uma campanha no Victoria 3 para começar", "Start or load a Victoria 3 campaign to begin"],
   ["#readyBadgeText", "text", "Aguardando Victoria 3...", "Waiting for Victoria 3..."],
@@ -8661,6 +8725,12 @@ function applyUiLang(lang) {
     if (pbWrap) pbWrap.setAttribute("aria-label", (tips && tips.pbChartWrap) || (isEn ? "Campaign timeline" : "Linha do tempo da campanha"));
   } catch {}
   try { if (typeof updateTopVoiceBtn === "function") updateTopVoiceBtn(); } catch {}
+  try {
+    const rb = document.getElementById("btnResetCampaign");
+    if (rb) rb.title = (dyn && dyn.resetBtnTip) || (isEn
+      ? "Clear AI memories and messages from this campaign to start a new run"
+      : "Limpa memória e mensagens desta partida para começar uma nova run");
+  } catch {}
   try { if (typeof updateReadyBadge === "function") updateReadyBadge(); } catch {}
   try { if (typeof renderSteamCompanionNotice === "function") renderSteamCompanionNotice(); } catch {}
   try { if (typeof renderCampaignSelector === "function") renderCampaignSelector(); } catch {}
@@ -8732,6 +8802,10 @@ function loadConfig() {
       if (scEl) scEl.value = savedScope;
       if (cfg.scale) document.getElementById("scaleSelect").value = cfg.scale;
       if (cfg.aiStyle) document.getElementById("aiStyleSelect").value = cfg.aiStyle;
+      const paEl = document.getElementById("portraitAnimSelect");
+      const savedPa = cfg.portraitAnimMode || lsGet(PORTRAIT_ANIM_PREF_KEY) || "expressive";
+      if (paEl) paEl.value = (savedPa === "formal" || savedPa === "minimal") ? savedPa : "expressive";
+      try { lsSet(PORTRAIT_ANIM_PREF_KEY, (paEl && paEl.value) || "expressive"); } catch {}
       if (cfg.matchPrompt) document.getElementById("matchPromptInput").value = cfg.matchPrompt;
       if (migratedToGemini) {
         selectProvider(prov, model);
@@ -8742,6 +8816,9 @@ function loadConfig() {
     } else {
       const scEl = document.getElementById("aiScopeSelect");
       if (scEl) scEl.value = normalizeAiScopeMode(lsGet("ai_scope_mode") || "balanced");
+      const paEl = document.getElementById("portraitAnimSelect");
+      const savedPa = lsGet(PORTRAIT_ANIM_PREF_KEY) || "expressive";
+      if (paEl) paEl.value = (savedPa === "formal" || savedPa === "minimal") ? savedPa : "expressive";
     }
   } catch {}
   selectProvider(prov, model);
@@ -8797,11 +8874,13 @@ function saveConfigLocal() {
       : ((document.getElementById("modelSelect") || {}).value || ""),
     scale: (document.getElementById("scaleSelect") || {}).value || "realistic",
     aiStyle: (document.getElementById("aiStyleSelect") || {}).value || "mixed",
+    portraitAnimMode: ((document.getElementById("portraitAnimSelect") || {}).value) || lsGet(PORTRAIT_ANIM_PREF_KEY) || "expressive",
     matchPrompt: ((document.getElementById("matchPromptInput") || {}).value || "").trim().slice(0, 600),
     liveMigrated: true,
     hybridMigrated: true,
     geminiPrimaryMigrated: true
   };
+  lsSet(PORTRAIT_ANIM_PREF_KEY, cfg.portraitAnimMode);
   lsSet("ai_scope_mode", cfg.aiScopeMode);
   lsSet("vic3_ai_cfg", JSON.stringify(cfg));
   return cfg;
@@ -14592,9 +14671,10 @@ function writeLiveDmGui(payload) {
         liveDmPendingPayload = null;
         const tag = escLiveGuiStr(String(cur.tag || "").toUpperCase(), 8);
         const seq = escLiveGuiStr(cur.seq || `dm_${Date.now()}`, 40);
-        const mood = escLiveGuiStr(cur.mood || "ai_talk", 32);
-        const pMood = escLiveGuiStr(cur.playerMood || (cur.playerText ? inferPlayerPortraitMood(cur.playerText) : ""), 32);
-        const pSeq = cur.playerText ? escLiveGuiStr(`p_${seq}`, 44) : "";
+        const mood = escLiveGuiStr(typeof applyPortraitAnimMode === "function" ? applyPortraitAnimMode(cur.mood || "ai_talk") : (cur.mood || "ai_talk"), 32);
+        const rawPMood = cur.playerMood || (cur.playerText ? inferPlayerPortraitMood(cur.playerText) : "");
+        const pMood = escLiveGuiStr(typeof applyPortraitAnimMode === "function" ? applyPortraitAnimMode(rawPMood, { isPlayer: true }) : rawPMood, 32);
+        const pSeq = (cur.playerText && pMood) ? escLiveGuiStr(`p_${seq}`, 44) : "";
         const _youLbl = (typeof gameLoc11 === "function" && gameLoc11("you")) || (isGameEn() ? "You" : "Você");
         const playerLine = cur.playerText ? `${_youLbl}: ${escLiveGuiStr(lobbyClean(cur.playerText, 300), 300)}` : "";   // [FRENTE:chat_fix 24/11] sem tags (variável)
         const _plainGui = (x) => String(x || "").replace(/#(bold|weak|gold|inactive|italic|v|p|n|g|r|y)\s+/g, "").replace(/#!/g, "").replace(/\s+▍$/, " ▍");   // [FRENTE:chat_fix 24/11]
@@ -16822,10 +16902,11 @@ async function pollDebugLog(initialScan) {
             const idx = parseInt(m[2], 10);
             let w = m[3];
             if (w.endsWith("!")) w = w.slice(0, -1);
+            const hasCyrCtrl = /[\u0001\u0010-\u001f]/.test(w);
             const cleanW = w.replace(/[\u0000-\u001f\u007f]/g, "").trim();
             // [FRENTE:fix_send_race] Se a GUI limpar os slots (aiwl01 !..06 !) depois de r1 colidir com P_OK e antes de r2/r3 chegar,
             // não sobrescreve lastTypedNonEmpty durante a limpeza sequencial (preserva a frase completa por 5s para r2/r3 recuperar!)
-            if (!cleanW) {
+            if (!cleanW && !hasCyrCtrl) {
               typedWords[kind][idx] = "";
             } else {
               typedWords[kind][idx] = w;
@@ -18044,9 +18125,9 @@ ${md}`;
   const callKind = opts.callKind || (opts.geminiForDm ? "dm" : "bulk");
   const route = resolveProviderForCall(callKind);
   const backupGeminiKey = route.geminiFallbackKey;
-  // [FRENTE:eventos_vivos] eventos sempre no Gemini quando existe chave Gemini (o provedor principal fica para o resto)
+  // [FRENTE:eventos_vivos] eventos sempre no Gemini quando existe chave Gemini ativa (provedor principal ou backup)
   if (callKind === "event") {
-    const evKey = (route.provider === "gemini" && route.key) || backupGeminiKey || (typeof providerKeysCache === "object" && providerKeysCache && providerKeysCache.gemini) || "";
+    const evKey = (route.provider === "gemini" && route.key) || backupGeminiKey || "";
     if (evKey) return await callGeminiProviderJson(evKey, (Array.isArray(opts.geminiChain) && opts.geminiChain[0]) || GEMINI_EVENT_SMART_CHAIN[0], systemInstruction, userPrompt, opts, meta, t0);
   }
   if (!route.key && !backupGeminiKey) throw new Error("API Key vazia.");
@@ -18093,7 +18174,15 @@ ${md}`;
     const cdKey = `compat:${route.model}`;
     if (route.key && (opts.bypassCooldown || !(aiModelCooldownUntil[cdKey] > Date.now()))) {
       try {
-        return await callOpenAiCompatJson(route.baseUrl, route.key, route.model, systemInstruction, userPrompt, opts, meta, t0);
+        const resCompat = await callOpenAiCompatJson(route.baseUrl, route.key, route.model, systemInstruction, userPrompt, opts, meta, t0);
+        try {
+          if (providerFailState.count > 0) {
+            providerFailState.count = 0; providerFailState.last = "";
+            const bEl = document.getElementById("providerFailBanner");
+            if (bEl) bEl.style.display = "none";
+          }
+        } catch {}
+        return resCompat;
       } catch (e) {
         const msg = sanitizeSecretText(e && e.message || "");
         if (/HTTP 429|rate.?limit|quota/i.test(msg)) aiModelCooldownUntil[cdKey] = Date.now() + 60000;
@@ -18236,6 +18325,7 @@ Responda ESTRITAMENTE em JSON:
 
 async function processInGameDecree(decreeText) {
   if (!decreeText || isBusy) return;
+  const _ep = councilSessionEpoch;
   isBusy = true;
   setActivity(isUiEn() ? `Drafting decree: "${decreeText}"...` : `Montando decreto: "${decreeText}"...`, true);
 
@@ -18246,9 +18336,10 @@ async function processInGameDecree(decreeText) {
 MODO: ${scale === "sandbox" ? "SANDBOX / PODER IMPERIAL ABSOLUTO" : "REALISTA HISTÓRICO SÉCULO XIX"}
 
 DECRETO PROMULGADO PELO JOGADOR:
-"${decreeText}"${TYPED_TEXT_NOTE}`;
+"${decreeText}"${getTypedTextPromptNote(decreeText)}`;
 
     const res = await callAiJson(DECREE_SYSTEM_PROMPT, prompt, { callKind: "elite" });
+    if (councilSessionEpoch !== _ep) return;
     const { cmdString, badges } = compileEffectsToCommand(res.effects || {}, 1);
     const seq = `dec_${Date.now()}`;
 
@@ -18277,6 +18368,7 @@ DECRETO PROMULGADO PELO JOGADOR:
 
 async function processInGameChat(speaker, userMsg) {
   if (!userMsg || isBusy) return;
+  const _ep = councilSessionEpoch;
   isBusy = true;
   setActivity({ prefix: isUiEn() ? "Audience with " : "Audiência com ", highlight: speaker, suffix: "..." }, true);
   chatHistory.push({ role: "Jogador", speaker: "Vossa Majestade", text: userMsg });
@@ -18289,9 +18381,10 @@ INTERLOCUTOR ATUAL: ${speaker}
 HISTÓRICO DA CONVERSA:
 ${recentLog}
 
-RESPONDA AGORA COMO "${speaker}".${TYPED_TEXT_NOTE}`;
+RESPONDA AGORA COMO "${speaker}".${getTypedTextPromptNote(userMsg)}`;
 
     const res = await callAiJson(CHAT_SYSTEM_PROMPT, prompt, { callKind: "dm", geminiForDm: true });
+    if (councilSessionEpoch !== _ep) return;
     const spk = res.speaker_name || speaker;
     const reply = res.reply || "...";
     chatHistory.push({ role: "IA", speaker: spk, text: reply });
@@ -18341,14 +18434,183 @@ const lastTypedNonEmpty = { d: { text: "", at: 0 }, c: { text: "", at: 0 }, l: {
 const lastLobbyDeliveredAt = {};
 const lastLobbyDeliveredMsg = {};
 
+const CYR_LOWER_7BIT_MAP = {
+  "0": "а", "1": "б", "2": "в", "3": "г", "4": "д", "5": "е", "6": "ж", "7": "з",
+  "8": "и", "9": "й", ":": "к", ";": "л", "<": "м", "=": "н", ">": "о", "?": "п",
+  "@": "р",
+  "a": "с", "b": "т", "c": "у", "d": "ф", "e": "х", "f": "ц", "g": "ч", "h": "ш",
+  "i": "щ", "j": "ъ", "k": "ы", "l": "ь", "m": "э", "n": "ю", "o": "я", "q": "ё"
+};
+const CYR_CTRL_7BIT_MAP = (() => {
+  const m = { "\u0001": "Ё" };
+  for (let i = 0; i < 16; i++) m[String.fromCharCode(0x10 + i)] = String.fromCharCode(0x0410 + i);
+  return m;
+})();
+const CYR_LEAD_UNAMBIGUOUS_MAP = { "$": "Ф", "%": "Х", "&": "Ц", "*": "Ъ", "+": "Ы", "/": "Я" };
+const CYR_LEAD_DELIM_UPPER_MAP = { "!": "С", "\"": "Т", "'": "Ч", "-": "Э", ".": "Ю" };
+const CYR_PURE_DIGIT_WORDS = new Set([
+  "а", "в", "и", "да", "за", "из", "же", "ей", "ее", "где", "без", "два", "две", "вид",
+  "бед", "бег", "газ", "еда", "жив", "иди", "идеи", "дай", "давай", "жди", "беда", "база", "дед", "ага", "беги"
+]);
+const CYR_AOQ_COMMON_LATIN_SKIP = new Set([
+  "ok", "no", "go", "do", "bad", "all", "old", "big", "end", "aid", "oil", "coal", "gold",
+  "food", "land", "loan", "deal", "add", "off", "can", "had", "did", "man", "men", "one", "good", "hello"
+]);
+const CYR_AOQ_KNOWN_WORDS = new Set(["bcb", "gcl", "acl", "bk", "ghl", "bb", "cc", "aaa", "gg", "hh"]);
+const CYR_TRAILING_P_STEM_RE = /^(?:[а-яё]{0,4}(?:стоп|суп|этап|окоп|труп|принцип|ступ|потоп|галоп|клоп|сноп|укроп|сироп|холоп|циклоп|темп|штамп|серп|карп|залп|скальп|хлоп|троп|скоп|ламп|олимп|грипп|групп|трап|крап|храп|драп|хрип|шип|чип|клип|всхлип|осип|сып|глуп|туп|скуп|круп|щуп|хруп|шуруп|тулуп|скорлуп|слеп|свиреп|нелеп|поп|шоп)|(?:архи|прото|под|суб)?тип)$/i;
+
+function isPlainNumberOrUnitToken(tok) {
+  const s = String(tok || "").trim();
+  if (!s) return false;
+  if (/^[\(\[\{"'«]*[£$€+-]?\d+(?:[.,:/-]\d+)*[km%!.,'"\)\]\»]*$/i.test(s)) return true;
+  if (/^[\(\[\{"'«]*\d+(?:st|nd|rd|th|x|d)[!.,'"\)\]\»]*$/i.test(s)) return true;
+  if (/^v\d+(?:\.\d+)*[a-z]?$/i.test(s)) return true;
+  if (/^[:;xX][-^]?[)DPpOo(/\\|]+$/.test(s)) return true;
+  return false;
+}
+
+function splitOuterPunctuationForCyr(raw) {
+  let lead = "";
+  let tail = "";
+  let s = String(raw || "").trim();
+  while (s.length && /^[\(\[\{«]/.test(s)) { lead += s[0]; s = s.slice(1); }
+  while (s.length && /[\)\]\},»]$/.test(s)) { tail = s[s.length - 1] + tail; s = s.slice(0, -1); }
+  // Strip outer matched quotes/delimiters, or trailing . / ! (not leading !"'-. which can be uppercase С/Т/Ч/Э/Ю)
+  while (s.length >= 2 && ((s[0] === "\"" && s[s.length - 1] === "\"") || (s[0] === "'" && s[s.length - 1] === "'"))) {
+    lead += s[0]; tail = s[s.length - 1] + tail; s = s.slice(1, -1);
+  }
+  while (s.length && /[.!]$/.test(s)) { tail = s[s.length - 1] + tail; s = s.slice(0, -1); }
+  let trailingQ = false;
+  if (s.length > 1 && s.endsWith("?")) {
+    trailingQ = true;
+    s = s.slice(0, -1);
+  }
+  return { lead, core: s, trailingQ, tail };
+}
+
+function classifyFoldedCyrToken(rawTok) {
+  const orig = String(rawTok || "").trim();
+  if (!orig) return { kind: "empty", orig };
+  const strippedNoCtrl = orig.replace(/[\u0000-\u001f\u007f]/g, "");
+  const parts = splitOuterPunctuationForCyr(orig);
+  const core = parts.core;
+  const noCtrlCore = core.replace(/[\u0000-\u001f\u007f]/g, "");
+  if (!/[\u0001\u0010-\u001f]/.test(orig) && !/^\d+$/.test(noCtrlCore) && isPlainNumberOrUnitToken(strippedNoCtrl)) {
+    return { kind: "number", orig: strippedNoCtrl };
+  }
+  // Folded Russian never emits ASCII p, r, s, t, u, v, w, x, y, z or native Cyrillic (already UTF-8)
+  if (/[prstuvwxyz]/i.test(noCtrlCore) || /[\u0400-\u04FF]/.test(noCtrlCore)) {
+    return { kind: "latin", orig: strippedNoCtrl };
+  }
+  const hasCtrl = /[\u0001\u0010-\u001f]/.test(core);
+  if (!hasCtrl && !/^\d+$/.test(noCtrlCore) && isPlainNumberOrUnitToken(noCtrlCore)) {
+    return { kind: "number", orig: strippedNoCtrl };
+  }
+  const hasMidPunctCyr = /[:;<=>?]/.test(noCtrlCore);
+  const onlyTrailingColonAfterLatin = /^[a-oq]{2,}:$/i.test(noCtrlCore);
+  const hasDigits = /\d/.test(noCtrlCore);
+  const hasLowerFold = /[a-oq]/.test(noCtrlCore);
+  if (hasCtrl || (hasMidPunctCyr && noCtrlCore !== "?" && !onlyTrailingColonAfterLatin) || (hasDigits && hasLowerFold)) {
+    return { kind: "strong", orig, parts };
+  }
+  if (onlyTrailingColonAfterLatin) return { kind: "weak_colon", orig, parts };
+  if (/^[/]$/.test(noCtrlCore)) return { kind: "slash", orig, parts };
+  if (/^\d+$/.test(noCtrlCore)) return { kind: "digits", orig, parts };
+  if (/^[a-oq]+$/.test(noCtrlCore)) return { kind: "aoq", orig, parts };
+  return { kind: "other", orig: strippedNoCtrl };
+}
+
+function decodeFoldedCyrWord(parts, useLeadDelim) {
+  let out = parts.lead;
+  const core = parts.core || "";
+  for (let i = 0; i < core.length; i++) {
+    const ch = core[i];
+    if (CYR_CTRL_7BIT_MAP[ch]) {
+      out += CYR_CTRL_7BIT_MAP[ch];
+    } else if (i === 0 && CYR_LEAD_UNAMBIGUOUS_MAP[ch]) {
+      out += CYR_LEAD_UNAMBIGUOUS_MAP[ch];
+    } else if (i === 0 && useLeadDelim && CYR_LEAD_DELIM_UPPER_MAP[ch]) {
+      out += CYR_LEAD_DELIM_UPPER_MAP[ch];
+    } else if (CYR_LOWER_7BIT_MAP[ch]) {
+      out += CYR_LOWER_7BIT_MAP[ch];
+    } else if (!/[\u0000-\u001f\u007f]/.test(ch)) {
+      out += ch;
+    }
+  }
+  if (parts.trailingQ) {
+    const coreOnly = out.slice(parts.lead.length);
+    if (coreOnly && CYR_TRAILING_P_STEM_RE.test(coreOnly + "п")) out += "п";
+    else out += "?";
+  }
+  return out + parts.tail;
+}
+
+function decodePdx7BitCyrillicMessage(rawWords, langCode = "") {
+  const arr = (Array.isArray(rawWords) ? rawWords : []).map(w => String(w || "").trim()).filter(Boolean);
+  if (!arr.length) return "";
+  const classified = arr.map(classifyFoldedCyrToken);
+  const strongCount = classified.filter(c => c.kind === "strong").length;
+  const latinCount = classified.filter(c => c.kind === "latin").length;
+  const isRu = String(langCode || "").toLowerCase() === "l_russian";
+  const cyrMode = strongCount >= 1 && (strongCount >= latinCount || isRu || classified.some(c => /[\u0001\u0010-\u001f]/.test(c.orig || "")));
+  if (!cyrMode) {
+    return arr
+      .map(w => w.replace(/[\u0000-\u001f\u007f]/g, ""))
+      .filter(Boolean)
+      .join(" ")
+      .replace(/`/g, "à");
+  }
+  const out = [];
+  for (const c of classified) {
+    if (c.kind === "strong") {
+      const noCtrl = (c.parts.core || "").replace(/[\u0000-\u001f\u007f]/g, "");
+      const hasBodyAfterLead = noCtrl.length >= 2 && /[0-9:;<=>?a-oq]/.test(noCtrl.slice(1));
+      out.push(decodeFoldedCyrWord(c.parts, hasBodyAfterLead));
+    } else if (c.kind === "slash") {
+      out.push(c.parts.lead + "Я" + (c.parts.trailingQ ? "?" : "") + c.parts.tail);
+    } else if (c.kind === "digits") {
+      const dec = decodeFoldedCyrWord(c.parts, false);
+      const cleanDec = dec.slice(c.parts.lead.length, dec.length - c.parts.tail.length).replace(/[?]+$/, "");
+      if (CYR_PURE_DIGIT_WORDS.has(cleanDec)) out.push(dec);
+      else out.push(c.orig.replace(/[\u0000-\u001f\u007f]/g, ""));
+    } else if (c.kind === "weak_colon") {
+      const stem = (c.parts.core || "").slice(0, -1).toLowerCase();
+      if (!CYR_AOQ_COMMON_LATIN_SKIP.has(stem) && (/[kljq]/.test(stem) || CYR_AOQ_KNOWN_WORDS.has(stem))) {
+        out.push(decodeFoldedCyrWord(c.parts, false));
+      } else {
+        out.push(c.orig.replace(/[\u0000-\u001f\u007f]/g, ""));
+      }
+    } else if (c.kind === "aoq") {
+      const rawCore = c.parts.core || "";
+      if (rawCore.length === 1) {
+        if (rawCore === "a" || rawCore === "c" || rawCore === "o") {
+          out.push(decodeFoldedCyrWord(c.parts, false));
+        } else {
+          out.push(c.orig.replace(/[\u0000-\u001f\u007f]/g, ""));
+        }
+      } else if (!CYR_AOQ_COMMON_LATIN_SKIP.has(rawCore.toLowerCase()) && (/[kljq]/.test(rawCore) || CYR_AOQ_KNOWN_WORDS.has(rawCore.toLowerCase()))) {
+        out.push(decodeFoldedCyrWord(c.parts, false));
+      } else {
+        out.push(c.orig.replace(/[\u0000-\u001f\u007f]/g, ""));
+      }
+    } else {
+      const cleaned = String(c.orig || "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/`/g, "à");
+      if (cleaned) out.push(cleaned);
+    }
+  }
+  return out.filter(Boolean).join(" ");
+}
+
 function peekTyped(kind) {
-  const words = [];
+  const rawWords = [];
   for (let i = 1; i <= 40; i++) {
     const w = (typedWords[kind] && typedWords[kind][i] ? typedWords[kind][i] : "").trim();
-    const wc = w.replace(/[\u0000-\u001f\u007f]/g, "");
-    if (wc) words.push(wc.replace(/`/g, "à"));
+    if (w && (w.replace(/[\u0000-\u001f\u007f]/g, "") || /[\u0001\u0010-\u001f]/.test(w))) {
+      rawWords.push(w);
+    }
   }
-  return words.join(" ");
+  const gl = typeof getGameLangCode === "function" ? getGameLangCode() : "";
+  return decodePdx7BitCyrillicMessage(rawWords, gl);
 }
 function hasPendingTyped(kind) {
   if (peekTyped(kind)) return true;
@@ -18376,6 +18638,10 @@ function assembleTyped(kind) {
 }
 
 const TYPED_TEXT_NOTE = " (Note: the game engine delivers typed player text in lowercase and may remap accented letters. Understand the intended phrase naturally in the player's language.)";
+const TYPED_TEXT_NOTE_CYR = " (Note: Victoria 3's chat channel strips the Cyrillic letter 'р'/'Р' and some initial capitals А–П when transmitting Russian text. Mentally restore any missing 'р' or capital letter from context — e.g., 'давствуй, бат' = 'Здравствуй, брат', 'вопос' = 'вопрос' — and reply naturally without mentioning encoding or typos.)";
+function getTypedTextPromptNote(text) {
+  return /[\u0400-\u04FF]/.test(String(text || "")) ? TYPED_TEXT_NOTE_CYR : TYPED_TEXT_NOTE;
+}
 
 // ============================================================================
 // CONSELHO DAS POTENCIAS: canal secreto, planos de varios anos e acoes reais no jogo
@@ -18968,6 +19234,22 @@ function councilResetUi(clearStoryStorage = false, opts = {}) {
   dynamicFields.planSeq = "plan_0";
   dynamicFields.story = null;
   dynamicFields.storyLast = null;
+  dynamicFields.storyCh = {};
+  dynamicFields.proposedCmd = "event ai_gabinete.3";
+  dynamicFields.proposedLabel = "";
+  dynamicFields.proposedFrom = "";
+  dynamicFields.proposedFromName = "";
+  dynamicFields.proposedTitle = "";
+  dynamicFields.proposedDesc = "";
+  dynamicFields.propQueuePos = "";
+  dynamicFields.propQueueLen = "0";
+  dynamicFields.propSeq = "prop_0";
+  dynamicFields.notifFeedDesc = "";
+  dynamicFields.notifRumorDesc = "";
+  dynamicFields.notifAlertDesc = "";
+  dynamicFields.notifTreatyDesc = "";
+  dynamicFields.imsgDesc = "";
+  dynamicFields.replySeq = `rep_${Date.now()}`;
   dynamicFields.chatHistoryLoc = isGameEn() ? DYNAMIC_DEFAULTS_EN.chatHistoryLoc : DYNAMIC_DEFAULTS_PT.chatHistoryLoc;
   chatHistory = [];
   pendingGazetteSnapshot = null;
@@ -18979,6 +19261,22 @@ function councilResetUi(clearStoryStorage = false, opts = {}) {
   try { lobbyQueue.length = 0; } catch {}
   try { lastLobbyMonth = ""; lobbyPrevSnapshot = null; } catch {}
   try { playerQueue.length = 0; } catch {}
+  try {
+    for (const k of Object.keys(lastLobbyDeliveredAt || {})) delete lastLobbyDeliveredAt[k];
+    for (const k of Object.keys(lastLobbyDeliveredMsg || {})) delete lastLobbyDeliveredMsg[k];
+    for (const kind of ["d", "c", "l"]) {
+      if (typedWords && typedWords[kind]) typedWords[kind] = {};
+      if (lastTypedNonEmpty && lastTypedNonEmpty[kind]) lastTypedNonEmpty[kind] = { text: "", at: 0 };
+    }
+  } catch {}
+  try {
+    pendingVoiceUtterance = null;
+    if (typeof stopFunnyRulerVoice === "function") stopFunnyRulerVoice();
+  } catch {}
+  if (opts && opts.clearGpCache && typeof gpCache === "object" && gpCache) {
+    for (const k of Object.keys(gpCache)) delete gpCache[k];
+    try { localStorage.removeItem("vic3_ai_gpcache"); } catch {}
+  }
   try { storyQueue = []; if (clearStoryStorage) localStorage.removeItem("vic3_ai_story"); } catch {}
   try { for (const k of Object.keys(dmFromCount)) delete dmFromCount[k]; } catch {}
   try { outreachProfileInFlight = null; } catch {}
@@ -19195,11 +19493,19 @@ function renderWaitingGameCard() {
   const kIco = document.getElementById("wgIcoKey");
   const kTxt = document.getElementById("wgTxtKey");
   if (kStep && kIco && kTxt) {
+    const activeProv = typeof currentProvider === "string" ? currentProvider : "gemini";
+    const provLabel = (typeof PROVIDER_SPECS === "object" && PROVIDER_SPECS[activeProv] && PROVIDER_SPECS[activeProv].label) || "Google Gemini";
     kStep.className = "wg-step " + (hasKey ? "done" : "pending");
     kIco.textContent = hasKey ? "✓" : "2";
-    kTxt.textContent = hasKey
-      ? ud("wgKeyDone", {}, "Google Gemini ready", "Google Gemini pronto")
-      : ud("wgKeyTodo", {}, "Add your Google Gemini API key", "Adicione sua chave do Google Gemini");
+    if (activeProv === "gemini") {
+      kTxt.textContent = hasKey
+        ? ud("wgKeyDone", {}, "Google Gemini ready", "Google Gemini pronto")
+        : ud("wgKeyTodo", {}, "Add your Google Gemini API key", "Adicione sua chave do Google Gemini");
+    } else {
+      kTxt.textContent = hasKey
+        ? (isEn ? `${provLabel} ready` : `${provLabel} pronto`)
+        : (isEn ? `Add your ${provLabel} API key` : `Adicione sua chave do ${provLabel}`);
+    }
   }
 }
 
@@ -19347,20 +19653,102 @@ function councilCheckpoint(month) {
 }
 // chamado a cada retrato do jogo: isolamento rigoroso entre partidas + troca de campanha + volta no tempo segura (Item 43)
 let councilSawNoCamp = false;   // a partida atual ainda nao recebeu identificador de campanha (mes 1 de partida nova ou save pre-id)
+let councilSessionEpoch = 0;    // incrementa em nova campanha/reset para descartar respostas de IA em voo da run anterior
+let sawMenuSinceLastSnap = false;
 let councilLastTag = String((gameState && gameState.tag) || "").trim().toUpperCase();
+function isCampaignStartDate(dateStr) {
+  const m = typeof gameMonthNumber === "function" ? gameMonthNumber(dateStr) : NaN;
+  if (m !== 1836 * 12 + 1) return false;
+  const noYear = String(dateStr || "").replace(/\b1836\b/g, " ");
+  const nums = noYear.match(/\d+/g);
+  return !!(nums && nums.length && nums.every(n => parseInt(n, 10) === 1));
+}
+function clearCampaignStorageKeys(key) {
+  if (!key || typeof localStorage === "undefined") return;
+  try {
+    const idxRaw = lsGet(key + "_ckidx");
+    if (idxRaw) {
+      const idx = JSON.parse(idxRaw);
+      if (Array.isArray(idx)) {
+        for (const m of idx) {
+          try { localStorage.removeItem(key + "_ck_" + m); } catch {}
+        }
+      }
+    }
+    localStorage.removeItem(key + "_ckidx");
+    localStorage.removeItem(key);
+    localStorage.removeItem(key + "_migrated");
+  } catch {}
+}
 function councilStartFresh(tag, key, camp = "") {
   const prevKey = councilKey;
   if (prevKey && prevKey !== key && prevKey.startsWith("vic3_ai_council_c")) {
     councilSave();
   }
+  councilSessionEpoch += 1;
   councilKey = key;
   councilState = COUNCIL_FRESH();
   councilState.playerTag = tag;
   councilState.campaign = camp;
   councilUnpackExtras();
-  try { lsSet("vic3_ai_last_council_key", councilKey); } catch {}
+  if (typeof gpCache === "object" && gpCache) {
+    for (const k of Object.keys(gpCache)) delete gpCache[k];
+  }
+  try { localStorage.removeItem("vic3_ai_gpcache"); } catch {}
+  try { localStorage.removeItem("vic3_ai_last_snapshot"); } catch {}
+  try {
+    if (councilKey) lsSet("vic3_ai_last_council_key", councilKey);
+    else localStorage.removeItem("vic3_ai_last_council_key");
+  } catch {}
   if (typeof clearLiveSessionFiles === "function") clearLiveSessionFiles("new_campaign");
   renderPlansPanel();
+}
+function resetCurrentCampaignRun(opts = {}) {
+  const skipConfirm = !!(opts && opts.skipConfirm);
+  const dyn = typeof getUiDyn === "function" ? getUiDyn() : null;
+  const isEn = isUiEn();
+  const confirmMsg = (dyn && dyn.resetConfirm) || (isEn
+    ? "Clear all AI memories, diplomatic chats, events, and live in-game messages for the current run? Your API key and game folder stay intact."
+    : "Limpar memória das IAs, conversas, eventos e mensagens da partida atual para começar uma nova run? Sua chave de API e pasta do jogo continuam salvas.");
+  if (!skipConfirm && typeof confirm === "function" && !confirm(confirmMsg)) return false;
+  if (inspectingSaveKey) exitSaveInspection(true);
+  const prevKey = councilKey;
+  clearCampaignStorageKeys(prevKey);
+  try {
+    if (typeof localStorage !== "undefined") {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("vic3_ai_council_pending_")) clearCampaignStorageKeys(k);
+      }
+      localStorage.removeItem("vic3_ai_last_council_key");
+      localStorage.removeItem("vic3_ai_last_snapshot");
+      localStorage.removeItem("vic3_ai_gpcache");
+      localStorage.removeItem("vic3_ai_story");
+    }
+  } catch {}
+  const isLive = !!(vic3DirHandle && typeof lastGameLiveTs === "number" && lastGameLiveTs > 0 && (Date.now() - lastGameLiveTs) < 90000);
+  const liveTag = isLive ? String((gameState && gameState.tag) || "").trim().toUpperCase() : "";
+  const liveCamp = isLive ? String((gameState && gameState.campaign) || "").replace(/[^0-9]/g, "") : "";
+  const nextKey = liveTag
+    ? ((liveCamp && liveCamp !== "0") ? ("vic3_ai_council_c" + liveCamp) : ("vic3_ai_council_pending_" + liveTag))
+    : "";
+  councilKey = "";
+  councilStartFresh(liveTag, nextKey, liveCamp);
+  if (!isLive) {
+    gameState = { date: "", tag: "", name: "", gold: "", debt: "", balance: "", gdp: "", prestige: "", infamy: "", pop: "", radicals: "", loyalists: "", literacy: "", ruler: null, igs: [], laws: [], states: [], wars: [] };
+    councilLastTag = "";
+  }
+  const countries = isLive && typeof lobbyCountries === "function" ? lobbyCountries(gameState) : [];
+  try { dmPublish(countries); } catch {}
+  if (typeof clearLiveSessionFiles === "function") clearLiveSessionFiles("manual_reset");
+  try { writeDynamicYml(); } catch {}
+  try { renderCampaignSelector(); } catch {}
+  try { renderLiveDashboard(); } catch {}
+  try { renderPlansPanel(); } catch {}
+  try { renderWaitingGameCard(); } catch {}
+  const doneMsg = (dyn && dyn.resetDone) || (isEn ? "Campaign session cleared — ready for a new run." : "Memória da partida limpa — tudo pronto para uma nova run.");
+  setActivity(doneMsg, false);
+  return true;
 }
 function syncSnapshotTelemetryToCouncil(snap) {
   if (!snap || !councilState) return;
@@ -19408,6 +19796,8 @@ function councilSync(snap, syncOpts = {}) {
     // Snapshot com campaign=0 (ex.: mes 1 de partida nova antes da virada de mes, ou save legado sem id)
     const tagChanged = !!(curTag && tag && curTag !== tag);
     const dateRolledBack = Number.isFinite(curMonth) && Number.isFinite(m) && m < curMonth;
+    const hasHistoryAlready = !!(councilState && ((councilState.secretLog && councilState.secretLog.length > 0) || (councilState.worldEvents && councilState.worldEvents.length > 0) || Object.keys(councilState.agents || {}).length > 0));
+    const restartedSameTagFromMenu = !!(sawMenuSinceLastSnap && isCampaignStartDate(snap.date) && hasHistoryAlready);
     if (!curKey) {
       // Abertura limpa sem campanha carregada ainda: tenta legado da mesma tag somente se data nao voltou e ainda nao foi migrado
       const legacy = "vic3_ai_council_" + (tag || "X");
@@ -19418,7 +19808,7 @@ function councilSync(snap, syncOpts = {}) {
           const obj = JSON.parse(raw);
           const legTag = councilInferTag(obj, legacy);
           const legMonth = obj && obj.gameMonth;
-          if ((!legTag || !tag || legTag === tag) && (!Number.isFinite(legMonth) || !Number.isFinite(m) || m >= legMonth)) {
+          if ((!legTag || !tag || legTag === tag) && (!Number.isFinite(legMonth) || !Number.isFinite(m) || m >= legMonth) && !restartedSameTagFromMenu) {
             useLegacy = true;
           }
         }
@@ -19430,8 +19820,8 @@ function councilSync(snap, syncOpts = {}) {
       }
       councilSawNoCamp = true;
       stateChanged = true;
-    } else if (curHasCamp || tagChanged) {
-      // Partida anterior ja tinha campaign id proprio (nunca volta a campaign=0!) OU tag mudou: preserva a anterior intacta e abre partida nova limpa!
+    } else if (curHasCamp || tagChanged || restartedSameTagFromMenu) {
+      // Partida anterior ja tinha campaign id proprio (nunca volta a campaign=0!) OU tag mudou OU reiniciou em 1 jan 1836 vindo do menu: abre partida nova limpa!
       councilStartFresh(tag, "vic3_ai_council_pending_" + (tag || "X"), "");
       councilSawNoCamp = true;
       stateChanged = true;
@@ -19616,6 +20006,7 @@ function councilSync(snap, syncOpts = {}) {
     }
   }
   councilSave();
+  if (!(syncOpts && syncOpts.initialScan)) sawMenuSinceLastSnap = false;
   if (stateChanged) {
     try { dmPublish(lobbyCountries(snap)); } catch {}
     try { writeDynamicYml(); } catch {}
@@ -49266,6 +49657,7 @@ function auditGroupsForMonth(snap, countries, playerTag, opts = {}) {
 }
 
 async function runGroupRoomMessage(groupId, text, snap, countries, opts = {}) {
+  const _ep = typeof councilSessionEpoch === "number" ? councilSessionEpoch : 0;
   const g = (typeof groupId === "object" && groupId) ? groupId : (findGroupCaseInsensitive(groupId) || getGroupById(groupId));
   const s = snap || (typeof gameState !== "undefined" ? gameState : null);
   const cList = Array.isArray(countries) && countries.length ? countries : (typeof lobbyCountries === "function" && s ? lobbyCountries(s) : []);
@@ -49305,10 +49697,11 @@ async function runGroupRoomMessage(groupId, text, snap, countries, opts = {}) {
         g.playerTask ? `PEDIDO AO JOGADOR: ${g.playerTask.text} | CONTRAPARTIDA: ${g.playerTask.reward ? g.playerTask.reward.label : "-"}` : "",
         `VOTOS ATUAIS: ${JSON.stringify(g.votes || {})}`,
         `HISTÓRICO RECENTE DA SALA:\n${recentHist}`,
-        `MENSAGEM DE ${pName} (${pTag}): "${cleanMsg}"`
+        `MENSAGEM DE ${pName} (${pTag}): "${cleanMsg}"${typeof getTypedTextPromptNote === "function" ? getTypedTextPromptNote(cleanMsg) : ""}`
       ].filter(Boolean).join("\n");
       try {
         const parsed = await callAiJson(sys, usr, { temperature: 0.7, maxTokens: 320, reasoningEffort: "instant", callKind: "dm", timeoutMs: 12000, ...(opts.aiCallOpts || {}) });
+        if (typeof councilSessionEpoch === "number" && councilSessionEpoch !== _ep) return { ok: false, stale: true, replies: [] };
         if (parsed && parsed.reply) {
           const filtered = typeof lobbyFilterColdSalon === "function" ? lobbyFilterColdSalon(parsed.reply) : parsed.reply;
           const fTxt = (filtered && typeof filtered === "object") ? (filtered.text || parsed.reply) : (filtered || parsed.reply);
@@ -52928,6 +53321,7 @@ async function runAgentsMonth(snap, countries, diff) {
 
 // O jogador escreveu no privado para uma IA: ela responde no mesmo turno.
 async function runPlayerDm(tag, text, snap, countries) {
+  const _ep = councilSessionEpoch;
   const playerTag = String(snap.tag || "").toUpperCase();
   if (!councilKey) councilLoad(playerTag);
   if (isDeadTag(tag)) {
@@ -52974,10 +53368,11 @@ async function runPlayerDm(tag, text, snap, countries) {
     meta: firstMeta
   };
   if (typeof writeLiveDmStageGui === "function") writeLiveDmStageGui({ tag, stageText: (typeof gameLoc11 === "function" && gameLoc11("readingMsg")) || (isGameEn() ? "Reading your message..." : "Lendo sua mensagem...") });
-  const dmReason = "o jogador humano te mandou mensagem privada: SEMPRE responda a ele (to: PLAYER), mesmo que seja só uma frase curta de cortesia. Se você concordar ou propuser tratado/tarifa/comércio/aliança/pacto/embaixada/investimento/subsídio, PREENCHA também o campo treaty (op:\"propose\", with:\"PLAYER\", article em AGENT_TREATIES, ex.: trade_privilege, no_tariffs, alliance, defensive_pact, offer_embassy) para a proposta formal chegar ao envelope diplomático do jogo. Se ele pediu ou propôs algo FORMAL fora de tratado (cerimônia, convite, casamento, dote, empréstimo, presente, ultimato, visita de Estado), além da mensagem crie também o EVENTO (campo event) que aparece na tela dele: 2 ou 3 opções que são estritamente decisões/respostas DELE (nunca ações do seu país! ex.: aceitar, contrapropor, recusar), efeitos do ponto de vista dele, nomes reais desta partida e português com todos os acentos (ã, é, ç, ô). NUNCA prometa na fala enviar emissários, tratado, tarifas, comércio, aliança, pacto, empréstimo ou visita sem preencher treaty ou event neste mesmo turno." + chatDealReason(cleanPlayerText);   // [FRENTE:chat_eventos]
+  const dmReason = "o jogador humano te mandou mensagem privada: SEMPRE responda a ele (to: PLAYER), mesmo que seja só uma frase curta de cortesia. Se você concordar ou propuser tratado/tarifa/comércio/aliança/pacto/embaixada/investimento/subsídio, PREENCHA também o campo treaty (op:\"propose\", with:\"PLAYER\", article em AGENT_TREATIES, ex.: trade_privilege, no_tariffs, alliance, defensive_pact, offer_embassy) para a proposta formal chegar ao envelope diplomático do jogo. Se ele pediu ou propôs algo FORMAL fora de tratado (cerimônia, convite, casamento, dote, empréstimo, presente, ultimato, visita de Estado), além da mensagem crie também o EVENTO (campo event) que aparece na tela dele: 2 ou 3 opções que são estritamente decisões/respostas DELE (nunca ações do seu país! ex.: aceitar, contrapropor, recusar), efeitos do ponto de vista dele, nomes reais desta partida e português com todos os acentos (ã, é, ç, ô). NUNCA prometa na fala enviar emissários, tratado, tarifas, comércio, aliança, pacto, empréstimo ou visita sem preencher treaty ou event neste mesmo turno." + chatDealReason(cleanPlayerText) + (typeof getTypedTextPromptNote === "function" ? getTypedTextPromptNote(cleanPlayerText) : "");   // [FRENTE:chat_eventos]
   const tFirst0 = Date.now();
   try { did = (await agentTurn(c, snap, countries, playerTag, dmReason, { left: 1 }, true, firstTurnOpts)) || []; }
   catch (e) { dmErr = e; console.warn("agente dm", tag, e); }
+  if (councilSessionEpoch !== _ep) return;
   firstMs = Date.now() - tFirst0;
   // Item 37/38 (bug 1 / A2): se nao houve mensagem para PLAYER (erro de JSON/timeout OU silencio), refaz 1x sincrono com timeout curto
   if ((dmFromCount[tag] || 0) === before) {
@@ -52990,10 +53385,11 @@ async function runPlayerDm(tag, text, snap, countries) {
         ag.inbox.push({ from: "PLAYER", text: cleanPlayerText });
       }
       let dmErr2 = null;
-      const retryReason = `o jogador humano te disse: “${cleanPlayerText.slice(0, 200)}”. OBRIGATÓRIO: responda ao jogador em 1 frase curta (to: "PLAYER"), mesmo que seja só cortesia. Não deixe messages vazio.`;
+      const retryReason = `o jogador humano te disse: “${cleanPlayerText.slice(0, 200)}”.${typeof getTypedTextPromptNote === "function" ? getTypedTextPromptNote(cleanPlayerText) : ""} OBRIGATÓRIO: responda ao jogador em 1 frase curta (to: "PLAYER"), mesmo que seja só cortesia. Não deixe messages vazio.`;
       const tSil0 = Date.now();
       try {
         const did2 = (await agentTurn(c, snap, countries, playerTag, retryReason, { left: did.length ? 0 : 1 }, true, { timeoutMs: 10000, maxLiveAttempts: 2, bypassCooldown: true, skipPromiseCheck: true, meta: silenceMeta })) || [];
+        if (councilSessionEpoch !== _ep) return;
         if (did2.length) did = did.concat(did2);
       } catch (e2) {
         dmErr2 = e2;
@@ -53100,7 +53496,8 @@ function dmPublish(countries) {
       : (typeof inboxCountryName === "function" ? inboxCountryName(g.tag, typeof gameState !== "undefined" ? gameState : null, countries) : g.tag);
     const slots = dmSlots(g.tag, { ...names, [g.tag]: _gNameOk });
     const savedMood = (dynamicFields.dmMood || {})[g.tag];
-    const mood = (savedMood && savedMood !== "idle") ? savedMood : inferDefaultCountryPortraitMood(g.tag, countries);
+    const rawMood = (savedMood && savedMood !== "idle") ? savedMood : inferDefaultCountryPortraitMood(g.tag, countries);
+    const mood = typeof applyPortraitAnimMode === "function" ? applyPortraitAnimMode(rawMood) : rawMood;
     return {
       seq: (dynamicFields.dmSeq || {})[g.tag] || "dm_0",
       ldm: ((councilState && councilState.ldmDone) || {})[g.tag] || "",   // [FRENTE:chat_fix 24/11]
@@ -53654,14 +54051,17 @@ function bumpReply(force = false) {
 async function flushPlayer() {
   if (playerBusy || !playerQueue.length) return;
   playerBusy = true;
+  const _ep = typeof councilSessionEpoch === "number" ? councilSessionEpoch : 0;
   const _pInteractive = new Set(["dm", "group_chat", "reply", "story_write"]);
   const _pIdx = playerQueue.findIndex(j => j && _pInteractive.has(j.kind));
   const job = _pIdx >= 0 ? playerQueue.splice(_pIdx, 1)[0] : playerQueue.shift();
   try { await processLobbyJob(job); }
   catch (e) { console.warn("jogador", e); }
   finally {
-    bumpReply();
-    await writeDynamicYml();
+    if (typeof councilSessionEpoch !== "number" || councilSessionEpoch === _ep) {
+      bumpReply();
+      await writeDynamicYml();
+    }
     playerBusy = false;
     if (playerQueue.length) setTimeout(flushPlayer, 50);
   }
@@ -53690,12 +54090,14 @@ async function flushLobby() {
 
 async function processLobbyJob(job) {
   {
+    const _jobEp = typeof councilSessionEpoch === "number" ? councilSessionEpoch : 0;
     const liveSnap = (gameState && gameState.gps && gameState.gps.length) ? gameState : (job.snap || gameState);
     const snap = job.kind === "diplo" ? (job.snap || liveSnap) : liveSnap;
     const countries = lobbyCountries(liveSnap).length ? lobbyCountries(liveSnap) : (job.countries || []).filter(c => c && !isDeadTag(c.tag));
     let leak = null;
     if (job.kind === "month") {
       try { await runAgentsMonth(snap, countries, job.diff); } catch (e) { console.warn("agentes", e); }
+      if (typeof councilSessionEpoch === "number" && councilSessionEpoch !== _jobEp) return;
     }
     // [FRENTE:3b_war_aid] início — reação imediata de gratidão quando o jogador entra em guerra ao lado de uma IA
     if (job.kind === "player_war_aid_gratitude") {
@@ -54175,7 +54577,7 @@ async function processLobbyJob(job) {
     } else {
       // [FRENTE:salao] Resposta formal no Salão Público (sem incitar zoeira) + temperatura contida
       const target = job.target && job.target !== "TODOS" ? job.target : "";
-      prompt += `\n\nO JOGADOR ACABA DE DECLARAR NO SALÃO ${target ? "dirigindo-se a " + target : "a todas as chancelarias"}: "${job.text}"\n(O texto pode vir sem acentos e em minúsculas.) ${target ? "Responda como " + target + " em tom frio de chancelaria (outra potência pode intervir com subtexto diplomático)." : "Respondam as 1 a 3 chancelarias mais diretamente tocadas, com posicionamento frio e possível divergência entre si."}`;
+      prompt += `\n\nO JOGADOR ACABA DE DECLARAR NO SALÃO ${target ? "dirigindo-se a " + target : "a todas as chancelarias"}: "${job.text}"\n${typeof getTypedTextPromptNote === "function" ? getTypedTextPromptNote(job.text) : ""} ${target ? "Responda como " + target + " em tom frio de chancelaria (outra potência pode intervir com subtexto diplomático)." : "Respondam as 1 a 3 chancelarias mais diretamente tocadas, com posicionamento frio e possível divergência entre si."}`;
     }
     let res = null, replyErr = null;
     try {
@@ -54184,6 +54586,7 @@ async function processLobbyJob(job) {
       replyErr = e;
       if (job.kind !== "reply") throw e;
     }
+    if (typeof councilSessionEpoch === "number" && councilSessionEpoch !== _jobEp) return;
     // revalida quem ainda existe DEPOIS da chamada assincrona (evita pais anexado durante a chamada falar no chat, item 19)
     const freshCountries = (gameState && gameState.gps && gameState.gps.length) ? lobbyCountries(gameState) : countries;
     const byTag = Object.fromEntries(freshCountries.filter(c => !isDeadTag(c.tag)).map(c => [c.tag, c]));
@@ -54578,6 +54981,7 @@ function onInGameRequest(payload) {
     liveReloadDetected = false;
     filewatcherDetected = false;
     debugModeDetected = false;
+    sawMenuSinceLastSnap = true;
     if (!menuLiveStubCleared && typeof clearLiveSessionFiles === "function") {
       menuLiveStubCleared = true;
       clearLiveSessionFiles("menu_ping");
