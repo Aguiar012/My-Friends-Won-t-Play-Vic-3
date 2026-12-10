@@ -6166,7 +6166,6 @@ let bridgeOutdated = false;
 let modLocEnHandle = null;
 let debugLogOffset = 0;
 let debugLogHeadSig = ""; // [FRENTE:sem_pausa] assinatura dos primeiros 256 bytes p/ detectar rotacao mesmo com file.size >= debugLogOffset
-let debugLogCarry = "";   // [FRENTE:sem_pausa] fragmento de linha incompleta no fim do chunk
 let pollTimer = null;
 let pollWorker = null;
 let pollRunning = false;
@@ -10155,7 +10154,6 @@ async function resolveVic3SubdirsInner(pickedHandle) {
 async function afterFoldersReady() {
   debugLogOffset = 0;
   debugLogHeadSig = ""; // [FRENTE:sem_pausa]
-  debugLogCarry = "";   // [FRENTE:sem_pausa]
   await pollDebugLog(true);
   // Só restaura a última campanha automaticamente se o Victoria 3 estiver rodando agora;
   // com o jogo fechado, a tela abre limpa e o jogador pode escolher qualquer save no seletor.
@@ -16186,6 +16184,10 @@ function updateReadyBadge() {
     }
   } catch {}
 }
+async function readDebugLogHead(file) {
+  return String.fromCharCode(...new Uint8Array(await file.slice(0, 256).arrayBuffer()));
+}
+
 // [logrot 27/11] resto do arquivo que estava sendo lido + arquivos girados depois dele (mais velho -> mais novo)
 async function readRotatedDebugTail(logsDir, headSig, offset) {
   const files = [];
@@ -16197,7 +16199,7 @@ async function readRotatedDebugTail(logsDir, headSig, offset) {
     for (let i = 0; i < files.length; i++) {
       const f = files[i];
       if (!f || f.size < offset) continue;
-      const h = await f.slice(0, Math.min(f.size, 256)).text();
+      const h = await readDebugLogHead(f);
       if (h && (h.startsWith(headSig) || headSig.startsWith(h))) { k = i; break; }
     }
   }
@@ -16216,6 +16218,24 @@ async function readRotatedDebugTail(logsDir, headSig, offset) {
   if (k > 0) { try { ponteLogAppend(`[LOG-ROT] ${k + 1} rotacoes entre duas leituras (lidas todas)`).catch(() => {}); } catch {} }
   return out;
 }
+function handleNativeLobbyLog(line, initialScan) {
+  const prefix = /^\[[^\]\r\n]+\]\[jomini_effect_impl\.cpp:\d+\]:\s*common[\\/]scripted_guis[\\/]ai_zh_chat_input\.txt:\d+:\s*AI_NATIVE_CHAT\|/.exec(line);
+  if (!prefix) return false;
+  if (initialScan) return true;
+
+  const record = line.slice(prefix[0].length);
+  const end = /\|AI_NATIVE_CHAT_END[ \t]*$/.exec(record);
+  const separator = record.indexOf("|");
+  if (!end || separator < 0 || separator >= end.index) return true;
+  const target = record.slice(0, separator).trim();
+  if (!/^(?:[A-Z][A-Z0-9]{2}|TODOS|DECRETO|GRP:[^|\r\n]+|AUD:[^|\r\n]*)$/i.test(target)) return true;
+
+  lastDebugLogActivity = Date.now();
+  const text = record.slice(separator + 1, end.index);
+  onInGameRequest(`LOBBY|${target}|native`, text);
+  return true;
+}
+
 async function pollDebugLog(initialScan) {
   if (!vic3DirHandle) { updateReadyBadge(); return; }
   if (usingSteamBridgeCompanion && !(steamCompanionStatus.enabled && steamCompanionStatus.orderOk)) {
@@ -16235,13 +16255,11 @@ async function pollDebugLog(initialScan) {
       lastGameLiveTs = Math.max(lastGameLiveTs, file.lastModified);
     }
     // [FRENTE:sem_pausa] le os primeiros 256 bytes para detectar rotacao mesmo se o novo debug.log ja ultrapassou debugLogOffset
-    const headLen = Math.min(file.size, 256);
-    const headSig = headLen > 0 ? await file.slice(0, headLen).text() : "";
+    const headSig = await readDebugLogHead(file);
     if (initialScan && hasMtime && !isFreshLog) {
       // Jogo não está aberto: não puxa foto antiga do debug.log para o painel ao vivo
       debugLogOffset = file.size;
       debugLogHeadSig = headSig;
-      debugLogCarry = "";
       updateReadyBadge();
       if (typeof renderCampaignSelector === "function") renderCampaignSelector();
       return;
@@ -16260,39 +16278,19 @@ async function pollDebugLog(initialScan) {
     updateReadyBadge();
 
     const startByte = initialScan ? Math.max(0, file.size - 250000) : debugLogOffset;
-    const rawNew = await file.slice(startByte, file.size).text();
-    debugLogOffset = file.size;
+    const bytes = new Uint8Array(await file.slice(startByte).arrayBuffer());
+    // Leitura ao vivo: deixa a linha incompleta em bytes para decodificar o UTF-8 só quando chegar a quebra de linha.
+    const completeBytes = initialScan ? bytes.length : bytes.lastIndexOf(0x0a) + 1;
+    const rawNew = new TextDecoder().decode(bytes.subarray(0, completeBytes));
+    debugLogOffset = startByte + completeBytes;
     debugLogHeadSig = headSig;
-
-    // [FRENTE:sem_pausa] preserva linha partida entre chunks ou na borda da rotacao
-    let chunkText = "";
-    if (initialScan) {
-      debugLogCarry = "";
-      chunkText = rawNew;
-    } else if (rotated) {
-      const oldPart = debugLogCarry + tail;
-      debugLogCarry = "";
-      chunkText = (oldPart ? (oldPart.endsWith("\n") ? oldPart : oldPart + "\n") : "") + rawNew;
-    } else {
-      chunkText = debugLogCarry + rawNew;
-    }
-    if (!initialScan && chunkText.length > 0 && !chunkText.endsWith("\n")) {
-      const lastNl = chunkText.lastIndexOf("\n");
-      if (lastNl >= 0) {
-        debugLogCarry = chunkText.slice(lastNl + 1);
-        chunkText = chunkText.slice(0, lastNl + 1);
-      } else {
-        debugLogCarry = chunkText;
-        chunkText = "";
-      }
-    } else if (!initialScan) {
-      debugLogCarry = "";
-    }
+    const chunkText = (tail && !tail.endsWith("\n") ? tail + "\n" : tail) + rawNew;
 
     let gpCacheDirty = false;          // [FRENTE:sem_pausa] salva gpCache 1x ao fim do chunk (evita ~150x LZW sincrono por retrato)
     let completedSnapInChunk = null;   // [FRENTE:sem_pausa] consolida multiplos retratos no mesmo chunk em 1 unica entrega
     const lines = chunkText ? chunkText.split(/\r?\n/) : [];
     for (const line of lines) {
+      if (handleNativeLobbyLog(line, initialScan)) continue;
       if (!initialScan) {
         if (
           line.includes("Starting checksum calculation") ||
@@ -53320,7 +53318,7 @@ async function runAgentsMonth(snap, countries, diff) {
 }
 
 // O jogador escreveu no privado para uma IA: ela responde no mesmo turno.
-async function runPlayerDm(tag, text, snap, countries) {
+async function runPlayerDm(tag, text, snap, countries, isNative = false) {
   const _ep = councilSessionEpoch;
   const playerTag = String(snap.tag || "").toUpperCase();
   if (!councilKey) councilLoad(playerTag);
@@ -53336,12 +53334,13 @@ async function runPlayerDm(tag, text, snap, countries) {
   if (c) ensureDiploSlot(c, { pin: true });
   dmPush(tag, "PLAYER", text);
   const cleanPlayerText = lobbyClean(text);
+  const inboxText = isNative ? text : cleanPlayerText;
   councilState.secretLog.push({ from: "PLAYER", to: tag, text: cleanPlayerText, month: gmNow() });
   dmPublish(countries);
   writeDynamicYml();   // nao espera: a gravacao so sai com o jogo pausado, mas a IA ja pode pensar
   if (!c) { dmPush(tag, "SYS", isGameEn() ? "The bridge does not know this country yet; unpause for one month" : "A ponte ainda não conhece esse país; despause um mês", { kind: "fail", val: isGameEn() ? "Unavailable" : "Indisponível" }); dmPublish(countries); return; }
   const agPlayerDm = agentGet(tag);
-  agPlayerDm.inbox.push({ from: "PLAYER", text: cleanPlayerText });
+  agPlayerDm.inbox.push({ from: "PLAYER", text: inboxText });
   agPlayerDm.waitingPlayer = false;
   agPlayerDm.lastPlayerWritten = gmNow();
   if (typeof dismissProactiveDmBubble === "function") dismissProactiveDmBubble(tag);
@@ -53381,8 +53380,8 @@ async function runPlayerDm(tag, text, snap, countries) {
     dmWarn("[dm-retry]", tag, "1ª tentativa sem resposta — motivo:", silenceReason);
     if (!is429) {
       const ag = agentGet(tag);
-      if (!ag.inbox.some(m => m.from === "PLAYER" && m.text === cleanPlayerText)) {
-        ag.inbox.push({ from: "PLAYER", text: cleanPlayerText });
+      if (!ag.inbox.some(m => m.from === "PLAYER" && m.text === inboxText)) {
+        ag.inbox.push({ from: "PLAYER", text: inboxText });
       }
       let dmErr2 = null;
       const retryReason = `o jogador humano te disse: “${cleanPlayerText.slice(0, 200)}”.${typeof getTypedTextPromptNote === "function" ? getTypedTextPromptNote(cleanPlayerText) : ""} OBRIGATÓRIO: responda ao jogador em 1 frase curta (to: "PLAYER"), mesmo que seja só cortesia. Não deixe messages vazio.`;
@@ -54551,7 +54550,7 @@ async function processLobbyJob(job) {
       return;
     }
     if (job.kind === "dm") {
-      await runPlayerDm(job.target, job.text, snap, countries);
+      await runPlayerDm(job.target, job.text, snap, countries, job.isNative);
       await writeDynamicYml();
       return;
     }
@@ -54973,7 +54972,7 @@ setInterval(() => {
   bridgeBeat();
 }, 20000);
 
-function onInGameRequest(payload) {
+function onInGameRequest(payload, nativeLobbyText = null) {
   if (payload.startsWith("MENU_PING|")) {
     // No menu principal não há partida rodando: limpa travas de sessão anterior (ex.: Alt+F4/reinício)
     lastGameRunSeen = 0;
@@ -55200,16 +55199,28 @@ function onInGameRequest(payload) {
     const sep = rest.indexOf("|");
     const target = (sep >= 0 ? rest.slice(0, sep) : rest).trim() || "TODOS";
     const retryTag = (sep >= 0 ? rest.slice(sep + 1) : "").trim().toLowerCase();
-    const msg = assembleTyped("l").trim();
+    const isNative = retryTag === "native" && typeof nativeLobbyText === "string";
+    const msg = isNative ? nativeLobbyText : assembleTyped("l").trim();
     const normTgtKey = target.toUpperCase();
+    if (isNative) {
+      if (!msg.trim()) {
+        ponteLogAppend(`[SEND-NATIVE-EMPTY] target=${normTgtKey}`).catch(() => {});
+        if (!playerBusy && !playerQueue.length) {
+          bumpReply(true);
+          writeDynamicYml();
+        }
+        return;
+      }
+      ponteLogAppend(`[SEND-NATIVE] target=${normTgtKey}`).catch(() => {});
+    }
     const prevDel = lastLobbyDeliveredMsg[normTgtKey];
-    if (msg && prevDel && prevDel.text === msg && (Date.now() - prevDel.at) < 4500) {
+    if (!isNative && msg && prevDel && prevDel.text === msg && (Date.now() - prevDel.at) < 4500) {
       try { ponteLogAppend(`[SEND-DEDUPE] target=${normTgtKey} via=${retryTag || "console"} dup=${Date.now() - prevDel.at}ms`).catch(() => {}); } catch {}
       return;
     }
     if (msg) {
       lastLobbyDeliveredAt[normTgtKey] = Date.now();
-      lastLobbyDeliveredMsg[normTgtKey] = { text: msg, at: Date.now() };
+      if (!isNative) lastLobbyDeliveredMsg[normTgtKey] = { text: msg, at: Date.now() };
     }
     // [FRENTE:fix_send_race] Se o ultimo retry (r2/r3) chegar vazio e NADA estiver em andamento (nem playerBusy nem fila), destrava ai_await sem cortar resposta em curso!
     if (!msg && (retryTag === "r2" || retryTag === "r3")) {
@@ -55263,7 +55274,7 @@ function onInGameRequest(payload) {
       return;
     }
     if (msg && /^[A-Z][A-Z0-9]{2}$/.test(target.toUpperCase()) && target.toUpperCase() !== "TODOS") {
-      playerQueue.push({ kind: "dm", target: target.toUpperCase(), text: msg });
+      playerQueue.push({ kind: "dm", target: target.toUpperCase(), text: msg, isNative });
       flushPlayer();
       return;
     }

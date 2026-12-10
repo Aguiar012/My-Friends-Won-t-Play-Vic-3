@@ -1,0 +1,7 @@
+﻿ai_sg_native_chat_input = {
+	scope = country
+	is_valid = { is_player = yes }
+	effect = {
+		debug_log = "AI_NATIVE_CHAT|[GetVariableSystem.Get('ai_echo_target')]|[GetVariableSystem.Get('ai_native_chat_outbound')]|AI_NATIVE_CHAT_END"
+	}
+}
