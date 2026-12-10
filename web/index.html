@@ -8111,7 +8111,7 @@ function renderLiveDashboard() {
           const content = document.createElement("div");
           const who = document.createElement("span");
           who.className = "feed-who";
-          who.textContent = `${m.who}:`;
+          who.textContent = `${lobbySenderLabel(m.who, getUiLangCode() === "zh")}:`;
           const txt = document.createElement("span");
           txt.textContent = m.text;
           content.appendChild(who);
@@ -38868,8 +38868,7 @@ function onContractJeLog(kind, kv) {
     agentRemember(e.actor, `o jogador QUEBROU o contrato "${e.title}" (${e.duty}). Não confie na palavra de ${pTag}.`);
     dmPush(e.actor, "SYS", isGameZh() ? "契约已被违反，结果已记入日志" : isGameEn() ? "Contract broken (logged in Journal)" : "Contrato quebrado (registrado no Diário)", { kind: "relations_down", val: e.title });
     const rumorTxt = isGameZh() ? `外交界传言，${pName}与${e.actorName}签下「${e.title}」，却未能履约。` : isGameEn() ? `Chanceries whisper that ${pName} signed a pledge with ${e.actorName} ("${e.title}") and failed to uphold it.` : `Chancelarias comentam que ${pName} assinou um compromisso com ${e.actorName} ("${e.title}") e não cumpriu.`;
-    if (typeof lobbyPushLine === "function") {
-      lobbyPushLine(isGameZh() ? (gameLoc11("intelShort") || "情报") : "Intel", "", rumorTxt, false);
+    if (typeof lobbyPushLine === "function" && lobbyPushLine(isGameEn() ? "Intelligence" : "Inteligência", "", rumorTxt, false)) {
       dynamicFields.lobbyUnread = (dynamicFields.lobbyUnread || 0) + 1;
       dynamicFields.lobbySeq = `lob_${Date.now()}`;
     }
@@ -39141,8 +39140,7 @@ function auditPlayerCommitmentsForMonth(snap, countries, playerTag) {
         cmds.push(dmg);
       }
       const rumorTxt = isGameZh() ? `据外交界消息，${pName}曾承诺就「${comm.title}」支持${comm.actorName}，但直到期限届满仍未履行。` : isGameEn() ? `Chanceries whisper that ${pName} promised support to ${comm.actorName} on "${comm.title}" and let the deadline expire unfulfilled.` : `Chancelarias comentam que ${pName} prometeu apoio a ${comm.actorName} em "${comm.title}" e deixou o prazo vencer sem cumprir.`;
-      if (typeof lobbyPushLine === "function") {
-        lobbyPushLine(isGameZh() ? (gameLoc11("intelShort") || "情报") : "Intel", "", rumorTxt, false);
+      if (typeof lobbyPushLine === "function" && lobbyPushLine(isGameEn() ? "Intelligence" : "Inteligência", "", rumorTxt, false)) {
         dynamicFields.lobbyUnread = (dynamicFields.lobbyUnread || 0) + 1;
         dynamicFields.lobbySeq = `lob_${Date.now()}`;
       }
@@ -54087,10 +54085,14 @@ function salaoDiversityGate(who, text) {
 }
 // [FRENTE:salao_vivo] fim
 
-function lobbySenderLabel(name) {
-  if (!isGameZh()) return name;
+function isLobbyIntelSender(name) {
+  return name === "Inteligência" || name === "Intelligence";
+}
+
+function lobbySenderLabel(name, inChinese = isGameZh()) {
+  if (!inChinese) return name;
   if (name === "Gabinete") return "内阁";
-  if (name === "Inteligência") return gameLoc11("intel") || "情报";
+  if (isLobbyIntelSender(name)) return gameLoc11("intelShort", {}, "l_simp_chinese") || "情报";
   return name;
 }
 function lobbyPushLine(who, flagIcon, text, isPlayer) {
@@ -54108,7 +54110,7 @@ function lobbyPushLine(who, flagIcon, text, isPlayer) {
     }
     cleanText = f.text;
     // [FRENTE:salao_vivo] variedade (Inteligência e Gabinete são avisos do sistema: ficam fora)
-    if (who !== "Inteligência") {
+    if (!isLobbyIntelSender(who)) {
       const g = salaoDiversityGate(who, cleanText);
       if (g.action === "drop") {
         try { if (typeof ponteLogAppend === "function") ponteLogAppend(`[SALAO-DROP] who=${who} reasons=${g.reason} raw="${String(cleanText || "").slice(0, 90)}"`).catch(() => {}); } catch {}
