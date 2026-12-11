@@ -12417,6 +12417,23 @@ function mindCardsYml(snapIn, countriesIn, playerTagIn) {
 const DIPLOMATIC_INBOX_SLOTS = 5;
 const DIPLOMATIC_INBOX_PREV_MAX = 65;
 
+const DIPLOMATIC_INBOX_LIVE_REVISIONS_KEY = "vic3_ai_inbox_live_revisions";
+let diplomaticInboxLiveRevisions = [];
+try {
+  const saved = JSON.parse(lsGet(DIPLOMATIC_INBOX_LIVE_REVISIONS_KEY) || "[]");
+  if (Array.isArray(saved)) diplomaticInboxLiveRevisions = saved.filter(seq => /^bub_\d+_\d+$/.test(seq));
+} catch {}
+
+function setDiplomaticInboxLiveRevisions(revisions) {
+  diplomaticInboxLiveRevisions = revisions;
+  try { lsSet(DIPLOMATIC_INBOX_LIVE_REVISIONS_KEY, JSON.stringify(revisions)); } catch {}
+}
+
+function acknowledgeDiplomaticInboxLiveRevision(seq) {
+  const index = diplomaticInboxLiveRevisions.indexOf(seq);
+  if (index > 0) setDiplomaticInboxLiveRevisions(diplomaticInboxLiveRevisions.slice(index));
+}
+
 function nextDiplomaticInboxSeq() {
   if (typeof councilState === "undefined" || !councilState) return 1;
   councilState.inboxSeq = (Number(councilState.inboxSeq) || 0) + 1;
@@ -12750,9 +12767,14 @@ function syncDiplomaticInboxSlots(snap, countries, playerTag, opts = {}) {
 function buildDiplomaticInboxYmlLines(snap, countries, playerTag) {
   const inbox = buildDiplomaticInboxSlots(snap, countries, playerTag);
   if (typeof dynamicFields !== "undefined" && dynamicFields) dynamicFields.inbox = inbox;
+  // A localization snapshot covers the live revisions already issued when it was built.
+  // Keep the last applied live revision and newer writes until the game acknowledges a newer one.
+  const revision = diplomaticInboxLiveRevisions.at(-1) || "localization";
   const lines = [
     ` AI_INBOX_COUNT:0 "${inbox.count}"`,
-    ` AI_INBOX_UNREAD:0 "${inbox.unreadCount}"`
+    ` AI_INBOX_UNREAD:0 "${inbox.unreadCount}"`,
+    ` AI_INBOX_REVISION:0 "${revision}"`,
+    ...diplomaticInboxLiveRevisions.map(seq => ` AI_INBOX_COVERS_${seq}:0 "${revision}"`)
   ];
   for (let i = 0; i < DIPLOMATIC_INBOX_SLOTS; i++) {
     const sl = inbox.slots[i] || null;
@@ -13952,6 +13974,8 @@ function writeLiveBubblesGui(opts = {}) {
         if (!forceNew && bodySig === lastLiveBubblesBodySig && lastLiveBubblesSeq !== "bub_disk_0") continue;
         liveBubblesSeqNum = (liveBubblesSeqNum + 1) % 1000000;
         const bseq = `bub_${Date.now()}_${liveBubblesSeqNum}`;
+        cmds.push(`\t\ton_start = "[GetVariableSystem.Set('ai_inb_revision', '${bseq}')]"`);
+        setDiplomaticInboxLiveRevisions([...diplomaticInboxLiveRevisions, bseq]);
         cmds.push(`\t\ton_start = "[GetVariableSystem.Set('ai_lb_loaded_seq', '${bseq}')]"`);
         cmds.push(`\t\ton_start = "[GetVariableSystem.Set('ai_lb_seq', '${bseq}')]"`);
         cmds.push(livePTag ? `\t\ton_start = "[GetVariableSystem.Set('ai_live_save_tag', '${escLiveGuiStr(livePTag, 8)}')]"` : `\t\ton_start = "[GetVariableSystem.Clear('ai_live_save_tag')]"`);
@@ -16987,6 +17011,7 @@ async function pollDebugLog(initialScan) {
             seq = parts[0];
           }
           if (ch && seq) liveAckSeqs[ch] = seq;
+          if (ch === "bubbles") acknowledgeDiplomaticInboxLiveRevision(seq);
           if (ch === "dm" && pendingVoiceUtterance && pendingVoiceUtterance.isPlayerReply && typeof flushPendingFunnyVoice === "function") {
             const _tSnap = pendingVoiceUtterance.tag;
             const _qSnap = pendingVoiceUtterance.queuedAt;
