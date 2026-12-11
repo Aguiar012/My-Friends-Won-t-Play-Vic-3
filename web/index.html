@@ -32694,7 +32694,17 @@ function proposalQueueSync() {
     if (p.fromTag && isDeadTag(p.fromTag)) return false;
     if (mi != null && Number.isFinite(p.month)) {
       const age = mi - p.month;
-      if (p.pendingTprop && age >= PROPOSAL_PENDING_MAX_AGE_MONTHS) return false;
+      if (p.pendingTprop && age >= PROPOSAL_PENDING_MAX_AGE_MONTHS) {
+        if (p.fromTag) {
+          clearBridgeTreatyProposalSent(p.fromTag, p.article);
+          const message = isGameEn()
+            ? "Delivery of this treaty proposal was not confirmed. Check your diplomatic letters before asking for it again."
+            : "O envio desta proposta de tratado não foi confirmado. Confira suas cartas diplomáticas antes de pedir o reenvio.";
+          dmPush(p.fromTag, "SYS", message, { kind: "info", alreadyLocalized: true, skipMetaPlan: true });
+          chatEventsSchedulePublish();
+        }
+        return false;
+      }
       if (age >= PROPOSAL_QUEUE_MAX_AGE_MONTHS) {
         // [FRENTE:prop_ritmo] chegou ao jogador e expirou sem resposta = ignorada: a potência espera 12 meses e fica sabendo
         if (p.fromTag && p.article && p.article !== "audience_decree") {
@@ -54852,7 +54862,6 @@ function onPlanDone(seq) {
   const miDone = gmNow(); // [FRENTE:relogio]
   stStats.planDoneCount = (stStats.planDoneCount || 0) + 1;
   stStats.lastPlanDoneAt = nowTs;
-  const executedTpropEvs = new Set();
   const doneCmdSummaries = [];
   for (const grp of executedGroups) {
     const gid = grp && grp._gid;
@@ -54872,10 +54881,6 @@ function onPlanDone(seq) {
     let hasStoryCmd = false;
     for (const cmd of (grp || [])) {
       const sCmd = String(cmd || "");
-      // [FRENTE:prop_dedup] início — rastreia tanto ai_tprop.<n> quanto ai_txch.<n> para não deixar pendingTprop órfão
-      const mt = sCmd.match(/^event\s+(ai_tprop|ai_txch)\.(\d+)\b/i);
-      if (mt) executedTpropEvs.add(`${mt[1].toLowerCase()}:${parseInt(mt[2], 10)}`);
-      // [FRENTE:prop_dedup] fim
       if (/^event\s+ai_story[1-4]\.\d+\b/i.test(sCmd)) hasStoryCmd = true;
     }
     if (hasStoryCmd) {
@@ -54899,17 +54904,6 @@ function onPlanDone(seq) {
     const arr = [...executedGroupIds].slice(-200);
     executedGroupIds.clear();
     arr.forEach(x => executedGroupIds.add(x));
-  }
-  if (executedTpropEvs.size) {
-    // [FRENTE:prop_dedup] casa tprop:<id> ou txch:<id> corretamente com p.cmd / p.tpropEv
-    const unconfirmed = proposalQueueGet().filter(p => {
-      if (!p || !p.pendingTprop) return false;
-      const ns = /ai_txch\./i.test(String(p.cmd || "")) || String(p.article || "").startsWith("xch_") ? "ai_txch" : "ai_tprop";
-      return executedTpropEvs.has(`${ns}:${Number(p.tpropEv)}`);
-    });
-    for (const p of unconfirmed) {
-      onTreatyProposalFailed(p.fromTag, p.article, "sem AI_TPROP_OK após PLAN_DONE");
-    }
   }
   dynamicFields.planPending = dynamicFields.planPending || [];
   try { if (typeof pruneObsoletePlanQueue === "function") pruneObsoletePlanQueue(); } catch {} // [FRENTE:3e_fila] poda guerras encerradas antes de promover
