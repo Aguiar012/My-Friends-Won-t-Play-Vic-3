@@ -16290,9 +16290,6 @@ async function pollDebugLog(initialScan) {
       debugLogOffset = 0;
     }
     if (!initialScan && file.size === debugLogOffset && !tail && !rotated) { updateReadyBadge(); return; }
-    if (!initialScan) lastGameLiveTs = Date.now();
-    updateReadyBadge();
-
     const startByte = initialScan ? Math.max(0, file.size - 250000) : debugLogOffset;
     const bytes = new Uint8Array(await file.slice(startByte).arrayBuffer());
     // Leitura ao vivo: deixa a linha incompleta em bytes para decodificar o UTF-8 só quando chegar a quebra de linha.
@@ -16301,6 +16298,8 @@ async function pollDebugLog(initialScan) {
     debugLogOffset = startByte + completeBytes;
     debugLogHeadSig = headSig;
     const chunkText = (tail && !tail.endsWith("\n") ? tail + "\n" : tail) + rawNew;
+    if (!initialScan && chunkText) lastGameLiveTs = Date.now();
+    updateReadyBadge();
 
     let gpCacheDirty = false;          // [FRENTE:sem_pausa] salva gpCache 1x ao fim do chunk (evita ~150x LZW sincrono por retrato)
     let completedSnapInChunk = null;   // [FRENTE:sem_pausa] consolida multiplos retratos no mesmo chunk em 1 unica entrega
