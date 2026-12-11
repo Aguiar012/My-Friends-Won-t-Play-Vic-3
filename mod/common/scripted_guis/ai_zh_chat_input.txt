@@ -2,6 +2,6 @@
 	scope = country
 	is_valid = { is_player = yes }
 	effect = {
-		debug_log = "AI_NATIVE_CHAT|[GetVariableSystem.Get('ai_echo_target')]|[GetVariableSystem.Get('ai_native_chat_outbound')]|AI_NATIVE_CHAT_END"
+		debug_log = "AI_NATIVE_CHAT|v2|[GetVariableSystem.Get('ai_echo_target')]|[GetVariableSystem.Get('ai_await_seq')]|[GetVariableSystem.Get('ai_native_chat_outbound')]|AI_NATIVE_CHAT_END"
 	}
 }

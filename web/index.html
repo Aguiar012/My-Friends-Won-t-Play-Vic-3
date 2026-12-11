@@ -16224,10 +16224,11 @@ function handleNativeLobbyLog(line, initialScan) {
   let part = line;
   if (prefix) {
     const record = line.slice(prefix[0].length);
-    const separator = record.indexOf("|");
-    const target = separator < 0 ? "" : record.slice(0, separator).trim();
-    nativeLobbyRecord = { target, lines: [], historical: initialScan };
-    part = record.slice(separator + 1);
+    const header = (record.startsWith("v2|") ? /^v2\|([^|]+)\|([^|]*)\|/ : /^([^|]+)\|/).exec(record);
+    const target = header ? header[1].trim() : "";
+    const awaitSeq = header?.[2]?.trim() || "";
+    nativeLobbyRecord = { target, awaitSeq, lines: [], historical: initialScan };
+    part = header ? record.slice(header[0].length) : record;
   } else if (!nativeLobbyRecord || /^\[\d{2}:\d{2}:\d{2}\]\[[^\]\r\n]+:\d+\]:/.test(line)) {
     nativeLobbyRecord = null;
     return false;
@@ -16237,11 +16238,15 @@ function handleNativeLobbyLog(line, initialScan) {
   nativeLobbyRecord.lines.push(end ? part.slice(0, end.index) : part);
   if (!end) return true;
 
-  const { target, lines, historical } = nativeLobbyRecord;
+  const { target, awaitSeq, lines, historical } = nativeLobbyRecord;
   nativeLobbyRecord = null;
-  if (!historical && !initialScan && /^(?:[A-Z][A-Z0-9]{2}|TODOS|DECRETO|GRP:[^|\r\n]+|AUD:[^|\r\n]*)$/i.test(target)) {
+  const isPrivate = /^[A-Z][A-Z0-9]{2}$/i.test(target);
+  if (!historical && !initialScan && (isPrivate || /^(?:TODOS|DECRETO|GRP:[^|\r\n]+|AUD:[^|\r\n]*)$/i.test(target))) {
     lastDebugLogActivity = Date.now();
-    onInGameRequest(`LOBBY|${target}|native`, lines.join("\n"));
+    const text = lines.join("\n");
+    const privateAwaitSeq = isPrivate && text.trim() ? awaitSeq : "";
+    if (privateAwaitSeq) holdReplySeqForGame(privateAwaitSeq);
+    onInGameRequest(`LOBBY|${target}|native`, text, privateAwaitSeq);
   }
   return true;
 }
@@ -54070,7 +54075,7 @@ async function flushPlayer() {
   catch (e) { console.warn("jogador", e); }
   finally {
     if (typeof councilSessionEpoch !== "number" || councilSessionEpoch === _ep) {
-      bumpReply();
+      bumpReply(Boolean(job.nativeAwaitSeq && job.nativeAwaitSeq === dynamicFields.replySeq));
       await writeDynamicYml();
     }
     playerBusy = false;
@@ -54984,7 +54989,7 @@ setInterval(() => {
   bridgeBeat();
 }, 20000);
 
-function onInGameRequest(payload, nativeLobbyText = null) {
+function onInGameRequest(payload, nativeLobbyText = null, nativeAwaitSeq = "") {
   if (payload.startsWith("MENU_PING|")) {
     // No menu principal não há partida rodando: limpa travas de sessão anterior (ex.: Alt+F4/reinício)
     lastGameRunSeen = 0;
@@ -55286,7 +55291,7 @@ function onInGameRequest(payload, nativeLobbyText = null) {
       return;
     }
     if (msg && /^[A-Z][A-Z0-9]{2}$/.test(target.toUpperCase()) && target.toUpperCase() !== "TODOS") {
-      playerQueue.push({ kind: "dm", target: target.toUpperCase(), text: msg, isNative });
+      playerQueue.push({ kind: "dm", target: target.toUpperCase(), text: msg, isNative, nativeAwaitSeq: isNative ? nativeAwaitSeq : "" });
       flushPlayer();
       return;
     }

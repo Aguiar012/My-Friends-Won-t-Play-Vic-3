@@ -4901,9 +4901,9 @@ widget = {
 						onclick = "[GetVariableSystem.Set('ai_echo_lobby_seq', Localize('AI_LOBBY_SEQ'))]"
 						onclick = "[GetVariableSystem.Clear('ai_send_failed')]"
 						onclick = "[GetVariableSystem.Clear('ai_lhas_text')]"
-						onclick = "[GetVariableSystem.Set('ai_lsend', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_await_seq', Localize('AI_REPLY_SEQ'))]"
 						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_lsend', 'yes')]"
 					}
 					button = {
 						using = default_button_primary_action
@@ -4921,9 +4921,9 @@ widget = {
 						onclick = "[GetVariableSystem.Set('ai_echo_lobby_seq', Localize('AI_LOBBY_SEQ'))]"
 						onclick = "[GetVariableSystem.Clear('ai_send_failed')]"
 						onclick = "[GetVariableSystem.Clear('ai_lhas_text')]"
-						onclick = "[GetVariableSystem.Set('ai_lsend', 'yes')]"
 						onclick = "[GetVariableSystem.Set('ai_await_seq', Localize('AI_REPLY_SEQ'))]"
 						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_lsend', 'yes')]"
 					}
 					button = {
 						using = default_button
@@ -4947,8 +4947,8 @@ widget = {
 							on_start = "[GetVariableSystem.Set('ai_echo_target', Select_CString(GetVariableSystem.Exists('ai_lobby_target'), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))]"
 							on_start = "[GetVariableSystem.Set('ai_echo_dm', Select_CString(GetVariableSystem.Exists('ai_dm_idx'), GetVariableSystem.Get('ai_dm_idx'), 'PUB'))]"
 							on_start = "[GetVariableSystem.Set('ai_echo_lobby_seq', Localize('AI_LOBBY_SEQ'))]"
-							on_start = "[GetVariableSystem.Clear('ai_send_failed')]" on_start = "[GetVariableSystem.Clear('ai_lhas_text')]" on_start = "[GetVariableSystem.Set('ai_lsend', 'yes')]"
-							on_start = "[GetVariableSystem.Set('ai_await_seq', Localize('AI_REPLY_SEQ'))]" on_start = "[GetVariableSystem.Set('ai_await', 'yes')]"
+							on_start = "[GetVariableSystem.Clear('ai_send_failed')]" on_start = "[GetVariableSystem.Clear('ai_lhas_text')]"
+							on_start = "[GetVariableSystem.Set('ai_await_seq', Localize('AI_REPLY_SEQ'))]" on_start = "[GetVariableSystem.Set('ai_await', 'yes')]" on_start = "[GetVariableSystem.Set('ai_lsend', 'yes')]"
 						}
 						state = {
 							name = "ai_enter_do_send_live"
@@ -4958,8 +4958,8 @@ widget = {
 							on_start = "[GetVariableSystem.Set('ai_echo_target', Select_CString(GetVariableSystem.Exists('ai_lobby_target'), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))]"
 							on_start = "[GetVariableSystem.Set('ai_echo_dm', Select_CString(GetVariableSystem.Exists('ai_dm_idx'), GetVariableSystem.Get('ai_dm_idx'), 'PUB'))]"
 							on_start = "[GetVariableSystem.Set('ai_echo_lobby_seq', Localize('AI_LOBBY_SEQ'))]"
-							on_start = "[GetVariableSystem.Clear('ai_send_failed')]" on_start = "[GetVariableSystem.Clear('ai_lhas_text')]" on_start = "[GetVariableSystem.Set('ai_lsend', 'yes')]"
-							on_start = "[GetVariableSystem.Set('ai_await_seq', Localize('AI_REPLY_SEQ'))]" on_start = "[GetVariableSystem.Set('ai_await', 'yes')]"
+							on_start = "[GetVariableSystem.Clear('ai_send_failed')]" on_start = "[GetVariableSystem.Clear('ai_lhas_text')]"
+							on_start = "[GetVariableSystem.Set('ai_await_seq', Localize('AI_REPLY_SEQ'))]" on_start = "[GetVariableSystem.Set('ai_await', 'yes')]" on_start = "[GetVariableSystem.Set('ai_lsend', 'yes')]"
 						}
 						state = {
 							name = "ai_enter_cancel_empty"
