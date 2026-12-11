@@ -6165,6 +6165,7 @@ let modVersionFileHandle = null;
 let bridgeOutdated = false;
 let modLocEnHandle = null;
 let debugLogOffset = 0;
+let nativeLobbyRecord = null;
 let debugLogHeadSig = ""; // [FRENTE:sem_pausa] assinatura dos primeiros 256 bytes p/ detectar rotacao mesmo com file.size >= debugLogOffset
 let pollTimer = null;
 let pollWorker = null;
@@ -16220,23 +16221,33 @@ async function readRotatedDebugTail(logsDir, headSig, offset) {
 }
 function handleNativeLobbyLog(line, initialScan) {
   const prefix = /^\[[^\]\r\n]+\]\[jomini_effect_impl\.cpp:\d+\]:\s*common[\\/]scripted_guis[\\/]ai_zh_chat_input\.txt:\d+:\s*AI_NATIVE_CHAT\|/.exec(line);
-  if (!prefix) return false;
-  if (initialScan) return true;
+  let part = line;
+  if (prefix) {
+    const record = line.slice(prefix[0].length);
+    const separator = record.indexOf("|");
+    const target = separator < 0 ? "" : record.slice(0, separator).trim();
+    nativeLobbyRecord = { target, lines: [], historical: initialScan };
+    part = record.slice(separator + 1);
+  } else if (!nativeLobbyRecord || /^\[\d{2}:\d{2}:\d{2}\]\[[^\]\r\n]+:\d+\]:/.test(line)) {
+    nativeLobbyRecord = null;
+    return false;
+  }
 
-  const record = line.slice(prefix[0].length);
-  const end = /\|AI_NATIVE_CHAT_END[ \t]*$/.exec(record);
-  const separator = record.indexOf("|");
-  if (!end || separator < 0 || separator >= end.index) return true;
-  const target = record.slice(0, separator).trim();
-  if (!/^(?:[A-Z][A-Z0-9]{2}|TODOS|DECRETO|GRP:[^|\r\n]+|AUD:[^|\r\n]*)$/i.test(target)) return true;
+  const end = /\|AI_NATIVE_CHAT_END[ \t]*$/.exec(part);
+  nativeLobbyRecord.lines.push(end ? part.slice(0, end.index) : part);
+  if (!end) return true;
 
-  lastDebugLogActivity = Date.now();
-  const text = record.slice(separator + 1, end.index);
-  onInGameRequest(`LOBBY|${target}|native`, text);
+  const { target, lines, historical } = nativeLobbyRecord;
+  nativeLobbyRecord = null;
+  if (!historical && !initialScan && /^(?:[A-Z][A-Z0-9]{2}|TODOS|DECRETO|GRP:[^|\r\n]+|AUD:[^|\r\n]*)$/i.test(target)) {
+    lastDebugLogActivity = Date.now();
+    onInGameRequest(`LOBBY|${target}|native`, lines.join("\n"));
+  }
   return true;
 }
 
 async function pollDebugLog(initialScan) {
+  if (initialScan) nativeLobbyRecord = null;
   if (!vic3DirHandle) { updateReadyBadge(); return; }
   if (usingSteamBridgeCompanion && !(steamCompanionStatus.enabled && steamCompanionStatus.orderOk)) {
     try { await checkSteamBridgeCompanionState(vic3DirHandle); renderSteamCompanionNotice(); } catch {}
@@ -16289,6 +16300,7 @@ async function pollDebugLog(initialScan) {
     let gpCacheDirty = false;          // [FRENTE:sem_pausa] salva gpCache 1x ao fim do chunk (evita ~150x LZW sincrono por retrato)
     let completedSnapInChunk = null;   // [FRENTE:sem_pausa] consolida multiplos retratos no mesmo chunk em 1 unica entrega
     const lines = chunkText ? chunkText.split(/\r?\n/) : [];
+    if (chunkText.endsWith("\n")) lines.pop(); // The final split item is not a log line.
     for (const line of lines) {
       if (handleNativeLobbyLog(line, initialScan)) continue;
       if (!initialScan) {
