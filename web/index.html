@@ -13313,6 +13313,7 @@ ${bubbleYml()}
  AI_PROPOSED_LABEL:0 "${escYml(dynamicFields.proposedLabel)}"
 ${[0,1,2,3,4,5].map(i => ` AI_PROP_C${i + 1}:0 "${escYml(sguiName(String(dynamicFields.proposedCmd || "").split(";").map(x => x.trim()).filter(x => x && x !== "event ai_gabinete.3")[i] || ""))}"`).join("\n")}
  AI_STORY_SEQ:0 "${escYml((dynamicFields.story || {}).seq || "story_0")}"
+ AI_STORY_ANSWERED_SEQ:0 "${escYml(dynamicFields.storyLast?.chosen ? dynamicFields.storyLast.seq : "story_0")}"
  AI_STORY_TITLE:0 "${escStoryTitle((dynamicFields.story || {}).title || "")}"
  AI_STORY_DESC:0 "${escStory((dynamicFields.story || {}).desc || "", (dynamicFields.story || {}).lc)}"
  AI_STORY_FLAVOR:0 "${escStory((dynamicFields.story || {}).flavor || "", (dynamicFields.story || {}).lc)}"
@@ -14092,7 +14093,7 @@ function getOpenTreatyProposalFrom(tag) {
   const t = String(tag || "").trim().toUpperCase();
   if (!t || typeof proposalQueueGet !== "function") return null;
   const mi = typeof gmNow === "function" ? gmNow() : 0;
-  const list = proposalQueueGet().filter(p => p && p.fromTag === t && p.article && p.article !== "audience_decree" && !(Number.isFinite(p.month) && (mi - p.month) >= 2));
+  const list = proposalQueueGet().filter(p => p && !p.pendingTprop && p.fromTag === t && p.article && p.article !== "audience_decree" && !(Number.isFinite(p.month) && (mi - p.month) >= PROPOSAL_QUEUE_MAX_AGE_MONTHS));
   return list.length ? list[list.length - 1] : null;
 }
 function qrFallback(t, hasOpenProposal = false) {
@@ -14181,6 +14182,7 @@ async function qrGenerate(tag, gen) {
     opts = qrSanitize(res && (res.r || res.respostas || res.replies));
   } catch (e) { why = String((e && e.message) || e || "").slice(0, 60); }
   if (gen !== qrGen[tag]) return;   // o jogador já respondeu, ou chegou fala nova
+  if (openProp?.seq !== getOpenTreatyProposalFrom(tag)?.seq) return;
   if (opts.length < 3) {
     if (why || !opts.length) { try { ponteLogAppend(`[QR] tag=${tag} reserva (${why || "vazio"})`).catch(() => {}); } catch {} }
     for (const f of qrFallback(lastAi.text, !!openProp)) { if (opts.length >= 3) break; if (!opts.some(o => o.toLowerCase() === f.toLowerCase())) opts.push(f); }
@@ -15383,6 +15385,7 @@ async function flushGazette() {
 }
 
 let diploParsing = null;   // 18/11: pedido diplomatico vanilla em leitura (AI_DIPLO_START..END)
+let treatyParsing = null;
 let worldParsing = null;   // 18/11: guerra, anexacao, paz, recuo ou tratado vanilla (AI_WORLD_START..END)
 let playerWarAidParsing = null; // [FRENTE:3b_war_aid] jogador entrou em jogada/guerra a favor de uma IA (AI_PLAYER_WAR_AID_*)
 let playerActParsing = null; // [FRENTE:player_act_bus] barramento unificado de gestos do jogador (AI_PLAYER_ACT_*)
@@ -15445,6 +15448,7 @@ function worldBucketKey(ev) {
   // Item 35: coalescer resultados de guerra (annex/war_won/wargoal) pelo ALVO derrotado, para nao duplicar por participante/sudito
   if (WORLD_WAR_OUTCOME_KINDS.has(ev.kind) && tgt) return `war_tgt:${tgt}`;
   const pair = [act, tgt].sort().join("-");
+  if (ev.kind === "treaty_signed") return `${pair}|treaty_signed|${ev.detail || ""}`;
   if (ev.kind === "play_sway") {
     const jb = (ev.backers || []).find(b => b && b.joined) || (ev.backers || [])[0];
     const jt = String((jb && jb.tag) || (ev.swaySide && ev.swaySide.tag) || "").toUpperCase();
@@ -16005,14 +16009,6 @@ function enqueueWorldEvent(ev) {
   const curDate = (gameState && gameState.date) || "";
   if (ev.kind === "annex" && ev.target && ev.actor !== ev.target) markCountryDead(ev.target, curDate);
   const pTag = String((gameState && gameState.tag) || "").toUpperCase();
-  // [FRENTE:treaty_sync] tratado nativo assinado com o jogador: limpa proposalQueue (1/1) e grava na memória da IA imediatamente
-  if (ev.kind === "treaty_signed" && pTag && (ev.actor === pTag || ev.target === pTag)) {
-    const otherTag = ev.actor === pTag ? ev.target : ev.actor;
-    const otherName = ev.actor === pTag ? (ev.targetName || ev.target) : (ev.actorName || ev.actor);
-    if (otherTag && typeof onNativeTreatySignedWithPlayer === "function") {
-      try { onNativeTreatySignedWithPlayer(otherTag, otherName); } catch (e) { console.warn("[treaty_sync]", e); }
-    }
-  }
   const now = Date.now();
   // war_end redundante quando ja houve/ha desfecho mais forte (annex/war_won/wargoal) envolvendo um dos lados
   if (ev.kind === "war_end") {
@@ -16053,6 +16049,10 @@ function enqueueWorldEvent(ev) {
       pend.ev.actorName = ev.actorName || pend.ev.actorName;
     }
     return;
+  }
+  if (ev.kind === "treaty_signed" && pTag && (ev.actor === pTag || ev.target === pTag)) {
+    const otherTag = ev.actor === pTag ? ev.target : ev.actor;
+    onNativeTreatySignedWithPlayer(otherTag, ev.detail);
   }
   const slot = { ev: { ...ev, witnesses: (ev.witnesses || []).slice() }, timer: null };
   worldPendingByKey[key] = slot;
@@ -16200,6 +16200,7 @@ async function readRotatedDebugTail(logsDir, headSig, offset) {
       const h = await f.slice(0, Math.min(f.size, 256)).text();
       if (h && (h.startsWith(headSig) || headSig.startsWith(h))) { k = i; break; }
     }
+    if (k < 0) treatyParsing = null;
   }
   if (k < 0) {
     const f = files[0];
@@ -16226,6 +16227,7 @@ async function pollDebugLog(initialScan) {
   }
   try { maybeRecheckGameLang(); } catch {}   // [FRENTE:idiomas11]
   try {
+    if (initialScan || !debugLogHeadSig) treatyParsing = null;
     const logsDir = await vic3DirHandle.getDirectoryHandle("logs", { create: false });
     const dbgHandle = await logsDir.getFileHandle("debug.log", { create: false });
     const file = await dbgHandle.getFile();
@@ -17142,21 +17144,28 @@ async function pollDebugLog(initialScan) {
         }
       } else if (!initialScan && line.includes("AI_TPROP_OK|")) {
         const kv = parseKvPipe(line.split("AI_TPROP_OK|")[1]);
-        onTreatyProposalConfirmed(kv.actor || kv.from || dynamicFields.proposedFrom, kv.article);
+        onTreatyProposalConfirmed(kv.actor || kv.from, kv.article, kv.to);
       } else if (!initialScan && line.includes("AI_TPROP_FAIL|")) {
         const kv = parseKvPipe(line.split("AI_TPROP_FAIL|")[1]);
-        onTreatyProposalFailed(kv.actor || kv.from || dynamicFields.proposedFrom, kv.article, "AI_TPROP_FAIL", kv.reason || "reqs", { ev: kv.ev || "", to: kv.to || "" });
+        onTreatyProposalFailed(kv.actor || kv.from, kv.article, "AI_TPROP_FAIL", kv.reason || "reqs", { ev: kv.ev || "", to: kv.to || "" });
       } else if (!initialScan && line.includes("AI_TREATY_OK|")) {
-        // [FRENTE:tratados] início — confirma tratado oficial em grupos ativos (libera selo de tratado confirmado)
         const kv = parseKvPipe(line.split("AI_TREATY_OK|")[1]);
-        const aTag = String(kv.actor || "").toUpperCase();
-        if (aTag && (kv.article === "alliance" || kv.article === "defensive_pact" || kv.article === "join_power_bloc") && councilState && Array.isArray(councilState.groups)) {
+        treatyParsing = { actor: String(kv.actor || "").toUpperCase(), article: kv.article, epoch: councilSessionEpoch };
+      } else if (!initialScan && line.includes("AI_TREATY_OK2|")) {
+        const kv = parseKvPipe(line.split("AI_TREATY_OK2|")[1]);
+        const first = treatyParsing;
+        treatyParsing = null;
+        const other = String(kv.other || "").toUpperCase();
+        if (first?.actor && first.epoch === councilSessionEpoch && other && first.article === kv.article &&
+            ["alliance", "defensive_pact", "join_power_bloc"].includes(kv.article) && Array.isArray(councilState?.groups)) {
           for (const g of councilState.groups) {
-            if (g && g.status === "active" && (g.leader === aTag || (g.members || []).includes(aTag))) g.officialTreatyConfirmed = true;
+            if (g?.status !== "active") continue;
+            const partner = g.leader === first.actor ? other : g.leader === other ? first.actor : "";
+            if (partner && (g.members || []).includes(partner)) g.officialTreatyConfirmed = true;
           }
         }
-        // [FRENTE:tratados] fim
       } else if (!initialScan && line.includes("AI_TREATY_FAIL|")) {
+        treatyParsing = null;
         const kv = parseKvPipe(line.split("AI_TREATY_FAIL|")[1]);
         if (kv.actor && councilState) {
           councilState.treatyFailLog = (councilState.treatyFailLog || []).concat([{
@@ -19227,6 +19236,7 @@ function councilResetUi(clearStoryStorage = false, opts = {}) {
   dynamicFields.gchat = { count: 0, preview: "", lines: [] }; // [FRENTE:general_chat_dock]
   dynamicFields.notes = [];
   dynamicFields.noteSeq = "note_0";
+  treatyParsing = null;
   dynamicFields.planGroups = [];
   dynamicFields.planQueue = [];
   dynamicFields.planPending = [];
@@ -24631,7 +24641,9 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
     marketBlock: buildMarketPromptBlock(c.tag, playerTag, snap),
     memory: (() => {   // [FRENTE:chat_fix 24/11] a IA precisa saber o que ELA MESMA já mandou na carta do topo (valores reais)
       const pend = (typeof proposalQueueGet === "function" ? proposalQueueGet() : []).filter(p => p && String(p.fromTag || "").toUpperCase() === String(c.tag).toUpperCase() && !p.resolved && !p.rejected).slice(-2);
-      const pl = pend.map(p => `PROPOSTA FORMAL QUE VOCÊ JÁ MANDOU AO JOGADOR (está na carta do topo; é SUA, nunca negue nem esqueça os termos): ${String(p.desc || p.label || p.articleLabel || "").slice(0, 220)}. Se ele achar caro, assuma o que propôs e ofereça outra troca (preencha treaty com a nova).`);
+      const pl = pend.map(p => p.pendingTprop
+        ? `Proposta de ${p.articleLabel || p.article} aguardando confirmação do jogo. NÃO diga que já chegou ao jogador nem peça uma resposta ou reenvie.`
+        : `PROPOSTA FORMAL QUE VOCÊ JÁ MANDOU AO JOGADOR (está na carta do topo; é SUA, nunca negue nem esqueça os termos): ${String(p.desc || p.label || p.articleLabel || "").slice(0, 220)}. Se ele achar caro, assuma o que propôs e ofereça outra troca (preencha treaty com a nova).`);
       return [typeof playerIdentityLine === "function" ? playerIdentityLine(playerTag, snap) : "", warFact, allyWarFact, allyPlayFact, blocFact, notLeaderFact, treatyFact].filter(Boolean).concat(pl, cashFact ? [cashFact] : [], [rulesFact], memLines).slice(0, 12);
     })(),
     history: (typeof getPostSuccessionDmThread === "function" ? getPostSuccessionDmThread(c.tag, 8) : dmThread(c.tag).slice(-8)).map(m => ({ who: m.who === "PLAYER" ? "jogador" : (m.who === "SYS" ? "[registro do jogo]" : "você"), text: String(m.text || "").slice(0, 180) })),   // [NOITE27:tom] [FRENTE:sucessao] cartões do sistema não são falas da IA e falas do antecessor não viram rancor do sucessor
@@ -32520,19 +32532,36 @@ function isTreatyArticleBlockedForAgent(a, article, mi = gmNow()) {
   const span = (a.failedTreatyMonths && a.failedTreatyMonths[article]) || 12;
   return Number.isFinite(at) && (mi - at) < span;
 }
-function onTreatyProposalConfirmed(fromRaw, articleRaw) {
+function treatyReceiptArticle(article) {
+  const base = key => AGENT_TREATIES[key]?.baseKey || key;
+  return article.startsWith("xch_") ? "xch_" + article.slice(4).split("__").map(base).join("__") : base(article);
+}
+function pendingTreatyProposal(from, article, to) {
+  if (!from || !article || !councilState) return null;
+  const player = String(gameState?.tag || councilState.playerTag || "").toUpperCase();
+  if (to && player && String(to).toUpperCase() !== player) return null;
+  const matches = proposalQueueGet().filter(p => p?.pendingTprop && p.fromTag === from && p.article &&
+    treatyReceiptArticle(p.article) === treatyReceiptArticle(article));
+  return matches.length === 1 ? matches[0] : null;
+}
+function releasePendingProposal(item) {
+  clearBridgeTreatyProposalSent(item.fromTag, item.requestedArticle || item.article);
+  const sent = councilState.playerPropSent;
+  if (!Array.isArray(sent)) return;
+  const index = sent.findIndex(s => s && s.seq && s.seq === item.seq && s.from === item.fromTag);
+  if (index >= 0) sent.splice(index, 1);
+}
+function onTreatyProposalConfirmed(fromRaw, articleRaw, to) {
   const from = String(fromRaw || "").trim().toUpperCase();
-  const article = String(articleRaw || "").trim();
-  const artLbl = formatTreatyLabel(article);
-  if (!from) return;
-  const q = proposalQueueGet();
-  const item = q.find(p => p && p.fromTag === from && (!article || p.article === article))
-    || q.find(p => p && p.fromTag === from && p.pendingTprop);
-  if (item) {
-    item.pendingTprop = false;
-    item.confirmed = true;
-    item.confirmedAt = Date.now();
-  }
+  const item = pendingTreatyProposal(from, String(articleRaw || "").trim(), to);
+  if (!item) return;
+  const artLbl = item.articleLabel || formatTreatyLabel(item.article);
+  item.pendingTprop = false;
+  item.confirmed = true;
+  item.confirmedAt = Date.now();
+  item.month = gmNow();
+  agentGet(from).lastTreaty = item.month;
+  if (item.article.startsWith("xch_")) recordExchangeOffered(from, item.article, item.month);
   proposalQueueSync();
   agentRemember(from, `minha proposta formal de ${artLbl} chegou à mesa do jogador (envelope diplomático)`);
   dmPush(from, "SYS", typeof getTreatyOfferHintLoc === "function" ? getTreatyOfferHintLoc() : (isGameEn() ? "Sent to top diplomatic letter — click Accept as-is. To counter-offer, reply here in chat (don't use Vic 3's Negotiate button)" : "Enviada na carta do topo — clique Aceitar direto. Para contrapropor, responda aqui no chat (não clique Negociar no jogo)"), { kind: "treaty_offer", val: artLbl });
@@ -32550,35 +32579,16 @@ function onTreatyProposalConfirmed(fromRaw, articleRaw) {
 }
 function onTreatyProposalFailed(fromRaw, articleRaw, cause = "AI_TPROP_FAIL", reason = "reqs", extra = {}) {
   const from = String(fromRaw || "").trim().toUpperCase();
-  const article = String(articleRaw || "").trim();
+  const item = pendingTreatyProposal(from, String(articleRaw || "").trim(), extra.to);
+  if (!item) return;
+  const article = item.article;
   const reasonNorm = String(reason || "reqs").trim().toLowerCase();
-  const evNum = Number((extra && extra.ev) || 0) || 0;
-  const artLbl = formatTreatyLabel(article);
-  if (!from) return;
-  clearBridgeTreatyProposalSent(from, article);
-  // 1) Remove da proposalQueue para zerar aviso e contador (1/1 -> 0) sem penalidade de confiança nem lockout
-  const q = proposalQueueGet();
-  councilState.proposalQueue = q.filter(p => !(p && p.fromTag === from && (!article || p.article === article || p.pendingTprop || (evNum > 0 && Number(p.tpropEv) === evNum))));
-  // 1b) Remove a entrada recém-registrada em playerPropSent para que falha técnica não trave o portão 1/mês ou 1/ano!
+  const evNum = Number(extra.ev || item.tpropEv) || 0;
+  const artLbl = item.articleLabel || formatTreatyLabel(article);
+  releasePendingProposal(item);
+  councilState.proposalQueue = proposalQueueGet().filter(p => p !== item);
   const mi = gmNow(); // [FRENTE:relogio]
-  if (councilState && Array.isArray(councilState.playerPropSent) && councilState.playerPropSent.length) {
-    let removedIdx = -1;
-    for (let i = councilState.playerPropSent.length - 1; i >= 0; i--) {
-      const s = councilState.playerPropSent[i];
-      const sGm = s ? (Number.isFinite(s.gm) ? s.gm : s.month) : -999;
-      if (s && s.from === from && Math.abs(mi - sGm) <= 2) { removedIdx = i; break; }
-    }
-    if (removedIdx >= 0) councilState.playerPropSent.splice(removedIdx, 1);
-  }
   proposalQueueSync();
-  // 2) Remove eventual card otimista "Proposta enviada..." desse tratado na DM
-  const th = dmThread(from);
-  for (let i = th.length - 1; i >= 0; i--) {
-    const m = th[i];
-    if (m && m.who === "SYS" && m.kind === "treaty_offer" && (!artLbl || !m.val || String(m.val).toLowerCase() === artLbl.toLowerCase())) {
-      th.splice(i, 1);
-    }
-  }
   const fromName = (findCountryByTag(from, gameState) || {}).name || from;
   const reasonMap = {
     needs_reciprocal: "artigo exige contrapartida recíproca direcionada (use troca give+get)",
@@ -32630,9 +32640,6 @@ function onTreatyProposalFailed(fromRaw, articleRaw, cause = "AI_TPROP_FAIL", re
   }
   if (reasonNorm === "notech" && (!article || TECH_GATED_ARTICLE_RE.test(article))) a.noIntlTechAt = mi;
   a.waitingPlayer = false;
-  if (Array.isArray(a.memory)) {
-    a.memory = a.memory.filter(line => !String(line || "").includes(`enviei proposta formal de tratado ao jogador: ${artLbl}`));
-  }
   const isLawCommit = article.startsWith("law_commitment_");
   const whyMem = isLawCommit
     ? `falha ao propor ${artLbl} (${reasonHuman}). Nunca chegou ao jogador: NÃO cobre resposta nem repita por 12 meses.`
@@ -32694,7 +32701,17 @@ function proposalQueueSync() {
     if (p.fromTag && isDeadTag(p.fromTag)) return false;
     if (mi != null && Number.isFinite(p.month)) {
       const age = mi - p.month;
-      if (p.pendingTprop && age >= PROPOSAL_PENDING_MAX_AGE_MONTHS) return false;
+      if (p.pendingTprop && age >= PROPOSAL_PENDING_MAX_AGE_MONTHS) {
+        if (p.fromTag) {
+          releasePendingProposal(p);
+          const message = gameLoc11("treatyUnconfirmed") || (isGameEn()
+            ? "Delivery of this treaty proposal was not confirmed. Check your diplomatic letters before asking for it again."
+            : "O envio desta proposta de tratado não foi confirmado. Confira suas cartas diplomáticas antes de pedir o reenvio.");
+          dmPush(p.fromTag, "SYS", message, { kind: "info", alreadyLocalized: true, skipMetaPlan: true });
+          chatEventsSchedulePublish();
+        }
+        return false;
+      }
       if (age >= PROPOSAL_QUEUE_MAX_AGE_MONTHS) {
         // [FRENTE:prop_ritmo] chegou ao jogador e expirou sem resposta = ignorada: a potência espera 12 meses e fica sabendo
         if (p.fromTag && p.article && p.article !== "audience_decree") {
@@ -32752,15 +32769,16 @@ function proposalEnqueue(item) {
   if (!item || !item.cmd) return null;
   const q = proposalQueueGet();
   const fromTag = String(item.fromTag || "").trim().toUpperCase();
-  // [FRENTE:prop_ritmo] o montador de comandos acabou de barrar esta proposta: não entra na mesa do jogador
-  if (item.pendingTprop && playerPropLastBlocked && playerPropLastBlocked.from === fromTag && Date.now() - playerPropLastBlocked.at < 5000) return null;
   const fromName = lobbyClean(String(item.fromName || fromTag || ""), 80);
   const article = String(item.article || "").trim();
   if (!isTreatyArticleDlcAvailable(article)) return null;   // [FRENTE:dlc_fi]
   const articleLabel = lobbyClean(String(item.articleLabel || ""), 80);
-  const existing = q.find(p => p && p.fromTag === fromTag && p.article === article && article !== "");
-  if (existing) {
+  const existing = q.find(p => p && p.fromTag === fromTag && article && (p.article === article || p.requestedArticle === article));
+  if (existing && item.pendingTprop && !existing.pendingTprop) {
+    q.splice(q.indexOf(existing), 1);
+  } else if (existing) {
     existing.fromName = fromName || existing.fromName;
+    if (existing.article !== article) return existing;
     existing.articleLabel = articleLabel || existing.articleLabel;
     existing.cmd = item.cmd;
     existing.label = item.label || existing.label;
@@ -32777,6 +32795,7 @@ function proposalEnqueue(item) {
     fromTag,
     fromName,
     article,
+    requestedArticle: item.requestedArticle || article,
     articleLabel,
     cmd: item.cmd,
     label: item.label || "",
@@ -32788,7 +32807,10 @@ function proposalEnqueue(item) {
     createdAt: Date.now()
   };
   q.push(entry);
-  if (q.length > 8) councilState.proposalQueue = q.slice(-8);
+  if (q.length > 8) {
+    const dropped = q.shift();
+    if (dropped.pendingTprop) releasePendingProposal(dropped);
+  }
   proposalQueueSync();
   return entry;
 }
@@ -32797,7 +32819,7 @@ function proposalResolve(seqToken, accepted) {
   const tok = String(seqToken || "").trim();
   let idx = -1;
   if (tok) {
-    idx = q.findIndex(p => p && p.seq === tok);
+    idx = q.findIndex(p => p && !p.pendingTprop && p.seq === tok);
     if (idx < 0) {
       // Compatibilidade: se a fila estiver vazia mas dynamicFields tiver uma proposta legada com esse seq (ou sem fila)
       if (!q.length && dynamicFields.proposedFrom && (!dynamicFields.propSeq || dynamicFields.propSeq === tok || dynamicFields.propSeq === "prop_0")) {
@@ -32813,26 +32835,40 @@ function proposalResolve(seqToken, accepted) {
       }
       return null;
     }
-  } else if (q.length > 0) {
-    idx = 0;
   } else {
     return null;
   }
   const [item] = q.splice(idx, 1);
+  if (item.fromTag) clearBridgeTreatyProposalSent(item.fromTag, item.requestedArticle || item.article);
   proposalQueueSync();
-  return { item, remaining: q.length, accepted: !!accepted };
+  return { item, remaining: councilState.proposalQueue.length, accepted: !!accepted };
 }
-function onNativeTreatySignedWithPlayer(otherRaw, otherNameRaw = "") {
+function recordTreatyRejection(item) {
+  const ag = agentGet(item.fromTag);
+  const mi = gmNow();
+  if (item.article) {
+    ag.failedTreatyAt = ag.failedTreatyAt || {};
+    ag.failedTreatyMonths = ag.failedTreatyMonths || {};
+    ag.failedTreatyAt[item.article] = mi;
+    ag.failedTreatyMonths[item.article] = PLAYER_PROP_IGNORED_COOLDOWN;
+    if (item.article.startsWith("xch_")) recordExchangeOffered(item.fromTag, item.article, mi);
+  }
+  ag.waitingPlayer = false;
+  playerPropBlockFor(item.fromTag, PLAYER_PROP_IGNORED_COOLDOWN, "recusou");
+}
+function onNativeTreatySignedWithPlayer(otherRaw, detail = "") {
   const otherTag = String(otherRaw || "").trim().toUpperCase();
   if (!otherTag) return false;
   const q = proposalQueueGet();
-  const matched = q.filter(p => p && p.fromTag === otherTag);
-  if (matched.length) {
-    councilState.proposalQueue = q.filter(p => !(p && p.fromTag === otherTag));
+  const matched = q.filter(p => p && p.fromTag === otherTag && p.article && p.article !== "audience_decree" &&
+    (!detail || p.article.replace(/^xch_/, "").split("__").some(k => _treatyBaseType(k) === detail)));
+  const head = matched.length === 1 ? matched[0] : null;
+  if (head) {
+    councilState.proposalQueue = q.filter(p => p !== head);
+    clearBridgeTreatyProposalSent(otherTag, head.requestedArticle || head.article);
     proposalQueueSync();
   }
-  const head = matched[matched.length - 1] || null;
-  const artLbl = (head && (head.articleLabel || head.title)) || "Tratado formal";
+  const artLbl = (head && (head.articleLabel || head.title)) || (detail && AGENT_TREATIES[detail] ? formatTreatyLabel(detail) : (isGameEn() ? "Formal treaty" : "Tratado formal"));
   const ag = agentGet(otherTag);
   const pName = (gameState && gameState.name) || "você";
   const trSummary = `${artLbl} com ${pName}`;
@@ -32840,7 +32876,6 @@ function onNativeTreatySignedWithPlayer(otherRaw, otherNameRaw = "") {
     ag.treaties = (ag.treaties || []).concat([trSummary]).slice(-10);
   }
   ag.waitingPlayer = false;
-  clearBridgeTreatyProposalSent(otherTag, (head && head.article) || "");
   const memLine = `o jogador ACEITOU e assinou nosso tratado formal (${artLbl}) — o acordo já está em vigor`;
   if (!(ag.memory || []).slice(-4).some(m => String(m || "").includes(memLine))) {
     agentRemember(otherTag, memLine);
@@ -32851,7 +32886,7 @@ function onNativeTreatySignedWithPlayer(otherRaw, otherNameRaw = "") {
   playerPropBlockFor(otherTag, PLAYER_PROP_ACCEPTED_COOLDOWN, "aceitou");
   const th = dmThread(otherTag);
   const lastM = th[th.length - 1];
-  const alreadyCard = !!(lastM && lastM.who === "SYS" && lastM.kind === "treaty_signed");
+  const alreadyCard = !!(lastM && lastM.who === "SYS" && lastM.kind === "treaty_signed" && lastM.val === artLbl);
   if (!alreadyCard) {
     dmPush(otherTag, "SYS", isGameEn() ? "Treaty signed with you" : "Tratado assinado com você", { kind: "treaty_signed", val: artLbl });
   }
@@ -32896,14 +32931,17 @@ function playerPropGate(fromTag, opts = {}) {
   // [FRENTE:chat_fix 24/11] + [FRENTE:deal_balance] envelope vanilla do Vic 3 expira em 30 dias (1 mês).
   // Em negociação direta no chat (PT/EN/11 idiomas), contraproposta do jogador ou novos termos da IA destravam a fila imediatamente.
   {
-    const openMine = proposalQueueGet().filter(p => p && p.fromTag === f && p.article && p.article !== "audience_decree" && !(Number.isFinite(p.month) && mi - p.month >= 1));
+    const openMine = proposalQueueGet().filter(p => p && p.fromTag === f && p.article && p.article !== "audience_decree" && !(Number.isFinite(p.month) && mi - p.month >= (p.pendingTprop ? PROPOSAL_PENDING_MAX_AGE_MONTHS : 1)));
     if (openMine.length) {
+      if (openMine.some(p => p.pendingTprop)) {
+        return { ok: false, why: "aguardando confirmação de envio pelo jogo; não afirme que a proposta já chegou" };
+      }
       const lastPl = ((typeof dmThread === "function" ? dmThread(f) : []).filter(m => m && m.who === "PLAYER").slice(-1)[0] || {}).text || ((agentGet(f).inbox || []).filter(m => m && (m.from === "PLAYER")).slice(-1)[0] || {}).text || "";   // [FRENTE:chat_fix 24/11 bateria] inbox já esvaziada aqui
       const counterRe = /recus|rejeit|cancel|manda (outra|uma nova)|nova proposta|outra proposta|outra oferta|outra coisa|refaz|mudar os termos|melhor(a|ar)? (a )?oferta|outro lado|caro|delirand|absurd|n[ãa]o (aceito|pago|quero|vou pagar)|abaix|desconto|menos|decline|reject|refuse|counter|renegotiat|different|another|instead|change|adjust|lower|cheaper|less|more|better offer|outbid|rival|too (much|high|expensive|steep)|no deal|won'?t pay|don'?t want|new (offer|proposal|deal)|resend|send (another|a new)|what about|how about|swap|switch|cambiar|baja el precio|otra oferta|mejora la oferta|dio m[aá]s|changer|baissez|autre offre|meilleure offre|offre plus|[äa]ndern|senken|anderes angebot|besseres angebot|bot mehr|zmie[ńn]|obni[żz]|inna oferta|lepsza oferta|da[łl] wi[ęe]cej|изменить|снизить|другое предложение|улучшите ставку|дал больше|de[ğg]i[şs]tir|d[üu][şs][üu]r|ba[şs]ka teklif|teklifi art[ıi]r|daha [çc]ok|条件を変|値下げ|別の提案|向こうが好条件|もっと色をつけ|조건을 바|가격을 낮|다른 제안|상대가 더|조건을 더 올려|修改条款|降低价格|换个提议|出价更高|加码/i;
       const newArtKey = String((opts && opts.newArticleKey) || "").trim();
       const lastOpenArt = String(openMine[openMine.length - 1].article || "").trim();
       const revisedInDirectDm = !!(opts && opts.directToPlayer && newArtKey && lastOpenArt && newArtKey !== lastOpenArt);
-      if (counterRe.test(String(lastPl)) || revisedInDirectDm) {
+      if (opts.directToPlayer && newArtKey && (counterRe.test(String(lastPl)) || revisedInDirectDm)) {
         councilState.proposalQueue = proposalQueueGet().filter(p => !(p && p.fromTag === f && p.article !== "audience_decree"));
         try { proposalQueueSync(); } catch {}
       } else {
@@ -32939,8 +32977,9 @@ function propClaimClean(fromTag, text) {
   const out = t.replace(PROP_CLAIM_RE, " ").replace(/\s{2,}/g, " ").trim();
   return out.length >= 12 ? out : t;
 }
-function playerPropCheckAndNote(fromTag, what, opts = {}) {
+function playerPropCheckAndNote(fromTag, what, opts, commands, evId) {
   const f = String(fromTag || "").trim().toUpperCase();
+  proposalQueueSync();
   const g = playerPropGate(f, opts);
   if (!g.ok) {
     playerPropLastBlocked = { from: f, at: Date.now() };
@@ -32971,10 +33010,20 @@ function playerPropCheckAndNote(fromTag, what, opts = {}) {
     } catch {}
     return false;
   }
-  if (!councilState) councilState = COUNCIL_FRESH();
+  if (playerPropLastBlocked?.from === f) playerPropLastBlocked = null;
+  const entry = trackTreatyProposal(f, opts.newArticleKey, commands, evId, opts.requestedArticle);
+  if (!entry) return false;
   const _gmProp = gmNow(); const gm = _gmProp; councilState.playerPropSent = (councilState.playerPropSent || []).filter(s => s && (_gmProp - (Number.isFinite(s.gm) ? s.gm : s.month)) < 24)
-    .concat([{ from: f, month: _gmProp, gm, what }]).slice(-40);
+    .concat([{ from: f, month: _gmProp, gm, what, seq: entry.seq }]).slice(-40);
   return true;
+}
+function trackTreatyProposal(fromTag, article, commands, tpropEv, requestedArticle = article) {
+  const label = formatTreatyLabel(article);
+  return proposalEnqueue({
+    fromTag, fromName: findCountryByTag(fromTag, gameState)?.name || fromTag,
+    article, requestedArticle, articleLabel: label, label, title: label,
+    cmd: commands.join("; "), pendingTprop: true, tpropEv
+  });
 }
 function playerPropBlockFor(fromTag, months, why) {
   const f = String(fromTag || "").trim().toUpperCase();
@@ -32998,6 +33047,7 @@ function buildTreatyPropCmds(proposerTag, playerTag, art, giver, opts = {}) {
     artKey = Object.keys(AGENT_TREATIES).find(k => AGENT_TREATIES[k] === art)
       || Object.keys(AGENT_TREATIES).find(k => AGENT_TREATIES[k] && AGENT_TREATIES[k].ev === art.ev && !AGENT_TREATIES[k].baseKey) || "";
   }
+  const requestedArticle = artKey;
   let effArt = art;
   if (artKey && typeof validateTreatyArticlePreconditions === "function") {
     const chk = validateTreatyArticlePreconditions(artKey, srcTag, tgtTag, {
@@ -33023,10 +33073,11 @@ function buildTreatyPropCmds(proposerTag, playerTag, art, giver, opts = {}) {
       }
     }
   }
-  if (!(opts && opts.skipPropGate) && !playerPropCheckAndNote(p, `tratado ${(effArt && effArt.label) || ""}`, { ...opts, newArticleKey: artKey })) return [];   // [FRENTE:prop_ritmo]
   const rev = !!(effArt && effArt.kind === "directed" && g === pl);
   const evId = rev ? (100 + effArt.ev) : effArt.ev;
-  return [`event ai_sel.${PLAN_TAG_INDEX[p]}`, `event ai_selo.${PLAN_TAG_INDEX[pl]}`, `event ai_tprop.${evId}`];
+  const commands = [`event ai_sel.${PLAN_TAG_INDEX[p]}`, `event ai_selo.${PLAN_TAG_INDEX[pl]}`, `event ai_tprop.${evId}`];
+  if (!opts.skipPropGate && !playerPropCheckAndNote(p, `tratado ${effArt.label}`, { ...opts, newArticleKey: artKey, requestedArticle }, commands, evId)) return [];
+  return commands;
 }
 // [FRENTE:xch_termos] 21/11: quantidade e prazo das trocas saem do mercado dos dois lados (antes: sempre 10 un. e 5 anos,
 // fixos no gerador). O jogo recebe os valores por sguis ai_sg_xqa_/xqb_/xy_ (tools/gen_sgui_actions.py) antes do ai_txch.
@@ -33104,6 +33155,7 @@ function buildExchangePropCmds(proposerTag, playerTag, evId, opts = {}) {
   const [pairGive, pairGet] = pairKey.split("|");
   let give = String((opts && opts.give) || pairGive || "").trim();
   let get = String((opts && opts.get) || pairGet || "").trim();
+  const requestedArticle = `xch_${give}__${get}`;
   let effEvId = evId;
   // [FRENTE:treaty_valid] Pré-validação completa + clamping de dinheiro/bens ANTES de consumir playerPropSent
   if (give && get && typeof validateTreatyExchangePreconditions === "function") {
@@ -33158,12 +33210,6 @@ function buildExchangePropCmds(proposerTag, playerTag, evId, opts = {}) {
     if (gLkp && tLkp && pairs[`${gLkp}|${tLkp}`]) effEvId = pairs[`${gLkp}|${tLkp}`];
   }
   const xchArticleKey = (give && get) ? `xch_${give}__${get}` : "";
-  if (!(opts && opts.skipPropGate) && !playerPropCheckAndNote(p, `troca ${give || pairKey}|${get || ""}`, { ...opts, newArticleKey: xchArticleKey })) return [];   // [FRENTE:prop_ritmo]
-  // [FRENTE:txch_limpo] ao propor troca nova direto no chat, remove propostas antigas pendentes do mesmo ator na fila
-  if (opts && opts.directToPlayer && dynamicFields && Array.isArray(dynamicFields.planPending) && PLAN_TAG_INDEX[p]) {
-    const selTok = `event ai_sel.${PLAN_TAG_INDEX[p]}`;
-    dynamicFields.planPending = dynamicFields.planPending.filter(grp => !(Array.isArray(grp) && grp.includes(selTok) && grp.some(x => /^event\s+(ai_txch|ai_tprop)\./i.test(String(x || "")))));
-  }
   lastXchTerms = t;
   const terms = [];
   const have = sguiSet();
@@ -33173,7 +33219,9 @@ function buildExchangePropCmds(proposerTag, playerTag, evId, opts = {}) {
   if (getMoneyQty && have.has(`ai_sg_xmb_${getMoneyQty}`)) terms.push(`sgui ai_sg_xmb_${getMoneyQty}`);
   if (have.has(`ai_sg_xy_${t.years}`)) terms.push(`sgui ai_sg_xy_${t.years}`);
   else lastXchTerms = { ...t, qa: 10, qb: 10, years: 5 };   // jogo sem os sguis novos: padrao antigo, texto honesto
-  return [`event ai_sel.${PLAN_TAG_INDEX[p]}`, `event ai_selo.${PLAN_TAG_INDEX[pl]}`, ...terms, `event ai_txch.${effEvId}`];
+  const commands = [`event ai_sel.${PLAN_TAG_INDEX[p]}`, `event ai_selo.${PLAN_TAG_INDEX[pl]}`, ...terms, `event ai_txch.${effEvId}`];
+  if (!opts.skipPropGate && !playerPropCheckAndNote(p, `troca ${give}|${get}`, { ...opts, newArticleKey: xchArticleKey, requestedArticle }, commands, effEvId)) return [];
+  return commands;
 }
 function markBridgeTreatyProposalSent(actorTag, article = "") {
   const t = String(actorTag || "").trim().toUpperCase();
@@ -37408,18 +37456,15 @@ function onPlayerDiplomaticAction(ev, snapIn = null, countriesIn = []) {
     try { onKingmakerDeclareNeutrality(aiTag, s, cList, effPlayerTag); } catch (eKmN) { console.warn("[kingmaker neutral]", eKmN && eKmN.message); }
   }
 
-  // [FRENTE:treaty_valid] Recusa nativa de proposta de tratado SEMPRE limpa proposalQueue + sync + dynamicYml;
-  // se a proposta acabou de falhar por AI_TPROP_FAIL, não aplica penalidade de confiança ao jogador.
   if (actKind === "treaty_declined") {
-    const qDecl = typeof proposalQueueGet === "function" ? proposalQueueGet() : [];
-    const hadQueued = qDecl.some(p => p && p.fromTag === aiTag && p.article !== "audience_decree");
-    if (hadQueued) {
-      councilState.proposalQueue = qDecl.filter(p => !(p && p.fromTag === aiTag && p.article !== "audience_decree"));
+    const proposal = getOpenTreatyProposalFrom(aiTag);
+    const hadQueued = !!proposal;
+    if (proposal) {
+      proposalResolve(proposal.seq, false);
+      if (playerIsActor) recordTreatyRejection(proposal);
     }
-    if (typeof clearBridgeTreatyProposalSent === "function") clearBridgeTreatyProposalSent(aiTag);
-    if (typeof proposalQueueSync === "function") proposalQueueSync();
     try { ponteLogAppend(`[PROP] action=NATIVE_DECLINED from=${aiTag} hadQueued=${hadQueued ? 1 : 0} remaining=${(councilState.proposalQueue || []).length}`).catch(() => {}); } catch {}
-    if (ag && Number.isFinite(ag._lastTpropFailTs) && (nowMs - ag._lastTpropFailTs) < 15000) {
+    if (!proposal && Number.isFinite(ag._lastTpropFailTs) && (nowMs - ag._lastTpropFailTs) < 15000) {
       try { councilSave(); } catch {}
       try { if (typeof writeDynamicYml === "function") writeDynamicYml(); } catch {}
       return { applied: false, why: "recent_tprop_fail", kind: actKind, targetTag: aiTag, queueCleared: hadQueued };
@@ -37445,6 +37490,7 @@ function onPlayerDiplomaticAction(ev, snapIn = null, countriesIn = []) {
       } catch {}
       return { applied: true, why: "vanilla_negotiate_recovery", kind: actKind, targetTag: aiTag, queueCleared: hadQueued, trustDelta: 0 };
     }
+    if (!playerIsActor) return { applied: false, why: "ai_declined", kind: actKind, targetTag: aiTag };
   }
 
   // Determina severidade (quebra de aliança/pacto defensivo agrava broke_treaty e cancela warGratitude!)
@@ -38577,7 +38623,10 @@ function onContractJeLog(kind, kv) {
   const ct = jeContracts();
   const slot = Number(kv.slot);
   const e = ct[slot];
-  if (!e) return;
+  if (!e || !["offered", "pending", "open"].includes(e.status)) return;
+  if (kv.actor && String(kv.actor).toUpperCase() !== e.actor) return;
+  if ((kind === "fail" || kind === "open") && e.status === "open") return;
+  if (kind === "stage" && e.stage === 1) return;
   const pTag = String((gameState && gameState.tag) || (councilState && councilState.playerTag) || "").toUpperCase();
   const pName = (gameState && gameState.name) || pTag;
   const mi = (typeof gmNow === "function" ? gmNow() : ((councilState && Number.isFinite(councilState.gameMonth) && councilState.gameMonth > 0) ? councilState.gameMonth : ((councilState && councilState.monthIndex) || 0))); // [FRENTE:relogio]
@@ -38641,8 +38690,8 @@ function onContractJeLog(kind, kv) {
   if (e.source === "group" && typeof getGroupById === "function") {
     const g = getGroupById(e.ref);
     if (g && g.playerTask && g.playerTask.jeSlot === slot) {
-      g.playerTask.status = res === "kept" ? "completed" : "player_broken";
-      if (typeof groupRoomPush === "function") groupRoomPush(g, {
+      g.playerTask.status = res === "void" ? "void" : res === "kept" ? "completed" : "player_broken";
+      if (res !== "void" && typeof groupRoomPush === "function") groupRoomPush(g, {
         who: e.actorName, whoTag: e.actor, month: mi,
         text: res === "kept" ? `O Diário confirmou: você cumpriu (${e.duty}). Nossa parte foi paga pelo próprio jogo: ${e.reward}.` : `O prazo do contrato venceu e você não cumpriu (${e.duty}). Isto fica registrado.`,
         kind: res === "kept" ? "exec" : "deadline", val: res === "kept" ? "Contrato cumprido" : "Contrato quebrado"
@@ -43714,7 +43763,7 @@ storyChoiceHandlers.bubble_event = (st, opt) => {
   const idx = "abc".indexOf(optLow);
   const o = (idx >= 0 && Array.isArray(st.compiledOpts)) ? st.compiledOpts[idx] : null;
   if (!o) return;
-  if (Array.isArray(o.cmds) && o.cmds.length) planEnqueue(o.cmds);
+  if (Array.isArray(o.cmds) && o.cmds.length) enqueueStoryOptionCommands(tag, o);
   const pTagChoice = String((gameState && gameState.tag) || (councilState && councilState.playerTag) || "").toUpperCase();
   if (councilState && Array.isArray(councilState.secretLog)) {
     if (o.officialTreaty) {
@@ -44305,7 +44354,6 @@ function handleDilemmaChannelChoice(st, opt) {
         if (xCmds.length) {
           planEnqueue(xCmds);
           markBridgeTreatyProposalSent(d.actor, d.act1Exchange.key);
-          recordExchangeOffered(d.actor, d.act1Exchange.key); // [FRENTE:prop_dedup]
           proposalEnqueue({
             fromTag: d.actor,
             fromName: d.actorName,
@@ -45078,6 +45126,14 @@ function storyPublish(c, ev, playerTag, optsCfg = {}) {
   chatEventSent(fromTag, cleanTitle, cleanDesc, "dispatch", c);   // [FRENTE:chat_eventos]
   return "shown";
 }
+function enqueueStoryOptionCommands(actor, option) {
+  const commands = option.cmds;
+  if (!planEnqueue(commands)) return;
+  const key = option.officialTreaty?.key;
+  if (!key?.startsWith("xch_")) return;
+  const command = commands.find(c => /^event ai_txch\.\d+$/.test(c));
+  if (command) trackTreatyProposal(actor, key, commands, Number(command.split(".")[1]));
+}
 function onStoryChoice(seq, opt) {
   const st = dynamicFields.storyLast;
   if (!st || st.seq !== seq || st.chosen) return;
@@ -45115,7 +45171,7 @@ function onStoryChoice(seq, opt) {
   storySave();
   try { arcOnStoryChoice(st, optLow, o); } catch (e) { console.warn("[diretor] escolha:", e && e.message); } // [FRENTE:diretor]
   try { if (o.followup && typeof scheduleStoryFollowup === "function") scheduleStoryFollowup(st, o, "dispatch"); } catch {} // [junção 22/11c v2]
-  if (o.cmds.length) planEnqueue(o.cmds);
+  if (o.cmds.length) enqueueStoryOptionCommands(st.from, o);
   // [FRENTE:despacho_oficial] início — registra efeito oficial executado pelo evento no secretLog
   if (councilState && Array.isArray(councilState.secretLog)) {
     const pTagLog = String((gameState && gameState.tag) || councilState.playerTag || "").toUpperCase();
@@ -45148,9 +45204,12 @@ function onStoryChoice(seq, opt) {
     // [FRENTE:contrato_ia] início — quando a IA escreveu contract na opção, abre openContractJe direto (sem regex)
     // o AI_JE_OPEN da própria opção pode chegar ANTES do AI_STORY_CHOICE no log (mesmo instante; teste no jogo 21/11 20:37):
     // aí a vaga já está "open". Antes isso caía no caminho antigo e abria um contrato duplicado em outra vaga.
-    if (o.directContract && o.ctSlot && jeContracts()[o.ctSlot] && ["offered", "open", "pending"].includes(jeContracts()[o.ctSlot].status) && jeContracts()[o.ctSlot].storySeq === st.seq) {
+    const stagedContract = o.directContract && o.ctSlot && jeContracts()[o.ctSlot];
+    if (stagedContract && stagedContract.storySeq === st.seq && !["offered", "open", "pending"].includes(stagedContract.status)) {
+      releaseOfferedContracts(st.seq, o.ctSlot, "story_");
+    } else if (stagedContract && stagedContract.storySeq === st.seq) {
       // [FRENTE:contrato_nativo] a própria opção já abriu o registro no Diário (add_journal_entry); só espera o AI_JE_OPEN
-      const e = jeContracts()[o.ctSlot];
+      const e = stagedContract;
       if (e.status === "offered") e.status = "pending";
       e.bornMonth = gmNow(); e.bornDate = (gameState && gameState.date) || e.bornDate;
       releaseOfferedContracts(st.seq, o.ctSlot, "story_");
@@ -45399,10 +45458,8 @@ async function runDeferredPromiseRetry(ctx) {
           // [FRENTE:prop_dedup] fim
           const xCmds = buildExchangePropCmds(c.tag, playerTag, trXchBg.evId, { directToPlayer: true, give: trXchBg.give, get: trXchBg.get, giveMoneyQty: trXchBg.giveMoneyQty, getMoneyQty: trXchBg.getMoneyQty, snap, countries });
           if (xCmds.length) {
-            recordExchangeOffered(c.tag, trXchBg.key, mi);   // [FRENTE:chat_fix 24/11 bateria] só depois do portão
             planEnqueue(xCmds);
             markBridgeTreatyProposalSent(c.tag, trXchBg.key);
-            a.lastTreaty = mi;
             {
               const _enP = isGameEn();
               const _gLblP = treatyLabelLoc(trXchBg.give), _tLblP = treatyLabelLoc(trXchBg.get);
@@ -45450,7 +45507,6 @@ async function runDeferredPromiseRetry(ctx) {
           if (tCmdsBg.length) {
             planEnqueue(tCmdsBg);
             markBridgeTreatyProposalSent(c.tag, tr.article);
-            a.lastTreaty = mi;
             {
               const _enP = isGameEn();
               const _aLbl = treatyLabelLoc(tr.article);
@@ -49117,7 +49173,6 @@ function resolveGroupInviteChoice(groupId, choice, snap, countries, playerTag) {
         planEnqueue(xCmds);
         enqueuedCmds.push(xCmds);
         markBridgeTreatyProposalSent(rivalTag, xch.key);
-        recordExchangeOffered(rivalTag, xch.key); // [FRENTE:prop_dedup]
         {
           const _enP = isGameEn();
           const _gLblP = treatyLabelLoc(xch.give), _tLblP = treatyLabelLoc(xch.get);
@@ -49782,7 +49837,6 @@ function voteAndExecuteGroupPlay(group, voterTag, vote, snap, countries, playerT
     if (built.exchange && group.target === playerTag) {
       const mName = groupNameForTag(mTag, snap, countries);
       markBridgeTreatyProposalSent(mTag, built.exchange.key);
-      recordExchangeOffered(mTag, built.exchange.key); // [FRENTE:prop_dedup]
       {
         const _enP = isGameEn();
         const _gLblP = treatyLabelLoc(built.exchange.give), _tLblP = treatyLabelLoc(built.exchange.get);
@@ -51068,10 +51122,8 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
           if (!xCmds.length) {
             reject(`treaty:${tr.op}`, `proposta de troca bloqueada pelo portão de propostas`);
           } else {
-          recordExchangeOffered(c.tag, xch.key, mi);   // [FRENTE:chat_fix 24/11 bateria] só depois do portão
           trackAct(`${xch.label} (${c.name} dá ${xch.giveArt.label} ↔ ${nm(playerTag)} dá ${xch.getArt.label})`, xCmds, "treaty", { type: `troca:${xch.give}↔${xch.get}`, target: playerTag, params: `${c.name} dá ${xch.giveArt.label} ↔ ${nm(playerTag)} dá ${xch.getArt.label} (ai_txch.${xch.evId})` });
           markBridgeTreatyProposalSent(c.tag, xch.key);
-          a.lastTreaty = mi;
           {
             const _enP = isGameEn();
             const _gLblP = treatyLabelLoc(xch.give), _tLblP = treatyLabelLoc(xch.get);
@@ -51235,7 +51287,6 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
           } else {
           trackAct(`Proposta de tratado: ${art.label}`, tCmds, "treaty", { type: tr.article, target: playerTag, params: art.kind === "mutual" ? `${art.label} (pacto mútuo)` : `${art.label} (${nm(giver)} concede)` });
           markBridgeTreatyProposalSent(c.tag, tr.article);
-          a.lastTreaty = mi;
           {
             const _enP = isGameEn();
             const _aLbl = treatyLabelLoc(tr.article);
@@ -54829,6 +54880,8 @@ function onPlanDone(seq) {
     n = (dynamicFields.planQueue || []).length;
   }
   if (!n && !(gidsInSeq && gidsInSeq.size)) return;
+  delete planSeqLedger[seq];
+  delete planSeqLen[seq];
 
   const executedGroups = [];
   if (gidsInSeq && gidsInSeq.size) {
@@ -54846,13 +54899,12 @@ function onPlanDone(seq) {
       gone += grp.length;
     }
   }
-  // Mesmo se os grupos ja foram drenados por uma seq posterior, marca qualquer acao ainda "queued" com esse gid
+  if (!executedGroups.length) return;
   const nowTs = Date.now();
   const stStats = ensureCouncilStats();
   const miDone = gmNow(); // [FRENTE:relogio]
   stStats.planDoneCount = (stStats.planDoneCount || 0) + 1;
   stStats.lastPlanDoneAt = nowTs;
-  const executedTpropEvs = new Set();
   const doneCmdSummaries = [];
   for (const grp of executedGroups) {
     const gid = grp && grp._gid;
@@ -54872,10 +54924,6 @@ function onPlanDone(seq) {
     let hasStoryCmd = false;
     for (const cmd of (grp || [])) {
       const sCmd = String(cmd || "");
-      // [FRENTE:prop_dedup] início — rastreia tanto ai_tprop.<n> quanto ai_txch.<n> para não deixar pendingTprop órfão
-      const mt = sCmd.match(/^event\s+(ai_tprop|ai_txch)\.(\d+)\b/i);
-      if (mt) executedTpropEvs.add(`${mt[1].toLowerCase()}:${parseInt(mt[2], 10)}`);
-      // [FRENTE:prop_dedup] fim
       if (/^event\s+ai_story[1-4]\.\d+\b/i.test(sCmd)) hasStoryCmd = true;
     }
     if (hasStoryCmd) {
@@ -54899,17 +54947,6 @@ function onPlanDone(seq) {
     const arr = [...executedGroupIds].slice(-200);
     executedGroupIds.clear();
     arr.forEach(x => executedGroupIds.add(x));
-  }
-  if (executedTpropEvs.size) {
-    // [FRENTE:prop_dedup] casa tprop:<id> ou txch:<id> corretamente com p.cmd / p.tpropEv
-    const unconfirmed = proposalQueueGet().filter(p => {
-      if (!p || !p.pendingTprop) return false;
-      const ns = /ai_txch\./i.test(String(p.cmd || "")) || String(p.article || "").startsWith("xch_") ? "ai_txch" : "ai_tprop";
-      return executedTpropEvs.has(`${ns}:${Number(p.tpropEv)}`);
-    });
-    for (const p of unconfirmed) {
-      onTreatyProposalFailed(p.fromTag, p.article, "sem AI_TPROP_OK após PLAN_DONE");
-    }
   }
   dynamicFields.planPending = dynamicFields.planPending || [];
   try { if (typeof pruneObsoletePlanQueue === "function") pruneObsoletePlanQueue(); } catch {} // [FRENTE:3e_fila] poda guerras encerradas antes de promover
@@ -55056,17 +55093,7 @@ function onInGameRequest(payload) {
       if (it.fromTag) {
         const artLbl = it.articleLabel || it.title || "Tratado";
         const agRej = agentGet(it.fromTag);
-        const miRej = gmNow(); // [FRENTE:relogio]
-        // [FRENTE:prop_dedup] início — recusa explícita coloca 12 meses de cooldown nesse artigo/troca
-        if (it.article) {
-          agRej.failedTreatyAt = agRej.failedTreatyAt || {};
-          agRej.failedTreatyMonths = agRej.failedTreatyMonths || {};
-          agRej.failedTreatyAt[it.article] = miRej;
-          agRej.failedTreatyMonths[it.article] = 12;
-          if (String(it.article).startsWith("xch_")) recordExchangeOffered(it.fromTag, it.article, miRej);
-        }
-        // [FRENTE:prop_dedup] fim
-        playerPropBlockFor(it.fromTag, PLAYER_PROP_IGNORED_COOLDOWN, "recusou");   // [FRENTE:prop_ritmo]
+        recordTreatyRejection(it);
         agRej.inbox.push({ from: "PLAYER", text: `(o jogador RECUSOU a sua proposta: ${it.title || artLbl})` });
         agentRemember(it.fromTag, `o jogador recusou minha proposta de ${artLbl} — não repetir por 12 meses`);
         dmPush(it.fromTag, "SYS", (typeof gameLoc11 === "function" && gameLoc11("treatyRefused")) || (isGameEn() ? "You refused the treaty proposal" : "Você recusou a proposta de tratado"), { kind: "info", val: artLbl });
