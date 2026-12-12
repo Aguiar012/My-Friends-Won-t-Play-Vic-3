@@ -16345,10 +16345,14 @@ async function pollDebugLog(initialScan) {
     let gpCacheDirty = false;          // [FRENTE:sem_pausa] salva gpCache 1x ao fim do chunk (evita ~150x LZW sincrono por retrato)
     let completedSnapHistorical = false;
     let campaignChanged = false;
-    // Ignore earlier campaigns in the log tail when reconnecting. Keep a partial snapshot after the latest complete one.
-    let historyHeader;
     let completedSnapInChunk = null;   // [FRENTE:sem_pausa] consolida multiplos retratos no mesmo chunk em 1 unica entrega
     const lines = chunkText ? chunkText.split(/\r?\n/) : [];
+    if (chunkText.endsWith("\n")) lines.pop();
+    if (initialScan) {
+      const lastEnd = lines.findLastIndex(l => l.includes("AI_SNAPSHOT_END|"));
+      const start = lastEnd < 0 ? -1 : lines.findLastIndex((l, i) => i < lastEnd && l.includes("AI_SNAPSHOT_START|"));
+      if (start > 0) lines.splice(0, start);
+    }
     for (const line of lines) {
       if (!initialScan) {
         if (
@@ -16362,15 +16366,6 @@ async function pollDebugLog(initialScan) {
         }
       }
       if (!initialScan && inspectingSaveKey && /AI_[A-Z0-9_]+\||Unknown formatting tag 'aiw/.test(line)) exitSaveInspection(true);
-      if (initialScan && historyHeader !== null) {
-        if (historyHeader === undefined) {
-          const lastEnd = lines.findLastIndex(l => l.includes("AI_SNAPSHOT_END|"));
-          const start = lastEnd < 0 ? -1 : lines.findLastIndex((l, i) => i < lastEnd && l.includes("AI_SNAPSHOT_START|"));
-          historyHeader = start < 0 ? null : lines[start];
-        }
-        if (historyHeader && line !== historyHeader) continue;
-        historyHeader = null;
-      }
       if (line.includes("AI_REQ|MENU_PING|")) {
         completedSnapInChunk = null;
         leaveCampaign();
@@ -33691,7 +33686,7 @@ async function ensureOutreachProfile(snap, countries, playerTag) {
   try {
     return await run;
   } finally {
-    if (outreachProfileInFlight && outreachProfileInFlight.key === flightKey) {
+    if (outreachProfileInFlight?.promise === run) {
       outreachProfileInFlight = null;
     }
   }
