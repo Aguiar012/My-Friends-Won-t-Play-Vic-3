@@ -888,6 +888,41 @@ widget = {
 		}
 	}
 	widget = {
+		name = "ai_chat_session_watcher"
+		size = { 1 1 }
+		visible = "[And(IsInGame, GetPlayer.IsValid)]"
+		alwaystransparent = yes
+		state = {
+			name = "ai_chat_session_changed"
+			trigger_when = "[And(GetPlayer.IsValid, Not(EqualTo_string(GetVariableSystem.Get('ai_chat_session'), Concatenate3(Localize('AI_CURRENT_CAMP'), '_', GetPlayer.GetTagName))))]"
+			duration = 0.02
+			alpha = 1.0
+			on_start = "[GetVariableSystem.Set('ai_chat_session', Concatenate3(Localize('AI_CURRENT_CAMP'), '_', GetPlayer.GetTagName))]"
+			on_start = "[GetVariableSystem.Clear('ai_await')]"
+			on_start = "[GetVariableSystem.Clear('ai_echo_target')]"
+			on_start = "[GetVariableSystem.Clear('ai_send_failed')]"
+			on_start = "[GetVariableSystem.Clear('ai_enter_req')]"
+			on_start = "[GetVariableSystem.Clear('ai_qr_send')]"
+			on_start = "[GetVariableSystem.Clear('ai_qr_used')]"
+			on_start = "[GetVariableSystem.Clear('ai_qdm_pad')]"
+			on_start = "[GetVariableSystem.Clear('ai_qdm_pad2')]"
+			on_start = "[GetVariableSystem.Clear('ai_dm_read_live')]"
+			on_start = "[GetVariableSystem.Clear('ai_dm_read_l18')]"
+			on_start = "[GetVariableSystem.Clear('ai_dm_read_l19')]"
+			on_start = "[GetVariableSystem.Clear('ai_dm_read_l20')]"
+			on_start = "[GetVariableSystem.Clear('ai_chat_hist')]"
+			on_start = "[GetVariableSystem.Clear('ai_dm_sync_tried')]"
+			on_start = "[GetVariableSystem.Clear('ai_q_cmd')]"
+			on_start = "[GetVariableSystem.Clear('ai_q_prop')]"
+			on_start = "[GetVariableSystem.Clear('ai_cq')]"
+			on_start = "[GetVariableSystem.Clear('ai_pp')]"
+			on_start = "[GetVariableSystem.Clear('ai_pq')]"
+			on_start = "[GetVariableSystem.Clear('ai_lpq')]"
+			on_start = "[GetVariableSystem.Clear('ai_dm_stage')]"
+			on_start = "[GetVariableSystem.Clear('ai_dm_stage_tag')]"
+		}
+	}
+	widget = {
 		name = "ai_plan_executor"
 		size = { 1 1 }
 		visible = "[And(IsInGame, GetPlayer.IsValid)]"
@@ -2166,7 +2201,7 @@ widget = {
 			background = { using = entry_bg_simple alpha = 0.88 }
 			onclick = "[GetVariableSystem.Set('ai_gc_t', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_1_tag'), Localize('AI_GCHAT_1_TAG')))]" onclick = "[GetVariableSystem.Set('ai_gc_g', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_1_gp_idx'), Localize('AI_GCHAT_1_GP_IDX')))]" onclick = "[GetVariableSystem.Clear('ai_gc_ok')]"
 			onclick = "[GetVariableSystem.Set(Select_CString(And(Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_t'))), Not(EqualTo_string(GetVariableSystem.Get('ai_gc_t'), 'AI_GCHAT_1_TAG'))), 'ai_gc_ok', 'ai_gc_n'), '1')]"
-			onclick = "[GetVariableSystem.Clear(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_gchat_open', 'ai_gc_n'))]" onclick = "[GetVariableSystem.Clear('ai_ldm_player')]" onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]" onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]" onclick = "[GetVariableSystem.Clear('ai_await')]" onclick = "[GetVariableSystem.Clear('ai_dm_idx')]" onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
+			onclick = "[GetVariableSystem.Clear(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_gchat_open', 'ai_gc_n'))]" onclick = "[GetVariableSystem.Clear('ai_ldm_player')]" onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]" onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]" onclick = "[GetVariableSystem.Clear('ai_dm_idx')]" onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
 			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_gc_ok'), Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_g')))), 'ai_dm_idx', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_g'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target_name', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_chat_open', 'ai_gc_n'), 'yes')]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_ltyping', 'ai_gc_n'), 'yes')]"
@@ -2177,7 +2212,7 @@ widget = {
 			background = { using = entry_bg_simple alpha = 0.88 }
 			onclick = "[GetVariableSystem.Set('ai_gc_t', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_2_tag'), Localize('AI_GCHAT_2_TAG')))]" onclick = "[GetVariableSystem.Set('ai_gc_g', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_2_gp_idx'), Localize('AI_GCHAT_2_GP_IDX')))]" onclick = "[GetVariableSystem.Clear('ai_gc_ok')]"
 			onclick = "[GetVariableSystem.Set(Select_CString(And(Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_t'))), Not(EqualTo_string(GetVariableSystem.Get('ai_gc_t'), 'AI_GCHAT_2_TAG'))), 'ai_gc_ok', 'ai_gc_n'), '1')]"
-			onclick = "[GetVariableSystem.Clear(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_gchat_open', 'ai_gc_n'))]" onclick = "[GetVariableSystem.Clear('ai_ldm_player')]" onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]" onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]" onclick = "[GetVariableSystem.Clear('ai_await')]" onclick = "[GetVariableSystem.Clear('ai_dm_idx')]" onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
+			onclick = "[GetVariableSystem.Clear(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_gchat_open', 'ai_gc_n'))]" onclick = "[GetVariableSystem.Clear('ai_ldm_player')]" onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]" onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]" onclick = "[GetVariableSystem.Clear('ai_dm_idx')]" onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
 			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_gc_ok'), Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_g')))), 'ai_dm_idx', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_g'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target_name', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_chat_open', 'ai_gc_n'), 'yes')]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_ltyping', 'ai_gc_n'), 'yes')]"
@@ -2188,7 +2223,7 @@ widget = {
 			background = { using = entry_bg_simple alpha = 0.88 }
 			onclick = "[GetVariableSystem.Set('ai_gc_t', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_3_tag'), Localize('AI_GCHAT_3_TAG')))]" onclick = "[GetVariableSystem.Set('ai_gc_g', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_3_gp_idx'), Localize('AI_GCHAT_3_GP_IDX')))]" onclick = "[GetVariableSystem.Clear('ai_gc_ok')]"
 			onclick = "[GetVariableSystem.Set(Select_CString(And(Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_t'))), Not(EqualTo_string(GetVariableSystem.Get('ai_gc_t'), 'AI_GCHAT_3_TAG'))), 'ai_gc_ok', 'ai_gc_n'), '1')]"
-			onclick = "[GetVariableSystem.Clear(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_gchat_open', 'ai_gc_n'))]" onclick = "[GetVariableSystem.Clear('ai_ldm_player')]" onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]" onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]" onclick = "[GetVariableSystem.Clear('ai_await')]" onclick = "[GetVariableSystem.Clear('ai_dm_idx')]" onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
+			onclick = "[GetVariableSystem.Clear(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_gchat_open', 'ai_gc_n'))]" onclick = "[GetVariableSystem.Clear('ai_ldm_player')]" onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]" onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]" onclick = "[GetVariableSystem.Clear('ai_dm_idx')]" onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
 			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_gc_ok'), Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_g')))), 'ai_dm_idx', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_g'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target_name', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_chat_open', 'ai_gc_n'), 'yes')]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_ltyping', 'ai_gc_n'), 'yes')]"
@@ -2199,7 +2234,7 @@ widget = {
 			background = { using = entry_bg_simple alpha = 0.88 }
 			onclick = "[GetVariableSystem.Set('ai_gc_t', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_4_tag'), Localize('AI_GCHAT_4_TAG')))]" onclick = "[GetVariableSystem.Set('ai_gc_g', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_4_gp_idx'), Localize('AI_GCHAT_4_GP_IDX')))]" onclick = "[GetVariableSystem.Clear('ai_gc_ok')]"
 			onclick = "[GetVariableSystem.Set(Select_CString(And(Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_t'))), Not(EqualTo_string(GetVariableSystem.Get('ai_gc_t'), 'AI_GCHAT_4_TAG'))), 'ai_gc_ok', 'ai_gc_n'), '1')]"
-			onclick = "[GetVariableSystem.Clear(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_gchat_open', 'ai_gc_n'))]" onclick = "[GetVariableSystem.Clear('ai_ldm_player')]" onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]" onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]" onclick = "[GetVariableSystem.Clear('ai_await')]" onclick = "[GetVariableSystem.Clear('ai_dm_idx')]" onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
+			onclick = "[GetVariableSystem.Clear(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_gchat_open', 'ai_gc_n'))]" onclick = "[GetVariableSystem.Clear('ai_ldm_player')]" onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]" onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]" onclick = "[GetVariableSystem.Clear('ai_dm_idx')]" onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
 			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_gc_ok'), Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_g')))), 'ai_dm_idx', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_g'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target_name', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_chat_open', 'ai_gc_n'), 'yes')]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_ltyping', 'ai_gc_n'), 'yes')]"
@@ -2210,7 +2245,7 @@ widget = {
 			background = { using = entry_bg_simple alpha = 0.88 }
 			onclick = "[GetVariableSystem.Set('ai_gc_t', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_5_tag'), Localize('AI_GCHAT_5_TAG')))]" onclick = "[GetVariableSystem.Set('ai_gc_g', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_5_gp_idx'), Localize('AI_GCHAT_5_GP_IDX')))]" onclick = "[GetVariableSystem.Clear('ai_gc_ok')]"
 			onclick = "[GetVariableSystem.Set(Select_CString(And(Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_t'))), Not(EqualTo_string(GetVariableSystem.Get('ai_gc_t'), 'AI_GCHAT_5_TAG'))), 'ai_gc_ok', 'ai_gc_n'), '1')]"
-			onclick = "[GetVariableSystem.Clear(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_gchat_open', 'ai_gc_n'))]" onclick = "[GetVariableSystem.Clear('ai_ldm_player')]" onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]" onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]" onclick = "[GetVariableSystem.Clear('ai_await')]" onclick = "[GetVariableSystem.Clear('ai_dm_idx')]" onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
+			onclick = "[GetVariableSystem.Clear(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_gchat_open', 'ai_gc_n'))]" onclick = "[GetVariableSystem.Clear('ai_ldm_player')]" onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]" onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]" onclick = "[GetVariableSystem.Clear('ai_dm_idx')]" onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
 			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_gc_ok'), Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_g')))), 'ai_dm_idx', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_g'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target_name', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_chat_open', 'ai_gc_n'), 'yes')]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_ltyping', 'ai_gc_n'), 'yes')]"
@@ -2221,7 +2256,7 @@ widget = {
 			background = { using = entry_bg_simple alpha = 0.88 }
 			onclick = "[GetVariableSystem.Set('ai_gc_t', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_6_tag'), Localize('AI_GCHAT_6_TAG')))]" onclick = "[GetVariableSystem.Set('ai_gc_g', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_6_gp_idx'), Localize('AI_GCHAT_6_GP_IDX')))]" onclick = "[GetVariableSystem.Clear('ai_gc_ok')]"
 			onclick = "[GetVariableSystem.Set(Select_CString(And(Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_t'))), Not(EqualTo_string(GetVariableSystem.Get('ai_gc_t'), 'AI_GCHAT_6_TAG'))), 'ai_gc_ok', 'ai_gc_n'), '1')]"
-			onclick = "[GetVariableSystem.Clear(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_gchat_open', 'ai_gc_n'))]" onclick = "[GetVariableSystem.Clear('ai_ldm_player')]" onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]" onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]" onclick = "[GetVariableSystem.Clear('ai_await')]" onclick = "[GetVariableSystem.Clear('ai_dm_idx')]" onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
+			onclick = "[GetVariableSystem.Clear(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_gchat_open', 'ai_gc_n'))]" onclick = "[GetVariableSystem.Clear('ai_ldm_player')]" onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]" onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]" onclick = "[GetVariableSystem.Clear('ai_dm_idx')]" onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
 			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_gc_ok'), Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_g')))), 'ai_dm_idx', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_g'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target_name', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_chat_open', 'ai_gc_n'), 'yes')]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_ltyping', 'ai_gc_n'), 'yes')]"
@@ -2232,7 +2267,7 @@ widget = {
 			background = { using = entry_bg_simple alpha = 0.88 }
 			onclick = "[GetVariableSystem.Set('ai_gc_t', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_7_tag'), Localize('AI_GCHAT_7_TAG')))]" onclick = "[GetVariableSystem.Set('ai_gc_g', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_7_gp_idx'), Localize('AI_GCHAT_7_GP_IDX')))]" onclick = "[GetVariableSystem.Clear('ai_gc_ok')]"
 			onclick = "[GetVariableSystem.Set(Select_CString(And(Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_t'))), Not(EqualTo_string(GetVariableSystem.Get('ai_gc_t'), 'AI_GCHAT_7_TAG'))), 'ai_gc_ok', 'ai_gc_n'), '1')]"
-			onclick = "[GetVariableSystem.Clear(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_gchat_open', 'ai_gc_n'))]" onclick = "[GetVariableSystem.Clear('ai_ldm_player')]" onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]" onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]" onclick = "[GetVariableSystem.Clear('ai_await')]" onclick = "[GetVariableSystem.Clear('ai_dm_idx')]" onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
+			onclick = "[GetVariableSystem.Clear(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_gchat_open', 'ai_gc_n'))]" onclick = "[GetVariableSystem.Clear('ai_ldm_player')]" onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]" onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]" onclick = "[GetVariableSystem.Clear('ai_dm_idx')]" onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
 			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_gc_ok'), Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_g')))), 'ai_dm_idx', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_g'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target_name', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_chat_open', 'ai_gc_n'), 'yes')]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_ltyping', 'ai_gc_n'), 'yes')]"
@@ -2243,7 +2278,7 @@ widget = {
 			background = { using = entry_bg_simple alpha = 0.88 }
 			onclick = "[GetVariableSystem.Set('ai_gc_t', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_8_tag'), Localize('AI_GCHAT_8_TAG')))]" onclick = "[GetVariableSystem.Set('ai_gc_g', Select_CString(GetVariableSystem.Exists('ai_gchat_count'), GetVariableSystem.Get('ai_gchat_8_gp_idx'), Localize('AI_GCHAT_8_GP_IDX')))]" onclick = "[GetVariableSystem.Clear('ai_gc_ok')]"
 			onclick = "[GetVariableSystem.Set(Select_CString(And(Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_t'))), Not(EqualTo_string(GetVariableSystem.Get('ai_gc_t'), 'AI_GCHAT_8_TAG'))), 'ai_gc_ok', 'ai_gc_n'), '1')]"
-			onclick = "[GetVariableSystem.Clear(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_gchat_open', 'ai_gc_n'))]" onclick = "[GetVariableSystem.Clear('ai_ldm_player')]" onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]" onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]" onclick = "[GetVariableSystem.Clear('ai_await')]" onclick = "[GetVariableSystem.Clear('ai_dm_idx')]" onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
+			onclick = "[GetVariableSystem.Clear(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_gchat_open', 'ai_gc_n'))]" onclick = "[GetVariableSystem.Clear('ai_ldm_player')]" onclick = "[GetVariableSystem.Clear('ai_chat_tiny')]" onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]" onclick = "[GetVariableSystem.Clear('ai_dm_idx')]" onclick = "[GetVariableSystem.Clear('ai_ldm_step')]"
 			onclick = "[GetVariableSystem.Set(Select_CString(And(GetVariableSystem.Exists('ai_gc_ok'), Not(StringIsEmpty(GetVariableSystem.Get('ai_gc_g')))), 'ai_dm_idx', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_g'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_lobby_target_name', 'ai_gc_n'), GetVariableSystem.Get('ai_gc_t'))]"
 			onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_chat_open', 'ai_gc_n'), 'yes')]" onclick = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_gc_ok'), 'ai_ltyping', 'ai_gc_n'), 'yes')]"
@@ -2396,7 +2431,7 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						fontsize = 12
-						raw_text = "[Select_CString(GetVariableSystem.Exists('ai_await'), Localize('AI_UI_PAUSE_SEE_REPLY'), Localize('AI_UI_PAUSE_RESUME_CHAT'))]"
+						raw_text = "[Select_CString(And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq')))), Localize('AI_UI_PAUSE_SEE_REPLY'), Localize('AI_UI_PAUSE_RESUME_CHAT'))]"
 					}
 				}
 			}
@@ -4361,7 +4396,7 @@ widget = {
 								direction = vertical
 								minimumsize = { 492 -1 }
 								margin = { 12 8 }
-								visible = "[And(Not(GetVariableSystem.Exists('ai_dm_idx')), Not(GetVariableSystem.Exists('ai_await')))]"
+								visible = "[And(Not(GetVariableSystem.Exists('ai_dm_idx')), Not(And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq'))))))]"
 								background = { using = entry_bg_simple alpha = 0.80 }
 								textbox = { autoresize = yes multiline = yes max_width = 468 minimumsize = { 468 -1 } align = left|nobaseline using = tooltip_font fontsize = 14 raw_text = "[Localize('AI_UI_DIRECT_OPEN_PRE')][Select_CString(GetVariableSystem.Exists('ai_lobby_target_name'), GetVariableSystem.Get('ai_lobby_target_name'), GetVariableSystem.Get('ai_lobby_target'))][Localize('AI_UI_DIRECT_OPEN_POST')]" }
 							}
@@ -4396,7 +4431,7 @@ widget = {
 								direction = vertical
 								minimumsize = { 492 -1 }
 								margin = { 12 8 }
-								visible = "[And3(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_echo_target'), EqualTo_string(GetVariableSystem.Get('ai_echo_target'), GetVariableSystem.Get('ai_lobby_target')))]"
+								visible = "[And3(GetVariableSystem.Exists('ai_await'), GetVariableSystem.Exists('ai_echo_target'), EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))]"
 								background = { using = entry_bg_simple alpha = 0.72 }
 								textbox = { autoresize = yes multiline = yes max_width = 468 minimumsize = { 468 -1 } align = left|nobaseline using = tooltip_font fontsize = 15 raw_text = "#gold [Localize('AI_UI_YOU')]#! #weak ([Select_CString(GetVariableSystem.Exists('ai_lsend'), Localize('AI_UI_SENDING_TO'), Localize('AI_UI_SENT_TO'))][Select_CString(GetVariableSystem.Exists('ai_lobby_target_name'), GetVariableSystem.Get('ai_lobby_target_name'), GetVariableSystem.Get('ai_echo_target'))][Select_CString(GetVariableSystem.Exists('ai_lsend'), '...', Localize('AI_UI_AWAITING_REPLY'))])#!" }
 							}
@@ -4405,7 +4440,7 @@ widget = {
 								spacing = 10
 								minimumsize = { 492 -1 }
 								margin = { 10 8 }
-								visible = "[And3(GetVariableSystem.Exists('ai_send_failed'), Not(GetVariableSystem.Exists('ai_await')), EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq')))]"
+								visible = "[And(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), And3(GetVariableSystem.Exists('ai_send_failed'), Not(GetVariableSystem.Exists('ai_await')), EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))))]"
 								background = { using = entry_bg_simple alpha = 0.94 }
 								background = { using = fade_right_colored_red alpha = 0.35 }
 								icon = { size = { 28 28 } parentanchor = vcenter texture = "gfx/interface/icons/generic_icons/warning.dds" }
@@ -4433,7 +4468,7 @@ widget = {
 								background = { using = entry_bg_simple alpha = 0.88 }
 								textbox = { autoresize = yes multiline = yes max_width = 468 minimumsize = { 468 -1 } align = left|nobaseline using = tooltip_font fontsize = 16 raw_text = "[Select_CString(GetVariableSystem.Exists('ai_ldm_step'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '1'), GetVariableSystem.Get('ai_ldm_st1'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '2'), GetVariableSystem.Get('ai_ldm_st2'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '3'), GetVariableSystem.Get('ai_ldm_st3'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '4'), GetVariableSystem.Get('ai_ldm_st4'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '5'), GetVariableSystem.Get('ai_ldm_st5'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '6'), GetVariableSystem.Get('ai_ldm_st6'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '7'), GetVariableSystem.Get('ai_ldm_st7'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '8'), GetVariableSystem.Get('ai_ldm_st8'), Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_step'), '9'), GetVariableSystem.Get('ai_ldm_st9'), GetVariableSystem.Get('ai_ldm_full')))))))))), GetVariableSystem.Get('ai_ldm_full'))]" }
 							}
-							textbox = { autoresize = yes multiline = yes max_width = 468 margin_left = 8 align = left|nobaseline using = tooltip_font fontsize = 14 alpha = 0.82 visible = "[GetVariableSystem.Exists('ai_await')]" raw_text = "#weak [Select_CString(And3(GetVariableSystem.Exists('ai_dm_stage'), GetVariableSystem.Exists('ai_dm_stage_tag'), EqualTo_string(GetVariableSystem.Get('ai_dm_stage_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_dm_stage'), Localize('AI_UI_TYPING_REPLY'))]#!" }
+							textbox = { autoresize = yes multiline = yes max_width = 468 margin_left = 8 align = left|nobaseline using = tooltip_font fontsize = 14 alpha = 0.82 visible = "[And(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), GetVariableSystem.Exists('ai_await'))]" raw_text = "#weak [Select_CString(And3(GetVariableSystem.Exists('ai_dm_stage'), GetVariableSystem.Exists('ai_dm_stage_tag'), EqualTo_string(GetVariableSystem.Get('ai_dm_stage_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_dm_stage'), Localize('AI_UI_TYPING_REPLY'))]#!" }
 				}
 
 				flowcontainer = {
@@ -4475,7 +4510,7 @@ widget = {
 						elide = right
 						fontsize = 13
 						visible = "[Not(StringIsEmpty(GetVariableSystem.Get('ai_qr1')))]"
-						enabled = "[And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_lsend')))]"
+						enabled = "[And(Not(GetVariableSystem.Exists('ai_qr_send')), And(Not(And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq'))))), Not(GetVariableSystem.Exists('ai_lsend'))))]"
 						raw_text = "[GetVariableSystem.Get('ai_qr1')]"
 						raw_tooltip = "[Concatenate(Localize('AI_UI_QR_SEND_TT'), GetVariableSystem.Get('ai_qr1'))]"
 						onclick = "[GetVariableSystem.Set('ai_qr_req_tag', GetVariableSystem.Get('ai_lobby_target'))]"
@@ -4488,7 +4523,8 @@ widget = {
 						onclick = "[GetVariableSystem.Clear('ai_lhas_text')]"
 						onclick = "[GetVariableSystem.Clear('ai_ltyping')]"
 						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
-						onclick = "[GetVariableSystem.Set('ai_qr_send', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_qr_req_await', GetVariableSystem.Get('ai_await_seq'))]"
+						onclick = "[GetVariableSystem.Set('ai_qr_send', GetVariableSystem.Get('ai_chat_session'))]"
 					}
 					button = {
 						using = default_button
@@ -4498,7 +4534,7 @@ widget = {
 						elide = right
 						fontsize = 13
 						visible = "[Not(StringIsEmpty(GetVariableSystem.Get('ai_qr2')))]"
-						enabled = "[And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_lsend')))]"
+						enabled = "[And(Not(GetVariableSystem.Exists('ai_qr_send')), And(Not(And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq'))))), Not(GetVariableSystem.Exists('ai_lsend'))))]"
 						raw_text = "[GetVariableSystem.Get('ai_qr2')]"
 						raw_tooltip = "[Concatenate(Localize('AI_UI_QR_SEND_TT'), GetVariableSystem.Get('ai_qr2'))]"
 						onclick = "[GetVariableSystem.Set('ai_qr_req_tag', GetVariableSystem.Get('ai_lobby_target'))]"
@@ -4511,7 +4547,8 @@ widget = {
 						onclick = "[GetVariableSystem.Clear('ai_lhas_text')]"
 						onclick = "[GetVariableSystem.Clear('ai_ltyping')]"
 						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
-						onclick = "[GetVariableSystem.Set('ai_qr_send', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_qr_req_await', GetVariableSystem.Get('ai_await_seq'))]"
+						onclick = "[GetVariableSystem.Set('ai_qr_send', GetVariableSystem.Get('ai_chat_session'))]"
 					}
 					button = {
 						using = default_button
@@ -4521,7 +4558,7 @@ widget = {
 						elide = right
 						fontsize = 13
 						visible = "[Not(StringIsEmpty(GetVariableSystem.Get('ai_qr3')))]"
-						enabled = "[And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_lsend')))]"
+						enabled = "[And(Not(GetVariableSystem.Exists('ai_qr_send')), And(Not(And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq'))))), Not(GetVariableSystem.Exists('ai_lsend'))))]"
 						raw_text = "[GetVariableSystem.Get('ai_qr3')]"
 						raw_tooltip = "[Concatenate(Localize('AI_UI_QR_SEND_TT'), GetVariableSystem.Get('ai_qr3'))]"
 						onclick = "[GetVariableSystem.Set('ai_qr_req_tag', GetVariableSystem.Get('ai_lobby_target'))]"
@@ -4534,14 +4571,15 @@ widget = {
 						onclick = "[GetVariableSystem.Clear('ai_lhas_text')]"
 						onclick = "[GetVariableSystem.Clear('ai_ltyping')]"
 						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
-						onclick = "[GetVariableSystem.Set('ai_qr_send', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_qr_req_await', GetVariableSystem.Get('ai_await_seq'))]"
+						onclick = "[GetVariableSystem.Set('ai_qr_send', GetVariableSystem.Get('ai_chat_session'))]"
 					}
 				}
 				flowcontainer = {
 					name = "ai_qr_row_active"   # [perf] 1 linha dinamica (substitui ai_qr_row_1..8)
 					direction = horizontal
 					spacing = 6
-					visible = "[And4(And4(GetVariableSystem.Exists('ai_dm_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_dm_idx'))), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1')), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2'))), Not(And3(Not(IsGamePaused), GetVariableSystem.Exists('ai_qr_tag'), EqualTo_string(GetVariableSystem.Get('ai_qr_tag'), GetVariableSystem.Get('ai_lobby_target')))), And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR1')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR1')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR1')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QRSEQ')), GetVariableSystem.Get('ai_qr_used'))))]"
+					visible = "[And(And(Not(GetVariableSystem.Exists('ai_yml_stale')), EqualTo_string(Localize(Concatenate3('AI_LOBBY_GP', GetVariableSystem.Get('ai_dm_idx'), '_TAG')), GetVariableSystem.Get('ai_lobby_target'))), And4(And4(GetVariableSystem.Exists('ai_dm_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_dm_idx'))), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1')), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2'))), Not(And3(Not(IsGamePaused), GetVariableSystem.Exists('ai_qr_tag'), EqualTo_string(GetVariableSystem.Get('ai_qr_tag'), GetVariableSystem.Get('ai_lobby_target')))), And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR1')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR1')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR1')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QRSEQ')), GetVariableSystem.Get('ai_qr_used')))))]"
 					button = {
 						using = default_button
 						size = { 166 32 }
@@ -4550,7 +4588,7 @@ widget = {
 						elide = right
 						fontsize = 13
 						visible = "[And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR1')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR1')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR1'))))]"
-						enabled = "[And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_lsend')))]"
+						enabled = "[And(Not(GetVariableSystem.Exists('ai_qr_send')), And(Not(And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq'))))), Not(GetVariableSystem.Exists('ai_lsend'))))]"
 						raw_text = "[Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR1'))]"
 						raw_tooltip = "[Concatenate(Localize('AI_UI_QR_SEND_TT'), Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR1')))]"
 						onclick = "[GetVariableSystem.Set('ai_qr_req_tag', GetVariableSystem.Get('ai_lobby_target'))]"
@@ -4563,7 +4601,8 @@ widget = {
 						onclick = "[GetVariableSystem.Clear('ai_lhas_text')]"
 						onclick = "[GetVariableSystem.Clear('ai_ltyping')]"
 						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
-						onclick = "[GetVariableSystem.Set('ai_qr_send', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_qr_req_await', GetVariableSystem.Get('ai_await_seq'))]"
+						onclick = "[GetVariableSystem.Set('ai_qr_send', GetVariableSystem.Get('ai_chat_session'))]"
 					}
 					button = {
 						using = default_button
@@ -4573,7 +4612,7 @@ widget = {
 						elide = right
 						fontsize = 13
 						visible = "[And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR2')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR2')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR2'))))]"
-						enabled = "[And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_lsend')))]"
+						enabled = "[And(Not(GetVariableSystem.Exists('ai_qr_send')), And(Not(And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq'))))), Not(GetVariableSystem.Exists('ai_lsend'))))]"
 						raw_text = "[Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR2'))]"
 						raw_tooltip = "[Concatenate(Localize('AI_UI_QR_SEND_TT'), Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR2')))]"
 						onclick = "[GetVariableSystem.Set('ai_qr_req_tag', GetVariableSystem.Get('ai_lobby_target'))]"
@@ -4586,7 +4625,8 @@ widget = {
 						onclick = "[GetVariableSystem.Clear('ai_lhas_text')]"
 						onclick = "[GetVariableSystem.Clear('ai_ltyping')]"
 						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
-						onclick = "[GetVariableSystem.Set('ai_qr_send', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_qr_req_await', GetVariableSystem.Get('ai_await_seq'))]"
+						onclick = "[GetVariableSystem.Set('ai_qr_send', GetVariableSystem.Get('ai_chat_session'))]"
 					}
 					button = {
 						using = default_button
@@ -4596,7 +4636,7 @@ widget = {
 						elide = right
 						fontsize = 13
 						visible = "[And(Not(StringIsEmpty(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR3')))), Not(EqualTo_string(Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR3')), Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR3'))))]"
-						enabled = "[And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_lsend')))]"
+						enabled = "[And(Not(GetVariableSystem.Exists('ai_qr_send')), And(Not(And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq'))))), Not(GetVariableSystem.Exists('ai_lsend'))))]"
 						raw_text = "[Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR3'))]"
 						raw_tooltip = "[Concatenate(Localize('AI_UI_QR_SEND_TT'), Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QR3')))]"
 						onclick = "[GetVariableSystem.Set('ai_qr_req_tag', GetVariableSystem.Get('ai_lobby_target'))]"
@@ -4609,12 +4649,14 @@ widget = {
 						onclick = "[GetVariableSystem.Clear('ai_lhas_text')]"
 						onclick = "[GetVariableSystem.Clear('ai_ltyping')]"
 						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
-						onclick = "[GetVariableSystem.Set('ai_qr_send', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_qr_req_await', GetVariableSystem.Get('ai_await_seq'))]"
+						onclick = "[GetVariableSystem.Set('ai_qr_send', GetVariableSystem.Get('ai_chat_session'))]"
 					}
 				}
 
 				flowcontainer = {
 					name = "ai_quick_bargain_row1"
+					visible = "[And5(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), Not(EqualTo_string(GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), Not(EqualTo_string(GetVariableSystem.Get('ai_lobby_target'), 'DECRETO')), Not(Or(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1'), EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2'))), Not(GetVariableSystem.Exists('ai_mode_aud')))]"
 					direction = horizontal
 					spacing = 6
 					button = {
@@ -4624,7 +4666,7 @@ widget = {
 						margin_right = 8
 						elide = right
 						visible = "[Or3(IsGamePaused, InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'))]"
-						enabled = "[And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_lsend')))]"
+						enabled = "[And(Not(GetVariableSystem.Exists('ai_qr_send')), And(Not(And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq'))))), Not(GetVariableSystem.Exists('ai_lsend'))))]"
 						raw_text = "[Localize('AI_UI_Q_PLAN')]"
 						raw_tooltip = "[Localize('AI_UI_Q_PLAN_TT')]"
 						onclick = "[GetVariableSystem.Set('ai_echo_target', GetVariableSystem.Get('ai_lobby_target'))]"
@@ -4647,7 +4689,7 @@ widget = {
 						margin_right = 8
 						elide = right
 						visible = "[And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'))))]"
-						enabled = "[And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_lsend')))]"
+						enabled = "[And(Not(GetVariableSystem.Exists('ai_qr_send')), And(Not(And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq'))))), Not(GetVariableSystem.Exists('ai_lsend'))))]"
 						raw_text = "[Localize('AI_UI_Q_PLAN')]"
 						raw_tooltip = "[Localize('AI_UI_Q_SEND_PAUSE_TT')]"
 						onclick = "[TimeKeeper.TogglePause]"
@@ -4671,7 +4713,7 @@ widget = {
 						margin_right = 8
 						elide = right
 						visible = "[Or3(IsGamePaused, InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'))]"
-						enabled = "[And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_lsend')))]"
+						enabled = "[And(Not(GetVariableSystem.Exists('ai_qr_send')), And(Not(And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq'))))), Not(GetVariableSystem.Exists('ai_lsend'))))]"
 						raw_text = "[Localize('AI_UI_Q_AID')]"
 						raw_tooltip = "[Localize('AI_UI_Q_AID_TT')]"
 						onclick = "[GetVariableSystem.Set('ai_echo_target', GetVariableSystem.Get('ai_lobby_target'))]"
@@ -4694,7 +4736,7 @@ widget = {
 						margin_right = 8
 						elide = right
 						visible = "[And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'))))]"
-						enabled = "[And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_lsend')))]"
+						enabled = "[And(Not(GetVariableSystem.Exists('ai_qr_send')), And(Not(And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq'))))), Not(GetVariableSystem.Exists('ai_lsend'))))]"
 						raw_text = "[Localize('AI_UI_Q_AID')]"
 						raw_tooltip = "[Localize('AI_UI_Q_SEND_PAUSE_TT')]"
 						onclick = "[TimeKeeper.TogglePause]"
@@ -4714,6 +4756,7 @@ widget = {
 				}
 				flowcontainer = {
 					name = "ai_quick_bargain_row2"
+					visible = "[And5(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), Not(EqualTo_string(GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), Not(EqualTo_string(GetVariableSystem.Get('ai_lobby_target'), 'DECRETO')), Not(Or(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1'), EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2'))), Not(GetVariableSystem.Exists('ai_mode_aud')))]"
 					direction = horizontal
 					spacing = 6
 					button = {
@@ -4723,7 +4766,7 @@ widget = {
 						margin_right = 8
 						elide = right
 						visible = "[Or3(IsGamePaused, InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'))]"
-						enabled = "[And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_lsend')))]"
+						enabled = "[And(Not(GetVariableSystem.Exists('ai_qr_send')), And(Not(And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq'))))), Not(GetVariableSystem.Exists('ai_lsend'))))]"
 						raw_text = "[Localize('AI_UI_Q_TRADE')]"
 						raw_tooltip = "[Localize('AI_UI_Q_TRADE_TT')]"
 						onclick = "[GetVariableSystem.Set('ai_echo_target', GetVariableSystem.Get('ai_lobby_target'))]"
@@ -4746,7 +4789,7 @@ widget = {
 						margin_right = 8
 						elide = right
 						visible = "[And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'))))]"
-						enabled = "[And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_lsend')))]"
+						enabled = "[And(Not(GetVariableSystem.Exists('ai_qr_send')), And(Not(And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq'))))), Not(GetVariableSystem.Exists('ai_lsend'))))]"
 						raw_text = "[Localize('AI_UI_Q_TRADE')]"
 						raw_tooltip = "[Localize('AI_UI_Q_SEND_PAUSE_TT')]"
 						onclick = "[TimeKeeper.TogglePause]"
@@ -4770,7 +4813,7 @@ widget = {
 						margin_right = 8
 						elide = right
 						visible = "[Or3(IsGamePaused, InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'))]"
-						enabled = "[And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_lsend')))]"
+						enabled = "[And(Not(GetVariableSystem.Exists('ai_qr_send')), And(Not(And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq'))))), Not(GetVariableSystem.Exists('ai_lsend'))))]"
 						raw_text = "[Localize('AI_UI_Q_WAR')]"
 						raw_tooltip = "[Localize('AI_UI_Q_WAR_TT')]"
 						onclick = "[GetVariableSystem.Set('ai_echo_target', GetVariableSystem.Get('ai_lobby_target'))]"
@@ -4793,7 +4836,7 @@ widget = {
 						margin_right = 8
 						elide = right
 						visible = "[And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'))))]"
-						enabled = "[And(Not(GetVariableSystem.Exists('ai_await')), Not(GetVariableSystem.Exists('ai_lsend')))]"
+						enabled = "[And(Not(GetVariableSystem.Exists('ai_qr_send')), And(Not(And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq'))))), Not(GetVariableSystem.Exists('ai_lsend'))))]"
 						raw_text = "[Localize('AI_UI_Q_WAR')]"
 						raw_tooltip = "[Localize('AI_UI_Q_SEND_PAUSE_TT')]"
 						onclick = "[TimeKeeper.TogglePause]"
@@ -4824,13 +4867,13 @@ widget = {
 						using = tooltip_font
 						fontsize = 15
 						background = { using = entry_bg_unit_dark }
-						raw_text = "[PdxGuiEditboxGetText(PdxGuiWidget.AccessParent.FindChild('ai_lw1'))]"
+						raw_text = "[Select_CString(And(GetVariableSystem.Exists('ai_native_chat_editing'), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get(Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))))]"
 					}
 					widget = { size = { 1 1 } alwaystransparent = yes
-						state = { name = "ai_native_chat_has_text" trigger_when = "[And3(GetVariableSystem.Exists('ai_ltyping'), Not(GetVariableSystem.Exists('ai_lsend')), Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_native_chat_editing'), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get('ai_native_chat_draft')))))]" duration = 0.02 alpha = 0.99 on_start = "[GetVariableSystem.Set('ai_lhas_text', 'yes')]" }
-						state = { name = "ai_native_chat_empty" trigger_when = "[Or3(Not(GetVariableSystem.Exists('ai_ltyping')), GetVariableSystem.Exists('ai_lsend'), StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_native_chat_editing'), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get('ai_native_chat_draft'))))]" duration = 0.02 alpha = 1.0 on_start = "[GetVariableSystem.Clear('ai_lhas_text')]" }
+						state = { name = "ai_native_chat_has_text" trigger_when = "[And3(GetVariableSystem.Exists('ai_ltyping'), Not(GetVariableSystem.Exists('ai_lsend')), Not(StringIsEmpty(Select_CString(And(GetVariableSystem.Exists('ai_native_chat_editing'), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get(Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))))))]" duration = 0.02 alpha = 0.99 on_start = "[GetVariableSystem.Set('ai_lhas_text', 'yes')]" }
+						state = { name = "ai_native_chat_empty" trigger_when = "[Or3(Not(GetVariableSystem.Exists('ai_ltyping')), GetVariableSystem.Exists('ai_lsend'), StringIsEmpty(Select_CString(And(GetVariableSystem.Exists('ai_native_chat_editing'), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get(Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))))))]" duration = 0.02 alpha = 1.0 on_start = "[GetVariableSystem.Clear('ai_lhas_text')]" }
 					}
-					textbox = { position = { 12 8 } autoresize = yes max_width = 488 elide = right alpha = 0.65 alwaystransparent = yes using = fontsize_medium visible = "[And(Or(GetVariableSystem.Exists('ai_chat_open'), GetVariableSystem.Exists('ai_ltyping')), StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_native_chat_editing'), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get('ai_native_chat_draft'))))]" raw_text = "[Localize('AI_UI_MSG_PREVIEW')]" }
+					textbox = { position = { 12 8 } autoresize = yes max_width = 488 elide = right alpha = 0.65 alwaystransparent = yes using = fontsize_medium visible = "[And(Or(GetVariableSystem.Exists('ai_chat_open'), GetVariableSystem.Exists('ai_ltyping')), StringIsEmpty(Select_CString(And(GetVariableSystem.Exists('ai_native_chat_editing'), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get(Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))))))]" raw_text = "[Localize('AI_UI_MSG_PREVIEW')]" }
 					editbox = {
 						name = "ai_lw1"
 						position = { 0 68 }
@@ -4843,45 +4886,21 @@ widget = {
 						align = left|nobaseline
 						using = tooltip_font
 						background = { using = text_edit_bg }
-						onreturnpressed = "[GetVariableSystem.Set('ai_enter_req', 'yes')]"
+						onreturnpressed = "[GetVariableSystem.SetIf('ai_enter_req', Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))), And4(Not(Or3(GetVariableSystem.Exists('ai_lsend'), And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq')))), GetVariableSystem.Exists('ai_qr_send'))), Or(Not(GetVariableSystem.Exists('ai_native_chat_editing')), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), Not(StringIsEmpty(Select_CString(And(GetVariableSystem.Exists('ai_native_chat_editing'), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get(Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))))), EqualTo_string(GetVariableSystem.Get('ai_chat_session'), Concatenate3(Localize('AI_CURRENT_CAMP'), '_', GetPlayer.GetTagName))))]"
 						# The native edit callback accepts committed IME text and exposes it through a CString getter.
 						datacontext = "[AccessGameRules]"
-						raw_text = "[Select_CString(GetVariableSystem.Exists('ai_native_chat_editing'), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get('ai_native_chat_draft'))]"
+						raw_text = "[Select_CString(And(GetVariableSystem.Exists('ai_native_chat_editing'), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get(Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))))]"
 						oneditingstart = "[GetVariableSystem.SetIf('ai_native_chat_original_preset', AccessGameRules.GetPresetSaveName, Not(GetVariableSystem.Exists('ai_native_chat_editing')))]"
-						oneditingstart = "[AccessGameRules.OnPresetSaveNameChange(Select_CString(GetVariableSystem.Exists('ai_native_chat_editing'), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get('ai_native_chat_draft')))]"
-						oneditingstart = "[GetVariableSystem.Set('ai_native_chat_editing', 'yes')]"
+						oneditingstart = "[AccessGameRules.OnPresetSaveNameChange(Select_CString(And(GetVariableSystem.Exists('ai_native_chat_editing'), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get(Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))))]"
+						oneditingstart = "[GetVariableSystem.Set('ai_native_chat_editing', Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))]"
 						ontextedited = "[JominiGameRules.OnPresetSaveNameEdit]"
-						onfocusout = "[GetVariableSystem.SetIf('ai_native_chat_draft', AccessGameRules.GetPresetSaveName, GetVariableSystem.Exists('ai_native_chat_editing'))]"
+						onfocusout = "[GetVariableSystem.SetIf(GetVariableSystem.Get('ai_native_chat_editing'), AccessGameRules.GetPresetSaveName, GetVariableSystem.Exists('ai_native_chat_editing'))]"
 						onfocusout = "[AccessGameRules.OnPresetSaveNameChange(Select_CString(GetVariableSystem.Exists('ai_native_chat_editing'), GetVariableSystem.Get('ai_native_chat_original_preset'), AccessGameRules.GetPresetSaveName))]"
 						onfocusout = "[GetVariableSystem.Clear('ai_native_chat_editing')]"
 						onfocusout = "[GetVariableSystem.Clear('ai_native_chat_original_preset')]"
 						visible = "[And(GetVariableSystem.Exists('ai_ltyping'), Not(GetVariableSystem.Exists('ai_lsend')))]"
-						textbox = { size = { 100% 100% } margin_left = 12 margin_right = 12 elide = right alpha = 0.65 alwaystransparent = yes align = left|nobaseline using = tooltip_font visible = "[StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_native_chat_editing'), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get('ai_native_chat_draft')))]" raw_text = "[Localize('AI_UI_TYPE_HERE')]" }
+						textbox = { size = { 100% 100% } margin_left = 12 margin_right = 12 elide = right alpha = 0.65 alwaystransparent = yes align = left|nobaseline using = tooltip_font visible = "[StringIsEmpty(Select_CString(And(GetVariableSystem.Exists('ai_native_chat_editing'), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get(Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))))]" raw_text = "[Localize('AI_UI_TYPE_HERE')]" }
 					}
-					widget = {
-						size = { 1 1 } alwaystransparent = yes
-						state = {
-							name = "ai_native_chat_send"
-							trigger_when = "[GetVariableSystem.Exists('ai_lsend')]"
-							duration = 0.02 alpha = 0.99
-							on_start = "[GetVariableSystem.Set('ai_native_chat_outbound', Select_CString(GetVariableSystem.Exists('ai_native_chat_editing'), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get('ai_native_chat_draft')))]"
-							on_start = "[GetScriptedGui('ai_sg_native_chat_input').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
-							on_start = "[AccessGameRules.OnPresetSaveNameChange(Select_CString(GetVariableSystem.Exists('ai_native_chat_editing'), GetVariableSystem.Get('ai_native_chat_original_preset'), AccessGameRules.GetPresetSaveName))]"
-							on_start = "[GetVariableSystem.Clear('ai_native_chat_editing')]"
-							on_start = "[GetVariableSystem.Clear('ai_native_chat_original_preset')]"
-							on_start = "[GetVariableSystem.Clear('ai_native_chat_draft')]"
-						}
-					}
-					widget = { size = { 1 1 } state = { name = "ai_native_chat_flush" trigger_when = "[GetVariableSystem.Exists('ai_lsend')]" duration = 0.20 alpha = 0.99 on_finish = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_PAD|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------')]" } }   # [pad_envio 27/11] força o jogo a gravar o debug.log (bloco de 4 KB)
-					widget = { size = { 1 1 } state = { name = "ai_qrs1" trigger_when = "[GetVariableSystem.Exists('ai_qr_send')]" duration = 0.10 alpha = 0.99 on_finish = "[ExecuteConsoleCommandsForced(Concatenate3(Concatenate3('Log.ResetErrorCount AI_REQ|QR|', GetVariableSystem.Get('ai_qr_req_tag'), '|'), Concatenate3(GetVariableSystem.Get('ai_qr_req_idx'), '|', GetVariableSystem.Get('ai_qr_req_seq')), Concatenate3('|r1|', Localize('AI_REPLY_SEQ'), ';Log.ResetErrorCount AI_PAD|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------')))]" } }
-					widget = { size = { 1 1 } state = { name = "ai_qrs2" trigger_when = "[GetVariableSystem.Exists('ai_qr_send')]" duration = 1.20 alpha = 0.99 on_finish = "[ExecuteConsoleCommandsForced(Concatenate3(Concatenate3('Log.ResetErrorCount AI_REQ|QR|', GetVariableSystem.Get('ai_qr_req_tag'), '|'), Concatenate3(GetVariableSystem.Get('ai_qr_req_idx'), '|', GetVariableSystem.Get('ai_qr_req_seq')), Concatenate3('|r2|', Localize('AI_REPLY_SEQ'), ';Log.ResetErrorCount AI_PAD|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------')))]" } }
-					widget = { size = { 1 1 } state = { name = "ai_qrs_end" trigger_when = "[GetVariableSystem.Exists('ai_qr_send')]" duration = 1.40 alpha = 0.99 on_finish = "[GetVariableSystem.Clear('ai_qr_send')]" } }
-					widget = { size = { 1 1 } state = { name = "ai_qrs_pad" trigger_when = "[GetVariableSystem.Exists('ai_qr_send')]" duration = 2.60 alpha = 0.99 next = "ai_pad_fire" } state = { name = "ai_qdm_pad_go" trigger_when = "[GetVariableSystem.Exists('ai_qdm_pad')]" duration = 0.18 alpha = 0.99 on_start = "[GetVariableSystem.Clear('ai_qdm_pad')]" next = "ai_pad_fire" } state = { name = "ai_qdm_pad2_go" trigger_when = "[And(Not(GetVariableSystem.Exists('ai_qdm_pad')), GetVariableSystem.Exists('ai_qdm_pad2'))]" duration = 0.55 alpha = 0.99 on_start = "[GetVariableSystem.Clear('ai_qdm_pad2')]" next = "ai_pad_fire" } state = { name = "ai_pad_fire" duration = 0.05 alpha = 1.0 on_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_PAD|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------')]" } }
-					textbox = { position = { 0 0 } autoresize = yes alpha = 0 visible = "[GetVariableSystem.Exists('ai_qr_send')]" raw_text = "#aiwqr|[GetVariableSystem.Get('ai_qr_req_tag')]|[GetVariableSystem.Get('ai_qr_req_idx')]|[GetVariableSystem.Get('ai_qr_req_seq')]|[Localize('AI_REPLY_SEQ')]#!" }
-					textbox = { position = { 0 0 } autoresize = yes alpha = 0 visible = "[GetVariableSystem.Exists('ai_qdm_pad2')]" raw_text = "#aiwqdm|[GetVariableSystem.Get('ai_qdm_tag')]|[GetVariableSystem.Get('ai_qdm_key')]|[GetVariableSystem.Get('ai_qdm_seq')]#!" }
-					widget = { size = { 1 1 } state = { name = "ai_lqrused" trigger_when = "[GetVariableSystem.Exists('ai_lsend')]" duration = 0.05 alpha = 0.99 on_finish = "[GetVariableSystem.Set('ai_qr_used', Select_CString(And3(Not(IsGamePaused), GetVariableSystem.Exists('ai_qr_tag'), EqualTo_string(GetVariableSystem.Get('ai_qr_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_qr_seq'), Select_CString(And4(GetVariableSystem.Exists('ai_dm_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_dm_idx'))), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1')), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2'))), Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QRSEQ')), '')))]" } }
-					widget = { size = { 1 1 } state = { name = "ai_ltoclear" trigger_when = "[GetVariableSystem.Exists('ai_lsend')]" duration = 0.1 alpha = 0.99 on_finish = "[GetVariableSystem.Clear('ai_bridge_timeout')]" } }
-					widget = { size = { 1 1 } state = { name = "ai_lunsend" trigger_when = "[GetVariableSystem.Exists('ai_lsend')]" duration = 0.70 alpha = 0.99 on_finish = "[GetVariableSystem.Clear('ai_native_chat_outbound')]" on_finish = "[GetVariableSystem.Clear('ai_lsend')]" on_finish = "[GetVariableSystem.Clear('ai_ltyping')]" on_finish = "[GetVariableSystem.Clear('ai_lhas_text')]" } }
 					button = { position = { 0 68 } size = { 512 38 } background = { using = text_edit_bg } visible = "[Not(GetVariableSystem.Exists('ai_ltyping'))]" onclick = "[GetVariableSystem.Set('ai_ltyping', 'yes')]" onclick = "[GetVariableSystem.Clear('ai_chat_hidden')]" textbox = { size = { 100% 100% } margin_left = 12 margin_right = 12 elide = right alpha = 0.72 align = left|nobaseline using = tooltip_font raw_text = "[Localize('AI_UI_CLICK_TO_TYPE')]" } }
 					button = { size = { 1 1 } alpha = 0 shortcut = "close_window" visible = "[GetVariableSystem.Exists('ai_ltyping')]" onclick = "[GetVariableSystem.Clear('ai_ltyping')]" }
 					button = {
@@ -4891,19 +4910,11 @@ widget = {
 						margin_left = 8
 						margin_right = 8
 						elide = right
-						enabled = "[Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_native_chat_editing'), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get('ai_native_chat_draft'))))]"
+						enabled = "[And4(Not(Or3(GetVariableSystem.Exists('ai_lsend'), And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq')))), GetVariableSystem.Exists('ai_qr_send'))), Or(Not(GetVariableSystem.Exists('ai_native_chat_editing')), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), Not(StringIsEmpty(Select_CString(And(GetVariableSystem.Exists('ai_native_chat_editing'), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get(Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))))), EqualTo_string(GetVariableSystem.Get('ai_chat_session'), Concatenate3(Localize('AI_CURRENT_CAMP'), '_', GetPlayer.GetTagName)))]"
 						raw_text = "[Localize('AI_UI_SEND')]"
 						raw_tooltip = "[Localize('AI_UI_SEND_TT')]"
 						visible = "[And3(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'))), Not(GetVariableSystem.Exists('ai_lsend')))]"
-						onclick = "[TimeKeeper.TogglePause]"
-						onclick = "[GetVariableSystem.Set('ai_echo_target', Select_CString(GetVariableSystem.Exists('ai_lobby_target'), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))]"
-						onclick = "[GetVariableSystem.Set('ai_echo_dm', Select_CString(GetVariableSystem.Exists('ai_dm_idx'), GetVariableSystem.Get('ai_dm_idx'), 'PUB'))]"
-						onclick = "[GetVariableSystem.Set('ai_echo_lobby_seq', Localize('AI_LOBBY_SEQ'))]"
-						onclick = "[GetVariableSystem.Clear('ai_send_failed')]"
-						onclick = "[GetVariableSystem.Clear('ai_lhas_text')]"
-						onclick = "[GetVariableSystem.Set('ai_await_seq', Localize('AI_REPLY_SEQ'))]"
-						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
-						onclick = "[GetVariableSystem.Set('ai_lsend', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_enter_req', Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))]"
 					}
 					button = {
 						using = default_button_primary_action
@@ -4912,18 +4923,11 @@ widget = {
 						margin_left = 8
 						margin_right = 8
 						elide = right
-						enabled = "[Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_native_chat_editing'), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get('ai_native_chat_draft'))))]"
+						enabled = "[And4(Not(Or3(GetVariableSystem.Exists('ai_lsend'), And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq')))), GetVariableSystem.Exists('ai_qr_send'))), Or(Not(GetVariableSystem.Exists('ai_native_chat_editing')), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), Not(StringIsEmpty(Select_CString(And(GetVariableSystem.Exists('ai_native_chat_editing'), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get(Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))))), EqualTo_string(GetVariableSystem.Get('ai_chat_session'), Concatenate3(Localize('AI_CURRENT_CAMP'), '_', GetPlayer.GetTagName)))]"
 						raw_text = "[Localize('AI_UI_SEND')]"
 						raw_tooltip = "[Select_CString(And(Not(IsGamePaused), Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'))), Localize('AI_UI_SEND_LIVE_TT'), Localize('AI_UI_SEND_MSG_TT'))]"
 						visible = "[And(Or3(IsGamePaused, InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')), Not(GetVariableSystem.Exists('ai_lsend')))]"
-						onclick = "[GetVariableSystem.Set('ai_echo_target', Select_CString(GetVariableSystem.Exists('ai_lobby_target'), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))]"
-						onclick = "[GetVariableSystem.Set('ai_echo_dm', Select_CString(GetVariableSystem.Exists('ai_dm_idx'), GetVariableSystem.Get('ai_dm_idx'), 'PUB'))]"
-						onclick = "[GetVariableSystem.Set('ai_echo_lobby_seq', Localize('AI_LOBBY_SEQ'))]"
-						onclick = "[GetVariableSystem.Clear('ai_send_failed')]"
-						onclick = "[GetVariableSystem.Clear('ai_lhas_text')]"
-						onclick = "[GetVariableSystem.Set('ai_await_seq', Localize('AI_REPLY_SEQ'))]"
-						onclick = "[GetVariableSystem.Set('ai_await', 'yes')]"
-						onclick = "[GetVariableSystem.Set('ai_lsend', 'yes')]"
+						onclick = "[GetVariableSystem.Set('ai_enter_req', Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))]"
 					}
 					button = {
 						using = default_button
@@ -4937,37 +4941,6 @@ widget = {
 						raw_text = "[Localize('AI_UI_SENDING')]"
 						raw_tooltip = "[Localize('AI_UI_SENDING_TT')]"
 					}
-					widget = {
-						size = { 1 1 } alwaystransparent = yes
-						state = {
-							name = "ai_enter_do_send_pause"
-							trigger_when = "[And5(GetVariableSystem.Exists('ai_enter_req'), Not(GetVariableSystem.Exists('ai_lsend')), Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_native_chat_editing'), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get('ai_native_chat_draft')))), Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'))))]"
-							duration = 0.02 alpha = 1.0
-							on_start = "[GetVariableSystem.Clear('ai_enter_req')]" on_start = "[TimeKeeper.TogglePause]"
-							on_start = "[GetVariableSystem.Set('ai_echo_target', Select_CString(GetVariableSystem.Exists('ai_lobby_target'), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))]"
-							on_start = "[GetVariableSystem.Set('ai_echo_dm', Select_CString(GetVariableSystem.Exists('ai_dm_idx'), GetVariableSystem.Get('ai_dm_idx'), 'PUB'))]"
-							on_start = "[GetVariableSystem.Set('ai_echo_lobby_seq', Localize('AI_LOBBY_SEQ'))]"
-							on_start = "[GetVariableSystem.Clear('ai_send_failed')]" on_start = "[GetVariableSystem.Clear('ai_lhas_text')]"
-							on_start = "[GetVariableSystem.Set('ai_await_seq', Localize('AI_REPLY_SEQ'))]" on_start = "[GetVariableSystem.Set('ai_await', 'yes')]" on_start = "[GetVariableSystem.Set('ai_lsend', 'yes')]"
-						}
-						state = {
-							name = "ai_enter_do_send_live"
-							trigger_when = "[And4(GetVariableSystem.Exists('ai_enter_req'), Not(GetVariableSystem.Exists('ai_lsend')), Not(StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_native_chat_editing'), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get('ai_native_chat_draft')))), Or3(IsGamePaused, InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))]"
-							duration = 0.02 alpha = 1.0
-							on_start = "[GetVariableSystem.Clear('ai_enter_req')]"
-							on_start = "[GetVariableSystem.Set('ai_echo_target', Select_CString(GetVariableSystem.Exists('ai_lobby_target'), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))]"
-							on_start = "[GetVariableSystem.Set('ai_echo_dm', Select_CString(GetVariableSystem.Exists('ai_dm_idx'), GetVariableSystem.Get('ai_dm_idx'), 'PUB'))]"
-							on_start = "[GetVariableSystem.Set('ai_echo_lobby_seq', Localize('AI_LOBBY_SEQ'))]"
-							on_start = "[GetVariableSystem.Clear('ai_send_failed')]" on_start = "[GetVariableSystem.Clear('ai_lhas_text')]"
-							on_start = "[GetVariableSystem.Set('ai_await_seq', Localize('AI_REPLY_SEQ'))]" on_start = "[GetVariableSystem.Set('ai_await', 'yes')]" on_start = "[GetVariableSystem.Set('ai_lsend', 'yes')]"
-						}
-						state = {
-							name = "ai_enter_cancel_empty"
-							trigger_when = "[And(GetVariableSystem.Exists('ai_enter_req'), Or(GetVariableSystem.Exists('ai_lsend'), StringIsEmpty(Select_CString(GetVariableSystem.Exists('ai_native_chat_editing'), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get('ai_native_chat_draft')))))]"
-							duration = 0.02 alpha = 1.0
-							on_start = "[GetVariableSystem.Clear('ai_enter_req')]"
-						}
-					}
 					button = {
 						using = default_button
 						position = { 158 112 }
@@ -4976,7 +4949,8 @@ widget = {
 						margin_right = 8
 						elide = right
 						raw_text = "[Localize('AI_UI_CLEAR_ALL')]"
-						onclick = "[GetVariableSystem.Clear('ai_native_chat_draft')]"
+						onclick = "[GetVariableSystem.Clear(Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))]"
+						onclick = "[GetVariableSystem.Clear('ai_enter_req')]"
 						onclick = "[AccessGameRules.OnPresetSaveNameChange(Select_CString(GetVariableSystem.Exists('ai_native_chat_editing'), '', AccessGameRules.GetPresetSaveName))]"
 						onclick = "[PdxClearEditBoxText(PdxGuiWidget.AccessParent.FindChild('ai_lw1'))]"
 						onclick = "[GetVariableSystem.Clear('ai_send_failed')]"
@@ -5125,6 +5099,68 @@ widget = {
 	}
 
 	widget = {
+		name = "ai_native_chat_dispatch"
+		size = { 1 1 }
+		visible = "[And(IsInGame, GetPlayer.IsValid)]"
+		alwaystransparent = yes
+		state = {
+			name = "ai_native_chat_switch"
+			trigger_when = "[And(GetVariableSystem.Exists('ai_native_chat_editing'), Not(EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))))]"
+			duration = 0.02 alpha = 0.99
+			on_start = "[GetVariableSystem.Set(GetVariableSystem.Get('ai_native_chat_editing'), AccessGameRules.GetPresetSaveName)]"
+			on_start = "[AccessGameRules.OnPresetSaveNameChange(GetVariableSystem.Get(Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))))]"
+			on_start = "[GetVariableSystem.Set('ai_native_chat_editing', Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))]"
+			on_start = "[GetVariableSystem.Clear('ai_enter_req')]"
+		}
+		state = {
+			name = "ai_native_chat_send"
+			trigger_when = "[And3(GetVariableSystem.Exists('ai_enter_req'), EqualTo_string(GetVariableSystem.Get('ai_enter_req'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), And(GetVariableSystem.Exists('ai_chat_open'), And4(Not(Or3(GetVariableSystem.Exists('ai_lsend'), And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq')))), GetVariableSystem.Exists('ai_qr_send'))), Or(Not(GetVariableSystem.Exists('ai_native_chat_editing')), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), Not(StringIsEmpty(Select_CString(And(GetVariableSystem.Exists('ai_native_chat_editing'), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get(Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))))), EqualTo_string(GetVariableSystem.Get('ai_chat_session'), Concatenate3(Localize('AI_CURRENT_CAMP'), '_', GetPlayer.GetTagName)))))]"
+			duration = 0.02 alpha = 1.0
+			on_start = "[GetVariableSystem.Clear('ai_enter_req')]"
+			on_start = "[GetVariableSystem.Set('ai_echo_target', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))]"
+			on_start = "[GetVariableSystem.Set('ai_await_seq', Localize('AI_REPLY_SEQ'))]"
+			on_start = "[GetVariableSystem.Set('ai_native_chat_outbound', Select_CString(And(GetVariableSystem.Exists('ai_native_chat_editing'), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get(Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))))]"
+			on_start = "[GetVariableSystem.Set('ai_native_chat_target', GetVariableSystem.Get('ai_echo_target'))]"
+			on_start = "[GetVariableSystem.Set('ai_native_chat_seq', GetVariableSystem.Get('ai_await_seq'))]"
+			on_start = "[GetVariableSystem.Set('ai_qr_used', Select_CString(And3(Not(IsGamePaused), GetVariableSystem.Exists('ai_qr_tag'), EqualTo_string(GetVariableSystem.Get('ai_qr_tag'), GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_qr_seq'), Select_CString(And4(GetVariableSystem.Exists('ai_dm_idx'), Not(StringIsEmpty(GetVariableSystem.Get('ai_dm_idx'))), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g1')), Not(EqualTo_string(GetVariableSystem.Get('ai_dm_idx'), 'g2'))), Localize(Concatenate3('AI_DM_GP', GetVariableSystem.Get('ai_dm_idx'), '_QRSEQ')), '')))]"
+			on_start = "[GetScriptedGui('ai_sg_native_chat_input').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
+			on_start = "[AccessGameRules.OnPresetSaveNameChange(Select_CString(GetVariableSystem.Exists('ai_native_chat_editing'), GetVariableSystem.Get('ai_native_chat_original_preset'), AccessGameRules.GetPresetSaveName))]"
+			on_start = "[GetVariableSystem.Clear('ai_native_chat_editing')]"
+			on_start = "[GetVariableSystem.Clear('ai_native_chat_original_preset')]"
+			on_start = "[GetVariableSystem.Clear(Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))]"
+			on_start = "[GetVariableSystem.Clear('ai_send_failed')]"
+			on_start = "[GetVariableSystem.Clear('ai_lhas_text')]"
+			on_start = "[GetVariableSystem.Clear('ai_ltyping')]"
+			on_start = "[GetVariableSystem.Set('ai_await', 'yes')]"
+			on_start = "[GetVariableSystem.Set('ai_lsend', 'yes')]"
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(And(Not(IsGamePaused), Not(Or(InDebugMode, EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes')))), 'ai_native_chat_pause', 'ai_native_chat_done'))]"
+		}
+		state = {
+			name = "ai_native_chat_pause"
+			duration = 0.02 alpha = 0.99
+			on_start = "[TimeKeeper.TogglePause]"
+		}
+		state = {
+			name = "ai_native_chat_done"
+			duration = 0.02 alpha = 0.99
+		}
+		state = {
+			name = "ai_enter_cancel"
+			trigger_when = "[And(GetVariableSystem.Exists('ai_enter_req'), Not(And3(GetVariableSystem.Exists('ai_enter_req'), EqualTo_string(GetVariableSystem.Get('ai_enter_req'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), And(GetVariableSystem.Exists('ai_chat_open'), And4(Not(Or3(GetVariableSystem.Exists('ai_lsend'), And(GetVariableSystem.Exists('ai_await'), Or(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')), EqualTo_string(GetVariableSystem.Get(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS')))), GetVariableSystem.Get('ai_await_seq')))), GetVariableSystem.Exists('ai_qr_send'))), Or(Not(GetVariableSystem.Exists('ai_native_chat_editing')), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), Not(StringIsEmpty(Select_CString(And(GetVariableSystem.Exists('ai_native_chat_editing'), EqualTo_string(GetVariableSystem.Get('ai_native_chat_editing'), Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))), AccessGameRules.GetPresetSaveName, GetVariableSystem.Get(Concatenate3('ai_draft_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', Select_CString(Not(StringIsEmpty(GetVariableSystem.Get('ai_lobby_target'))), GetVariableSystem.Get('ai_lobby_target'), 'TODOS'))))))), EqualTo_string(GetVariableSystem.Get('ai_chat_session'), Concatenate3(Localize('AI_CURRENT_CAMP'), '_', GetPlayer.GetTagName)))))))]"
+			duration = 0.02 alpha = 1.0
+			on_start = "[GetVariableSystem.Clear('ai_enter_req')]"
+		}
+	}
+	widget = { size = { 1 1 } state = { name = "ai_native_chat_flush" trigger_when = "[GetVariableSystem.Exists('ai_lsend')]" duration = 0.20 alpha = 0.99 on_finish = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_PAD|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------')]" } }   # [pad_envio 27/11] força o jogo a gravar o debug.log (bloco de 4 KB)
+	widget = { size = { 1 1 } state = { name = "ai_qrs1" trigger_when = "[GetVariableSystem.Exists('ai_qr_send')]" duration = 0.10 alpha = 0.99 on_finish = "[ExecuteConsoleCommandsForced(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_qr_send'), Concatenate3(Localize('AI_CURRENT_CAMP'), '_', GetPlayer.GetTagName)), Concatenate3(Concatenate3('Log.ResetErrorCount AI_REQ|QR|', GetVariableSystem.Get('ai_qr_req_tag'), '|'), Concatenate3(GetVariableSystem.Get('ai_qr_req_idx'), '|', GetVariableSystem.Get('ai_qr_req_seq')), Concatenate3('|r1|', GetVariableSystem.Get('ai_qr_req_await'), ';Log.ResetErrorCount AI_PAD|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------')), 'Log.ResetErrorCount AI_SKIP'))]" } }
+	widget = { size = { 1 1 } state = { name = "ai_qrs2" trigger_when = "[GetVariableSystem.Exists('ai_qr_send')]" duration = 1.20 alpha = 0.99 on_finish = "[ExecuteConsoleCommandsForced(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_qr_send'), Concatenate3(Localize('AI_CURRENT_CAMP'), '_', GetPlayer.GetTagName)), Concatenate3(Concatenate3('Log.ResetErrorCount AI_REQ|QR|', GetVariableSystem.Get('ai_qr_req_tag'), '|'), Concatenate3(GetVariableSystem.Get('ai_qr_req_idx'), '|', GetVariableSystem.Get('ai_qr_req_seq')), Concatenate3('|r2|', GetVariableSystem.Get('ai_qr_req_await'), ';Log.ResetErrorCount AI_PAD|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------')), 'Log.ResetErrorCount AI_SKIP'))]" } }
+	widget = { size = { 1 1 } state = { name = "ai_qrs_end" trigger_when = "[GetVariableSystem.Exists('ai_qr_send')]" duration = 1.40 alpha = 0.99 on_finish = "[GetVariableSystem.Clear('ai_qr_send')]" } }
+	widget = { size = { 1 1 } state = { name = "ai_qrs_pad" trigger_when = "[GetVariableSystem.Exists('ai_qr_send')]" duration = 2.60 alpha = 0.99 next = "ai_pad_fire" } state = { name = "ai_qdm_pad_go" trigger_when = "[GetVariableSystem.Exists('ai_qdm_pad')]" duration = 0.18 alpha = 0.99 on_start = "[GetVariableSystem.Clear('ai_qdm_pad')]" next = "ai_pad_fire" } state = { name = "ai_qdm_pad2_go" trigger_when = "[And(Not(GetVariableSystem.Exists('ai_qdm_pad')), GetVariableSystem.Exists('ai_qdm_pad2'))]" duration = 0.55 alpha = 0.99 on_start = "[GetVariableSystem.Clear('ai_qdm_pad2')]" next = "ai_pad_fire" } state = { name = "ai_pad_fire" duration = 0.05 alpha = 1.0 on_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_PAD|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------')]" } }
+	textbox = { position = { 0 0 } autoresize = yes alpha = 0 alwaystransparent = yes visible = "[GetVariableSystem.Exists('ai_qr_send')]" raw_text = "#aiwqr|[GetVariableSystem.Get('ai_qr_req_tag')]|[GetVariableSystem.Get('ai_qr_req_idx')]|[GetVariableSystem.Get('ai_qr_req_seq')]|[GetVariableSystem.Get('ai_qr_req_await')]#!" }
+	textbox = { position = { 0 0 } autoresize = yes alpha = 0 alwaystransparent = yes visible = "[GetVariableSystem.Exists('ai_qdm_pad2')]" raw_text = "#aiwqdm|[GetVariableSystem.Get('ai_qdm_tag')]|[GetVariableSystem.Get('ai_qdm_key')]|[GetVariableSystem.Get('ai_qdm_seq')]#!" }
+	widget = { size = { 1 1 } state = { name = "ai_ltoclear" trigger_when = "[GetVariableSystem.Exists('ai_lsend')]" duration = 0.1 alpha = 0.99 on_finish = "[GetVariableSystem.Clear('ai_bridge_timeout')]" } }
+	widget = { size = { 1 1 } state = { name = "ai_lunsend" trigger_when = "[GetVariableSystem.Exists('ai_lsend')]" duration = 0.70 alpha = 0.99 on_finish = "[GetVariableSystem.Clear('ai_native_chat_outbound')]" on_finish = "[GetVariableSystem.Clear('ai_native_chat_target')]" on_finish = "[GetVariableSystem.Clear('ai_native_chat_seq')]" on_finish = "[GetVariableSystem.Clear('ai_lsend')]" } }
+	widget = {
 		name = "ai_reply_clear_fast"
 		size = { 1 1 }
 		visible = "[IsInGame]"
@@ -5152,10 +5188,12 @@ widget = {
 		alwaystransparent = yes
 		state = {
 			name = "ai_aw_start"
-			trigger_when = "[GetVariableSystem.Exists('ai_await')]"
+			trigger_when = "[And(GetVariableSystem.Exists('ai_await'), Not(EqualTo_string(GetVariableSystem.Get('ai_aw_target'), GetVariableSystem.Get('ai_echo_target'))))]"
 			duration = 2.6
 			alpha = 0.99
 			on_start = "[GetVariableSystem.Clear('ai_send_failed')]"
+			on_start = "[GetVariableSystem.Set('ai_aw_target', GetVariableSystem.Get('ai_echo_target'))]"
+			on_start = "[GetVariableSystem.Set(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', GetVariableSystem.Get('ai_echo_target'))), GetVariableSystem.Get('ai_await_seq'))]"
 			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_1_fire'))]"
 		}
 		state = {
@@ -5302,28 +5340,22 @@ widget = {
 			name = "ai_aw_8_chk"
 			duration = 0.20
 			alpha = 0.99
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', Select_CString(IsGamePaused, 'ai_aw_timeout', 'ai_aw_hold')))]"
-		}
-		state = {
-			name = "ai_aw_hold"
-			duration = 2.5
-			alpha = 1.0
-			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', 'ai_aw_8_fire'))]"
+			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(EqualTo_string(Localize('AI_REPLY_SEQ'), GetVariableSystem.Get('ai_await_seq'))), Not(GetVariableSystem.Exists('ai_await'))), 'ai_aw_done', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_aw_target'), GetVariableSystem.Get('ai_echo_target')), 'ai_aw_timeout', 'ai_aw_start')))]"
 		}
 		state = {
 			name = "ai_aw_done"
+			trigger_when = "[Not(GetVariableSystem.Exists('ai_await'))]"
 			duration = 0.1
 			alpha = 1.0
-			on_start = "[GetVariableSystem.Clear('ai_await')]"
-			on_start = "[GetVariableSystem.Clear('ai_echo_target')]"
-			on_start = "[GetVariableSystem.Clear('ai_send_failed')]"
+			on_start = "[GetVariableSystem.Clear(Concatenate3('ai_pending_', GetVariableSystem.Get('ai_chat_session'), Concatenate('_', GetVariableSystem.Get('ai_aw_target'))))]"
+			on_start = "[GetVariableSystem.Clear('ai_aw_target')]"
 		}
 		state = {
 			name = "ai_aw_timeout"
 			duration = 0.1
 			alpha = 1.0
-			on_start = "[GetVariableSystem.Clear('ai_await')]"
-			on_start = "[GetVariableSystem.Set('ai_send_failed', 'yes')]"
+			on_start = "[GetVariableSystem.Clear(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_aw_target'), GetVariableSystem.Get('ai_echo_target')), 'ai_await', 'ai_stale_noop'))]"
+			on_start = "[GetVariableSystem.SetIf('ai_send_failed', 'yes', EqualTo_string(GetVariableSystem.Get('ai_aw_target'), GetVariableSystem.Get('ai_echo_target')))]"
 		}
 	}
 	widget = {
@@ -5337,8 +5369,6 @@ widget = {
 			duration = 1.6
 			alpha = 0.99
 			on_finish = "[GetVariableSystem.Clear('ai_lsend')]"
-			on_finish = "[GetVariableSystem.Clear('ai_ltyping')]"
-			on_finish = "[GetVariableSystem.Clear('ai_lhas_text')]"
 		}
 		state = {
 			name = "ai_lsend_wd_cancel"

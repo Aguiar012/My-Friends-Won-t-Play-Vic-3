@@ -6166,7 +6166,13 @@ let bridgeOutdated = false;
 let modLocEnHandle = null;
 let debugLogOffset = 0;
 let nativeLobbyRecord = null;
+let debugLogPartial = new Uint8Array();
+let debugLogHistoricalLine = false;
+let debugLogNeedsScan = true;
+let debugLogClosed = false;
+let debugLogPoll = Promise.resolve();
 let debugLogHeadSig = ""; // [FRENTE:sem_pausa] assinatura dos primeiros 256 bytes p/ detectar rotacao mesmo com file.size >= debugLogOffset
+let debugLogModified = 0;
 let pollTimer = null;
 let pollWorker = null;
 let pollRunning = false;
@@ -10153,8 +10159,6 @@ async function resolveVic3SubdirsInner(pickedHandle) {
 }
 
 async function afterFoldersReady() {
-  debugLogOffset = 0;
-  debugLogHeadSig = ""; // [FRENTE:sem_pausa]
   await pollDebugLog(true);
   // Só restaura a última campanha automaticamente se o Victoria 3 estiver rodando agora;
   // com o jogo fechado, a tela abre limpa e o jogador pode escolher qualquer save no seletor.
@@ -13298,6 +13302,7 @@ ${sguiList(dynamicFields.cmd, 24).concat(Array(24).fill("")).slice(0, 24).map((x
  AI_BRIDGE_STATUS:0 "${escYml(dynamicFields.bridgeStatus)}"
  AI_SAVE_TAG:0 "${escYml(_saveTag)}"
  AI_SAVE_CAMP:0 "${escYml(_saveCamp)}"
+ AI_CURRENT_CAMP:0 "[GetGlobalVariable('ai_campaign_id').GetValue|0]"
  AI_BRIDGE_BADGE:0 "${escYml(df("bridgeBadge"))}"
  AI_STATUS_TEXT:0 "${escYml(df("status"))}"
  AI_EVENT_TITLE:0 "${escYml(df("title"))}"
@@ -14203,7 +14208,7 @@ function qrNote(tag, who) {
   clearTimeout(qrTimers[tag]);
   // resposta a uma fala do jogador: sempre pelo modelo; fala espontânea: no máximo 3 chamadas por minuto, senão opções fixas
   const th = dmThread(tag);
-  const prevWho = (th.slice().reverse().find(m => m && m.who !== "SYS") || {}).who;
+  const prevWho = (th.slice(0, -1).reverse().find(m => m && m.who !== "SYS") || {}).who;
   const now = Date.now();
   while (qrCallTimes.length && now - qrCallTimes[0] > 60000) qrCallTimes.shift();
   const useModel = prevWho === "PLAYER" || qrCallTimes.length < 3;
@@ -14231,9 +14236,6 @@ function qrLookup(tag, seq) {
   const cur = dynamicFields.dmQr && dynamicFields.dmQr[tag];
   if (cur && cur.seq === seq) return cur;
   for (let i = qrHist.length - 1; i >= 0; i--) if (qrHist[i].seq === seq && qrHist[i].tag === tag) return qrHist[i];
-  // Fallback seguro: se um seq antigo saiu do histórico ou foi renovado, usa a QR mais recente daquele país
-  if (cur && Array.isArray(cur.opts) && cur.opts.length) return cur;
-  for (let i = qrHist.length - 1; i >= 0; i--) if (qrHist[i].tag === tag && Array.isArray(qrHist[i].opts) && qrHist[i].opts.length) return qrHist[i];
   return null;
 }
 function qrLiveLines() {
@@ -14250,37 +14252,32 @@ function qrHandleRequest(rawTag, idx, seq, via, awaitSeq) {
   rawTag = String(rawTag || "").trim().toUpperCase();
   seq = String(seq || "").trim();
   const key = `${rawTag}|${idx}|${seq}`;
-  if (typeof holdReplySeqForGame === "function") holdReplySeqForGame(awaitSeq);
   if (qrHandled.has(key)) return;
-  const ent = /^[A-Z][A-Z0-9]{2}$/.test(rawTag) ? qrLookup(rawTag, seq) : null;
-  let text = ent && ent.opts ? ent.opts[idx - 1] : "";
-  let recovered = false;
-  if (!text && /^[A-Z][A-Z0-9]{2}$/.test(rawTag) && idx >= 1 && idx <= 3 && !(typeof isDeadTag === "function" && isDeadTag(rawTag))) {
-    try {
-      const th = typeof dmThread === "function" ? dmThread(rawTag) : [];
-      const lastAi = th.slice().reverse().find(m => m && m.who === rawTag && m.text);
-      const openP = typeof getOpenTreatyProposalFrom === "function" ? getOpenTreatyProposalFrom(rawTag) : null;
-      const fb = qrFallback(lastAi ? lastAi.text : "", !!openP);
-      text = fb[idx - 1] || fb[0] || "";
-      if (text) recovered = true;
-    } catch {}
-  }
-  if (!text || (typeof isDeadTag === "function" && isDeadTag(rawTag))) {
+  qrHandled.add(key);
+  if (qrHandled.size > 200) qrHandled.delete(qrHandled.values().next().value);
+  qrSaveCache();
+  const ent = /^[A-Z][A-Z0-9]{2}$/.test(rawTag) && seq ? qrLookup(rawTag, seq) : null;
+  const text = ent?.opts?.[idx - 1];
+  if (!text || isDeadTag(rawTag)) {
     ponteLogAppend(`[QR-MISS] tag=${rawTag || "-"} idx=${idx} seq=${seq || "-"} via=${via}`).catch(() => {});
-    if (typeof bumpReply === "function") { try { bumpReply(true); writeDynamicYml(); } catch {} }
+    if (!awaitedPlayerJob && (!awaitSeq || dynamicFields.replySeq === awaitSeq)) {
+      if (ent === null && /^[A-Z][A-Z0-9]{2}$/.test(rawTag) && !isDeadTag(rawTag)) {
+        dmPush(rawTag, "SYS", gameLoc11("quickReplyExpired") || (isGameEn() ? "Quick reply expired. Choose again." : "Resposta rápida expirada. Escolha novamente."), { kind: "fail", skipMetaPlan: true });
+        dmPublish(lobbyCountries(gameState));
+      }
+      bumpReply();
+      writeDynamicYml();
+    }
     return;
   }
-  qrHandled.add(key);
-  if (qrHandled.size > 200) { const first = qrHandled.values().next().value; qrHandled.delete(first); }
   const snapNow = (typeof gameState !== "undefined" && gameState) || {};
   const cList = typeof lobbyCountries === "function" ? lobbyCountries(snapNow) : [];
   const cObj = (typeof findCountryByTag === "function" ? findCountryByTag(rawTag, snapNow, cList) : null)
     || { tag: rawTag, name: (typeof inboxCountryName === "function" ? inboxCountryName(rawTag, snapNow, cList) : rawTag), role: "diplo", flagIcon: (gpCache && gpCache[rawTag] && gpCache[rawTag].flag) || "" };
   ensureDiploSlot(cObj, { pin: true });
   if (!cList.some(x => x && x.tag === rawTag)) requestExtraCountryMeta(rawTag, { force: true });
-  playerQueue.push({ kind: "dm", target: rawTag, text });
-  flushPlayer();
-  ponteLogAppend(`[${recovered ? "QR-RECOVER" : "QR-SEND"}] tag=${rawTag} idx=${idx} seq=${seq} via=${via} text=${text}`).catch(() => {});
+  enqueueChat({ kind: "dm", target: rawTag, text }, awaitSeq);
+  ponteLogAppend(`[QR-SEND] tag=${rawTag} idx=${idx} seq=${seq} via=${via}`).catch(() => {});
 }
 // [FRENTE:respostas_rapidas 27/11] fim
 
@@ -14631,7 +14628,7 @@ function escLiveGuiStr(s, maxLen = 460) {
 function buildLiveDmStreamSlices(countryName, rawAiText) {
   const hdr = `#bold ${escLiveGuiStr(lobbyClean(countryName || "", 60), 60)}#!: `;
   const stage = String(rawAiText || "").replace(/\*([^*]{1,80})\*/g, "$1").replace(/\*/g, "");
-  const body = escLiveGuiStr(lobbyClean(stage, 440), 440);
+  const body = escLiveGuiStr(lobbyClean(stage, 460), 460);
   const full = `${hdr}${body}`;
   const words = body.split(/\s+/).filter(Boolean);
   const useChars = words.length <= 3 && body.length >= 12;
@@ -14651,7 +14648,7 @@ function writeLiveDmGui(payload) {
   // garante que AI_DM_GPx_LDM no .yml SEMPRE bata com ai_ldm_seq (evita bolha duplicada e reescrita dupla!)
   const _syncTag = escLiveGuiStr(String(payload.tag || "").toUpperCase(), 8);
   const _syncSeq = escLiveGuiStr(payload.seq || `dm_${Date.now()}`, 40);
-  payload = { ...payload, tag: _syncTag, seq: _syncSeq };
+  payload = { ...payload, tag: _syncTag, seq: _syncSeq, epoch: councilSessionEpoch };
   lastLiveDmPayload = payload;   // [FRENTE:respostas_rapidas 27/11]
   try {
     if (councilState) { councilState.ldmDone = councilState.ldmDone || {}; councilState.ldmDone[_syncTag] = _syncSeq; }
@@ -14670,6 +14667,18 @@ function writeLiveDmGui(payload) {
         liveDmPendingPayload = null;
         const tag = escLiveGuiStr(String(cur.tag || "").toUpperCase(), 8);
         const seq = escLiveGuiStr(cur.seq || `dm_${Date.now()}`, 40);
+        if (cur.epoch !== councilSessionEpoch) continue;
+        const player = escLiveGuiStr(gameState?.tag || councilState?.playerTag || "", 8);
+        const campaign = String(gameState?.campaign || "").replace(/[^\d., \u00a0\u202f]/g, "");
+        const numericCampaign = campaign.replace(/\D/g, "");
+        const wrongSave = Number(numericCampaign)
+          ? `Or(Not(EqualTo_string(GetPlayer.GetTagName, '${player}')), Not(EqualTo_int32(FixedPointToInt(GetGlobalVariable('ai_campaign_id').GetValue), '(int32)${numericCampaign}')))`
+          : `Not(EqualTo_string(GetPlayer.GetTagName, '${player}'))`;
+        const matchesRequest = cur.awaitSeq
+          ? `And(EqualTo_string(GetVariableSystem.Get('ai_echo_target'), '${tag}'), EqualTo_string(GetVariableSystem.Get('ai_await_seq'), '${cur.awaitSeq}'))`
+          : "";
+        const finishWait = matchesRequest ? ["ai_await", "ai_send_failed", "ai_echo_target"].map(key =>
+          `\t\ton_start = "[GetVariableSystem.Clear(Select_CString(${matchesRequest}, '${key}', 'ai_stale_noop'))]"\n`).join("") : "";
         const mood = escLiveGuiStr(typeof applyPortraitAnimMode === "function" ? applyPortraitAnimMode(cur.mood || "ai_talk") : (cur.mood || "ai_talk"), 32);
         const rawPMood = cur.playerMood || (cur.playerText ? inferPlayerPortraitMood(cur.playerText) : "");
         const pMood = escLiveGuiStr(typeof applyPortraitAnimMode === "function" ? applyPortraitAnimMode(rawPMood, { isPlayer: true }) : rawPMood, 32);
@@ -14686,10 +14695,13 @@ function writeLiveDmGui(payload) {
         const chatVisibleCond = "And5(GetVariableSystem.Exists('ai_ldm_ready'), Or(GetVariableSystem.Exists('ai_chat_open'), GetVariableSystem.Exists('ai_sala_mode')), Not(GetVariableSystem.Exists('ai_chat_tiny')), Not(InformationPanelBar.IsAnyPanelOpen), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target')))";
         const pAnimLines = pSeq ? `\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_pmood', '${pMood}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_pseq', '${pSeq}')]"` : "";
         // [FRENTE:ao_vivo] idempotente por ai_ldm_loaded_seq (nunca reinicia streaming a cada 5s) + handshake AI_REQ|LIVE_OK|dm|<seq>
-        const guiText = `\uFEFF# [FRENTE:ao_vivo] Canal de chat privado ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\n# Carrega silenciosamente e SO inicia streaming + boca 3D quando voce abrir e olhar o chat deste pais!\nwidget = {\n\tname = "ai_live_dm_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = "[IsInGame]"\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_ldm_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n${qrLiveLines()}\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(GetVariableSystem.Exists('ai_boot_done')), EqualTo_string(GetVariableSystem.Get('ai_ldm_loaded_seq'), '${seq}')), 'ai_ldm_noop', 'ai_ldm_load'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_ldm_load"\n\t\tduration = 0.20\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_loaded_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_tag', '${tag}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_mood', '${mood}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_player', '${playerLine}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_full', '${full}')]"${pAnimLines}\n${sliceLines}\n\t\ton_start = "[GetVariableSystem.Clear('ai_await')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_story_opening')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_echo_target')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_ltyping')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_lhas_text')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_send_failed')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage_tag')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '1')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_ready', 'yes')]"\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|dm|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_1"\n\t\ttrigger_when = "[${chatVisibleCond}]"\n\t\tduration = 0.31\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_ready')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_playing', 'yes')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_play_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_stream_done', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '1')]"\n\t\ton_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|LIVE_DM_OK|${tag}|')]"\n\t\tnext = "ai_ldm_2"\n\t}\n${stepStates}\n\tstate = {\n\t\tname = "ai_ldm_9"\n\t\tduration = 0.31\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '9')]"\n\t\ton_finish = "[GetVariableSystem.Set('ai_stream_done', '${seq}')]"\n\t\ton_finish = "[GetVariableSystem.Clear('ai_ldm_step')]"\n\t\ton_finish = "[GetVariableSystem.Clear('ai_ldm_playing')]"\n\t}\n}\n`;
+        const guiText = `\uFEFF# [FRENTE:ao_vivo] Canal de chat privado ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\n# Carrega silenciosamente e SO inicia streaming + boca 3D quando voce abrir e olhar o chat deste pais!\nwidget = {\n\tname = "ai_live_dm_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = "[IsInGame]"\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_ldm_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(GetVariableSystem.Exists('ai_boot_done')), ${wrongSave}), 'ai_ldm_noop', 'ai_ldm_refresh'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_refresh"\n\t\tduration = 0.05\n\t\talpha = 1.0\n${qrLiveLines()}\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_loaded_seq'), '${seq}'), 'ai_ldm_noop', 'ai_ldm_load'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_ldm_load"\n\t\tduration = 0.20\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_loaded_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_dm_tag', '${player}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_dm_camp', '${campaign}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_tag', '${tag}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_mood', '${mood}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_player', '${playerLine}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_full', '${full}')]"${pAnimLines}\n${sliceLines}\n${finishWait}\t\ton_start = "[GetVariableSystem.Clear('ai_story_opening')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage_tag')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '1')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_ready', 'yes')]"\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|dm|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_1"\n\t\ttrigger_when = "[${chatVisibleCond}]"\n\t\tduration = 0.31\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_ready')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_playing', 'yes')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_play_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_stream_done', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '1')]"\n\t\ton_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|LIVE_DM_OK|${tag}|')]"\n\t\tnext = "ai_ldm_2"\n\t}\n${stepStates}\n\tstate = {\n\t\tname = "ai_ldm_9"\n\t\tduration = 0.31\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '9')]"\n\t\ton_finish = "[GetVariableSystem.Set('ai_stream_done', '${seq}')]"\n\t\ton_finish = "[GetVariableSystem.Clear('ai_ldm_step')]"\n\t\ton_finish = "[GetVariableSystem.Clear('ai_ldm_playing')]"\n\t}\n}\n`;
         const okDm = await writeLiveGuiAtomic(modLiveDmGuiHandle, guiText, { fileName: "ai_live_dm.gui", urgent: true });
+        if (cur.epoch !== councilSessionEpoch || lastLiveDmPayload !== cur) continue;
         if (!okDm) {
-          setTimeout(() => { if (!liveDmPendingPayload) writeLiveDmGui(cur); }, 700);
+          setTimeout(() => {
+            if (cur.epoch === councilSessionEpoch && lastLiveDmPayload === cur) writeLiveDmGui(cur);
+          }, 700);
           continue;
         }
         liveDmFileSeq = seq;   // [FRENTE:respostas_rapidas 27/11]
@@ -14734,8 +14746,9 @@ function writeLiveDmStageGui(payload) {
           : `\t\ton_start = "[GetVariableSystem.Set('ai_ldm_loaded_seq', '${stgSeq}')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage_tag')]"`;
         const guiText = `\uFEFF# [FRENTE:ao_vivo] Status intermediario ao vivo do agente de chat (nao limpa ai_await)\nwidget = {\n\tname = "ai_live_dm_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = "[IsInGame]"\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_ldm_stage_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_loaded_seq'), '${stgSeq}'), 'ai_ldm_stage_noop', 'ai_ldm_stage'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_stage_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_ldm_stage"\n\t\tduration = 0.05\n\t\talpha = 1.0\n${stageBody}\n\t}\n}\n`;
         if (liveDmWriteRunning || liveDmPendingPayload || isChecksumWindowActive(true)) break;
+        const epoch = councilSessionEpoch;
         const okStg = await writeLiveGuiAtomic(modLiveDmGuiHandle, guiText, { fileName: "ai_live_dm.gui", stageOnly: true });
-        if (okStg) liveDmFileSeq = stgSeq;   // [FRENTE:respostas_rapidas 27/11]
+        if (okStg && epoch === councilSessionEpoch) liveDmFileSeq = stgSeq;   // [FRENTE:respostas_rapidas 27/11]
       }
     } catch (e) {
       console.warn("writeLiveDmStageGui", e && e.message);
@@ -16185,12 +16198,12 @@ function updateReadyBadge() {
     }
   } catch {}
 }
+// [logrot 27/11] resto do arquivo que estava sendo lido + arquivos girados depois dele (mais velho -> mais novo)
 async function readDebugLogHead(file) {
   return String.fromCharCode(...new Uint8Array(await file.slice(0, 256).arrayBuffer()));
 }
 
-// [logrot 27/11] resto do arquivo que estava sendo lido + arquivos girados depois dele (mais velho -> mais novo)
-async function readRotatedDebugTail(logsDir, headSig, offset) {
+async function readRotatedDebugTail(logsDir, headSig, offset, previousModified) {
   const files = [];
   for (let i = 1; i <= 5; i++) {
     try { files.push(await (await logsDir.getFileHandle(`debug.${i}.log`, { create: false })).getFile()); } catch { files.push(null); }
@@ -16204,20 +16217,19 @@ async function readRotatedDebugTail(logsDir, headSig, offset) {
       if (h && (h.startsWith(headSig) || headSig.startsWith(h))) { k = i; break; }
     }
   }
-  if (k < 0) {
-    const f = files[0];
-    try { ponteLogAppend(`[LOG-GAP] rotacao: arquivo anterior nao achado (offset ${offset}); lido so o debug.1.log`).catch(() => {}); } catch {}
-    return (f && f.size >= offset) ? await f.slice(offset, f.size).text() : "";
+  const chunks = [];
+  if (k >= 0) {
+    chunks.push(files[k].slice(offset));
+  } else {
+    ponteLogAppend(`[LOG-GAP] previous log rotated out (offset ${offset}); recovering newer archives`).catch(() => {});
   }
-  let out = await files[k].slice(offset, files[k].size).text();
-  for (let i = k - 1; i >= 0; i--) {
+  for (let i = k >= 0 ? k - 1 : files.length - 1; i >= 0; i--) {
     if (!files[i]) continue;
-    const t = await files[i].text();
-    if (out && !out.endsWith("\n")) out += "\n";
-    out += t;
+    if (k < 0 && (!previousModified || files[i].lastModified <= previousModified)) continue;
+    chunks.push(files[i]);
   }
   if (k > 0) { try { ponteLogAppend(`[LOG-ROT] ${k + 1} rotacoes entre duas leituras (lidas todas)`).catch(() => {}); } catch {} }
-  return out;
+  return { chunks, gap: k < 0 };
 }
 function handleNativeLobbyLog(line, initialScan) {
   const prefix = /^\[[^\]\r\n]+\]\[jomini_effect_impl\.cpp:\d+\]:\s*common[\\/]scripted_guis[\\/]ai_zh_chat_input\.txt:\d+:\s*AI_NATIVE_CHAT\|/.exec(line);
@@ -16244,16 +16256,38 @@ function handleNativeLobbyLog(line, initialScan) {
   if (!historical && !initialScan && (isPrivate || /^(?:TODOS|DECRETO|GRP:[^|\r\n]+|AUD:[^|\r\n]*)$/i.test(target))) {
     lastDebugLogActivity = Date.now();
     const text = lines.join("\n");
-    const privateAwaitSeq = isPrivate && text.trim() ? awaitSeq : "";
-    if (privateAwaitSeq) holdReplySeqForGame(privateAwaitSeq);
-    onInGameRequest(`LOBBY|${target}|native`, text, privateAwaitSeq);
+    if (inspectingSaveKey) exitSaveInspection(true);
+    onInGameRequest(`LOBBY|${target}|native`, text, awaitSeq);
   }
   return true;
 }
 
-async function pollDebugLog(initialScan) {
-  if (initialScan) nativeLobbyRecord = null;
+function pollDebugLog(initialScan) {
+  const read = () => readDebugLogBatch(initialScan || debugLogNeedsScan);
+  debugLogPoll = debugLogPoll.then(read, read);
+  return debugLogPoll;
+}
+
+async function readDebugLogBatch(initialScan) {
+  if (initialScan) {
+    debugLogNeedsScan = true;
+    debugLogClosed = false;
+    lastGameLiveTs = 0;
+    nativeLobbyRecord = null;
+    parsingSnapshot = null;
+    debugLogPartial = new Uint8Array();
+    debugLogHistoricalLine = false;
+    debugLogOffset = 0;
+    debugLogHeadSig = "";
+    debugLogModified = 0;
+  }
   if (!vic3DirHandle) { updateReadyBadge(); return; }
+  if (initialScan) {
+    clearTimeout(pollDebugLog._tagSendTimer);
+    pollDebugLog._tagSendTimer = null;
+    typedWords.l = {};
+    lastTypedNonEmpty.l = { text: "", at: 0 };
+  }
   if (usingSteamBridgeCompanion && !(steamCompanionStatus.enabled && steamCompanionStatus.orderOk)) {
     try { await checkSteamBridgeCompanionState(vic3DirHandle); renderSteamCompanionNotice(); } catch {}
   }
@@ -16267,7 +16301,7 @@ async function pollDebugLog(initialScan) {
     const file = await dbgHandle.getFile();
     const hasMtime = typeof file.lastModified === "number" && file.lastModified > 0;
     const isFreshLog = !hasMtime || (Date.now() - file.lastModified) < 90000;
-    if (hasMtime && isFreshLog) {
+    if (initialScan && hasMtime && isFreshLog) {
       lastGameLiveTs = Math.max(lastGameLiveTs, file.lastModified);
     }
     // [FRENTE:sem_pausa] le os primeiros 256 bytes para detectar rotacao mesmo se o novo debug.log ja ultrapassou debugLogOffset
@@ -16276,37 +16310,64 @@ async function pollDebugLog(initialScan) {
       // Jogo não está aberto: não puxa foto antiga do debug.log para o painel ao vivo
       debugLogOffset = file.size;
       debugLogHeadSig = headSig;
+      debugLogModified = file.lastModified;
+      debugLogNeedsScan = false;
       updateReadyBadge();
       if (typeof renderCampaignSelector === "function") renderCampaignSelector();
       return;
     }
     // O jogo gira o log (debug.log -> debug.1.log) a cada ~500 KB. Detecta por encolhimento OU troca do cabecalho.
-    let tail = "";
+    let tail = null;
     const headChanged = !!(debugLogHeadSig && headSig && !headSig.startsWith(debugLogHeadSig) && !debugLogHeadSig.startsWith(headSig));
     const rotated = !initialScan && debugLogOffset > 0 && (file.size < debugLogOffset || headChanged);
     if (rotated) {
       // [logrot 27/11] o log pode girar varias vezes entre duas leituras: acha o arquivo lido pelo cabecalho
-      try { tail = await readRotatedDebugTail(logsDir, debugLogHeadSig, debugLogOffset); } catch {}
-      debugLogOffset = 0;
+      tail = await readRotatedDebugTail(logsDir, debugLogHeadSig, debugLogOffset, debugLogModified);
     }
     if (!initialScan && file.size === debugLogOffset && !tail && !rotated) { updateReadyBadge(); return; }
-    const startByte = initialScan ? Math.max(0, file.size - 250000) : debugLogOffset;
-    const bytes = new Uint8Array(await file.slice(startByte).arrayBuffer());
-    // Leitura ao vivo: deixa a linha incompleta em bytes para decodificar o UTF-8 só quando chegar a quebra de linha.
-    const completeBytes = initialScan ? bytes.length : bytes.lastIndexOf(0x0a) + 1;
-    const rawNew = new TextDecoder().decode(bytes.subarray(0, completeBytes));
-    debugLogOffset = startByte + completeBytes;
+    const startByte = initialScan ? Math.max(0, file.size - 250000) : (rotated ? 0 : debugLogOffset);
+    // Keep bytes until LF, including across debug.log -> debug.1.log.
+    const parts = tail?.gap ? [] : [debugLogPartial];
+    if (tail) parts.push(...tail.chunks);
+    parts.push(file.slice(startByte));
+    const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
+    const completeBytes = bytes.lastIndexOf(0x0a) + 1;
+    const chunkText = new TextDecoder().decode(bytes.subarray(0, completeBytes));
+    if (tail?.gap) {
+      nativeLobbyRecord = null;
+      parsingSnapshot = null;
+      diploParsing = worldParsing = playerActParsing = playerWarAidParsing = null;
+    }
+    const historyFirst = !tail?.gap && debugLogHistoricalLine;
+    debugLogPartial = bytes.slice(completeBytes);
+    debugLogHistoricalLine = debugLogPartial.length > 0 && (initialScan || (historyFirst && !completeBytes));
+    debugLogOffset = file.size;
     debugLogHeadSig = headSig;
-    const chunkText = (tail && !tail.endsWith("\n") ? tail + "\n" : tail) + rawNew;
-    if (!initialScan && chunkText) lastGameLiveTs = Date.now();
+    debugLogModified = file.lastModified;
+    debugLogNeedsScan = false;
+    if (rotated) debugLogClosed = false;
+    if (!initialScan && !debugLogClosed && chunkText) lastGameLiveTs = Date.now();
     updateReadyBadge();
 
     let gpCacheDirty = false;          // [FRENTE:sem_pausa] salva gpCache 1x ao fim do chunk (evita ~150x LZW sincrono por retrato)
     let completedSnapInChunk = null;   // [FRENTE:sem_pausa] consolida multiplos retratos no mesmo chunk em 1 unica entrega
     const lines = chunkText ? chunkText.split(/\r?\n/) : [];
     if (chunkText.endsWith("\n")) lines.pop(); // The final split item is not a log line.
+    let historicalLine = historyFirst;
+    const scanningHistory = initialScan;
     for (const line of lines) {
-      if (handleNativeLobbyLog(line, initialScan)) continue;
+      const initialScan = scanningHistory || historicalLine;
+      historicalLine = false;
+      if (debugLogClosed && (line.includes("AI_SNAPSHOT_START|") || line.includes("AI_REQ|MENU_PING|"))) {
+        debugLogClosed = false;
+        lastGameLiveTs = Date.now();
+      }
+      if (debugLogClosed || handleNativeLobbyLog(line, initialScan)) continue;
+      if (line.includes("Quit from inside game") || line.includes("Transition Game->Empty")) {
+        debugLogClosed = true;
+        lastGameLiveTs = 0;
+        updateReadyBadge();
+      }
       if (!initialScan) {
         if (
           line.includes("Starting checksum calculation") ||
@@ -16893,7 +16954,7 @@ async function pollDebugLog(initialScan) {
           // [FRENTE:chat_fix 24/11] o jogo manda junto o AI_REPLY_SEQ que ele espera mudar: volta a ele e segura até a resposta (máx. 25 s)
           try {
             const mAw = line.match(/aiwlsend\|[^|']+\|(rep_[0-9a-z_]+)/i);
-            if (mAw && typeof holdReplySeqForGame === "function") holdReplySeqForGame(mAw[1]);
+            pollDebugLog._typedAwait = mAw?.[1] || "";
           } catch {}
           let tgt = String(mSend[1] || "").replace(/[\x00-\x1f!]+/g, "").trim();
           if (tgt) {
@@ -16913,6 +16974,7 @@ async function pollDebugLog(initialScan) {
           const m = line.match(/Unknown formatting tag 'aiw([dcl])(\d\d)(.*)'/);
           if (m) {
             const kind = m[1];
+            if (initialScan) continue;
             const idx = parseInt(m[2], 10);
             let w = m[3];
             if (w.endsWith("!")) w = w.slice(0, -1);
@@ -17665,6 +17727,12 @@ function msUntilGeminiDailyReset() {
   if (next.getTime() <= now.getTime()) next.setUTCDate(next.getUTCDate() + 1);
   return Math.min(next.getTime() - now.getTime() + 60000, 12 * 3600000);
 }
+// Keep the request timer and cancellation listener active through the response body.
+async function fetchModelResponse(url, options) {
+  const response = await fetch(url, options);
+  return { ok: response.ok, status: response.status, body: await response.text() };
+}
+
 async function callGeminiProviderJson(key, primary, systemInstruction, userPrompt, opts, meta, t0) {
   const nowTs = Date.now();
   const elite = isGeminiEliteCall(opts);
@@ -17740,7 +17808,7 @@ async function callGeminiProviderJson(key, primary, systemInstruction, userPromp
           if (extSignal && typeof extSignal.addEventListener === "function") extSignal.addEventListener("abort", onExtAbort, { once: true });
           const to = setTimeout(() => { try { ac && ac.abort(); } catch {} }, perAttemptTimeout);
           try {
-            return await fetch(url, {
+            return await fetchModelResponse(url, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               signal: ac ? ac.signal : undefined,
@@ -17759,7 +17827,7 @@ async function callGeminiProviderJson(key, primary, systemInstruction, userPromp
         };
         let res = await sendReq(useThinking);
         if (!res.ok && res.status === 400 && useThinking && !(extSignal && extSignal.aborted)) {
-          const errTxt0 = await res.text();
+          const errTxt0 = res.body;
           if (/thinking/i.test(errTxt0)) {
             res = await sendReq(false);
           } else {
@@ -17767,10 +17835,10 @@ async function callGeminiProviderJson(key, primary, systemInstruction, userPromp
           }
         }
         if (!res.ok) {
-          const errTxt = await res.text();
+          const errTxt = res.body;
           throw new Error(`HTTP ${res.status}: ${errTxt.slice(0, 140)}`);
         }
-        const data = await res.json();
+        const data = JSON.parse(res.body);
         const um = data && data.usageMetadata;
         if (um) {
           geminiBudgetRecordActual(model, budgetEntry, promptChars, um);
@@ -17924,7 +17992,7 @@ async function callInceptionJson(key, model, systemInstruction, userPrompt, opts
     const to = setTimeout(() => { try { ac && ac.abort(); } catch {} }, opts.timeoutMs || 22000);
     let res;
     try {
-      res = await fetch("https://api.inceptionlabs.ai/v1/chat/completions", {
+      res = await fetchModelResponse("https://api.inceptionlabs.ai/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
         signal: ac ? ac.signal : undefined,
@@ -17940,7 +18008,7 @@ async function callInceptionJson(key, model, systemInstruction, userPrompt, opts
       throw netErr;
     } finally { clearTimeout(to); }
     if (!res.ok) {
-      const errTxt = await res.text();
+      const errTxt = res.body;
       const httpErr = new Error(`HTTP ${res.status}: ${errTxt.slice(0, 140)}`);
       lastErr = httpErr;
       const transient = res.status === 408 || res.status === 429 || res.status >= 500;
@@ -17951,7 +18019,7 @@ async function callInceptionJson(key, model, systemInstruction, userPrompt, opts
       }
       throw httpErr;
     }
-    const data = await res.json();
+    const data = JSON.parse(res.body);
     const choice = data?.choices?.[0];
     const content = choice?.message?.content || "";
     if (data && data.usage) {
@@ -18093,12 +18161,12 @@ async function callOpenAiCompatJson(baseUrl, key, model, systemInstruction, user
     const ac2 = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to2 = setTimeout(() => { try { ac2 && ac2.abort(); } catch {} }, opts.timeoutMs || 20000);
     try {
-      return await fetch(endpoint, { method: "POST", headers, signal: ac2 ? ac2.signal : undefined, body: JSON.stringify(makeBody(withJsonFmt)) });
+      return await fetchModelResponse(endpoint, { method: "POST", headers, signal: ac2 ? ac2.signal : undefined, body: JSON.stringify(makeBody(withJsonFmt)) });
     } finally { clearTimeout(to2); }
   };
   let res = await sendOnce(true);
   if (!res.ok && res.status === 400) {
-    const errTxt0 = await res.text();
+    const errTxt0 = res.body;
     if (/response_format|json_object/i.test(errTxt0)) {
       res = await sendOnce(false);
     } else {
@@ -18106,13 +18174,18 @@ async function callOpenAiCompatJson(baseUrl, key, model, systemInstruction, user
     }
   }
   if (!res.ok) {
-    const errTxt = await res.text();
+    const errTxt = res.body;
     throw new Error(`HTTP ${res.status}: ${sanitizeSecretText(errTxt).slice(0, 140)}`);
   }
-  const data = await res.json();
+  const data = JSON.parse(res.body);
   if (data && data.usage) { if (meta) meta.usage = data.usage; recordAiTokenUsage(data.usage, model); }
-  if (meta) { meta.model = (data && data.model) || model; meta.ms = Date.now() - t0; }
-  return extractJsonSafe(data?.choices?.[0]?.message?.content || "{}");
+  const choice = data?.choices?.[0];
+  if (meta) {
+    meta.model = data?.model || model;
+    meta.ms = Date.now() - t0;
+    meta.finishReason = choice?.finish_reason || "";
+  }
+  return extractJsonSafe(choice?.message?.content || "{}");
 }
 
 async function callAiJson(systemInstruction, userPrompt, opts = {}) {
@@ -19228,6 +19301,12 @@ function councilResetUi(clearStoryStorage = false, opts = {}) {
   dynamicFields.gazPrev2Head = "";
   dynamicFields.gazPic = "unspecific_ruler_speaking_to_people";
   dynamicFields.dmMood = {};
+  playerBusy = false;
+  lobbyBusy = false;
+  awaitedPlayerJob = null;
+  lastSwLoadedReplySeq = "";
+  pollDebugLog._typedAwait = "";
+  clearTimeout(pollDebugLog._tagSendTimer);
   dynamicFields.dmSeq = {};
   dynamicFields.dmOpenTag = "";
   dynamicFields.dmOpenSeq = "0";
@@ -25918,6 +25997,7 @@ function executeDmAgentTool(name, args, ctx) {
 }
 
 async function runDmAgentTurn(c, snap, countries, playerTag, sys, userPrompt, rpCtxV2, aiCallOpts, meta, onStage) {
+  const epoch = councilSessionEpoch;
   const route = resolveProviderForCall("dm");
   const key = (aiCallOpts && aiCallOpts.apiKeyOverride) || (route && route.provider === "inception" && route.key) || "";
   const model = (route && route.model) || "mercury-3";
@@ -25962,7 +26042,7 @@ async function runDmAgentTurn(c, snap, countries, playerTag, sys, userPrompt, rp
     const to = setTimeout(() => { try { ac && ac.abort(); } catch {} }, (aiCallOpts && aiCallOpts.timeoutMs) || 14000);
     let resp;
     try {
-      resp = await fetch("https://api.inceptionlabs.ai/v1/chat/completions", {
+      resp = await fetchModelResponse("https://api.inceptionlabs.ai/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
         signal: ac ? ac.signal : undefined,
@@ -25970,10 +26050,11 @@ async function runDmAgentTurn(c, snap, countries, playerTag, sys, userPrompt, rp
       });
     } finally { clearTimeout(to); }
     if (!resp.ok) {
-      const errTxt = await resp.text().catch(() => "");
+      const errTxt = resp.body;
       throw new Error(`DM agent HTTP ${resp.status}: ${sanitizeSecretText(errTxt).slice(0, 120)}`);
     }
-    const data = await resp.json();
+    const data = JSON.parse(resp.body);
+    if (epoch !== councilSessionEpoch) return null;
     const usage = data && data.usage ? data.usage : {};
     if (usage && usage.total_tokens && typeof recordAiTokenUsage === "function") recordAiTokenUsage(usage, model);
     const msg = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message : {};
@@ -27040,7 +27121,7 @@ function agentSend(from, to, text, playerTag, opts = null) {
   if (!msg.text) return;
   councilState.secretLog.push(msg);
   councilState.secretLog = councilState.secretLog.slice(-80);
-  if (to === "PLAYER" || to === playerTag) dmPush(from, from, msg.text, opts && opts.skipMetaPlan ? { skipMetaPlan: true } : null);
+  if (to === "PLAYER" || to === playerTag) return dmPush(from, from, msg.text, opts && opts.skipMetaPlan ? { skipMetaPlan: true } : null);
   else if (from !== "PLAYER") agentGet(to).inbox.push(msg);
 }
 
@@ -32267,9 +32348,7 @@ function normalizeDmEffectsList(rawActs, playerName = "") {
 }
 
 function dmPush(tag, who, text, meta = null) {
-  if (text === null || text === undefined || /^\s*(null|undefined)?\s*$/i.test(String(text))) return null;   // [FRENTE:higiene]
-  if (who === tag) dmFromCount[tag] = (dmFromCount[tag] || 0) + 1;
-  try { if (who === tag || who === "PLAYER") qrNote(tag, who); } catch {}   // [FRENTE:respostas_rapidas 27/11]
+  if (text == null || !String(text).trim() || (who !== "PLAYER" && /^\s*(null|undefined)\s*$/i.test(String(text)))) return null;   // [FRENTE:higiene]
   const t = dmThread(tag);
   let entry;
   if (who === "SYS") {
@@ -32308,16 +32387,21 @@ function dmPush(tag, who, text, meta = null) {
     const cleanMsg = dmTrim(lobbyClean(rawHuman, 1500), 460);
     const normDup = (s) => String(s || "").replace(/\s+/g, " ").trim().toLowerCase();
     const cleanKey = normDup(cleanMsg);
-    // Evita duplicar a mesma fala do mesmo remetente nas últimas 3 entradas (ex.: reaction + bubbleOffer com o mesmo dm)
-    const isRecentDup = cleanKey && t.slice(-3).some(prev => prev && prev.who === who && normDup(prev.text) === cleanKey);
-    if (isRecentDup) return null;
+    if (!meta?.playerSend && cleanKey) {
+      for (const prev of t.slice(-3).reverse()) {
+        if (prev?.who !== who && prev?.who !== "SYS") break;
+        if (prev.who === who && normDup(prev.text) === cleanKey) return null;
+      }
+    }
     const inbSeq = typeof nextDiplomaticInboxSeq === "function" ? nextDiplomaticInboxSeq() : 0; // [FRENTE:diplomatic_inbox]
     const inbGM = typeof gmNow === "function" ? gmNow() : 0;
     t.push({ who, text: cleanMsg, kind: "", val: "", inboxSeq: inbSeq, inboxAt: Date.now(), inboxGM: inbGM, ...(meta && meta.fromEvent ? { fromEvent: true } : {}) });
+    if (who === tag) dmFromCount[tag] = (dmFromCount[tag] || 0) + 1;
+    try { if (who === tag || who === "PLAYER") qrNote(tag, who); } catch {}
   }
   councilState.dms[tag] = t.slice(-40);
   if (!dynamicFields.dmSeq) dynamicFields.dmSeq = {};
-  dynamicFields.dmSeq[tag] = `dm_${Date.now()}`;
+  dynamicFields.dmSeq[tag] = `dm_${Date.now()}_${councilState.inboxSeq}`;
   // [FRENTE:diplomatic_inbox] início — atualiza leitura/espelho ao vivo do Correio Diplomático
   if (who === "PLAYER") {
     if (typeof markDiplomaticInboxRead === "function") markDiplomaticInboxRead(tag, { refreshLive: true });
@@ -32328,6 +32412,7 @@ function dmPush(tag, who, text, meta = null) {
   // [FRENTE:baloes_mundo] início — balão comum não enfileira planEnqueue só para pedir meta extra
   if (!(meta && meta.skipMetaPlan)) requestExtraCountryMeta(tag);
   // [FRENTE:baloes_mundo] fim
+  return t.at(-1);
 }
 
 function dmPushActions(tag, acts, countryName = "", playerName = "") {
@@ -45378,6 +45463,7 @@ function detectUnfulfilledFormalPromise(res, playerTag, agentTag) {
 
 // Item 38 (A2): executa o retry de promessa formal em segundo plano (SEM atrasar a fala ja entregue ao jogador)
 async function runDeferredPromiseRetry(ctx) {
+  const epoch = councilSessionEpoch;
   const { c, snap, countries, playerTag, gap, sys, userPrompt } = ctx;
   const t0 = Date.now();
   const pMeta = {};
@@ -45386,6 +45472,7 @@ async function runDeferredPromiseRetry(ctx) {
   const bgPrompt = `${userPrompt}\n\nSEGUIMENTO FORMAL (sua fala já foi entregue ao jogador):\nVocê acabou de responder ao jogador: “${gap.text.slice(0, 260)}”, prometendo algo formal (${gap.categories.join(", ")}), mas deixou treaty e event vazios ou inválidos.\nAgora escolha UMA opção neste JSON:\n1) CUMPRIR a promessa agora: ${gap.hint}, deixando "messages":[] (NÃO repita a fala que já foi enviada); OU\n2) SE NÃO VAI AGIR FORMALMENTE AGORA: deixe treaty:null e event:null e envie em "messages" apenas 1 frase curta para to:"PLAYER" esclarecendo com franqueza que ainda não enviará proposta formal hoje.`;
   try {
     const retryRes = await callAiJson(sys, bgPrompt, { temperature: 0.65, timeoutMs: 12000, maxLiveAttempts: 1, meta: pMeta });
+    if (epoch !== councilSessionEpoch) return;
     if (retryRes && typeof finalizeTreatyMoneyAndSpeech === "function") {
       try { finalizeTreatyMoneyAndSpeech(retryRes, c, snap, countries, playerTag, { directToPlayer: true }); } catch {}
     }
@@ -48079,6 +48166,7 @@ function detectAgentWorldShifts(c, agState, snap, countries, playerTag) {
 // [FRENTE:inteligencia_adaptativa] fim
 
 async function runAgentToolTurn(c, snap, countries, playerTag, sys, userPrompt, menu, radar, aiCallOpts, meta) {
+  const epoch = councilSessionEpoch;
   const route = resolveProviderForCall("bulk");
   const key = (aiCallOpts && aiCallOpts.apiKeyOverride) || (route && route.key) || "";
   const model = (route && route.model) || "mercury-3";
@@ -48394,7 +48482,7 @@ async function runAgentToolTurn(c, snap, countries, playerTag, sys, userPrompt, 
     const to = setTimeout(() => { try { ac && ac.abort(); } catch {} }, (aiCallOpts && aiCallOpts.timeoutMs) || 18000);
     let resp;
     try {
-      resp = await fetch("https://api.inceptionlabs.ai/v1/chat/completions", {
+      resp = await fetchModelResponse("https://api.inceptionlabs.ai/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
         signal: ac ? ac.signal : undefined,
@@ -48403,10 +48491,11 @@ async function runAgentToolTurn(c, snap, countries, playerTag, sys, userPrompt, 
     } finally { clearTimeout(to); }
     const stepMs = Date.now() - stepT0;
     if (!resp.ok) {
-      const errTxt = await resp.text().catch(() => "");
+      const errTxt = resp.body;
       throw new Error(`HTTP ${resp.status}: ${sanitizeSecretText(errTxt).slice(0, 140)}`);
     }
-    const data = await resp.json();
+    const data = JSON.parse(resp.body);
+    if (epoch !== councilSessionEpoch) return null;
     const usage = data && data.usage ? data.usage : {};
     const stepTok = Number(usage.total_tokens) || 0;
     const stepCached = Number(usage.prompt_tokens_details && usage.prompt_tokens_details.cached_tokens) || 0;
@@ -49680,8 +49769,9 @@ async function runGroupRoomMessage(groupId, text, snap, countries, opts = {}) {
   if (!(g.members || []).includes(pTag)) return { ok: false, error: `jogador não é membro de ${g.id}` };
   const mi = (typeof gmNow === "function" ? gmNow() : ((councilState && Number.isFinite(councilState.gameMonth) && councilState.gameMonth > 0) ? councilState.gameMonth : ((councilState && councilState.monthIndex) || 0))); // [FRENTE:relogio]
   const pName = (s && s.name) || "Você";
-  const cleanMsg = lobbyClean(String(text || ""), 220);
-  if (!cleanMsg) return { ok: false, error: "mensagem vazia" };
+  const playerMessage = String(text || "");
+  const cleanMsg = lobbyClean(playerMessage, 420);
+  if (!playerMessage.trim()) return { ok: false, error: "mensagem vazia" };
 
   ensureJoinedGroupWelcome(g, s, cList, pTag);
   // Se a rota do Neon-2 já gravou a fala do jogador como última entrada em group.chat, não duplica
@@ -49693,7 +49783,7 @@ async function runGroupRoomMessage(groupId, text, snap, countries, opts = {}) {
 
   const aiMembers = (g.members || []).filter(m => m !== pTag && !isDeadTag(m));
   if (!aiMembers.length) return { ok: true, replies: [] };
-  const responders = [g.leader, ...aiMembers.filter(m => m !== g.leader)].filter((v, i, a) => v && v !== pTag && a.indexOf(v) === i).slice(0, 2);
+  const responders = [...new Set([g.leader, ...aiMembers])].filter(tag => aiMembers.includes(tag)).slice(0, 2);
   const play = GROUP_JOINT_PLAYS[g.playKind] || { label: g.playKind };
   const tgtName = groupNameForTag(g.target, s, cList);
   const recentHist = (g.chat || []).slice(-6).map(m => `${m.who}: ${m.text}`).join("\n");
@@ -49711,7 +49801,7 @@ async function runGroupRoomMessage(groupId, text, snap, countries, opts = {}) {
         g.playerTask ? `PEDIDO AO JOGADOR: ${g.playerTask.text} | CONTRAPARTIDA: ${g.playerTask.reward ? g.playerTask.reward.label : "-"}` : "",
         `VOTOS ATUAIS: ${JSON.stringify(g.votes || {})}`,
         `HISTÓRICO RECENTE DA SALA:\n${recentHist}`,
-        `MENSAGEM DE ${pName} (${pTag}): "${cleanMsg}"${typeof getTypedTextPromptNote === "function" ? getTypedTextPromptNote(cleanMsg) : ""}`
+        `MENSAGEM DE ${pName} (${pTag}): "${playerMessage}"${typeof getTypedTextPromptNote === "function" ? getTypedTextPromptNote(playerMessage) : ""}`
       ].filter(Boolean).join("\n");
       try {
         const parsed = await callAiJson(sys, usr, { temperature: 0.7, maxTokens: 320, reasoningEffort: "instant", callKind: "dm", timeoutMs: 12000, ...(opts.aiCallOpts || {}) });
@@ -49726,6 +49816,7 @@ async function runGroupRoomMessage(groupId, text, snap, countries, opts = {}) {
         console.warn("[conselho_vivo] fallback reply:", mTag, e && e.message || e);
       }
     }
+    if (councilSessionEpoch !== _ep || !(g.members || []).includes(pTag)) return { ok: false, stale: true, replies };
     if (!replyText) {
       replyText = `Anotado, ${pName}. Mantemos a pauta (${play.label} contra ${tgtName}, prazo mês ${g.deadlineMonth}); confirme sua posição para seguirmos com o plano.`;
     }
@@ -49933,7 +50024,9 @@ function processAgentGroupIntent(res, c, snap, countries, playerTag, helpers = {
 
 const NOITE27_EXT_TARGET_ACTS = new Set(["improve_relations", "reconcile", "damage_relations", "rivalry", "end_rivalry", "embargo", "lift_embargo"]);   // [NOITE27:utilidade]
 async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, turnOpts = {}) {
+  const turnEpoch = councilSessionEpoch;
   const a = agentGet(c.tag);
+  const inboxSnapshot = (a.inbox || []).slice();
   try { if (typeof trustRegressTowardGame === "function") trustRegressTowardGame(c, playerTag, snap); } catch (e) {}   // [NOITE27:confianca]
   const tags = new Set(countries.map(x => x.tag));
   const valid = t => tags.has(t) || t === playerTag;
@@ -49978,6 +50071,7 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
     const built = buildDmPromptV2(rpCtxV2);
     sys = built.system;
     userPrompt = built.user;
+    if (turnOpts.playerReplyRetry) userPrompt += "\n\n" + reason;
   } else if (useDispatchV2) {
     rpCtxV2 = buildRoleplayCtxV2(c, snap, countries, playerTag, { topic: (turnOpts.outreachItem && turnOpts.outreachItem.topic) || reason });
     const built = buildDispatchPromptV2(rpCtxV2);
@@ -50005,12 +50099,15 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
   };
   if (turnOpts.timeoutMs) aiCallOpts.timeoutMs = turnOpts.timeoutMs;
   if (turnOpts.maxLiveAttempts) aiCallOpts.maxLiveAttempts = turnOpts.maxLiveAttempts;
+  // The player DM already has a separate recovery turn for a missing/invalid reply.
+  if (turnOpts.onReply) aiCallOpts.maxAttempts = 1;
+  if (turnOpts.bypassCooldown) aiCallOpts.bypassCooldown = true;
   const turnCallT0 = Date.now();
   let res = null;
   // [FRENTE:neon3_radar] + [FRENTE:dm_agente_verificado] início — modo agente real (mensal + DM verificado com status ao vivo)
   let agentTrace = null;
   const dmOnStage = (stageTxt) => {
-    if (!directToPlayer) return;
+    if (!directToPlayer || turnEpoch !== councilSessionEpoch) return;
     if (typeof turnOpts.onStage === "function") { try { turnOpts.onStage(stageTxt); } catch {} }
     else if (typeof writeLiveDmStageGui === "function") writeLiveDmStageGui({ tag: c.tag, stageText: stageTxt });
   };
@@ -50031,12 +50128,15 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
       console.warn(`[neon3_radar] agent tools fallback single-shot (${c.tag}):`, e && e.message || e);
     }
   }
+  if (turnEpoch !== councilSessionEpoch) return [];
   if (!res) {
     for (let tries = 0; tries < (fast ? 4 : 1); tries++) {
+      if (turnEpoch !== councilSessionEpoch) return [];
       try { res = await callAiJson(sys, userPrompt, aiCallOpts); break; }
-      catch (e) { if (!fast || !String(e && e.message).includes("429") || tries === 3) throw e; await new Promise(r => setTimeout(r, [2000, 5000, 9000][tries])); }
+      catch (e) { if (turnEpoch !== councilSessionEpoch || turnOpts.onReply || !fast || !String(e && e.message).includes("429") || tries === 3) throw e; await new Promise(r => setTimeout(r, [2000, 5000, 9000][tries])); }
     }
     // [FRENTE:agente_real] início
+    if (turnEpoch !== councilSessionEpoch) return [];
     if (res) res = sanitizeAgentThoughtNoFiction(res);
     // [FRENTE:agente_real] fim
   }
@@ -50084,6 +50184,7 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
         const fixPrompt = `${userPrompt}\n\nATENÇÃO — VERIFICAÇÃO DO MOTOR ANTES DE PUBLICAR SUA FALA:\nNo rascunho anterior você escreveu: “${String(prevReply).slice(0, 260)}”.\nDIAGNÓSTICO REAL DO MOTOR:\n${diagSummary}\nPROIBIDO MENTIR OU FINGIR QUE ENVIOU/EXECUTOU ALGO RECUSADO PELO MOTOR. Escolha UMA opção agora neste JSON:\n1) CORRIJA "action" e/ou "treaty" usando SOMENTE chaves/alvos válidos no motor que cumpram o que você disse; OU\n2) REESCREVA "reply" sendo 100% honesto com o jogador sobre o que o seu governo realmente consegue ou não consegue fazer agora (sem afirmar que enviou contrato/retirada/ação que falhou).`;
         try {
           const retryRes = await callAiJson(sys, fixPrompt, { temperature: 0.45, reasoningEffort: "instant", maxTokens: 950, timeoutMs: turnOpts.timeoutMs || 12000, maxLiveAttempts: 1, callKind: "dm" });
+          if (turnEpoch !== councilSessionEpoch) return [];
           if (retryRes) {
             const kmRe = (rpCtxV2 && typeof reconcileKingmakerDmResponse === "function")
               ? reconcileKingmakerDmResponse(retryRes, c, snap, countries, playerTag, rpCtxV2.playerMsg)
@@ -50122,12 +50223,14 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
   // [FRENTE:dm_agente_verificado] fim
   // [FRENTE:red_lines] parser determinístico de isenção/troca de esfera negociada em DM
   if (directToPlayer && res && rpCtxV2 && typeof processRedLineNegotiationTurn === "function") {
+    if (turnEpoch !== councilSessionEpoch) return [];
     try { processRedLineNegotiationTurn(c, res, rpCtxV2.playerMsg, snap, countries, playerTag); } catch {}
   }
   // [FRENTE:contrato_rico] contrato no despacho: chamada própria para desenhá-lo (mais tempo de pensar, cardápio inteiro)
+  if (turnEpoch !== councilSessionEpoch) return [];
   if (res && !fast) { try { await planContractsInResponse(c, res, snap, countries, playerTag); } catch (e) { dmWarn("[contrato-plan]", c.tag, e && e.message || e); } }
-  const inboxSnapshot = (a.inbox || []).slice();
-  a.inbox = [];
+  if (turnEpoch !== councilSessionEpoch) return [];
+  a.inbox = a.inbox.filter(message => !inboxSnapshot.includes(message));
   a.lastTurn = miNow;
   if ((res.messages || []).some(m => { const t = String(m.to || "").toUpperCase(); return t && t !== "PLAYER" && t !== playerTag && t !== c.tag && tags.has(t); })
       || (res.plan && res.plan.op) || (res.treaty && res.treaty.op && !/PLAYER/i.test(String(res.treaty.with || "")) && String(res.treaty.with || "").toUpperCase() !== playerTag)) a.lastDiplo = miNow;
@@ -50535,7 +50638,8 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
         }
       }
     }
-    agentSend(c.tag, to === playerTag ? "PLAYER" : to, m.text, playerTag);
+    const delivered = agentSend(c.tag, to === playerTag ? "PLAYER" : to, m.text, playerTag);
+    if (delivered && turnOpts.onReply) turnOpts.onReply(delivered);
     if (to !== playerTag && typeof maybeLeakDiplomaticIntel === "function") {
       try { maybeLeakDiplomaticIntel("secret_dm", { actor: c.tag, target: to, text: m.text }, snap, countries, playerTag); } catch {}
     }
@@ -50571,7 +50675,8 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
       if (bDm && !isDupBDm && !isShallowB && !lectB && dmChk.ok && !(res.messages || []).some(m => m && (String(m.to || "").toUpperCase() === "PLAYER" || String(m.to || "").toUpperCase() === playerTag))) {
         if (typeof ensureDiploSlot === "function") ensureDiploSlot(c);
         if (typeof pushProactiveDmBubble === "function") pushProactiveDmBubble(c, a, res.bubble.text || "", bDm, miNow, playerTag);
-        agentSend(c.tag, "PLAYER", bDm, playerTag);
+        const delivered = agentSend(c.tag, "PLAYER", bDm, playerTag);
+        if (delivered && turnOpts.onReply) turnOpts.onReply(delivered);
         a.lastPlayerMsg = miNow;
         a.waitingPlayer = true;
         if (!isPlayerConversingWith(a, miNow)) councilState.lastUnsolicitedPlayerDmMonth = miNow;
@@ -50586,6 +50691,7 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
       if (bubOut.ok) {
         if (bubOut.entry.kind !== "despacho" && typeof ensureBubbleEvent === "function") {
           await ensureBubbleEvent(bubOut.entry, c, snap, countries, playerTag, { fact: res.bubble.sentido || res.bubble.text });
+          if (turnEpoch !== councilSessionEpoch) return [];
         }
         turnRec.bubble = bubOut.entry;
         notes.push(`${c.name} quer sua atenção: “${bubOut.entry.text}” (balão no mapa)`);
@@ -50968,6 +51074,7 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
   if (evCandidate) {
     const preEvTitle = evCandidate.title;
     evCandidate = await ensureReadableStoryEvent(evCandidate, c, playerTag, { allowRetry: !fast && Date.now() >= aiCooldownUntil });
+    if (turnEpoch !== councilSessionEpoch) return [];
     if (!evCandidate) {
       if (typeof ruidoRecordDiscardedTitle === "function") ruidoRecordDiscardedTitle(c.tag, preEvTitle, "perspectiva_invertida"); // [FRENTE:ruido]
       reject("event", "evento descartado por perspectiva invertida (escrito como evento interno/terceiro)");
@@ -50982,6 +51089,7 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
       agentTurn._lastBgEvent = (async () => {
       let evCandidate = evSrc0;
       try { evCandidate = await escritorRewrite(c, evSrc0, a, snap, playerTag, { keepMechanics: true }); } catch (eEsc) { evCandidate = evSrc0; }   // [FRENTE:escritor] [FRENTE:chat_eventos]
+      if (turnEpoch !== councilSessionEpoch) return [];
       if (!evCandidate) evCandidate = evSrc0;
       const pub = storyPublish(c, evCandidate, playerTag, { directToPlayer: true });
       if (pub === "shown") {
@@ -53334,10 +53442,9 @@ async function runAgentsMonth(snap, countries, diff) {
 }
 
 // O jogador escreveu no privado para uma IA: ela responde no mesmo turno.
-async function runPlayerDm(tag, text, snap, countries, isNative = false) {
+async function runPlayerDm(tag, text, snap, countries, job) {
   const _ep = councilSessionEpoch;
   const playerTag = String(snap.tag || "").toUpperCase();
-  if (!councilKey) councilLoad(playerTag);
   if (isDeadTag(tag)) {
     dmPush(tag, "PLAYER", text);
     dmPush(tag, "SYS", isGameEn() ? "This country no longer exists on the map" : "Esse país não existe mais no mapa", { kind: "info", val: isGameEn() ? "Annexed" : "Anexado" });
@@ -53348,15 +53455,15 @@ async function runPlayerDm(tag, text, snap, countries, isNative = false) {
   let c = findCountryByTag(tag, snap, countries);
   if (c && !countries.some(x => x.tag === c.tag)) countries = countries.concat([c]);
   if (c) ensureDiploSlot(c, { pin: true });
-  dmPush(tag, "PLAYER", text);
-  const cleanPlayerText = lobbyClean(text);
-  const inboxText = isNative ? text : cleanPlayerText;
-  councilState.secretLog.push({ from: "PLAYER", to: tag, text: cleanPlayerText, month: gmNow() });
+  dmPush(tag, "PLAYER", text, { playerSend: true });
+  const cleanPlayerText = String(text).trim();
+  const playerPreview = lobbyClean(cleanPlayerText, 460);
+  councilState.secretLog.push({ from: "PLAYER", to: tag, text: playerPreview, month: gmNow() });
   dmPublish(countries);
   writeDynamicYml();   // nao espera: a gravacao so sai com o jogo pausado, mas a IA ja pode pensar
   if (!c) { dmPush(tag, "SYS", isGameEn() ? "The bridge does not know this country yet; unpause for one month" : "A ponte ainda não conhece esse país; despause um mês", { kind: "fail", val: isGameEn() ? "Unavailable" : "Indisponível" }); dmPublish(countries); return; }
   const agPlayerDm = agentGet(tag);
-  agPlayerDm.inbox.push({ from: "PLAYER", text: inboxText });
+  agPlayerDm.inbox.push({ from: "PLAYER", text });
   agPlayerDm.waitingPlayer = false;
   agPlayerDm.lastPlayerWritten = gmNow();
   if (typeof dismissProactiveDmBubble === "function") dismissProactiveDmBubble(tag);
@@ -53368,7 +53475,8 @@ async function runPlayerDm(tag, text, snap, countries, isNative = false) {
     agentRemember(tag, `o jogador (${playerTag}) prometeu: “${pp.summary}” (prazo mês #${pp.dueMonth})`);
   }
   const dmT0 = Date.now();
-  const before = dmFromCount[tag] || 0;
+  let deliveredReply = null;
+  const onReply = message => { deliveredReply = message; };
   let dmErr = null;
   let did = [];
   const firstMeta = {};
@@ -53380,39 +53488,48 @@ async function runPlayerDm(tag, text, snap, countries, isNative = false) {
     maxLiveAttempts: 2,
     deferPromiseRetry: false, // [FRENTE:dm_agente_verificado] verificação síncrona antes da fala (com texto ao vivo do agente!)
     onStage: (stageTxt) => { if (typeof writeLiveDmStageGui === "function") writeLiveDmStageGui({ tag, stageText: stageTxt }); },
+    playerMsg: text, preferExplicitPlayerMsg: true, onReply,
     meta: firstMeta
   };
   if (typeof writeLiveDmStageGui === "function") writeLiveDmStageGui({ tag, stageText: (typeof gameLoc11 === "function" && gameLoc11("readingMsg")) || (isGameEn() ? "Reading your message..." : "Lendo sua mensagem...") });
-  const dmReason = "o jogador humano te mandou mensagem privada: SEMPRE responda a ele (to: PLAYER), mesmo que seja só uma frase curta de cortesia. Se você concordar ou propuser tratado/tarifa/comércio/aliança/pacto/embaixada/investimento/subsídio, PREENCHA também o campo treaty (op:\"propose\", with:\"PLAYER\", article em AGENT_TREATIES, ex.: trade_privilege, no_tariffs, alliance, defensive_pact, offer_embassy) para a proposta formal chegar ao envelope diplomático do jogo. Se ele pediu ou propôs algo FORMAL fora de tratado (cerimônia, convite, casamento, dote, empréstimo, presente, ultimato, visita de Estado), além da mensagem crie também o EVENTO (campo event) que aparece na tela dele: 2 ou 3 opções que são estritamente decisões/respostas DELE (nunca ações do seu país! ex.: aceitar, contrapropor, recusar), efeitos do ponto de vista dele, nomes reais desta partida e português com todos os acentos (ã, é, ç, ô). NUNCA prometa na fala enviar emissários, tratado, tarifas, comércio, aliança, pacto, empréstimo ou visita sem preencher treaty ou event neste mesmo turno." + chatDealReason(cleanPlayerText) + (typeof getTypedTextPromptNote === "function" ? getTypedTextPromptNote(cleanPlayerText) : "");   // [FRENTE:chat_eventos]
+  const dmReason = "o jogador humano te mandou mensagem privada: SEMPRE responda a ele (to: PLAYER), mesmo que seja só uma frase curta de cortesia. Se você concordar ou propuser tratado/tarifa/comércio/aliança/pacto/embaixada/investimento/subsídio, PREENCHA também o campo treaty (op:\"propose\", with:\"PLAYER\", article em AGENT_TREATIES, ex.: trade_privilege, no_tariffs, alliance, defensive_pact, offer_embassy) para a proposta formal chegar ao envelope diplomático do jogo. Se ele pediu ou propôs algo FORMAL fora de tratado (cerimônia, convite, casamento, dote, empréstimo, presente, ultimato, visita de Estado), além da mensagem crie também o EVENTO (campo event) que aparece na tela dele: 2 ou 3 opções que são estritamente decisões/respostas DELE (nunca ações do seu país! ex.: aceitar, contrapropor, recusar), efeitos do ponto de vista dele, nomes reais desta partida e português com todos os acentos (ã, é, ç, ô). NUNCA prometa na fala enviar emissários, tratado, tarifas, comércio, aliança, pacto, empréstimo ou visita sem preencher treaty ou event neste mesmo turno." + chatDealReason(playerPreview) + (typeof getTypedTextPromptNote === "function" ? getTypedTextPromptNote(text) : "");   // [FRENTE:chat_eventos]
   const tFirst0 = Date.now();
   try { did = (await agentTurn(c, snap, countries, playerTag, dmReason, { left: 1 }, true, firstTurnOpts)) || []; }
   catch (e) { dmErr = e; console.warn("agente dm", tag, e); }
   if (councilSessionEpoch !== _ep) return;
   firstMs = Date.now() - tFirst0;
   // Item 37/38 (bug 1 / A2): se nao houve mensagem para PLAYER (erro de JSON/timeout OU silencio), refaz 1x sincrono com timeout curto
-  if ((dmFromCount[tag] || 0) === before) {
+  if (!deliveredReply) {
     const is429 = !!(dmErr && /429|RESOURCE_EXHAUSTED|quota/i.test(String(dmErr.message || "")));
     silenceReason = dmErr ? `erro:${String(dmErr.message || dmErr).slice(0, 100)}` : "silencio";
     dmWarn("[dm-retry]", tag, "1ª tentativa sem resposta — motivo:", silenceReason);
-    if (!is429) {
+    if (!is429 && !dmErr?.cancelled) {
       const ag = agentGet(tag);
-      if (!ag.inbox.some(m => m.from === "PLAYER" && m.text === inboxText)) {
-        ag.inbox.push({ from: "PLAYER", text: inboxText });
+      if (!ag.inbox.some(m => m.from === "PLAYER" && m.text === text)) {
+        ag.inbox.push({ from: "PLAYER", text });
       }
       let dmErr2 = null;
-      const retryReason = `o jogador humano te disse: “${cleanPlayerText.slice(0, 200)}”.${typeof getTypedTextPromptNote === "function" ? getTypedTextPromptNote(cleanPlayerText) : ""} OBRIGATÓRIO: responda ao jogador em 1 frase curta (to: "PLAYER"), mesmo que seja só cortesia. Não deixe messages vazio.`;
+      const retryReason = (dmErr?.name === "SyntaxError"
+        ? "A resposta anterior não pôde ser lida como JSON."
+        : "A resposta anterior não entregou uma fala ao jogador.") +
+        ' Retorne um único objeto JSON válido com sua resposta no campo "reply". Use uma frase curta e mantenha os campos de tratado, ação ou evento necessários para cumprir o que você disser.';
       const tSil0 = Date.now();
       try {
-        const did2 = (await agentTurn(c, snap, countries, playerTag, retryReason, { left: did.length ? 0 : 1 }, true, { timeoutMs: 10000, maxLiveAttempts: 2, bypassCooldown: true, skipPromiseCheck: true, meta: silenceMeta })) || [];
+        const did2 = (await agentTurn(c, snap, countries, playerTag, retryReason, { left: did.length ? 0 : 1 }, true, {
+          timeoutMs: 10000, maxLiveAttempts: 2, bypassCooldown: true, skipPromiseCheck: true,
+          playerMsg: text, preferExplicitPlayerMsg: true, onReply,
+          playerReplyRetry: true, maxTokens: firstMeta.finishReason === "length" ? 2400 : undefined, meta: silenceMeta
+        })) || [];
         if (councilSessionEpoch !== _ep) return;
         if (did2.length) did = did.concat(did2);
       } catch (e2) {
+        if (councilSessionEpoch !== _ep) return;
         dmErr2 = e2;
         dmWarn("[dm-retry]", tag, "erro na 2ª tentativa:", e2);
       }
       silenceRetryMs = Date.now() - tSil0;
-      if ((dmFromCount[tag] || 0) === before) {
-        dmErr = dmErr2 || dmErr;
+      if (!deliveredReply) {
+        dmErr = dmErr2;
         const secondCause = dmErr2 ? `erro:${String(dmErr2.message || dmErr2).slice(0, 100)}` : "silencio_novamente";
         silenceReason += ` -> ${secondCause}`;
         dmWarn("[dm-retry]", tag, "2ª tentativa também falhou — motivo:", secondCause);
@@ -53422,7 +53539,7 @@ async function runPlayerDm(tag, text, snap, countries, isNative = false) {
   // o que ela fez neste turno vira cartao(oes) de efeito com _KIND/_VAL (1 linha por efeito quando couber nos 5 slots)
   const acts = did.filter(n => !/mensagem privada/.test(n)).map(n => n.replace(c.name + " ", "").replace(/\.$/, ""));
   if (acts.length) dmPushActions(tag, acts, c.name, snap && snap.name);
-  if ((dmFromCount[tag] || 0) === before) {
+  if (!deliveredReply) {
     const is429Final = !!(dmErr && /429|RESOURCE_EXHAUSTED|quota/i.test(String(dmErr.message || "")));
     if (is429Final) {
       dmPush(tag, "SYS", (typeof gameLoc11 === "function" && gameLoc11("apiQuota")) || (isGameEn() ? "API key quota exhausted; try again in a few minutes" : "A cota da chave do Gemini acabou; tente em alguns minutos"), { kind: "fail", val: (typeof gameLoc11 === "function" && gameLoc11("apiQuotaShort")) || (isGameEn() ? "API Quota" : "Cota API") });
@@ -53433,14 +53550,12 @@ async function runPlayerDm(tag, text, snap, countries, isNative = false) {
   // Caminho rapido (Item 38 A2): publica a fala e dispara writeDynamicYml IMEDIATAMENTE, antes do retry de promessa em segundo plano
   councilSave();
   renderPlansPanel();
-  if ((dmFromCount[tag] || 0) > before) {
+  if (deliveredReply) {
     try {
-      const _lastDmSpeech = (typeof dmThread === "function" ? dmThread(tag) : []).slice().reverse().find(m => m && m.who === tag && m.text);
-      const _lastAiMsg = _lastDmSpeech || (councilState.secretLog || []).slice().reverse().find(x => x && !x.action && x.from === tag && (x.to === "PLAYER" || x.to === playerTag) && x.text);
-      const _aiReplyTxt = _lastAiMsg ? _lastAiMsg.text : "";
+      const _aiReplyTxt = deliveredReply.text;
       const _aiMood = (dynamicFields.dmMood || {})[tag] || "ai_talk";
       queueFunnyRulerVoice(tag, _aiReplyTxt, _aiMood, (c && c.ruler) || "", true);
-      writeLiveDmGui({ tag, name: (c && c.name) || tag, seq: (dynamicFields.dmSeq || {})[tag] || `dm_${Date.now()}`, mood: _aiMood, playerText: cleanPlayerText, aiText: _aiReplyTxt });
+      writeLiveDmGui({ tag, name: (c && c.name) || tag, seq: `dm_${deliveredReply.inboxAt}_${deliveredReply.inboxSeq}`, mood: _aiMood, awaitSeq: job === awaitedPlayerJob ? job.awaitSeq : "", playerText: playerPreview, aiText: _aiReplyTxt, reply: deliveredReply });
     } catch {}
   } else if (typeof writeLiveDmGui === "function") {
     // [FRENTE:ao_vivo] mesmo sem resposta (429/timeout), destrava ai_await ao vivo sem exigir pausa
@@ -53450,19 +53565,17 @@ async function runPlayerDm(tag, text, snap, countries, isNative = false) {
         ? ((typeof gameLoc11 === "function" && gameLoc11("apiQuota")) || (isGameEn() ? "API key quota exhausted; try again in a few minutes" : "A cota da chave do Gemini acabou; tente em alguns minutos."))
         : dmNoReplyLine((c && c.name) || tag);
       const bridgeLbl = (typeof gameLoc11 === "function" && gameLoc11("bridgeSender")) || (isGameEn() ? "Bridge" : "Ponte");
-      writeLiveDmGui({ tag, name: bridgeLbl, seq: `dm_err_${Date.now()}`, mood: "idle", playerText: cleanPlayerText, aiText: fbTxt });
+      writeLiveDmGui({ tag, name: bridgeLbl, seq: `dm_err_${Date.now()}`, mood: "idle", awaitSeq: job === awaitedPlayerJob ? job.awaitSeq : "", playerText: playerPreview, aiText: fbTxt });
     } catch {}
   }
   if (c) ensureDiploSlot(c, { pin: true });
   dmPublish(countries);
-  bumpReply(true);   // [FRENTE:chat_fix 24/11] resposta de verdade ao envio do jogador
-  writeDynamicYml();
   const totalReplyMs = Date.now() - dmT0;
   const firstFb = firstMeta.fallbacks && firstMeta.fallbacks.length ? firstMeta.fallbacks.join(";") : "none";
   const silFb = silenceMeta.fallbacks && silenceMeta.fallbacks.length ? silenceMeta.fallbacks.join(";") : "none";
   const promInfo = firstTurnOpts.deferredPromise ? `bg(${firstTurnOpts.deferredPromise.gap.categories.join("+")})` : "none";
   ponteLogAppend(
-    `[DM] tag=${tag} totalReplyMs=${totalReplyMs} firstMs=${firstMs} firstModel=${firstMeta.model || "-"} firstFallbacks=${firstFb} promptChars=${firstMeta.promptChars || 0}(sys=${firstMeta.sysChars || 0},user=${firstMeta.userChars || 0}) silenceRetryMs=${silenceRetryMs} silenceModel=${silenceMeta.model || "-"} silenceFallbacks=${silFb} silenceReason="${silenceReason}" promiseRetry=${promInfo} player="${cleanPlayerText.slice(0, 80)}"`
+    `[DM] tag=${tag} totalReplyMs=${totalReplyMs} firstMs=${firstMs} firstModel=${firstMeta.model || "-"} firstFallbacks=${firstFb} promptChars=${firstMeta.promptChars || 0}(sys=${firstMeta.sysChars || 0},user=${firstMeta.userChars || 0}) silenceRetryMs=${silenceRetryMs} silenceModel=${silenceMeta.model || "-"} silenceFallbacks=${silFb} silenceReason="${silenceReason}" promiseRetry=${promInfo} player="${playerPreview.slice(0, 80)}"`
   ).catch(() => {});
   if (firstTurnOpts.deferredPromise) {
     runPlayerDm._lastBgPromise = runDeferredPromiseRetry(firstTurnOpts.deferredPromise);
@@ -53471,6 +53584,7 @@ async function runPlayerDm(tag, text, snap, countries, isNative = false) {
   }
   // [FRENTE:respostas_rapidas 27/11] resposta já gravada no .yml acima (+1,2–2,0s mais rápido na pausa); qrPublish atualiza as opções de forma assíncrona
   if (typeof qrAwait === "function") qrAwait(tag, 2000).catch(() => {});
+  return true;
 }
 
 // Parlamento Caotico: mesmo antes de abrir a 1a conversa (dm_0), cada lider ja mostra uma careta coerente com guerra, traicao, rivalidade, cobica ou alianca!
@@ -54046,22 +54160,24 @@ let playerQueue = [], playerBusy = false;
 // [FRENTE:chat_fix 24/11] AI_REPLY_SEQ é o sinal "chegou a resposta" que o jogo espera depois de você enviar (o jogo guarda o valor
 // que via na hora do envio e relê a cada 1,6 s até ele mudar). Se ele muda por outro motivo antes da resposta, o jogo para de reler e a
 // resposta só aparece na releitura periódica (até 30 s depois). Enquanto há envio esperando resposta, só a resposta muda o marcador.
-let replyHoldUntil = 0;
+let awaitedPlayerJob = null;
 let lastSwLoadedReplySeq = "";
-function holdReplySeqForGame(awaitSeq) {
+function enqueueChat(job, awaitSeq) {
   const seq = String(awaitSeq || lastSwLoadedReplySeq || "").trim();
-  if (!seq || !/^rep_[0-9a-z_]+$/i.test(seq)) return;
-  if (Date.now() < replyHoldUntil && dynamicFields.replySeq === seq) return;
-  replyHoldUntil = Date.now() + 25000;
-  if (dynamicFields.replySeq !== seq) {
-    dynamicFields.replySeq = seq;
+  job.awaitSeq = /^rep_[0-9a-z_]+$/i.test(seq) ? seq : "";
+  awaitedPlayerJob = job;
+  if (job.awaitSeq && dynamicFields.replySeq !== job.awaitSeq) {
+    dynamicFields.replySeq = job.awaitSeq;
     writeDynamicYml();
   }
+  playerQueue.push(job);
+  flushPlayer();
 }
-function bumpReply(force = false) {
-  if (!force && Date.now() < replyHoldUntil) return;
-  if (force) replyHoldUntil = 0;
-  dynamicFields.replySeq = `rep_${Date.now()}`;
+
+function bumpReply() {
+  if (awaitedPlayerJob) return;
+  const seq = `rep_${Date.now()}`;
+  dynamicFields.replySeq = dynamicFields.replySeq === seq ? `${seq}_1` : seq;
 }
 async function flushPlayer() {
   if (playerBusy || !playerQueue.length) return;
@@ -54073,21 +54189,24 @@ async function flushPlayer() {
   try { await processLobbyJob(job); }
   catch (e) { console.warn("jogador", e); }
   finally {
-    if (typeof councilSessionEpoch !== "number" || councilSessionEpoch === _ep) {
-      bumpReply(Boolean(job.nativeAwaitSeq && job.nativeAwaitSeq === dynamicFields.replySeq));
-      await writeDynamicYml();
+    if (councilSessionEpoch === _ep) {
+      playerBusy = false;
+      if (awaitedPlayerJob === job) {
+        awaitedPlayerJob = null;
+        bumpReply();
+      }
+      if (playerQueue.length) setTimeout(flushPlayer, 50);
+      writeDynamicYml();
     }
-    playerBusy = false;
-    if (playerQueue.length) setTimeout(flushPlayer, 50);
   }
 }
 
 async function flushLobby() {
   if (lobbyBusy || !lobbyQueue.length) return;
-  const key = document.getElementById("apiKeyInput").value.trim()
-    || ((document.getElementById("backupGeminiKeyInput") || {}).value || "").trim();
-  if (!key) return;
+  const route = resolveProviderForCall("bulk");
+  if (!route.key && !route.geminiFallbackKey) return;
   if (playerBusy) { setTimeout(flushLobby, 1500); return; }   // o jogador tem prioridade na cota da API
+  const epoch = councilSessionEpoch;
   lobbyBusy = true;
   const job = lobbyQueue.shift();
   try {
@@ -54095,11 +54214,19 @@ async function flushLobby() {
   } catch (e) {
     console.warn("lobby", e);
     // [FRENTE:sem_pausa] nunca reenfileira um mes velho falho na frente da fila (o mes mais novo ja chegara)
-    if (!job.retried && job.kind !== "month") { job.retried = true; setTimeout(() => { lobbyQueue.unshift(job); flushLobby(); }, 6000); }
+    if (!job.retried && job.kind !== "month" && epoch === councilSessionEpoch) {
+      job.retried = true;
+      setTimeout(() => {
+        if (epoch !== councilSessionEpoch) return;
+        lobbyQueue.unshift(job);
+        flushLobby();
+      }, 6000);
+    }
   } finally {
-    lobbyBusy = false;
-    // [FRENTE:sem_pausa] se ja ha um mes mais novo esperando, salta quase de imediato (20 ms em vez de 300 ms)
-    if (lobbyQueue.length) setTimeout(flushLobby, lobbyQueue.some(j => j && j.kind === "month") ? 20 : 300);
+    if (epoch === councilSessionEpoch) {
+      lobbyBusy = false;
+      if (lobbyQueue.length) setTimeout(flushLobby, lobbyQueue.some(j => j && j.kind === "month") ? 20 : 300);
+    }
   }
 }
 
@@ -54132,7 +54259,8 @@ async function processLobbyJob(job) {
       const foeStr = (job.enemyNames && job.enemyNames.length ? job.enemyNames : (job.enemies || [])).join(", ") || "nossos inimigos";
       let thankText = "";
       let bubbleLine = "";
-      const hasApiKey = !!((document.getElementById("apiKeyInput") || {}).value || "").trim() || !!((document.getElementById("backupGeminiKeyInput") || {}).value || "").trim();
+      const route = resolveProviderForCall("dm");
+      const hasApiKey = !!(route.key || route.geminiFallbackKey);
       if (hasApiKey && Date.now() >= aiCooldownUntil) {
         try {
           const vp = getVoiceProfileV2(allyObj, agentSoul(allyObj));
@@ -54147,6 +54275,7 @@ async function processLobbyJob(job) {
           if (resG && resG.reply) thankText = lobbyClean(resG.reply, 320);
           if (resG && resG.bubble) bubbleLine = lobbyClean(resG.bubble, 90);
         } catch (e) { console.warn("[war_aid gratitude LLM]", aTag, e && e.message); }
+      if (councilSessionEpoch !== _jobEp) return;
       }
       if (!thankText) {
         thankText = isGameEn()
@@ -54214,7 +54343,8 @@ async function processLobbyJob(job) {
             : `Demonstre REVOLTA e sentimento agudo de TRAIÇÃO/hostilidade, cobrando consequências e deixando claro que a confiança ruiu.`));
       let reactText = "";
       let bubbleLine = "";
-      const hasApiKey = !!((document.getElementById("apiKeyInput") || {}).value || "").trim() || !!((document.getElementById("backupGeminiKeyInput") || {}).value || "").trim();
+      const route = resolveProviderForCall("dm");
+      const hasApiKey = !!(route.key || route.geminiFallbackKey);
       if (hasApiKey && Date.now() >= aiCooldownUntil) {
         try {
           const vp = getVoiceProfileV2(tgtObj, agentSoul(tgtObj));
@@ -54232,6 +54362,7 @@ async function processLobbyJob(job) {
           if (resR && resR.reply) reactText = lobbyClean(resR.reply, 320);
           if (resR && resR.bubble) bubbleLine = lobbyClean(resR.bubble, 90);
         } catch (e) { console.warn("[player_act reaction LLM]", tTag, e && e.message); }
+      if (councilSessionEpoch !== _jobEp) return;
       }
       if (!reactText) {
         if (isPos) {
@@ -54365,6 +54496,7 @@ async function processLobbyJob(job) {
         if (leadReactor) {
           try { await agentTurn(leadReactor, snap, extCountries, playerTag, whyFor(leadReactor), { left: 1 }, false, { worldReact: true, allowStory: true }); }
           catch (e) { console.warn("reacao mundo", leadReactor.tag, e && e.message); }
+          if (councilSessionEpoch !== _jobEp) return;
         }
       }
       // [FRENTE:ui_nativa_3camadas] Salão público automático desativado em world_react (evita chat coletivo de terceiros na tela)
@@ -54433,9 +54565,11 @@ async function processLobbyJob(job) {
                 timeoutMs: 12000,
                 maxLiveAttempts: 1
               });
+              if (councilSessionEpoch !== _jobEp) return;
               const winner = spontaneousCandidates[0];
               if (winner && winner.ev && canEmitSpontaneousEventThisMonth(miR)) {
                 winner.ev = await escritorRewrite(winner.c, winner.ev, agentGet(winner.c.tag), snap, playerTag);   // [FRENTE:escritor]
+                if (councilSessionEpoch !== _jobEp) return;
       const pub = storyPublish(winner.c, winner.ev, playerTag, { spontaneous: true });
                 const wa = agentGet(winner.c.tag);
                 const tM = Array.isArray(wa.mindHistory) ? (winner.turnId ? wa.mindHistory.find(t => t.id === winner.turnId) : wa.mindHistory[wa.mindHistory.length - 1]) : null;
@@ -54503,6 +54637,7 @@ async function processLobbyJob(job) {
       if (allowDiploDm) {
         try { await agentTurn(c, snap, countries.some(x => x.tag === tag) ? countries : countries.concat([c]), playerTag, why, { left: 1 }, true, { allowStory: false }); }
         catch (e) { console.warn("voz diplomatica", tag, e && e.message); }
+        if (councilSessionEpoch !== _jobEp) return;
       } else {
         agentRemember(tag, `enviei ação diplomática formal (${d.kind}) ao jogador pelo jogo`);
       }
@@ -54516,6 +54651,7 @@ async function processLobbyJob(job) {
       if (c) {
         try { await agentTurn(c, snap, countries.some(x => x.tag === tag) ? countries : countries.concat([c]), playerTag, `o jogador respondeu ao SEU evento escolhendo: “${job.text}”${job.tips && job.tips.length ? " (" + job.tips.join(", ") + ")" : ""}. Reaja a ele no privado (to: PLAYER), curto e no personagem: agradeça, cobre, ameace ou lamente conforme a escolha. Não crie outro evento agora`, { left: 1 }, true); }
         catch (e) { console.warn("reacao ao evento", e); }
+        if (councilSessionEpoch !== _jobEp) return;
         councilSave(); dmPublish(countries.some(x => x.tag === tag) ? countries : countries.concat([c])); writeDynamicYml();
       }
       return;
@@ -54541,6 +54677,7 @@ async function processLobbyJob(job) {
           { allowStory: false, playerMsg: writePlayerMsg, topic: subj || (enMode ? "diplomatic event" : "assunto diplomático"), preferExplicitPlayerMsg: true, isEventNegotiate: true }
         );
       } catch (e) { writeErr = e; console.warn("abertura evento escrito", e); }
+      if (councilSessionEpoch !== _jobEp) return;
       ensureDiploSlot(c, { pin: true });
       if ((dmFromCount[tag] || 0) > before) {
         try {
@@ -54566,14 +54703,20 @@ async function processLobbyJob(job) {
       return;
     }
     if (job.kind === "dm") {
-      await runPlayerDm(job.target, job.text, snap, countries, job.isNative);
-      await writeDynamicYml();
+      const completed = await runPlayerDm(job.target, job.text, snap, countries, job);
+      if (!completed && _jobEp === councilSessionEpoch) {
+        const failure = dmThread(job.target).at(-1);
+        if (failure?.who === "SYS") {
+          writeLiveDmGui({ tag: job.target, name: gameLoc11("bridgeSender"), seq: `dm_err_${Date.now()}`,
+            mood: "idle", aiText: failure.text, playerText: job.text, awaitSeq: job === awaitedPlayerJob ? job.awaitSeq : "" });
+        }
+        councilSave();
+      }
       return;
     }
     // [FRENTE:conselho_vivo] início — processamento de mensagem do jogador na Sala do Conselho (GRP:<id>)
     if (job.kind === "group_chat") {
       await runGroupRoomMessage(job.groupId, job.text, snap, countries);
-      await writeDynamicYml();
       return;
     }
     // [FRENTE:conselho_vivo] fim
@@ -54599,6 +54742,7 @@ async function processLobbyJob(job) {
       res = await callAiJson(LOBBY_SYSTEM_PROMPT, prompt, { temperature: 0.75, timeoutMs: job.kind === "reply" ? 15000 : 20000, reasoningEffort: "instant", maxTokens: 1000, callKind: job.kind === "reply" ? "dm" : "bulk", geminiForDm: job.kind === "reply" });
     } catch (e) {
       replyErr = e;
+      if (councilSessionEpoch !== _jobEp) return;
       if (job.kind !== "reply") throw e;
     }
     if (typeof councilSessionEpoch === "number" && councilSessionEpoch !== _jobEp) return;
@@ -55179,10 +55323,8 @@ function onInGameRequest(payload, nativeLobbyText = null, nativeAwaitSeq = "") {
       if (!onInGameRequest._lastQdmAt) onInGameRequest._lastQdmAt = {};
       if (Date.now() - (onInGameRequest._lastQdmAt[_qdmKey] || 0) < 3500) return;
       onInGameRequest._lastQdmAt[_qdmKey] = Date.now();
-      if (typeof holdReplySeqForGame === "function") holdReplySeqForGame(parts[2] || "");
       if (!cList.some(x => x && x.tag === rawTag)) requestExtraCountryMeta(rawTag, { force: true });
-      playerQueue.push({ kind: "dm", target: rawTag, text: msg });
-      flushPlayer();
+      enqueueChat({ kind: "dm", target: rawTag, text: msg }, parts[2]);
       ponteLogAppend(`[QUICK-DM] tag=${rawTag} key=${qKey}`).catch(() => {});
     }
     return;
@@ -55218,11 +55360,13 @@ function onInGameRequest(payload, nativeLobbyText = null, nativeAwaitSeq = "") {
     const isNative = retryTag === "native" && typeof nativeLobbyText === "string";
     const msg = isNative ? nativeLobbyText : assembleTyped("l").trim();
     const normTgtKey = target.toUpperCase();
+    const awaitSeq = isNative ? nativeAwaitSeq : pollDebugLog._typedAwait;
+    if (!isNative && msg) pollDebugLog._typedAwait = "";
     if (isNative) {
       if (!msg.trim()) {
         ponteLogAppend(`[SEND-NATIVE-EMPTY] target=${normTgtKey}`).catch(() => {});
         if (!playerBusy && !playerQueue.length) {
-          bumpReply(true);
+          bumpReply();
           writeDynamicYml();
         }
         return;
@@ -55244,7 +55388,7 @@ function onInGameRequest(payload, nativeLobbyText = null, nativeAwaitSeq = "") {
       const inFlight = !!(playerBusy || (Array.isArray(playerQueue) && playerQueue.length > 0));
       if (!inFlight && (Date.now() - lastOk) > 15000) {
         try { ponteLogAppend(`[SEND-UNLOCK] target=${normTgtKey} ${retryTag} vazio sem envio recente — liberando ai_await`).catch(() => {}); } catch {}
-        bumpReply(true);   // [FRENTE:chat_fix 24/11] resposta/destrave de um envio do jogador
+        bumpReply();   // [FRENTE:chat_fix 24/11] resposta/destrave de um envio do jogador
         writeDynamicYml();
       }
       return;
@@ -55252,8 +55396,7 @@ function onInGameRequest(payload, nativeLobbyText = null, nativeAwaitSeq = "") {
     // [FRENTE:conselho_vivo] início — rota LOBBY|GRP:<id>| (case-insensitive)
     if (msg && target.toUpperCase().startsWith("GRP:")) {
       const groupId = target.slice(4).trim();
-      playerQueue.push({ kind: "group_chat", groupId, text: msg });
-      flushPlayer();
+      enqueueChat({ kind: "group_chat", groupId, text: msg }, awaitSeq);
       return;
     }
     // [FRENTE:conselho_vivo] fim
@@ -55263,11 +55406,13 @@ function onInGameRequest(payload, nativeLobbyText = null, nativeAwaitSeq = "") {
       const seqBefore = dynamicFields.seq;
       dynamicFields.lobbySeq = `lob_${Date.now()}`;
       writeDynamicYml();
+      const epoch = councilSessionEpoch;
       processInGameDecree(msg).then(() => {
+        if (epoch !== councilSessionEpoch) return;
         const ok = dynamicFields.seq !== seqBefore && String(dynamicFields.seq).startsWith("dec_");
         lobbyPushLine("Gabinete", "", ok ? `decreto pronto: ${dynamicFields.title} (aplicado quando você pausar)` : "não deu pra redigir esse decreto agora (IA ocupada ou sem resposta), tenta de novo", false);
         dynamicFields.lobbySeq = `lob_${Date.now()}`;
-        bumpReply(true);   // [FRENTE:chat_fix 24/11] resposta/destrave de um envio do jogador
+        bumpReply();   // [FRENTE:chat_fix 24/11] resposta/destrave de um envio do jogador
         writeDynamicYml();
       });
       return;
@@ -55277,29 +55422,29 @@ function onInGameRequest(payload, nativeLobbyText = null, nativeAwaitSeq = "") {
       lobbyPushLine((typeof gameLoc11 === "function" && gameLoc11("you")) || (isGameEn() ? "You" : "Você"), "", `(para ${who}) ${msg}`, true);
       dynamicFields.lobbySeq = `lob_${Date.now()}`;
       writeDynamicYml();
+      const epoch = councilSessionEpoch;
       processInGameChat(who, msg).then(() => {
+        if (epoch !== councilSessionEpoch) return;
         const last = chatHistory[chatHistory.length - 1];
         if (last && last.role === "IA") {
           lobbyPushLine(last.speaker, "", last.text, false);
           if (dynamicFields.proposedLabel) lobbyPushLine("Gabinete", "", `proposta na mesa: ${dynamicFields.proposedLabel} (botão Assinar acordo no chat)`, false);
         }
         dynamicFields.lobbySeq = `lob_${Date.now()}`;
-        bumpReply(true);   // [FRENTE:chat_fix 24/11] resposta/destrave de um envio do jogador
+        bumpReply();   // [FRENTE:chat_fix 24/11] resposta/destrave de um envio do jogador
         writeDynamicYml();
       });
       return;
     }
     if (msg && /^[A-Z][A-Z0-9]{2}$/.test(target.toUpperCase()) && target.toUpperCase() !== "TODOS") {
-      playerQueue.push({ kind: "dm", target: target.toUpperCase(), text: msg, isNative, nativeAwaitSeq: isNative ? nativeAwaitSeq : "" });
-      flushPlayer();
+      enqueueChat({ kind: "dm", target: target.toUpperCase(), text: msg }, awaitSeq);
       return;
     }
     if (msg) {
       lobbyPushLine((typeof gameLoc11 === "function" && gameLoc11("you")) || (isGameEn() ? "You" : "Você"), "", msg, true);
       dynamicFields.lobbySeq = `lob_${Date.now()}`;
       writeDynamicYml();
-      playerQueue.push({ kind: "reply", target, text: msg });
-      flushPlayer();
+      enqueueChat({ kind: "reply", target, text: msg }, awaitSeq);
     }
     return;
   }
