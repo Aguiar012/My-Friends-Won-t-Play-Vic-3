@@ -3637,35 +3637,51 @@ function memSaveSchedule(k, json) {
   memSavePending.set(k, json);
   if (!memSaveTimer) memSaveTimer = setTimeout(memSaveFlushStep, 1500);
 }
+function memRemove(k) {
+  memSavePending.delete(k);
+  lsStore().removeItem(k);
+}
 try { if (typeof window !== "undefined" && window.addEventListener) { window.addEventListener("pagehide", memSaveFlush); window.addEventListener("beforeunload", memSaveFlush); } } catch {}
 // pontos de restauração: índice <chave>_ckidx + um registro por mês <chave>_ck_<mês>; o formato antigo <chave>_ckpt continua lido
 function ckptIndex(key) { try { const a = JSON.parse(lsGet(key + "_ckidx") || "[]"); return Array.isArray(a) ? a.filter(Number.isFinite).sort((x, y) => x - y) : []; } catch { return []; } }
-function ckptLoadList(key) {
-  const out = [];
-  for (const month of ckptIndex(key)) {
-    out.push({ month, get state() { try { const r = JSON.parse(lsGet(key + "_ck_" + month) || "null"); return r && r.state ? r.state : {}; } catch { return {}; } } });
+function checkpointForSnapshot(key, snap, month, tag, camp) {
+  const candidates = ckptIndex(key).map(m => ({ month: m }));
+  try {
+    for (const c of JSON.parse(lsGet(key + "_ckpt") || "[]")) {
+      if (c && Number.isFinite(c.month) && c.state) candidates.push(c);
+    }
+  } catch {}
+  for (const c of candidates.sort((a, b) => b.month - a.month)) {
+    if (c.month > month) continue;
+    try {
+      const record = c.state ? c : JSON.parse(lsGet(key + "_ck_" + c.month) || "null");
+      if (record?.month !== c.month || !record.state || typeof record.state !== "object" || !Object.keys(record.state).length) continue;
+      const st = record.state;
+      if (Number.isFinite(st.gameMonth) && st.gameMonth !== c.month) continue;
+      if (!councilMatches(st, key, tag, camp) || snapshotPrecedes(snap, st)) continue;
+      return record;
+    } catch {}
   }
-  try { for (const c of JSON.parse(lsGet(key + "_ckpt") || "[]")) if (c && Number.isFinite(c.month) && !out.some(o => o.month === c.month)) out.push(c); } catch {}
-  return out.sort((a, b) => a.month - b.month);
+  return null;
 }
 function ckptKeepUpTo(key, m, onlyNew = false) {
   const idx = ckptIndex(key);
   const keep = idx.filter(x => x <= m);
   if (keep.length !== idx.length) {
-    for (const x of idx) if (x > m) { try { localStorage.removeItem(key + "_ck_" + x); } catch {} }
-    try { lsSet(key + "_ckidx", JSON.stringify(keep)); } catch {}
+    for (const x of idx) if (x > m) { try { memRemove(key + "_ck_" + x); } catch {} }
+    memSaveSchedule(key + "_ckidx", JSON.stringify(keep));
   }
   if (onlyNew) return;
   try {
     const raw = lsGet(key + "_ckpt");
-    if (raw) { const old = JSON.parse(raw).filter(c => c && c.month <= m); if (old.length) lsSet(key + "_ckpt", JSON.stringify(old)); else localStorage.removeItem(key + "_ckpt"); }
+    if (raw) { const old = JSON.parse(raw).filter(c => c && c.month <= m); if (old.length) lsSet(key + "_ckpt", JSON.stringify(old)); else memRemove(key + "_ckpt"); }
   } catch {}
 }
 // antes de qualquer limpeza, a memória inteira vai para <chave>_bak (uma cópia, a mais recente)
-function councilBackupBeforeWipe(key, m, why) {
+function councilBackupBeforeWipe(key, m, why, state = councilState) {
   try {
     memSaveFlush();
-    lsSet(key + "_bak", JSON.stringify({ at: Date.now(), month: m, why, state: councilState }));
+    lsSet(key + "_bak", JSON.stringify({ at: Date.now(), month: m, why, state }));
     ponteLogAppend(`[MEMORIA] cópia de segurança antes de limpar ${key} (${why}; mês ${m})`).catch(() => {});
   } catch (e) { noteStorageFail(key + "_bak", e); }
 }
@@ -7007,8 +7023,6 @@ let gameState = {
   prestige: "", infamy: "", pop: "", radicals: "", loyalists: "", literacy: "",
   ruler: null, igs: [], laws: [], states: [], wars: []
 };
-// ponte reaberta no meio da partida: ate o proximo retrato do jogo, usa o ultimo que guardou (pais e governante do jogador)
-try { const last = JSON.parse(lsGet("vic3_ai_last_snapshot") || "null"); if (last && last.tag) gameState = last; } catch {}
 let parsingSnapshot = null;
 let chatHistory = [];
 
@@ -13290,7 +13304,7 @@ function buildDynamicYmlContent(langHeader) {
   try {
   const df = (k) => dynamicFieldForLang(k, langHeader);
   const _saveTag = String((gameState && gameState.tag) || (councilState && councilState.playerTag) || "").trim().toUpperCase();
-  const _saveCamp = String((gameState && gameState.campaign && String(gameState.campaign) !== "0") ? gameState.campaign : ((councilState && councilState.campaign) || "")).replace(/[^0-9]/g, "");
+  const _saveCamp = snapshotCampaignLabel(gameState);
   const extraLangCodeLine = (langHeader !== "l_braz_por" && langHeader !== "l_english") ? ` AI_LANG_CODE:0 "${escYml(langHeader)}"\n` : "";
   return `\uFEFF${langHeader}:
 ${extraLangCodeLine} AI_SEQ:0 "${escYml(dynamicFields.seq)}"
@@ -13299,6 +13313,7 @@ ${sguiList(dynamicFields.cmd, 24).concat(Array(24).fill("")).slice(0, 24).map((x
  AI_BRIDGE_STATUS:0 "${escYml(dynamicFields.bridgeStatus)}"
  AI_SAVE_TAG:0 "${escYml(_saveTag)}"
  AI_SAVE_CAMP:0 "${escYml(_saveCamp)}"
+ AI_CURRENT_CAMP:0 "[GetGlobalVariable('ai_campaign_id').GetValue|0]"
  AI_BRIDGE_BADGE:0 "${escYml(df("bridgeBadge"))}"
  AI_STATUS_TEXT:0 "${escYml(df("status"))}"
  AI_EVENT_TITLE:0 "${escYml(df("title"))}"
@@ -13478,6 +13493,10 @@ function mergePreservingUnknownYmlKeys(existingText, newContent) {
     if (m) existingMap.set(m[1], { line: rawLine.replace(/\r$/, ""), val: m[2] });
   }
   const newLines = String(newContent).split(/\r?\n/);
+  const sameSave = ["AI_SAVE_TAG", "AI_SAVE_CAMP"].every(key => {
+    const line = newLines.find(row => row.trimStart().startsWith(key + ":"));
+    return existingMap.get(key)?.val === line?.match(/:\d+\s*"([^"]*)"/)?.[1];
+  });
   const activeStoryChannels = new Set();
   for (const rawLine of newLines) {
     const m = rawLine.match(/^\s*([A-Za-z0-9_]+):\d+\s*"([\s\S]*)"\s*$/);
@@ -13493,7 +13512,7 @@ function mergePreservingUnknownYmlKeys(existingText, newContent) {
       const key = m[1], val = m[2];
       ownKeys.add(key);
       const sm = key.match(STORY_TEXT_KEY_RE);
-      if (sm && !String(val || "").trim() && !activeStoryChannels.has(sm[1])) {
+      if (sameSave && sm && !String(val || "").trim() && !activeStoryChannels.has(sm[1])) {
         const prev = existingMap.get(key);
         if (prev && String(prev.val || "").trim()) {
           mergedLines.push(prev.line);
@@ -13586,6 +13605,7 @@ async function ensureChecksumClearForGuiWrite(fileName, { urgent = false, stageO
 const LIVE_GUI_RETRY_MS = LIVE_MOVE_RETRY_MS;
 async function writeLiveGuiAtomic(fileHandle, guiText, opts = {}) {
   if (!fileHandle) return false;
+  const epoch = councilSessionEpoch;
   const fileName = String((opts && opts.fileName) || (fileHandle && fileHandle.name) || "");
   const urgent = !!(opts && opts.urgent);
   const stageOnly = !!(opts && opts.stageOnly);
@@ -13600,7 +13620,7 @@ async function writeLiveGuiAtomic(fileHandle, guiText, opts = {}) {
   } else {
     if (!(await ensureChecksumClearForGuiWrite(fileName, { urgent: true }, 5000))) return false;
   }
-  return enqueueLiveGuiWrite(fileName, () => _writeLiveGuiAtomicInner(fileHandle, guiText, opts));
+  return enqueueLiveGuiWrite(fileName, () => epoch === councilSessionEpoch && _writeLiveGuiAtomicInner(fileHandle, guiText, opts));
 }
 async function _writeLiveGuiAtomicInner(fileHandle, guiText, opts = {}) {
   if (!fileHandle) return false;
@@ -13770,6 +13790,7 @@ let lastLiveBubblesBodySig = "";
 const MAP_LIVE_BUBBLE_MAX = 3; // [FRENTE:paradox_map_bubbles] máx. 3 balões simultâneos no mapa (moderado e limpo)
 
 function writeLiveBubblesGui(opts = {}) {
+  if (inspectingSaveKey) return Promise.resolve();
   if (!modLiveBubblesGuiHandle) return Promise.resolve();
   if (opts && opts.forceNewSeq) liveBubblesForceSeq = true;
   liveBubblesDirty = true;
@@ -13784,6 +13805,7 @@ function writeLiveBubblesGui(opts = {}) {
         const liveSnap = typeof gameState !== "undefined" ? gameState : null;
         const liveCountries = (liveSnap && typeof lobbyCountries === "function") ? lobbyCountries(liveSnap) : [];
         const livePTag = String((liveSnap && liveSnap.tag) || (councilState && councilState.playerTag) || "").toUpperCase();
+        const liveCamp = snapshotCampaignLabel(liveSnap);
         const active = (typeof bubbleActive === "function" ? bubbleActive() : [])
           .filter(b => {
             if (!b || b.dmBubble !== true || b.opened || !b.tag || !b.text) return false;
@@ -13918,13 +13940,14 @@ function writeLiveBubblesGui(opts = {}) {
           }
         }
         // [FRENTE:general_chat_dock] fim
+        cmds.push(livePTag ? `\t\ton_start = "[GetVariableSystem.Set('ai_live_save_tag', '${escLiveGuiStr(livePTag, 8)}')]"` : `\t\ton_start = "[GetVariableSystem.Clear('ai_live_save_tag')]"`);
+        cmds.push(liveCamp ? `\t\ton_start = "[GetVariableSystem.Set('ai_live_save_camp', '${escLiveGuiStr(liveCamp, 20)}')]"` : `\t\ton_start = "[GetVariableSystem.Clear('ai_live_save_camp')]"`);
         const bodySig = cmds.join("\n");
         if (!forceNew && bodySig === lastLiveBubblesBodySig && lastLiveBubblesSeq !== "bub_disk_0") continue;
         liveBubblesSeqNum = (liveBubblesSeqNum + 1) % 1000000;
         const bseq = `bub_${Date.now()}_${liveBubblesSeqNum}`;
         cmds.push(`\t\ton_start = "[GetVariableSystem.Set('ai_lb_loaded_seq', '${bseq}')]"`);
         cmds.push(`\t\ton_start = "[GetVariableSystem.Set('ai_lb_seq', '${bseq}')]"`);
-        cmds.push(livePTag ? `\t\ton_start = "[GetVariableSystem.Set('ai_live_save_tag', '${escLiveGuiStr(livePTag, 8)}')]"` : `\t\ton_start = "[GetVariableSystem.Clear('ai_live_save_tag')]"`);
         cmds.push(`\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"`);
         cmds.push(active.length ? `\t\ton_start = "[GetVariableSystem.Set('ai_bubbles_on', 'yes')]"` : `\t\ton_start = "[GetVariableSystem.Clear('ai_bubbles_on')]"` );
         // [FRENTE:ao_vivo] idempotente por ai_lb_loaded_seq + handshake AI_REQ|LIVE_OK|bubbles|<bseq>
@@ -13963,7 +13986,7 @@ function qrSaveCache() {
   try {
     if (typeof lsSet !== "function") return;
     const dmQr = (typeof dynamicFields !== "undefined" && dynamicFields && dynamicFields.dmQr) || {};
-    lsSet(QR_CACHE_KEY, JSON.stringify({ dmQr, hist: qrHist.slice(-120) }));
+    lsSet(QR_CACHE_KEY, JSON.stringify({ key: councilKey, dmQr, hist: qrHist.slice(-120), handled: [...qrHandled] }));
   } catch {}
 }
 function qrLoadCache() {
@@ -13972,6 +13995,8 @@ function qrLoadCache() {
     const raw = lsGet(QR_CACHE_KEY);
     if (!raw) return;
     const parsed = JSON.parse(raw);
+    if (!councilKey || parsed?.key !== councilKey) return;
+    if (Array.isArray(parsed.handled)) for (const k of parsed.handled) qrHandled.add(k);
     if (parsed && parsed.dmQr && typeof parsed.dmQr === "object" && typeof dynamicFields !== "undefined" && dynamicFields) {
       dynamicFields.dmQr = Object.assign({}, parsed.dmQr, dynamicFields.dmQr || {});
     }
@@ -13985,7 +14010,6 @@ function qrLoadCache() {
     }
   } catch {}
 }
-qrLoadCache();
 const QR_MAX_CHARS = 24;
 const QR_PT_ACCENT_FIX = [
   [/\bnao\b/gi, "não"], [/\bentao\b/gi, "então"], [/\bpreco\b/gi, "preço"], [/\bprecos\b/gi, "preços"],
@@ -14749,6 +14773,7 @@ function writeLiveDmStageGui(payload) {
 // [FRENTE:dm_agente_verificado] fim
 let liveGuiWriteRunning = false;
 let liveGuiWriteDirty = false;
+let liveGuiAllowEmpty = false;
 let liveGuiDebounceTimer = null;
 let liveGuiDebounceFirstAt = 0;
 const LIVE_GUI_DEBOUNCE_MS = 1800;
@@ -14784,7 +14809,9 @@ function buildLivePlanGuiContent() {
   const gids = safeGroups.map(g => g && g._gid).filter(Boolean);
   const slots = Array.from({ length: PLAN_SLOTS }, (_, i) => validNames[i] || "ai_sg_noop");
   const hasRealPlan = validNames.length > 0 && slots[0] !== "ai_sg_noop";
-  const slotsKey = `${ver}|${slots.join(",")}`;
+  const planTag = escLiveGuiStr(String(gameState?.tag || councilState?.playerTag || "").toUpperCase(), 8);
+  const planCamp = escLiveGuiStr(snapshotCampaignLabel(gameState), 20);
+  const slotsKey = `${ver}|${planTag}|${planCamp}|${gids.join(",")}|${slots.join(",")}`;
   let seq = lastLiveGuiSeq;
   if (hasRealPlan && slotsKey !== lastLiveGuiSlotsKey) {
     liveGuiSeqCounter += 1;
@@ -14794,8 +14821,12 @@ function buildLivePlanGuiContent() {
   } else if (!hasRealPlan) {
     seq = "plan_0";
   }
-  const sig = `${ver}|${seq}|${slots.join(",")}`;
-  const slotLines = slots.map((name, i) => `\t\ton_start = "[GetVariableSystem.Set('ai_live_c${i + 1}', '${name}')]"`).join("\n");
+  const sig = `${slotsKey}|${seq}`;
+  const slotLines = [
+    `\t\ton_start = "[GetVariableSystem.Set('ai_live_plan_tag', '${planTag}')]"`,
+    `\t\ton_start = "[GetVariableSystem.Set('ai_live_plan_camp', '${planCamp}')]"`,
+    ...slots.map((name, i) => `\t\ton_start = "[GetVariableSystem.Set('ai_live_c${i + 1}', '${name}')]"`)
+  ].join("\n");
   // [FRENTE:ao_vivo] separa ai_lp_boot (trigger_on_create) de ai_lp_wait (retry valido sem loop em trigger_on_create),
   // aplica guarda idempotente ai_lp_loaded_seq e emite AI_REQ|LIVE_OK|plan|<seq> no on_finish.
   const text = `\uFEFF# [FRENTE:ao_vivo] Canal de acoes mecanicas ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\nwidget = {\n\tname = "ai_live_plan_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = "[IsInGame]"\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_lp_boot"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\tnext = "ai_lp_wait"\n\t}\n\tstate = {\n\t\tname = "ai_lp_wait"\n\t\tduration = 0.15\n\t\talpha = 0.99\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_lp_loaded_seq'), '${seq}'), 'ai_lp_noop', Select_CString(Not(GetVariableSystem.Exists('ai_x_busy')), 'ai_lp_apply', 'ai_lp_retry')))]"\n\t}\n\tstate = {\n\t\tname = "ai_lp_retry"\n\t\tduration = 1.0\n\t\talpha = 1.0\n\t\tnext = "ai_lp_wait"\n\t}\n\tstate = {\n\t\tname = "ai_lp_noop"\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t}\n\tstate = {\n\t\tname = "ai_lp_apply"\n\t\tduration = 0.32\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_lp_loaded_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_ver', '${ver}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_fmt', '${fmt}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_seq', '${seq}')]"\n${slotLines}\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|plan|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n}\n`;
@@ -14810,14 +14841,18 @@ function flushLivePlanGuiNow(opts = {}) {
   const built = buildLivePlanGuiContent();
   if ((!built.hasRealPlan && !allowEmpty) || built.sig === lastLiveGuiSig) return Promise.resolve();
   liveGuiWriteDirty = true;
+  liveGuiAllowEmpty ||= allowEmpty;
   if (liveGuiWriteRunning) return Promise.resolve();
   liveGuiWriteRunning = true;
   (async () => {
     try {
       while (liveGuiWriteDirty) {
         liveGuiWriteDirty = false;
+        const clearEmpty = liveGuiAllowEmpty;
+        liveGuiAllowEmpty = false;
+        const epoch = councilSessionEpoch;
         const cur = buildLivePlanGuiContent();
-        if ((!cur.hasRealPlan && !allowEmpty) || cur.sig === lastLiveGuiSig) continue;
+        if ((!cur.hasRealPlan && !clearEmpty) || cur.sig === lastLiveGuiSig) continue;
         // Registra os gids exatos no ledger para onPlanDone drenar somente os grupos executados ao vivo (preservando stories p/ pausa)
         if (cur.hasRealPlan && typeof planSeqLedger === "object" && planSeqLedger) {
           planSeqLedger[cur.seq] = { len: cur.len, gids: cur.gids.slice() };
@@ -14826,8 +14861,11 @@ function flushLivePlanGuiNow(opts = {}) {
           planSeqLen[cur.seq] = cur.len;
         }
         const okPlan = await writeLiveGuiAtomic(modLiveGuiHandle, cur.text, { fileName: "ai_live_plan.gui" });
+        if (epoch !== councilSessionEpoch) continue;
         if (!okPlan) {
-          setTimeout(() => writeLivePlanGui({ immediate: true, allowEmpty }), 2500);
+          setTimeout(() => {
+            if (epoch === councilSessionEpoch) writeLivePlanGui({ immediate: true, allowEmpty: clearEmpty });
+          }, 2500);
           continue;
         }
         lastLiveGuiSig = cur.sig;
@@ -14836,7 +14874,7 @@ function flushLivePlanGuiNow(opts = {}) {
       console.warn("writeLivePlanGui", e && e.message);
     } finally {
       liveGuiWriteRunning = false;
-      if (liveGuiWriteDirty) flushLivePlanGuiNow({ allowEmpty });
+      if (liveGuiWriteDirty) flushLivePlanGuiNow({ allowEmpty: liveGuiAllowEmpty });
     }
   })();
   return Promise.resolve();
@@ -14845,6 +14883,7 @@ function flushLivePlanGuiNow(opts = {}) {
 // [cola4 26/11] ações das IAs pelo canal ao vivo travadas até reproduzir a queda do pulso mensal na bancada
 const LIVE_PLAN_ACTIONS_ENABLED = true;
 function writeLivePlanGui(opts = {}) {
+  if (inspectingSaveKey) return Promise.resolve();
   if (!LIVE_PLAN_ACTIONS_ENABLED) return Promise.resolve();
   if (!modLiveGuiHandle) return Promise.resolve();
   const allowEmpty = !!(opts && opts.allowEmpty);
@@ -14943,8 +14982,22 @@ function isYmlWriteBlockedByGame() {
 }
 // volta a ultima partida usada antes de qualquer gravacao (senao a tela do jogo perde chat, bandeiras e conversas)
 function restoreLastCouncil() {
-  if (councilKey) return;
-  try { const k = lsGet("vic3_ai_last_council_key"); if (k) { councilLoad("", k); dmPublish([]); } } catch (e) { console.warn("restaurar partida", e && e.message); }
+  if (councilKey || sawMenuSinceLastSnap || inspectingSaveKey) return;
+  try {
+    const key = lsGet("vic3_ai_last_council_key");
+    if (!key) return;
+    const snap = JSON.parse(lsGet("vic3_ai_last_snapshot") || "null");
+    if (!snap?.tag || !snapshotMatchesKey(snap, key)) return;
+    if (lastCampaignHint && (!snapshotMatchesKey(lastCampaignHint, key) || lastCampaignHint.tag !== snap.tag)) return;
+    if (parsingSnapshot && !snapshotMatchesKey(parsingSnapshot, key)) return;
+    const state = JSON.parse(lsGet(key) || "null");
+    if (!state || !councilMatches(state, key, String(snap.tag).toUpperCase(), campaignId(snap))) return;
+    if (parsingSnapshot?.tag && parsingSnapshot.tag !== snap.tag) return;
+    gameState = snap;
+    gpCache = savedGpCache(key);
+    councilLoad(snap.tag, key, state);
+    dmPublish([]);
+  } catch (e) { console.warn("restaurar partida", e && e.message); }
 }
 // [FRENTE:idiomas11] alvo das gravações do .yml: idioma confirmado (pdx_settings.json / switchlanguage ao vivo) = 1 arquivo;
 // sem confirmação = idioma provável + inglês (em --debug_mode, só 1). Idioma extra sem arquivo: cria/liga na hora.
@@ -15261,9 +15314,9 @@ function gazetteIsNewsworthy(prev, curr) {
   return false;
 }
 
-function onSnapshotComplete(snap, initialScan) {
+function onSnapshotComplete(snap, initialScan, stateChanged) {
   try { if (typeof updateGameLangFromSnapshot === "function") updateGameLangFromSnapshot(snap, initialScan); } catch {}   // [FRENTE:chat_idioma]
-  try { councilSync(snap, { initialScan: !!initialScan }); } catch (e) { console.warn("memoria por partida", e && e.stack); }   // [FRENTE:memoria_segura]
+  try { councilSync(snap, { initialScan: !!initialScan, stateChanged }); } catch (e) { console.warn("memoria por partida", e && e.stack); }
   try {
     if (snap && councilState) {
       if (snap.markets && Object.keys(snap.markets).length) {
@@ -16290,6 +16343,10 @@ async function pollDebugLog(initialScan) {
     }
 
     let gpCacheDirty = false;          // [FRENTE:sem_pausa] salva gpCache 1x ao fim do chunk (evita ~150x LZW sincrono por retrato)
+    let completedSnapHistorical = false;
+    let campaignChanged = false;
+    // Ignore earlier campaigns in the log tail when reconnecting. Keep a partial snapshot after the latest complete one.
+    let historyHeader;
     let completedSnapInChunk = null;   // [FRENTE:sem_pausa] consolida multiplos retratos no mesmo chunk em 1 unica entrega
     const lines = chunkText ? chunkText.split(/\r?\n/) : [];
     for (const line of lines) {
@@ -16304,9 +16361,29 @@ async function pollDebugLog(initialScan) {
           markChecksumWindow(2200, 6500, { clampUrgent: true });
         }
       }
+      if (!initialScan && inspectingSaveKey && /AI_[A-Z0-9_]+\||Unknown formatting tag 'aiw/.test(line)) exitSaveInspection(true);
+      if (initialScan && historyHeader !== null) {
+        if (historyHeader === undefined) {
+          const lastEnd = lines.findLastIndex(l => l.includes("AI_SNAPSHOT_END|"));
+          const start = lastEnd < 0 ? -1 : lines.findLastIndex((l, i) => i < lastEnd && l.includes("AI_SNAPSHOT_START|"));
+          historyHeader = start < 0 ? null : lines[start];
+        }
+        if (historyHeader && line !== historyHeader) continue;
+        historyHeader = null;
+      }
+      if (line.includes("AI_REQ|MENU_PING|")) {
+        completedSnapInChunk = null;
+        leaveCampaign();
+      }
+      if (line.includes("AI_WEEK_PULSE|")) {
+        const hint = parseKvPipe(line.split("AI_WEEK_PULSE|")[1]);
+        if (hint.tag && campaignId(hint)) lastCampaignHint = hint;
+      }
+      const countryCache = parsingSnapshot?._countryCache || gpCache;
       if (line.includes("AI_SNAPSHOT_START|")) {
         menuLiveStubCleared = false;
         const kv = parseKvPipe(line.split("AI_SNAPSHOT_START|")[1]);
+        lastCampaignHint = kv;
         // [FRENTE:ao_vivo] se a data do jogo avancou fora do scan inicial, o jogo esta andando -> zera pausa estavel
         if (!initialScan && kv.date && gameState && gameState.date && kv.date !== gameState.date) {
           const nowSnapRun = Date.now();
@@ -16316,6 +16393,10 @@ async function pollDebugLog(initialScan) {
         }
         // [FRENTE:bloc] início
         parsingSnapshot = { ...kv, ruler: null, enactingLaw: null, embargoes: [], igs: [], laws: [], states: [], wars: [], diploPlays: [], gps: [], neighbors: [], markets: {}, _lastMktTag: "", blocs: {}, blocLeverage: {}, _lastBlocTag: "", _lastBlocLevTag: "", journals: {}, _lastJeTag: "", pacts: [], subjectOverlords: {}, hasWarTelemetry: false, hasPactTelemetry: false, _lastMilTechTag: "", tcap: {}, activeTreaties: [], hasTreatyActTelemetry: false }; // [FRENTE:diario_pais] [FRENTE:8e_gaps_telemetria] [FRENTE:treaty_valid]
+        const tag = String(kv.tag || "").trim().toUpperCase();
+        const same = snapshotMatchesKey(kv, councilKey) && councilMatches(councilState, councilKey, tag, campaignId(kv)) && !snapshotPrecedes(kv, councilState);
+        parsingSnapshot._countryCache = same ? gpCache : {};
+        parsingSnapshot._initialScan = initialScan;
         // [FRENTE:bloc] fim
       } else if (parsingSnapshot && line.includes("AI_SNAPSHOT_ENACT|")) {
         parsingSnapshot.enactingLaw = parseKvPipe(line.split("AI_SNAPSHOT_ENACT|")[1]);
@@ -16406,7 +16487,7 @@ async function pollDebugLog(initialScan) {
           } else {
             const tgtGp = (parsingSnapshot.gps || []).find(x => x && String(x.tag || "").toUpperCase() === mtTag);
             if (tgtGp) Object.assign(tgtGp, patch);
-            gpCache[mtTag] = Object.assign(gpCache[mtTag] || {}, patch);
+            countryCache[mtTag] = Object.assign(countryCache[mtTag] || {}, patch);
           }
         }
       } else if (line.includes("AI_TCAP|")) {
@@ -16498,7 +16579,7 @@ async function pollDebugLog(initialScan) {
             : ((gameState && Array.isArray(gameState.gps)) ? gameState.gps : []);
           const tgtGp = gpList.find(x => x && String(x.tag || "").toUpperCase() === tg);
           if (tgtGp) Object.assign(tgtGp, patch);
-          gpCache[tg] = Object.assign(gpCache[tg] || {}, patch);
+          countryCache[tg] = Object.assign(countryCache[tg] || {}, patch);
           gpCacheDirty = true; // [FRENTE:sem_pausa]
         }
       } else if (parsingSnapshot && line.includes("AI_GPLAW|")) {
@@ -16507,7 +16588,7 @@ async function pollDebugLog(initialScan) {
         if (lastGp && kv.name) {
           if (!lastGp._lawsFresh) { lastGp.laws = []; lastGp._lawsFresh = true; }
           if (!lastGp.laws.includes(kv.name)) lastGp.laws.push(kv.name);
-          if (lastGp.tag) { gpCache[lastGp.tag] = gpCache[lastGp.tag] || {}; gpCache[lastGp.tag].laws = lastGp.laws.slice(); }
+          if (lastGp.tag) { countryCache[lastGp.tag] = countryCache[lastGp.tag] || {}; countryCache[lastGp.tag].laws = lastGp.laws.slice(); }
         }
       } else if (line.includes("AI_GPR|")) {
         // governante da potencia da linha AI_GP anterior (o pulso mensal nao pode ler GetRuler direto: derruba o jogo)
@@ -16516,13 +16597,13 @@ async function pollDebugLog(initialScan) {
           ? (parsingSnapshot._lastGpRef || parsingSnapshot.gps[parsingSnapshot.gps.length - 1])
           : (gameState ? (gameState._lastGpRef || (Array.isArray(gameState.gps) && gameState.gps.length ? gameState.gps[gameState.gps.length - 1] : null)) : null);
         if (last) {
-          const prevR = (last.tag && gpCache[last.tag]) || {};
+          const prevR = (last.tag && countryCache[last.tag]) || {};
           const _gprChanged = !!(kv.ruler && prevR.ruler && String(kv.ruler).trim().toLowerCase() !== String(prevR.ruler).trim().toLowerCase());
           Object.assign(last, kv);
           if (_gprChanged && !kv.rideo) last.rideo = "";
           last.rtraits = [];
           if (last.tag) {
-            gpCache[last.tag] = Object.assign(gpCache[last.tag] || {}, {
+            countryCache[last.tag] = Object.assign(countryCache[last.tag] || {}, {
               ruler: kv.ruler || prevR.ruler,
               rideo: _gprChanged ? (kv.rideo || "") : (kv.rideo || prevR.rideo),
               rtraits: []
@@ -16541,8 +16622,8 @@ async function pollDebugLog(initialScan) {
           if (!Array.isArray(last.rtraits)) last.rtraits = [];
           if (!last.rtraits.includes(tr)) last.rtraits.push(tr);
           if (last.tag) {
-            gpCache[last.tag] = gpCache[last.tag] || {};
-            gpCache[last.tag].rtraits = last.rtraits.slice();
+            countryCache[last.tag] = countryCache[last.tag] || {};
+            countryCache[last.tag].rtraits = last.rtraits.slice();
             gpCacheDirty = true; // [FRENTE:sem_pausa]
           }
         }
@@ -16551,10 +16632,10 @@ async function pollDebugLog(initialScan) {
         const gt = String(g.tag || "").trim().toUpperCase();
         if (gt) {
           g.tag = gt;
-          const prev = gpCache[gt] || {};
+          const prev = countryCache[gt] || {};
           if (g.flag || g.att || g.ruler || g.name) {
             const _gpRulerChanged = !!(g.ruler && prev.ruler && String(g.ruler).trim().toLowerCase() !== String(prev.ruler).trim().toLowerCase());
-            gpCache[gt] = {
+            countryCache[gt] = {
               ...prev,
               name: g.name || prev.name,
               flag: g.flag || prev.flag,
@@ -16568,7 +16649,7 @@ async function pollDebugLog(initialScan) {
             };
             gpCacheDirty = true; // [FRENTE:sem_pausa]
           }
-          const c = gpCache[gt] || {};
+          const c = countryCache[gt] || {};
           const merged = { ...c, ...g, flag: g.flag || c.flag, rel: g.rel ?? c.rel, att: g.att || c.att, ruler: g.ruler || c.ruler, rideo: g.rideo || c.rideo, rtraits: Array.isArray(c.rtraits) ? c.rtraits.slice() : [], laws: Array.isArray(c.laws) ? c.laws.slice() : [], _lawsFresh: false };
           // [FRENTE:subj_overlord_fix] preserva hierarquia de role (subject/war/ally/overlord/gp NUNCA rebaixados por neighbor/extra!) e vincula overlord do jogador em role=subject
           const roleRank = (r) => ({ war: 6, enemy: 6, subject: 5, overlord: 5, ally: 4, gp: 3, neighbor: 2, extra: 1 }[String(r || "").toLowerCase()] || 0);
@@ -16738,6 +16819,16 @@ async function pollDebugLog(initialScan) {
         }
       // [FRENTE:diario_pais] fim
       } else if (parsingSnapshot && line.includes("AI_SNAPSHOT_END|")) {
+        const end = parseKvPipe(line.split("AI_SNAPSHOT_END|")[1]);
+        if (end.tag && end.tag !== parsingSnapshot.tag) { parsingSnapshot = null; continue; }
+        const historical = parsingSnapshot._initialScan;
+        delete parsingSnapshot._countryCache;
+        delete parsingSnapshot._initialScan;
+        const changed = selectSnapshotCouncil(parsingSnapshot, historical, countryCache);
+        if (changed === null) { parsingSnapshot = null; continue; }
+        completedSnapHistorical = historical;
+        gpCacheDirty = true;
+        campaignChanged ||= changed;
         delete parsingSnapshot._lastMktTag;
         // [FRENTE:bloc] início
         delete parsingSnapshot._lastBlocTag;
@@ -16859,12 +16950,7 @@ async function pollDebugLog(initialScan) {
           }
         }
         // [FRENTE:diario_pais] fim
-        gameState = parsingSnapshot;
         parsingSnapshot = null;
-        // [FRENTE:sem_pausa] atualiza gameState na hora; adia render/persistencia/IA para o retrato mais recente do chunk
-        if (!councilKey) {
-          try { councilSync(gameState, { initialScan: !!initialScan }); } catch (e) { console.warn("memoria por partida", e && e.stack); }
-        }
         completedSnapInChunk = gameState;
       } else if (line.includes("Unknown formatting tag 'aiw")) {
         // The game cannot hand an editbox's text to a mod, but it logs each word as an unknown formatting tag
@@ -17214,7 +17300,13 @@ async function pollDebugLog(initialScan) {
         } else {
           try { onInGameRequest(payload); } catch (eReq) { console.warn("[onInGameRequest]", String(payload || "").slice(0, 60), eReq && eReq.message || eReq); }
         }
-      } else if (!initialScan && (line.includes("Quit from inside game") || line.includes("Transition Game->Empty"))) {
+      } else if (line.includes("Quit from inside game") || line.includes("Transition Game->Empty")) {
+        completedSnapInChunk = null;
+        const hadCampaign = !!councilKey;
+        leaveCampaign();
+        if (hadCampaign) clearLiveSessionFiles("game_exit");
+        lastGameLiveTs = 0;
+        updateReadyBadge();
         // Jogo encerrou de vez: limpa travas da partida anterior para o proximo boot no menu principal
         lastGameRunSeen = 0;
         lastGameSafePauseSeen = 0;
@@ -17255,15 +17347,15 @@ async function pollDebugLog(initialScan) {
       }
     }
     // [FRENTE:sem_pausa] flush unico ao final do chunk: gpCache + retrato mais recente (0 bloqueio por IA ou LZW em loop)
-    if (gpCacheDirty) {
-      try { memSaveSchedule("vic3_ai_gpcache", JSON.stringify(gpCache)); } catch {}
+    if (gpCacheDirty && councilKey) {
+      try { memSaveSchedule("vic3_ai_gpcache", JSON.stringify({ key: councilKey, countries: gpCache })); } catch {}
     }
     if (completedSnapInChunk) {
       try { memSaveSchedule("vic3_ai_last_snapshot", JSON.stringify(completedSnapInChunk)); } catch {}
       const lcEl = document.getElementById("liveCountry");
       if (lcEl) lcEl.textContent = `${completedSnapInChunk.name || "País"} (${completedSnapInChunk.date || "Em jogo"})`;
       renderLiveDashboard();
-      onSnapshotComplete(completedSnapInChunk, initialScan);
+      onSnapshotComplete(completedSnapInChunk, completedSnapHistorical, campaignChanged);
     }
   } catch (e) { console.warn("pollDebugLog", e && e.message); }
 }
@@ -18356,13 +18448,14 @@ DECRETO PROMULGADO PELO JOGADOR:
     await writeDynamicYml();
     setActivity({ prefix: isUiEn() ? "Decree ready: " : "Decreto pronto: ", highlight: dynamicFields.title, tone: "gold" }, false);
   } catch (e) {
+    if (councilSessionEpoch !== _ep) return;
     dynamicFields.seq = `err_${Date.now()}`;
     dynamicFields.cmd = "event ai_gabinete.3";
     dynamicFields.summary = isGameEn() ? `#N AI query error: ${e.message}# !` : `#N Erro ao consultar IA: ${e.message}# !`;
     await writeDynamicYml();
     setActivity({ highlight: `${isUiEn() ? "Error: " : "Erro: "}${e && e.message ? e.message : e}`, tone: "danger" }, false);
   } finally {
-    isBusy = false;
+    if (councilSessionEpoch === _ep) isBusy = false;
   }
 }
 
@@ -18423,7 +18516,7 @@ RESPONDA AGORA COMO "${speaker}".${getTypedTextPromptNote(userMsg)}`;
   } catch (e) {
     setActivity({ highlight: `${isUiEn() ? "Audience error: " : "Erro na audiência: "}${e && e.message ? e.message : e}`, tone: "danger" }, false);
   } finally {
-    isBusy = false;
+    if (councilSessionEpoch === _ep) isBusy = false;
   }
 }
 
@@ -19178,6 +19271,7 @@ function advanceGameClockSync(snap, countries, playerTag, opts = {}) {
 }
 
 async function advanceGameClock(snap, countries, playerTag, opts = {}) {
+  const epoch = councilSessionEpoch;
   const res = advanceGameClockSync(snap, countries, playerTag, opts);
   const pTag = String(playerTag || (snap && snap.tag) || (councilState && councilState.playerTag) || "").toUpperCase();
   const cList = Array.isArray(countries) ? countries : (typeof lobbyCountries === "function" && snap ? lobbyCountries(snap) : []);
@@ -19187,23 +19281,22 @@ async function advanceGameClock(snap, countries, playerTag, opts = {}) {
       await auditDilemmasForMonth(snap, cList, pTag, { noLlm: !!opts.lightweight });
     }
   } catch (e) { console.warn("[relogio] dilemmas:", e && e.message); }
+  if (epoch !== councilSessionEpoch) return res;
   // [FRENTE:consequencias] represálias/recompensas adiadas, embargos novos e quebras pendentes (mês de jogo)
   try { if (!opts.lightweight && typeof auditConsequencesForMonth === "function") auditConsequencesForMonth(snap, cList, pTag); } catch (e) { console.warn("[consequencias] audit:", e && e.message); }
   return res;
 }
 // [FRENTE:relogio] fim
 // o que nao fica em councilState mas precisa sobreviver a recarregar a pagina
-function councilResetUi(clearStoryStorage = false, opts = {}) {
-  const preserveLobbyGps = !!(opts && opts.preserveLobbyGps);
-  const keptLobbyGps = preserveLobbyGps && Array.isArray(dynamicFields.lobbyGps)
-    ? dynamicFields.lobbyGps.slice(0, 8).map(g => (g && g.tag && !(typeof isDeadTag === "function" && isDeadTag(g.tag))) ? { ...g } : null)
-    : [];
+function councilResetUi() {
   dynamicFields.lobbyLines = Array(LOBBY_MAX_LINES).fill("");
   dynamicFields.lobbyDly = Array(LOBBY_MAX_LINES).fill("m");
   dynamicFields.lobbyUnread = 0;
   dynamicFields.lobbyNew = 0;
   dynamicFields.lobbySeq = `lob_${Date.now()}`;
-  dynamicFields.lobbyGps = preserveLobbyGps ? keptLobbyGps : [];
+  dynamicFields.lobbyGps = [];
+  dynamicFields.activePlayerChatTag = "";
+  dynamicFields.activePlayerChatUntil = 0;
   dynamicFields.gazSeq = `gaz_${Date.now()}`;
   dynamicFields.gazDate = "";
   dynamicFields.gazHead = isGameEn() ? DYNAMIC_DEFAULTS_EN.gazHead : DYNAMIC_DEFAULTS_PT.gazHead;
@@ -19252,15 +19345,52 @@ function councilResetUi(clearStoryStorage = false, opts = {}) {
   dynamicFields.replySeq = `rep_${Date.now()}`;
   dynamicFields.chatHistoryLoc = isGameEn() ? DYNAMIC_DEFAULTS_EN.chatHistoryLoc : DYNAMIC_DEFAULTS_PT.chatHistoryLoc;
   chatHistory = [];
+  isBusy = false;
   pendingGazetteSnapshot = null;
   lastGazetteMonth = "";
   gazetteBaselineSnapshot = null;
   quietGazetteMonths = 0;
   for (const k of Object.keys(gazetteAttempts)) delete gazetteAttempts[k];
   try { lobbyHistory = []; } catch {}
-  try { lobbyQueue.length = 0; } catch {}
+  lobbyQueue.length = 0;
+  lobbyBusy = false;
+  lobbyRotation = 0;
+  latestSnapshotMonthGM = NaN;
   try { lastLobbyMonth = ""; lobbyPrevSnapshot = null; } catch {}
-  try { playerQueue.length = 0; } catch {}
+  playerQueue.length = 0;
+  playerBusy = false;
+  if (typeof replyHoldUntil !== "undefined") replyHoldUntil = 0;
+  lastSwLoadedReplySeq = "";
+  clearTimeout(pollDebugLog._tagSendTimer);
+  pollDebugLog._tagSendTimer = null;
+  if (typeof nativeLobbyRecord !== "undefined") nativeLobbyRecord = null;
+  for (const t of Object.keys(qrGen)) {
+    qrGen[t]++;
+    clearTimeout(qrTimers[t]);
+    delete qrTimers[t];
+    delete qrPending[t];
+  }
+  qrHist.length = 0;
+  qrHandled.clear();
+  lastLiveDmPayload = null;
+  liveDmFileSeq = "";
+  clearTimeout(chatEventsPubTimer);
+  chatEventsPubTimer = null;
+  clearTimeout(liveGuiDebounceTimer);
+  liveGuiDebounceTimer = null;
+  liveGuiDebounceFirstAt = 0;
+  playerPropLastBlocked = null;
+  lastXchTerms = null;
+  diploParsing = worldParsing = playerActParsing = playerWarAidParsing = null;
+  for (const slot of Object.values(worldPendingByKey)) clearTimeout(slot.timer);
+  for (const obj of [worldPendingByKey, worldRecentDone, planSeqLedger, planSeqLen]) {
+    for (const k of Object.keys(obj)) delete obj[k];
+  }
+  executedGroupIds.clear();
+  recentGameLogs.length = 0;
+  Object.assign(weeklyPulseState, { running: false, pending: null, dropped: 0, ran: 0, lastWeekDate: "", activeCrisisTags: [], lastTags: [] });
+  weeklyPulseState.lastWarTags.clear();
+  councilState.agentsMonthRunning = false;
   try {
     for (const k of Object.keys(lastLobbyDeliveredAt || {})) delete lastLobbyDeliveredAt[k];
     for (const k of Object.keys(lastLobbyDeliveredMsg || {})) delete lastLobbyDeliveredMsg[k];
@@ -19273,14 +19403,12 @@ function councilResetUi(clearStoryStorage = false, opts = {}) {
     pendingVoiceUtterance = null;
     if (typeof stopFunnyRulerVoice === "function") stopFunnyRulerVoice();
   } catch {}
-  if (opts && opts.clearGpCache && typeof gpCache === "object" && gpCache) {
-    for (const k of Object.keys(gpCache)) delete gpCache[k];
-    try { localStorage.removeItem("vic3_ai_gpcache"); } catch {}
-  }
-  try { storyQueue = []; if (clearStoryStorage) localStorage.removeItem("vic3_ai_story"); } catch {}
+  storyQueue = [];
+  storyRecentKeys = [];
+  _storyFollowupRunning = false;
+  arcDirectorInFlight = null;
   try { for (const k of Object.keys(dmFromCount)) delete dmFromCount[k]; } catch {}
   try { outreachProfileInFlight = null; } catch {}
-  if (typeof proposalQueueSync === "function") proposalQueueSync();
 }
 let inspectingSaveKey = "";
 let liveStateBackup = null;
@@ -19293,7 +19421,9 @@ function councilPackExtras() {
     gazSeq: dynamicFields.gazSeq, gazDate: dynamicFields.gazDate, gazHead: dynamicFields.gazHead, gazBody: dynamicFields.gazBody, gazPic: dynamicFields.gazPic,
     gazPrev1Date: dynamicFields.gazPrev1Date, gazPrev1Head: dynamicFields.gazPrev1Head, gazPrev2Date: dynamicFields.gazPrev2Date, gazPrev2Head: dynamicFields.gazPrev2Head,
     dmMood: dynamicFields.dmMood || {}, dmSeq: dynamicFields.dmSeq || {}, lobbyGps: dynamicFields.lobbyGps || [],
-    notes: dynamicFields.notes || [], story: dynamicFields.story || null, storyLast: dynamicFields.storyLast || null
+    notes: dynamicFields.notes || [], story: dynamicFields.story || null, storyLast: dynamicFields.storyLast || null,
+    storyCh: dynamicFields.storyCh || {}, storyQueue: storyQueue.map(q => ({ ...q, c: { tag: q.c.tag, name: q.c.name } })),
+    storyRecentKeys: storyRecentKeys.slice(-12)
   };
   if (!inspectingSaveKey && typeof gameState === "object" && gameState && gameState.tag) {
     councilState.lastHero = {
@@ -19318,14 +19448,12 @@ function councilPackExtras() {
 function councilUnpackExtras() {
   let x = null;
   try { x = councilState && councilState.extra ? JSON.parse(JSON.stringify(councilState.extra)) : null; } catch { x = councilState && councilState.extra ? councilState.extra : null; }
-  const prevGps = Array.isArray(dynamicFields.lobbyGps) ? dynamicFields.lobbyGps.slice(0, 8) : [];
-  const curPTag = String((councilState && councilState.playerTag) || "").trim().toUpperCase();
-  const samePlayer = !!(councilLastTag && curPTag && councilLastTag === curPTag);
   const xHasGps = !!(x && Array.isArray(x.lobbyGps) && x.lobbyGps.some(g => g && g.tag));
-  const keepPrevGps = !!(x && !xHasGps && samePlayer && prevGps.some(g => g && g.tag));
-  // Item 43: sempre parte de UI limpa antes de aplicar extras; se nao houver 'extra' (partida nova / rollback sem checkpoint), nada da partida anterior vaza!
-  councilResetUi(!x, { preserveLobbyGps: keepPrevGps });
+  councilResetUi();
   if (x) {
+    dynamicFields.storyCh = x.storyCh || {};
+    if (Array.isArray(x.storyQueue)) storyQueue = x.storyQueue;
+    if (Array.isArray(x.storyRecentKeys)) storyRecentKeys = x.storyRecentKeys;
     for (const k of ["lobbyLines", "lobbyDly", "lobbySeq", "gazSeq", "gazDate", "gazHead", "gazBody", "gazPic", "gazPrev1Date", "gazPrev1Head", "gazPrev2Date", "gazPrev2Head", "dmMood", "dmSeq", "lobbyGps", "notes", "story", "storyLast"]) {
       if (k === "lobbyGps") {
         if (xHasGps) {
@@ -19359,16 +19487,15 @@ function councilInferTag(state, key) {
   if (km) return km[1];
   return "";
 }
-function councilLoad(tag, key) {
+function councilLoad(tag, key, state) {
   councilKey = key || ("vic3_ai_council_" + (tag || "X"));
   councilState = COUNCIL_FRESH();
   let loaded = false;
   try {
-    const raw = lsGet(councilKey);
-    if (raw) { councilState = { ...councilState, ...JSON.parse(raw) }; loaded = true; }
+    const saved = state || JSON.parse(lsGet(councilKey) || "null");
+    if (saved) { councilState = { ...councilState, ...saved }; loaded = true; }
   } catch {}
   if (!councilState.playerTag && tag) councilState.playerTag = String(tag).trim().toUpperCase();
-  try { if (typeof writeLiveBubblesGui === "function") writeLiveBubblesGui({ forceNewSeq: true }); } catch {}
   // [FRENTE:relogio] início — migra estado salvo antigo (monthIndex -> gameMonth) sem quebrar
   if (Number.isFinite(councilState.gameMonth) && councilState.gameMonth >= CLOCK_GAME_MONTH_MIN && councilState.clockVersion !== 2) {
     migrateCouncilClockToGameMonth(councilState, councilState.gameMonth);
@@ -19376,6 +19503,7 @@ function councilLoad(tag, key) {
   if (!Array.isArray(councilState.arcs)) councilState.arcs = [];
   // [FRENTE:relogio] fim
   councilUnpackExtras();
+  qrLoadCache();
   // nunca dispara abertura automatica de aba privada antiga ao abrir nova sessao/save (item 23)
   dynamicFields.dmOpenTag = "";
   dynamicFields.dmOpenSeq = "0";
@@ -19408,9 +19536,9 @@ function listSavedCampaigns() {
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (!k || !/^vic3_ai_council_(?:c\d+|[A-Z0-9]{3})$/.test(k)) continue;
+      if (!k || !/^vic3_ai_council_(?:c\d+(?:_[A-Z0-9]{3})?|[A-Z0-9]{3})$/.test(k)) continue;
       let st = null;
-      try { st = JSON.parse(lsGet(k) || "null"); } catch { st = null; }
+      try { st = k === councilKey ? councilState : JSON.parse(lsGet(k) || "null"); } catch { st = null; }
       if (!st || typeof st !== "object") continue;
       const tag = councilInferTag(st, k) || (st.lastHero && st.lastHero.tag) || "?";
       const agentsObj = st.agents && typeof st.agents === "object" ? st.agents : {};
@@ -19510,6 +19638,8 @@ function renderWaitingGameCard() {
 }
 
 function renderCampaignSelector() {
+  const reset = document.getElementById("btnResetCampaign");
+  if (reset) reset.disabled = !!inspectingSaveKey;
   const wrap = document.getElementById("campaignPickerWrap");
   const sel = document.getElementById("campaignSelect");
   const badge = document.getElementById("saveViewBadge");
@@ -19553,19 +19683,11 @@ function renderCampaignSelector() {
 }
 
 function exitSaveInspection(skipRender = false) {
-  if (!inspectingSaveKey) return;
+  if (!inspectingSaveKey && skipRender) return;
   inspectingSaveKey = "";
   if (liveStateBackup) {
-    councilKey = liveStateBackup.councilKey || "";
-    councilState = liveStateBackup.councilState || COUNCIL_FRESH();
-    gameState = liveStateBackup.gameState || {};
-    councilUnpackExtras();
+    ({ councilKey, councilState, gameState, dynamicFields, lobbyHistory, gpCache } = liveStateBackup);
     liveStateBackup = null;
-  } else {
-    councilKey = "";
-    councilState = COUNCIL_FRESH();
-    gameState = {};
-    councilUnpackExtras();
   }
   pbState.live = true;
   if (!skipRender) {
@@ -19582,22 +19704,21 @@ function selectSavedCampaign(key) {
   try {
     const raw = lsGet(key);
     if (!raw) return;
-    if (!inspectingSaveKey) {
-      liveStateBackup = {
-        councilKey,
-        councilState: councilState ? JSON.parse(JSON.stringify(councilState)) : COUNCIL_FRESH(),
-        gameState: gameState ? JSON.parse(JSON.stringify(gameState)) : {}
-      };
-    }
     const parsed = JSON.parse(raw);
+    if (!inspectingSaveKey) {
+      liveStateBackup = { councilKey, councilState, gameState, dynamicFields, lobbyHistory, gpCache };
+    }
     inspectingSaveKey = key;
     councilKey = key;
     councilState = { ...COUNCIL_FRESH(), ...parsed };
+    const extra = councilState.extra || {};
+    dynamicFields = { ...liveStateBackup.dynamicFields, ...extra, planGroups: [], planPending: [], planQueue: [] };
+    lobbyHistory = extra.lobbyHistory || [];
+    gpCache = {};
     if (Number.isFinite(councilState.gameMonth) && councilState.gameMonth >= CLOCK_GAME_MONTH_MIN && councilState.clockVersion !== 2) {
       migrateCouncilClockToGameMonth(councilState, councilState.gameMonth);
     }
     if (!Array.isArray(councilState.arcs)) councilState.arcs = [];
-    councilUnpackExtras();
 
     const isEn = typeof getUiLang === "function" && getUiLang() === "en";
     const tag = councilInferTag(councilState, key);
@@ -19616,21 +19737,24 @@ function selectSavedCampaign(key) {
     mindUiState.country = "";
     renderLiveDashboard();
     renderPlansPanelInner();
+    // In-flight live tasks must resume against their own objects, even while the preview remains visible.
+    if (liveStateBackup.councilKey) exitSaveInspection(true);
   } catch (e) {
+    exitSaveInspection(true);
     console.warn("[selectSavedCampaign]", e && e.message);
   }
 }
-// pontos de restauracao: um por mes de jogo (24 ultimos meses + 1 por ano antes disso)
-function councilCheckpoint(month) {
-  // [FRENTE:memoria_segura] um ponto por mês em chave própria (comprimida), regravado no máximo 1x por minuto
+// Preserve the last 12 monthly checkpoints and one per year before that.
+function councilCheckpoint(month, closing = false) {
+  // One snapshot per game month. Flush the last state before crossing a month boundary.
   if (!councilKey || !Number.isFinite(month)) return;
   const now = Date.now();
   const mark = councilKey + "|" + month;
-  if (councilCheckpoint._last === mark && now - (councilCheckpoint._at || 0) < 60000) return;
+  if (!closing && councilCheckpoint._last === mark && now - (councilCheckpoint._at || 0) < 60000) return;
   councilCheckpoint._last = mark; councilCheckpoint._at = now;
   try {
     councilPackExtras();
-    ckptKeepUpTo(councilKey, month - 1, true);   // pontos "do futuro" deixam de valer (sem apagar os anteriores)
+    ckptKeepUpTo(councilKey, month, true);
     // [FRENTE:sem_pausa] agenda checkpoint via memSaveSchedule p/ nao travar pollDebugLog com LZW sincrono (~850ms)
     const _ckJson = JSON.stringify({ month, state: councilState });
     memSaveSchedule(councilKey + "_ck_" + month, _ckJson);
@@ -19647,7 +19771,7 @@ function councilCheckpoint(month) {
       keep.push(x); used += len;
     }
     keep.sort((a, b) => a - b);
-    for (const x of idx) if (!keep.includes(x)) { memSavePending.delete(councilKey + "_ck_" + x); try { localStorage.removeItem(councilKey + "_ck_" + x); } catch {} } // [FRENTE:sem_pausa]
+    for (const x of idx) if (!keep.includes(x)) memRemove(councilKey + "_ck_" + x); // [FRENTE:sem_pausa]
     memSaveSchedule(councilKey + "_ckidx", JSON.stringify(keep)); // [FRENTE:sem_pausa]
   } catch (e) { noteStorageFail(councilKey + "_ck_" + month, e); }
 }
@@ -19655,55 +19779,95 @@ function councilCheckpoint(month) {
 let councilSawNoCamp = false;   // a partida atual ainda nao recebeu identificador de campanha (mes 1 de partida nova ou save pre-id)
 let councilSessionEpoch = 0;    // incrementa em nova campanha/reset para descartar respostas de IA em voo da run anterior
 let sawMenuSinceLastSnap = false;
-let councilLastTag = String((gameState && gameState.tag) || "").trim().toUpperCase();
-function isCampaignStartDate(dateStr) {
-  const m = typeof gameMonthNumber === "function" ? gameMonthNumber(dateStr) : NaN;
-  if (m !== 1836 * 12 + 1) return false;
-  const noYear = String(dateStr || "").replace(/\b1836\b/g, " ");
-  const nums = noYear.match(/\d+/g);
-  return !!(nums && nums.length && nums.every(n => parseInt(n, 10) === 1));
+let lastCampaignHint = null;
+function snapshotCampaignLabel(snap) {
+  const raw = String(snap?.campaign || "").trim().replace(/[^\d., \u00a0\u202f]/g, "");
+  return /[1-9]/.test(raw) ? raw : "";
+}
+function campaignId(snap) {
+  return snapshotCampaignLabel(snap).replace(/\D/g, "");
+}
+function snapshotMatchesKey(snap, key) {
+  const tag = String(snap?.tag || "").trim().toUpperCase();
+  const camp = campaignId(snap);
+  if (!tag) return false;
+  if (!camp) return key === "vic3_ai_council_pending_" + tag || key === "vic3_ai_council_" + tag;
+  const base = "vic3_ai_council_c" + camp;
+  return key === base || key === base + "_" + tag;
+}
+function councilMatches(state, key, tag, camp) {
+  const savedTag = councilInferTag(state, key) || String(state?.lastHero?.tag || "").toUpperCase();
+  const savedCamp = campaignId(state);
+  return (!savedTag || savedTag === tag) && (!savedCamp || savedCamp === camp);
+}
+function campaignKeyFor(snap, tag, camp) {
+  if (!camp) return "vic3_ai_council_pending_" + tag;
+  if (snapshotMatchesKey(snap, councilKey) && councilMatches(councilState, councilKey, tag, camp)) return councilKey;
+  const base = "vic3_ai_council_c" + camp;
+  const alternate = base + "_" + tag;
+  if (base === councilKey) return alternate;
+  if (memSavePending.has(alternate) || lsStore().getItem(alternate) !== null) return alternate;
+  const primary = JSON.parse(lsGet(base) || "null");
+  return primary && !councilMatches(primary, base, tag, camp) ? alternate : base;
+}
+function snapshotDay(date) {
+  const s = String(date || "").trim();
+  const nums = s.replace(/\d{4}/, " ").match(/\d{1,2}/g);
+  if (!nums) return NaN;
+  return Number(/^\d{4}|^\d{1,2}\s*[月월]/.test(s) ? nums.at(-1) : nums[0]);
+}
+function snapshotPrecedes(snap, state) {
+  const m = gameMonthNumber(snap?.date);
+  if (!Number.isFinite(m) || !Number.isFinite(state?.gameMonth)) return false;
+  if (m < state.gameMonth) return true;
+  const day = snapshotDay(snap.date);
+  return [state.lastSnapshotDate, state.lastHero?.date].some(prev => {
+    const prevMonth = gameMonthNumber(prev);
+    return prevMonth > m || (prevMonth === m && snapshotDay(prev) > day);
+  });
 }
 function clearCampaignStorageKeys(key) {
-  if (!key || typeof localStorage === "undefined") return;
+  if (!key) return;
   try {
-    const idxRaw = lsGet(key + "_ckidx");
-    if (idxRaw) {
-      const idx = JSON.parse(idxRaw);
-      if (Array.isArray(idx)) {
-        for (const m of idx) {
-          try { localStorage.removeItem(key + "_ck_" + m); } catch {}
-        }
-      }
-    }
-    localStorage.removeItem(key + "_ckidx");
-    localStorage.removeItem(key);
-    localStorage.removeItem(key + "_migrated");
-  } catch {}
+    for (const m of ckptIndex(key)) memRemove(key + "_ck_" + m);
+    for (const suffix of ["_ckidx", "_ckpt", "", "_migrated"]) memRemove(key + suffix);
+  } catch (e) { noteStorageFail(key, e); }
+}
+function invalidateCampaign() {
+  councilSessionEpoch++;
+  councilCheckpoint._last = "";
+  if (typeof setDiplomaticInboxLiveRevisions === "function") setDiplomaticInboxLiveRevisions([]);
+  try { memRemove(QR_CACHE_KEY); } catch {}
 }
 function councilStartFresh(tag, key, camp = "") {
-  const prevKey = councilKey;
-  if (prevKey && prevKey !== key && prevKey.startsWith("vic3_ai_council_c")) {
-    councilSave();
-  }
-  councilSessionEpoch += 1;
+  invalidateCampaign();
   councilKey = key;
-  councilState = COUNCIL_FRESH();
-  councilState.playerTag = tag;
-  councilState.campaign = camp;
+  councilState = { ...COUNCIL_FRESH(), playerTag: tag, campaign: camp };
   councilUnpackExtras();
-  if (typeof gpCache === "object" && gpCache) {
-    for (const k of Object.keys(gpCache)) delete gpCache[k];
-  }
-  try { localStorage.removeItem("vic3_ai_gpcache"); } catch {}
-  try { localStorage.removeItem("vic3_ai_last_snapshot"); } catch {}
   try {
-    if (councilKey) lsSet("vic3_ai_last_council_key", councilKey);
-    else localStorage.removeItem("vic3_ai_last_council_key");
+    if (key) lsSet("vic3_ai_last_council_key", key);
+    else memRemove("vic3_ai_last_council_key");
   } catch {}
-  if (typeof clearLiveSessionFiles === "function") clearLiveSessionFiles("new_campaign");
   renderPlansPanel();
 }
+function leaveCampaign() {
+  if (inspectingSaveKey) exitSaveInspection(true);
+  if (councilKey) councilSave();
+  sawMenuSinceLastSnap = true;
+  lastCampaignHint = null;
+  councilSawNoCamp = false;
+  parsingSnapshot = null;
+  if (!councilKey && !gameState?.tag) return;
+  invalidateCampaign();
+  councilKey = "";
+  councilState = COUNCIL_FRESH();
+  gameState = {};
+  gpCache = {};
+  councilResetUi();
+  renderLiveDashboard();
+}
 function resetCurrentCampaignRun(opts = {}) {
+  if (inspectingSaveKey) return false;
   const skipConfirm = !!(opts && opts.skipConfirm);
   const dyn = typeof getUiDyn === "function" ? getUiDyn() : null;
   const isEn = isUiEn();
@@ -19711,32 +19875,22 @@ function resetCurrentCampaignRun(opts = {}) {
     ? "Clear all AI memories, diplomatic chats, events, and live in-game messages for the current run? Your API key and game folder stay intact."
     : "Limpar memória das IAs, conversas, eventos e mensagens da partida atual para começar uma nova run? Sua chave de API e pasta do jogo continuam salvas.");
   if (!skipConfirm && typeof confirm === "function" && !confirm(confirmMsg)) return false;
-  if (inspectingSaveKey) exitSaveInspection(true);
   const prevKey = councilKey;
   clearCampaignStorageKeys(prevKey);
   try {
-    if (typeof localStorage !== "undefined") {
-      for (let i = localStorage.length - 1; i >= 0; i--) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith("vic3_ai_council_pending_")) clearCampaignStorageKeys(k);
-      }
-      localStorage.removeItem("vic3_ai_last_council_key");
-      localStorage.removeItem("vic3_ai_last_snapshot");
-      localStorage.removeItem("vic3_ai_gpcache");
-      localStorage.removeItem("vic3_ai_story");
-    }
+    memRemove("vic3_ai_last_council_key");
+    memRemove("vic3_ai_last_snapshot");
+    memRemove("vic3_ai_gpcache");
+    memRemove("vic3_ai_story");
   } catch {}
+  gpCache = {};
   const isLive = !!(vic3DirHandle && typeof lastGameLiveTs === "number" && lastGameLiveTs > 0 && (Date.now() - lastGameLiveTs) < 90000);
   const liveTag = isLive ? String((gameState && gameState.tag) || "").trim().toUpperCase() : "";
-  const liveCamp = isLive ? String((gameState && gameState.campaign) || "").replace(/[^0-9]/g, "") : "";
-  const nextKey = liveTag
-    ? ((liveCamp && liveCamp !== "0") ? ("vic3_ai_council_c" + liveCamp) : ("vic3_ai_council_pending_" + liveTag))
-    : "";
-  councilKey = "";
+  const liveCamp = isLive ? campaignId(gameState) : "";
+  const nextKey = liveTag ? campaignKeyFor(gameState, liveTag, liveCamp) : "";
   councilStartFresh(liveTag, nextKey, liveCamp);
   if (!isLive) {
     gameState = { date: "", tag: "", name: "", gold: "", debt: "", balance: "", gdp: "", prestige: "", infamy: "", pop: "", radicals: "", loyalists: "", literacy: "", ruler: null, igs: [], laws: [], states: [], wars: [] };
-    councilLastTag = "";
   }
   const countries = isLive && typeof lobbyCountries === "function" ? lobbyCountries(gameState) : [];
   try { dmPublish(countries); } catch {}
@@ -19780,193 +19934,70 @@ function syncSnapshotTelemetryToCouncil(snap) {
     if (typeof lastTreatyDlcTelemetry.fi === "boolean") councilState.fiRawDlcAvailable = lastTreatyDlcTelemetry.fi;
   }
 }
-function councilSync(snap, syncOpts = {}) {
+// Select the owner before any telemetry, receipts or messages in this log chunk are applied.
+function selectSnapshotCouncil(snap, initialScan, countries = gpCache) {
   if (inspectingSaveKey) exitSaveInspection(true);
-  const camp = String(snap.campaign || "").replace(/[^0-9]/g, "");
   const tag = String(snap.tag || "").trim().toUpperCase();
-  const hasCamp = !!(camp && camp !== "0");
+  if (!tag) return null;
+  const camp = campaignId(snap);
+  const month = gameMonthNumber(snap.date);
+  const target = campaignKeyFor(snap, tag, camp);
+  const same = target === councilKey && councilMatches(councilState, target, tag, camp);
+  const refresh = !councilKey && initialScan && !sawMenuSinceLastSnap && target === lsGet("vic3_ai_last_council_key");
+  const saved = same ? councilState : ((camp || refresh) ? JSON.parse(lsGet(target) || "null") : null);
+  const valid = saved && councilMatches(saved, target, tag, camp);
+  const rewind = valid && snapshotPrecedes(snap, saved);
+  // A historical log tail alone cannot confirm a rewind or invalidate later checkpoints.
+  if (initialScan && rewind) {
+    if (!same && councilKey) leaveCampaign();
+    return null;
+  }
+
+  const promote = camp && !saved && councilSawNoCamp && !sawMenuSinceLastSnap && !initialScan
+    && councilKey === "vic3_ai_council_pending_" + tag && !snapshotPrecedes(snap, councilState);
+  const changed = !same || rewind;
+  if (!same && !promote && councilKey) councilSave();
+  if ((same || promote) && Number.isFinite(councilState.gameMonth) && month > councilState.gameMonth) {
+    councilCheckpoint(councilState.gameMonth, true);
+  }
+  gameState = snap;
+  gpCache = countries;
+  if (promote) {
+    const pending = councilKey;
+    councilKey = target;
+    councilState.campaign = camp;
+    lsSet("vic3_ai_last_council_key", target);
+    clearCampaignStorageKeys(pending);
+    qrSaveCache();
+  } else if (rewind) {
+    const point = checkpointForSnapshot(target, snap, month, tag, camp);
+    if (!point) councilBackupBeforeWipe(target, month, "save antigo sem ponto de restauração", saved);
+    ckptKeepUpTo(target, month);
+    invalidateCampaign();
+    councilLoad(tag, target, { ...(point?.state || {}), playerTag: tag, campaign: camp });
+    try { ponteLogAppend("[MEMORIA] retorno ao mês " + month + ", ponto " + (point?.month ?? "indisponível")).catch(() => {}); } catch {}
+  } else if (!same) {
+    if (valid) {
+      if (!refresh) invalidateCampaign();
+      councilLoad(tag, target, saved);
+    } else {
+      if (!camp) clearCampaignStorageKeys(target);
+      councilStartFresh(tag, target, camp);
+    }
+  }
+  councilSawNoCamp = !camp;
+  sawMenuSinceLastSnap = false;
+  councilState.playerTag = tag;
+  councilState.campaign = camp;
+  councilState.lastSnapshotDate = snap.date;
+  if (changed && !promote && (!refresh || !valid)) clearLiveSessionFiles("campaign");
+  return changed;
+}
+function councilSync(snap, syncOpts = {}) {
+  const tag = String(snap.tag || "").trim().toUpperCase();
   const m = gameMonthNumber(snap.date);
-  const curKey = councilKey || "";
-  const curHasCamp = curKey.startsWith("vic3_ai_council_c");
-  const curTag = councilInferTag(councilState, curKey) || councilLastTag || "";
-  const curMonth = councilState ? councilState.gameMonth : NaN;
-  let stateChanged = false;
-
-  if (!hasCamp) {
-    // Snapshot com campaign=0 (ex.: mes 1 de partida nova antes da virada de mes, ou save legado sem id)
-    const tagChanged = !!(curTag && tag && curTag !== tag);
-    const dateRolledBack = Number.isFinite(curMonth) && Number.isFinite(m) && m < curMonth;
-    const hasHistoryAlready = !!(councilState && ((councilState.secretLog && councilState.secretLog.length > 0) || (councilState.worldEvents && councilState.worldEvents.length > 0) || Object.keys(councilState.agents || {}).length > 0));
-    const restartedSameTagFromMenu = !!(sawMenuSinceLastSnap && isCampaignStartDate(snap.date) && hasHistoryAlready);
-    if (!curKey) {
-      // Abertura limpa sem campanha carregada ainda: tenta legado da mesma tag somente se data nao voltou e ainda nao foi migrado
-      const legacy = "vic3_ai_council_" + (tag || "X");
-      let useLegacy = false;
-      try {
-        const raw = lsGet(legacy);
-        if (raw && !lsGet(legacy + "_migrated")) {
-          const obj = JSON.parse(raw);
-          const legTag = councilInferTag(obj, legacy);
-          const legMonth = obj && obj.gameMonth;
-          if ((!legTag || !tag || legTag === tag) && (!Number.isFinite(legMonth) || !Number.isFinite(m) || m >= legMonth) && !restartedSameTagFromMenu) {
-            useLegacy = true;
-          }
-        }
-      } catch {}
-      if (useLegacy) {
-        councilLoad(tag, legacy);
-      } else {
-        councilStartFresh(tag, "vic3_ai_council_pending_" + (tag || "X"), "");
-      }
-      councilSawNoCamp = true;
-      stateChanged = true;
-    } else if (curHasCamp || tagChanged || restartedSameTagFromMenu) {
-      // Partida anterior ja tinha campaign id proprio (nunca volta a campaign=0!) OU tag mudou OU reiniciou em 1 jan 1836 vindo do menu: abre partida nova limpa!
-      councilStartFresh(tag, "vic3_ai_council_pending_" + (tag || "X"), "");
-      councilSawNoCamp = true;
-      stateChanged = true;
-    } else if (dateRolledBack) {
-      // Mesma tag sem campaign id, mas a data voltou: so restaura checkpoint se existir <= m; senao trata como partida nova limpa!
-      let list = ckptLoadList(curKey);   // [FRENTE:memoria_segura]
-      const ok = list.filter(c => c.month <= m).pop();
-      if (ok) {
-        councilState = { ...COUNCIL_FRESH(), ...ok.state, playerTag: tag || curTag };
-        councilUnpackExtras();
-        ckptKeepUpTo(curKey, m);
-      } else {
-        councilStartFresh(tag, "vic3_ai_council_pending_" + (tag || "X"), "");
-      }
-      councilSawNoCamp = true;
-      stateChanged = true;
-    } else {
-      // Continua na mesma partida sem id (ex.: varios snapshots no mes 1 de partida nova ou save legado)
-      councilSawNoCamp = true;
-      if (tag && !councilState.playerTag) councilState.playerTag = tag;
-    }
-  } else {
-    // Snapshot COM campaign id valido
-    const targetKey = "vic3_ai_council_c" + camp;
-    let existsInStorage = false;
-    try { existsInStorage = !!lsGet(targetKey); } catch {}
-    const tagChanged = !!(curTag && tag && curTag !== tag);
-    const dateRolledBack = Number.isFinite(curMonth) && Number.isFinite(m) && m < curMonth;
-
-    if (targetKey === curKey) {
-      if (tagChanged) {
-        councilStartFresh(tag, targetKey, camp);
-        stateChanged = true;
-      } else if (dateRolledBack && syncOpts && syncOpts.initialScan) {
-        // [FRENTE:memoria_segura] a ponte acabou de abrir e releu o fim do debug.log: retrato antigo da MESMA sessão, não é save antigo
-        try { ponteLogAppend(`[MEMORIA] releitura do log ao abrir a ponte (mês ${m} < ${curMonth}): memória mantida`).catch(() => {}); } catch {}
-        return;
-      } else if (dateRolledBack) {
-        let list = ckptLoadList(targetKey);   // [FRENTE:memoria_segura]
-        const ok = list.filter(c => c.month <= m).pop();
-        if (ok) {
-          councilState = { ...COUNCIL_FRESH(), ...ok.state, playerTag: tag || curTag, campaign: camp };
-          councilUnpackExtras();
-          ckptKeepUpTo(targetKey, m);
-        } else if (Number.isFinite(curMonth) && curMonth - m <= 3) {
-          // [FRENTE:memoria_segura] poucos meses para trás e sem ponto de restauração: melhor lembrar um pouco do "futuro" do que esquecer tudo
-          try { ponteLogAppend(`[MEMORIA] volta de ${curMonth - m} mês(es) sem ponto de restauração: memória mantida`).catch(() => {}); } catch {}
-        } else {
-          councilBackupBeforeWipe(targetKey, m, "save antigo sem ponto de restauração");
-          councilState = COUNCIL_FRESH();
-          councilState.playerTag = tag;
-          councilState.campaign = camp;
-          councilUnpackExtras();
-          ckptKeepUpTo(targetKey, m);
-        }
-        stateChanged = true;
-        console.warn("save antigo carregado: memoria das IAs voltou para", ok ? ok.month : "o inicio");
-        try { ponteLogAppend(`[MEMORIA] save antigo (mês ${m}, memória estava em ${curMonth}): ${ok ? "voltou ao ponto de " + ok.month : "sem ponto anterior"}`).catch(() => {}); } catch {}
-      }
-      councilSawNoCamp = false;
-    } else {
-      // Mudou para uma chave de campanha diferente!
-      // Promocao da partida pendente/sem-id atual SO vale se: destino nao existe, atual NAO tem outro campaign id, tag e igual e data NAO voltou.
-      const canPromotePending = !existsInStorage && curKey && !curHasCamp && (!curTag || !tag || curTag === tag) && !dateRolledBack;
-      if (canPromotePending) {
-        const oldPendingKey = curKey;
-        councilKey = targetKey;
-        councilState.playerTag = tag || curTag;
-        councilState.campaign = camp;
-        councilSawNoCamp = false;
-        try {
-          lsSet("vic3_ai_last_council_key", targetKey);
-          if (oldPendingKey.startsWith("vic3_ai_council_pending_")) {
-            localStorage.removeItem(oldPendingKey);
-            ckptKeepUpTo(oldPendingKey, -1);
-          } else {
-            lsSet(oldPendingKey + "_migrated", targetKey);
-          }
-        } catch {}
-        councilSave();
-      } else {
-        // Salva a campanha anterior antes de trocar (somente se ela tinha campaign id proprio)
-        if (curKey && curHasCamp) councilSave();
-        councilSawNoCamp = false;
-        if (existsInStorage) {
-          councilLoad(tag, targetKey);
-          const loadedTag = councilInferTag(councilState, targetKey);
-          const loadedMonth = councilState ? councilState.gameMonth : NaN;
-          if (loadedTag && tag && loadedTag !== tag) {
-            councilStartFresh(tag, targetKey, camp);
-          } else if (Number.isFinite(loadedMonth) && Number.isFinite(m) && m < loadedMonth) {
-            let list = ckptLoadList(targetKey);   // [FRENTE:memoria_segura]
-            const ok = list.filter(c => c.month <= m).pop();
-            if (ok) {
-              councilState = { ...COUNCIL_FRESH(), ...ok.state, playerTag: tag || loadedTag, campaign: camp };
-              councilUnpackExtras();
-              ckptKeepUpTo(targetKey, m);
-            } else if (Number.isFinite(loadedMonth) && loadedMonth - m <= 3) {
-              try { ponteLogAppend(`[MEMORIA] campanha reaberta ${loadedMonth - m} mês(es) atrás sem ponto de restauração: memória mantida`).catch(() => {}); } catch {}   // [FRENTE:memoria_segura]
-            } else {
-              councilBackupBeforeWipe(targetKey, m, "campanha reaberta num save antigo sem ponto de restauração");   // [FRENTE:memoria_segura]
-              councilState = COUNCIL_FRESH();
-              councilState.playerTag = tag;
-              councilState.campaign = camp;
-              councilUnpackExtras();
-              ckptKeepUpTo(targetKey, m);
-            }
-          }
-          stateChanged = true;
-        } else {
-          // Destino novo que nao existe no localStorage:
-          // Migracao de save antigo sem id (legacy) SO vale se a partida atual NAO tem outro id/tag, a tag e a mesma e a data nao voltou!
-          let migrated = false;
-          const legacy = "vic3_ai_council_" + tag;
-          if (!curHasCamp && !tagChanged && tag) {
-            try {
-              const rawLeg = lsGet(legacy);
-              if (rawLeg && !lsGet(legacy + "_migrated")) {
-                const legObj = JSON.parse(rawLeg);
-                const legTag = councilInferTag(legObj, legacy);
-                const legMonth = legObj && legObj.gameMonth;
-                if ((!legTag || legTag === tag) && (!Number.isFinite(legMonth) || !Number.isFinite(m) || m >= legMonth)) {
-                  lsSet(targetKey, rawLeg);
-                  lsSet(legacy + "_migrated", targetKey);
-                  migrated = true;
-                }
-              }
-            } catch {}
-          }
-          if (migrated) {
-            councilLoad(tag, targetKey);
-          } else {
-            councilStartFresh(tag, targetKey, camp);
-          }
-          stateChanged = true;
-        }
-      }
-    }
-  }
-
-  if (tag) {
-    councilState.playerTag = tag;
-    councilLastTag = tag;
-  }
-  if (hasCamp) councilState.campaign = camp;
+  let stateChanged = syncOpts.stateChanged ?? selectSnapshotCouncil(snap, !!syncOpts.initialScan);
+  if (stateChanged === null) return;
   syncSnapshotTelemetryToCouncil(snap);
   captureCampaignWarContext(snap);
 
@@ -19982,15 +20013,6 @@ function councilSync(snap, syncOpts = {}) {
   }
   // [FRENTE:sucessao] detecta troca de governante/regime antes do checkpoint mensal (sem LLM; save/rewind seguro)
   try {
-    // voltou no tempo: leis em cache sao "do futuro" (AI_GPLAW so vem no ai_gabinete.1) -> descarta as que nao vieram neste retrato
-    if (Number.isFinite(curMonth) && Number.isFinite(m) && m < curMonth && Array.isArray(snap.gps)) {
-      for (const g of snap.gps) {
-        if (!g || !g.tag || g._lawsFresh !== false) continue;
-        g.laws = [];
-        const gc = gpCache[String(g.tag).trim().toUpperCase()];
-        if (gc && Array.isArray(gc.laws) && gc.laws.length) { gc.laws = []; gpCacheDirty = true; }
-      }
-    }
     const _succSync = typeof processSuccessionChanges === "function" ? processSuccessionChanges(snap, null, tag) : null;
     if (_succSync && ((_succSync.aiChanges && _succSync.aiChanges.length) || _succSync.playerChange)) stateChanged = true;
   } catch (e) { console.warn("[sucessao] sync:", e && e.message); }
@@ -20006,7 +20028,6 @@ function councilSync(snap, syncOpts = {}) {
     }
   }
   councilSave();
-  if (!(syncOpts && syncOpts.initialScan)) sawMenuSinceLastSnap = false;
   if (stateChanged) {
     try { dmPublish(lobbyCountries(snap)); } catch {}
     try { writeDynamicYml(); } catch {}
@@ -24848,6 +24869,7 @@ function noite27WarmthTier(c, a, snap, pk) {
   } catch (e) { return "neutro"; }
 }
 async function noite27DirectDm(c, a, snap, playerTag, subject, task) {
+  const epoch = councilSessionEpoch;
   const pk = String(playerTag).toUpperCase();
   const pName = (snap && snap.name) || pk;
   const tier = noite27WarmthTier(c, a, snap, pk);
@@ -24868,6 +24890,7 @@ async function noite27DirectDm(c, a, snap, playerTag, subject, task) {
     let res = null;
     try { res = await callAiJson(sys, tries ? `${usr}\n${isGameEn() ? `The previous draft was rejected (${why}). Rewrite following every rule strictly.` : `A versão anterior foi recusada (${why}). Escreva de novo seguindo as regras.`}` : usr, { temperature: tries ? 0.55 : 0.8, reasoningEffort: "instant", maxTokens: 300, callKind: "dm", geminiForDm: true, noRace: true, timeoutMs: 10000, maxLiveAttempts: 1 }); }
     catch (eC) { why = "erro " + String((eC && eC.message) || "").slice(0, 40); break; }
+    if (epoch !== councilSessionEpoch) return { text: "", why: "stale", tier };
     const t = res && res.reply ? lobbyClean(res.reply, 320) : "";
     const rr = t ? proactiveDmRejectReason(t, c.tag) : "vazia";
     if (t && !rr) text = t; else why = rr || "vazia";
@@ -26521,6 +26544,7 @@ function detectWeakenedRivals(c, snap, countries, playerTag) {
 
 // [FRENTE:emergencia_v1] Memória de longo prazo + Reflexão Anual: a cada 12 meses de jogo, o agente consolida biografia factual e destila 2-3 lições estratégicas do próprio histórico
 async function maybeUpdateAnnualBio(c, snap, playerTag, opts = {}) {
+  const epoch = councilSessionEpoch;
   const a = agentGet(c.tag);
   const mi = gmNow(snap); // [FRENTE:relogio]
   const forced = !!(opts && opts.force);
@@ -26568,6 +26592,7 @@ async function maybeUpdateAnnualBio(c, snap, playerTag, opts = {}) {
     const bioMeta = {};
     const callOpts = Object.assign({ temperature: 0.45, reasoningEffort: "instant", maxTokens: 1100, callKind: "elite", timeoutMs: 16000, maxLiveAttempts: 1, meta: bioMeta }, opts && opts.aiCallOpts ? opts.aiCallOpts : {});
     const res = await callAiJson(sys, user, callOpts);
+    if (epoch !== councilSessionEpoch) return;
     const text = lobbyClean((res && res.biography) || "", 700);
     const rawLessons = Array.isArray(res && res.lessons) ? res.lessons : [];
     const cleanLessons = rawLessons
@@ -30382,6 +30407,7 @@ function buildRedLinesPromptBlock(tag, playerTag, snap = null, opts = {}) {
 }
 
 async function maybeSendRedLineDm(snap, countries, playerTag, mi, budget) {
+  const epoch = councilSessionEpoch;
   try {
     if (typeof councilState === "undefined" || !councilState || !snap || !playerTag) return null;
     const { redLines } = ensureRedLinesState();
@@ -30448,6 +30474,7 @@ async function maybeSendRedLineDm(snap, countries, playerTag, mi, budget) {
         if (r && r.text) dmText = r.text;
       } catch {}
     }
+    if (epoch !== councilSessionEpoch) return null;
     if (!dmText) dmText = formatRedLineDmFallback11(mode, tName);
 
     if (mode === "crossed") {
@@ -31069,6 +31096,7 @@ function _wbFallbackDmText(cand) {
 }
 
 async function triggerWartimeBailoutDm(snap, countries, playerTag, opts = {}) {
+  const epoch = councilSessionEpoch;
   const t0 = Date.now();
   if (typeof councilState === "undefined" || !councilState) return { triggered: false, why: "no_council_state" };
   if (typeof dynamicFields !== "undefined" && dynamicFields && dynamicFields.aiPaused) return { triggered: false, why: "paused" };
@@ -31123,6 +31151,7 @@ async function triggerWartimeBailoutDm(snap, countries, playerTag, opts = {}) {
   let dmText = "", hookText = "", moodRaw = cand.kind === "ally_sos" ? "sad" : "scheming";
   try {
     const llmRes = await callAiJson(sys, usr, aiOpts);
+    if (epoch !== councilSessionEpoch) return null;
     if (llmRes && llmRes.reply) {
       const tmp = { reply: String(llmRes.reply), messages: [{ to: "PLAYER", text: String(llmRes.reply) }], treaty: entry.treaty ? { ...entry.treaty } : null };
       if (tmp.treaty && typeof finalizeTreatyMoneyAndSpeech === "function") {
@@ -31141,6 +31170,7 @@ async function triggerWartimeBailoutDm(snap, countries, playerTag, opts = {}) {
     console.warn("[wartime_bailout LLM]", cand.tag, e && e.message);
     if (String(e && e.message).includes("429") && typeof aiCooldownUntil !== "undefined") aiCooldownUntil = Date.now() + 60000;
   }
+  if (epoch !== councilSessionEpoch) return null;
   if (!dmText) dmText = _wbFallbackDmText(cand);
   if (!hookText) {
     const en = typeof isGameEn === "function" && isGameEn();
@@ -33563,6 +33593,7 @@ function validateOutreachProfileItems(rawItems, playerTag, knownMap, opts = {}) 
 }
 
 async function ensureOutreachProfile(snap, countries, playerTag) {
+  const epoch = councilSessionEpoch;
   const pTag = String(playerTag || (snap && snap.tag) || "").toUpperCase();
   if (!pTag) return null;
   if (!councilState) councilState = COUNCIL_FRESH();
@@ -33616,6 +33647,7 @@ async function ensureOutreachProfile(snap, countries, playerTag) {
       errMsg = "ai_cooldown";
     }
 
+    if (epoch !== councilSessionEpoch) return null;
     if (items.length === 0) {
       const staticList = INITIAL_OUTREACH_PROFILES[pTag] || [];
       if (staticList.length > 0) {
@@ -40433,6 +40465,7 @@ function tickStoryFollowups(snap, countries, playerTag) {
   due.firedGM = gm;
   councilState.lastStoryFollowupFiredGM = gm;
   _storyFollowupRunning = true;
+  const epoch = councilSessionEpoch;
   const actorTag = due.actor || String(playerTag || "").toUpperCase();
   const c = (typeof findCountryByTag === "function" && findCountryByTag(actorTag, snap, countries)) || { tag: actorTag, name: due.actorName || actorTag };
   const fallbackConsequenceToChat = (whyFallback) => {
@@ -40466,6 +40499,7 @@ function tickStoryFollowups(snap, countries, playerTag) {
       monthsAgo: Math.max(1, gm - (due.createdGM || gm)),
     },
   }).then(w => {
+    if (epoch !== councilSessionEpoch) return;
     if (w && w.ev) {
       w.ev._escritor = true;
       w.ev._followupOf = due.id;
@@ -40482,9 +40516,10 @@ function tickStoryFollowups(snap, countries, playerTag) {
       fallbackConsequenceToChat("empty_event");
     }
   }).catch(e => {
+    if (epoch !== councilSessionEpoch) return;
     fallbackConsequenceToChat("writer_error");
     try { if (typeof ponteLogAppend === "function") ponteLogAppend(`[DESDOBRAMENTO-ERRO] id=${due.id} ${String(e && e.message).slice(0, 120)}`).catch(() => {}); } catch {}
-  }).finally(() => { _storyFollowupRunning = false; });
+  }).finally(() => { if (epoch === councilSessionEpoch) _storyFollowupRunning = false; });
 }
 function buildStoryOfficialFxPrep(opts) {
   const out = [];
@@ -43408,32 +43443,8 @@ let storyRecentKeys = [];
 const STORY_QUEUE_MAX_AGE_MONTHS = 3;
 const STORY_LIMITS = { titleWords: 5, descWords: 38, descSentences: 2, flavorMinWords: 28, flavorMaxWords: 78, flavorChars: 540, optWords: 9 };
 const STORY_DESC_MECHANICAL_RE = /\b(?:se|caso)\s+(?:voc[eê]\s+|o\s+jogador\s+|o\s+governo\s+|a\s+coroa\s+)?(?:aceit(?:ar|e|armos)|recus(?:ar|e|armos)|rejeit(?:ar|e|armos)|concord(?:ar|e|armos)|neg(?:ar|ue|armos)|ced(?:er|a|ermos)|assin(?:ar|e|armos))\b/i;
-try {
-  const saved = JSON.parse(lsGet("vic3_ai_story") || "null");
-  if (saved) {
-    dynamicFields.story = saved.story;
-    dynamicFields.storyLast = saved.last;
-    dynamicFields.storyCh = (saved.ch && typeof saved.ch === "object") ? saved.ch : {};   // [FRENTE:canais]
-    storyQueue = Array.isArray(saved.queue) ? saved.queue : [];
-    storyRecentKeys = Array.isArray(saved.recent) ? saved.recent : [];
-  }
-} catch {}
 function storySave() {
-  try {
-    lsSet("vic3_ai_story", JSON.stringify({
-      story: dynamicFields.story,
-      last: dynamicFields.storyLast,
-      ch: dynamicFields.storyCh || {},   // [FRENTE:canais]
-      queue: storyQueue.map(q => ({
-        c: { tag: q.c.tag, name: q.c.name },
-        ev: q.ev,
-        playerTag: q.playerTag,
-        queuedMonth: Number.isFinite(q.queuedMonth) ? q.queuedMonth : null,
-        queuedAt: q.queuedAt || Date.now()
-      })),
-      recent: (storyRecentKeys || []).slice(-12)
-    }));
-  } catch {}
+  councilSave();
 }
 function isStoryCmdGroup(cmds) {
   return Array.isArray(cmds) && cmds.some(cmd => /^event\s+ai_story[1-4]\.\d+\b/i.test(String(cmd || "")));
@@ -44208,6 +44219,7 @@ function tryPublishDilemmaAct2(dilemma, copy, outcome) {
 
 // Auditoria mensal 100% determinística (SEM LLM para decidir disparo; texto do Ato 2 só quando dispara)
 async function auditDilemmasForMonth(snap, countries, playerTag, opts = {}) {
+  const epoch = councilSessionEpoch;
   const list = getDilemmasList();
   const mi = (typeof gmNow === "function" ? gmNow() : ((councilState && Number.isFinite(councilState.gameMonth) && councilState.gameMonth > 0) ? councilState.gameMonth : ((councilState && councilState.monthIndex) || 0))); // [FRENTE:relogio]
   const fired = [];
@@ -44234,6 +44246,7 @@ async function auditDilemmasForMonth(snap, countries, playerTag, opts = {}) {
         d.triggerEvidence = ev.evidence;
         const motorCmds = applyDilemmaAct2MotorEffect(d, ev.state, snap, countries, playerTag);
         const copy = await generateDilemmaAct2Copy(d, ev.state, snap, opts);
+        if (epoch !== councilSessionEpoch) return fired;
         const pub = tryPublishDilemmaAct2(d, copy, ev.state);
         d.result = `${ev.state}: ${ev.evidence}`;
         fired.push({ id: d.id, actor: d.actor, outcome: ev.state, evidence: ev.evidence, publishStatus: pub, motorCmds, copy });
@@ -51844,6 +51857,9 @@ function onWeeklyWarTagLog(tag) {
 function onWeeklyPulseLog(kv = {}) {
   const wDate = String(kv.date || "").trim();
   if (!wDate) return;
+  if (!councilKey || sawMenuSinceLastSnap) return;
+  if (kv.tag && String(kv.tag).toUpperCase() !== String(gameState?.tag || "").toUpperCase()) return;
+  if (campaignId(kv) && campaignId(kv) !== campaignId(gameState)) return;
   if (wDate === weeklyPulseState.lastWeekDate) return; // deduplica mesmo dia
   if (gameState && kv.tag && gameState.tag && String(kv.tag).toUpperCase() === String(gameState.tag).toUpperCase()) {
     gameState.date = wDate;
@@ -51891,6 +51907,7 @@ function enqueueWeeklyPulse(payload) {
 }
 
 async function runWeeklyCrisisPulse(payload) {
+  const epoch = councilSessionEpoch;
   if (!payload || !payload.date) return { ran: 0, tags: [], skipped: true };
   if (isMonthlyBusyOrQueued() || dynamicFields.aiPaused || Date.now() < aiCooldownUntil) {
     weeklyPulseState.dropped += 1;
@@ -51937,6 +51954,7 @@ async function runWeeklyCrisisPulse(payload) {
   const budget = { left: 2 }; // orçamento enxuto por pulso semanal (nunca inflaciona spam)
   try {
     await runWithConcurrency(selected, Math.min(getAiConcurrency(), maxWeekly), async (item) => {
+      if (epoch !== councilSessionEpoch) return;
       if (isMonthlyBusyOrQueued() || dynamicFields.aiPaused || Date.now() < aiCooldownUntil) return;
       try {
         await agentTurn(item.c, snap, countries, playerTag, `PULSO SEMANAL (${payload.date}) — ${item.reason}`, budget, false, {
@@ -51954,6 +51972,7 @@ async function runWeeklyCrisisPulse(payload) {
         if (String(e && e.message).includes("429")) aiCooldownUntil = Date.now() + 60000;
       }
     });
+    if (epoch !== councilSessionEpoch) return { ran: 0, tags: [], skipped: true };
     weeklyPulseState.ran += 1;
     weeklyPulseState.lastTags = ranTags.slice();
     ponteLogAppend(`[WEEK] m=${councilState.monthIndex} date="${payload.date}" crisis=${candidates.length} ran=${ranTags.length} tags=${ranTags.join(",") || "-"} dropped=${weeklyPulseState.dropped}`).catch(() => {});
@@ -51963,17 +51982,18 @@ async function runWeeklyCrisisPulse(payload) {
       writeDynamicYml();
     }
   } finally {
-    weeklyPulseState.running = false;
-    renderWorldPulse();
-    // Se chegou um pulso semanal mais novo durante a execução (e nenhum mês assumiu), roda só esse último
-    const nextPend = weeklyPulseState.pending;
-    weeklyPulseState.pending = null;
-    if (nextPend) {
-      if (isMonthlyBusyOrQueued()) {
-        weeklyPulseState.dropped += 1;
-        ponteLogAppend(`[WEEK-SKIP] date="${nextPend.date}" reason=monthly_arrived_during_week dropped=${weeklyPulseState.dropped}`).catch(() => {});
-      } else {
-        setTimeout(() => { runWeeklyCrisisPulse(nextPend).catch(() => {}); }, 20);
+    if (epoch === councilSessionEpoch) {
+      weeklyPulseState.running = false;
+      renderWorldPulse();
+      const nextPend = weeklyPulseState.pending;
+      weeklyPulseState.pending = null;
+      if (nextPend) {
+        if (isMonthlyBusyOrQueued()) {
+          weeklyPulseState.dropped += 1;
+          ponteLogAppend(`[WEEK-SKIP] date="${nextPend.date}" reason=monthly_arrived_during_week dropped=${weeklyPulseState.dropped}`).catch(() => {});
+        } else {
+          setTimeout(() => { if (epoch === councilSessionEpoch) runWeeklyCrisisPulse(nextPend).catch(() => {}); }, 20);
+        }
       }
     }
   }
@@ -52596,9 +52616,10 @@ function arcMaybeRunDirector(snap, countries, playerTag) {
   const why = arcDirectorDue(playerTag);
   if (!why) return null;
   councilState.lastDirectorGM = arcGM();
+  const epoch = councilSessionEpoch;
   arcDirectorInFlight = runStoryDirector(snap, countries, playerTag, why)
     .catch(e => arcLog(`director-fail err="${String(e && e.message || e).slice(0, 100)}"`))
-    .finally(() => { arcDirectorInFlight = null; });
+    .finally(() => { if (epoch === councilSessionEpoch) arcDirectorInFlight = null; });
   return arcDirectorInFlight;
 }
 function arcDirectorPrompt(snap, countries, playerTag, why) {
@@ -52643,6 +52664,7 @@ function arcDirectorPrompt(snap, countries, playerTag, why) {
   return lines.join("\n");
 }
 async function runStoryDirector(snap, countries, playerTag, why) {
+  const epoch = councilSessionEpoch;
   const ctx = { snap, countries, playerTag, source: "director" };
   if (!Number.isFinite(councilState.campaignStartGM)) councilState.campaignStartGM = arcGM();
   const user = arcDirectorPrompt(snap, countries, playerTag, why);
@@ -52651,6 +52673,7 @@ async function runStoryDirector(snap, countries, playerTag, why) {
   let res = null;
   try { res = await callAiJson(ARC_DIRECTOR_SYSTEM, user, { temperature: 0.85, timeoutMs: 25000, maxLiveAttempts: 1, maxTokens: 3000, callKind: "elite", meta }); }
   catch (e) { arcLog(`director-error why=${why} err="${String(e && e.message || e).slice(0, 100)}"`); }
+  if (epoch !== councilSessionEpoch) return;
   const added = [], rejected = [];
   if (res && Array.isArray(res.drop)) for (const d of res.drop.slice(0, 3)) { const a = d && arcFind(d.id); if (a && a.status === "active") arcEnd(a, "abandoned", `o Diretor encerrou: ${d.why || "perdeu o sentido"}`, ctx); }
   const rawArcs = (res && Array.isArray(res.arcs)) ? res.arcs : [];
@@ -52852,6 +52875,7 @@ function isNationalTurnDue(c, a, gm = gmNow()) {
 
 // Pedido separado, curto e barato (single-shot, zero tool-loop) para governo interno (máx 1 alavanca, 1x a cada 3 meses de jogo)
 async function runNationalTurn(c, snap, countries, playerTag, opts = {}) {
+  const epoch = councilSessionEpoch;
   const gm = gmNow(snap);
   const a = agentGet(c.tag);
   const me = PLAN_TAG_INDEX[c.tag];
@@ -52892,6 +52916,7 @@ async function runNationalTurn(c, snap, countries, playerTag, opts = {}) {
     console.warn("[nationalTurn]", c.tag, e && e.message || e);
     return { ran: false, applied: null, error: String(e && e.message || e) };
   }
+  if (epoch !== councilSessionEpoch) return { ran: false, applied: null };
   a.lastNationalTurnGM = gm;
   const nat = res && res.national && typeof res.national === "object" ? res.national : null;
   if (!nat) return { ran: true, applied: null, ms: meta.ms || 0 };
@@ -52999,6 +53024,7 @@ function pruneInvalidPlans(snap, countries, playerTag, gm) {
 }
 
 async function runAgentsMonth(snap, countries, diff) {
+  const epoch = councilSessionEpoch;
   const monthT0 = Date.now();
   const playerTag = String(snap.tag || "").toUpperCase();
   if (!councilKey) councilLoad(playerTag);
@@ -53015,6 +53041,7 @@ async function runAgentsMonth(snap, countries, diff) {
   try { agentUpdateMoods(snap, ai, playerTag); } catch (e) { console.warn("humor", e && e.message); }
   try { flushStory2Pending(); } catch {}   // [FRENTE:integracao]
   const clockRes = await advanceGameClock(snap, countries, playerTag, { lightweight: false });
+  if (epoch !== councilSessionEpoch) return;
   try { arcMaybeRunDirector(snap, countries, playerTag); } catch (e) { console.warn("[diretor] diretor:", e && e.message); } // [FRENTE:diretor] não segura o mês
   try { if (typeof tickStoryFollowups === "function") tickStoryFollowups(snap, countries, playerTag); } catch {} // [junção 22/11c v2]
   const resolvedPromises = clockRes.resolvedPromises || [];
@@ -53072,13 +53099,13 @@ async function runAgentsMonth(snap, countries, diff) {
   const concLimit = getAiConcurrency();
   const sharedWorldMonth = buildSharedWorldContext(snap, countries, playerTag);
   // [FRENTE:sem_pausa] detecta se um mes mais novo chegou enquanto a IA estava ocupada -> evita rodar agentes/ondas velhas
-  const isMonthStale = () => (typeof latestSnapshotMonthGM === "number" && Number.isFinite(latestSnapshotMonthGM) && Number.isFinite(mi) && latestSnapshotMonthGM > mi);
+  const isMonthStale = () => epoch !== councilSessionEpoch || (Number.isFinite(latestSnapshotMonthGM) && Number.isFinite(mi) && latestSnapshotMonthGM > mi);
   let monthSuperseded = false;
   for (const wave of waves) {
     if (Date.now() < aiCooldownUntil) break;
     if (ranTags.size > 0 && isMonthStale()) { monthSuperseded = true; break; }
     await runWithConcurrency(wave, concLimit, async c => {
-      if (Date.now() < aiCooldownUntil) return;
+      if (epoch !== councilSessionEpoch || Date.now() < aiCooldownUntil) return;
       if (ranTags.size >= concLimit && isMonthStale()) { monthSuperseded = true; return; }
       ranTags.add(c.tag);
       const ag = agentGet(c.tag);
@@ -53102,6 +53129,7 @@ async function runAgentsMonth(snap, countries, diff) {
       // [FRENTE:relogio] fim
       catch (e) { console.warn("agente", c.tag, e); if (String(e && e.message).includes("429")) aiCooldownUntil = Date.now() + 60000; }
     });
+    if (epoch !== councilSessionEpoch) return;
   }
   // [FRENTE:relogio] início — turno interno (national) separado e barato, no máx 1x a cada 3 meses de jogo por país
   const natRanTags = [];
@@ -53116,7 +53144,7 @@ async function runAgentsMonth(snap, countries, diff) {
       }).slice(0, NATIONAL_MAX_PER_MONTH);
     if (natDue.length) {
       await runWithConcurrency(natDue, Math.min(concLimit, NATIONAL_MAX_PER_MONTH), async nc => {
-        if (Date.now() < aiCooldownUntil) return;
+        if (epoch !== councilSessionEpoch || Date.now() < aiCooldownUntil) return;
         const r = await runNationalTurn(nc, snap, countries, playerTag, { timeoutMs: 5500 });
         if (r && r.ran) natRanTags.push(nc.tag);
       });
@@ -53136,7 +53164,7 @@ async function runAgentsMonth(snap, countries, diff) {
     const reactiveList = ai.filter(c => urgentTags.has(c.tag)).slice(0, isUnlimitedFast ? 2 : 1);
     if (reactiveList.length) {
       await runWithConcurrency(reactiveList, concLimit, async reactive => {
-        if (Date.now() < aiCooldownUntil) return;
+        if (epoch !== councilSessionEpoch || Date.now() < aiCooldownUntil) return;
         try { await agentTurn(reactive, snap, countries, playerTag, "você acabou de receber proposta formal de tratado ou convite para plano neste mês — responda agora", budget, false, { spontaneousCandidates, isEliteTurn: true, skipNational: true }); }
         catch (e) { console.warn("agente reativo", reactive.tag, e); if (String(e && e.message).includes("429")) aiCooldownUntil = Date.now() + 60000; }
       });
@@ -53174,11 +53202,12 @@ async function runAgentsMonth(snap, countries, diff) {
     }).slice(0, isUnlimitedFast ? 2 : 1);
     if (bioDue.length) {
       await runWithConcurrency(bioDue, Math.min(concLimit, 2), async c => {
-        if (Date.now() < aiCooldownUntil) return;
+        if (epoch !== councilSessionEpoch || Date.now() < aiCooldownUntil) return;
         await maybeUpdateAnnualBio(c, snap, playerTag);
       });
     }
   }
+  if (epoch !== councilSessionEpoch) return;
   if (monthSuperseded || isMonthStale()) { // [FRENTE:sem_pausa]
     try { ponteLogAppend(`[CLOCK-SKIP] gm=${mi} latest=${latestSnapshotMonthGM} ran=${ranTags.size} ms=${Date.now() - monthT0} reason=newer_month_arrived`).catch(() => {}); } catch {}
   }
@@ -53187,6 +53216,7 @@ async function runAgentsMonth(snap, countries, diff) {
   let pubCountries = countries;
   if (!monthSuperseded && !isMonthStale() && Date.now() >= aiCooldownUntil && playerTag && canEmitSpontaneousEventThisMonth(mi)) { // [FRENTE:sem_pausa]
     await ensureOutreachProfile(snap, countries, playerTag);
+    if (epoch !== councilSessionEpoch) return;
     const outreachPlan = pickOutreachPlan(snap, countries, playerTag);
     const topExistingPrio = spontaneousCandidates.reduce((mx, x) => Math.max(mx, x.priority || 0), 0);
     for (const item of outreachPlan.slice(0, 1)) {
@@ -53213,6 +53243,7 @@ async function runAgentsMonth(snap, countries, diff) {
       }
     }
   }
+  if (epoch !== councilSessionEpoch) return;
   // Publica APENAS o evento espontaneo de maior prioridade neste mes (descarta os demais)
   if (!monthSuperseded && !isMonthStale() && spontaneousCandidates.length && canEmitSpontaneousEventThisMonth(mi)) { // [FRENTE:sem_pausa]
     const mi = gmNow(); // [FRENTE:relogio]
@@ -53230,6 +53261,7 @@ async function runAgentsMonth(snap, countries, diff) {
       if (!pubCountries.some(x => x.tag === winner.c.tag)) pubCountries = pubCountries.concat([winner.c]);
       ensureDiploSlot(winner.c);
       winner.ev = await escritorRewrite(winner.c, winner.ev, agentGet(winner.c.tag), snap, playerTag);   // [FRENTE:escritor]
+      if (epoch !== councilSessionEpoch) return;
       const pub = storyPublish(winner.c, winner.ev, playerTag, { spontaneous: true });
       const updCandMind = (cand, status, why, stLast = null) => {
         const agM = cand && cand.c ? agentGet(cand.c.tag) : null;
@@ -53296,6 +53328,7 @@ async function runAgentsMonth(snap, countries, diff) {
   if ((typeof WORLD_BUBBLE_SCHEDULER_ENABLED === "undefined" || WORLD_BUBBLE_SCHEDULER_ENABLED) && Date.now() >= aiCooldownUntil && playerTag && typeof runWorldBubbleScheduler === "function") {
     try {
       const schRes = await runWorldBubbleScheduler(snap, pubCountries, playerTag);
+      if (epoch !== councilSessionEpoch) return;
       if (schRes && Array.isArray(schRes.created) && schRes.created.length) {
         for (const b of schRes.created) {
           if (b && b.tag && !pubCountries.some(x => x.tag === b.tag)) {
@@ -53307,6 +53340,7 @@ async function runAgentsMonth(snap, countries, diff) {
     } catch (e) { console.warn("[baloes_mundo]", e && e.message || e); }
   }
   // [FRENTE:baloes_mundo] fim
+  if (epoch !== councilSessionEpoch) return;
   councilState.done = councilState.done.slice(-20);
   councilSave();
   renderPlansPanel();
@@ -53314,8 +53348,10 @@ async function runAgentsMonth(snap, countries, diff) {
   dmPublish(pubCountries);
   if (typeof writeDynamicYml === "function") writeDynamicYml(); // [FRENTE:baloes_mundo] grava balões frescos no .yml para a próxima pausa
   } finally {
-    if (councilState) councilState.agentsMonthRunning = false;
-    renderWorldPulse();
+    if (epoch === councilSessionEpoch) {
+      councilState.agentsMonthRunning = false;
+      renderWorldPulse();
+    }
   }
 }
 
@@ -53513,8 +53549,18 @@ function dmPublish(countries) {
 // ============================================================================
 // LOBBY: as potencias conversam como jogadores de uma partida online
 // ============================================================================
-let gpCache = (() => { try { return JSON.parse(lsGet("vic3_ai_gpcache") || "{}"); } catch { return {}; } })();
-setInterval(() => { try { lsSet("vic3_ai_gpcache", JSON.stringify(gpCache)); } catch {} }, 30000);
+let gpCache = {};
+function savedGpCache(key) {
+  try {
+    const saved = JSON.parse(lsGet("vic3_ai_gpcache") || "null");
+    if (saved && saved.key === key) return saved.countries || {};
+  } catch {}
+  return {};
+}
+setInterval(() => {
+  if (!councilKey || inspectingSaveKey) return;
+  memSaveSchedule("vic3_ai_gpcache", JSON.stringify({ key: councilKey, countries: gpCache }));
+}, 30000);
 let lobbyBusy = false;
 let latestSnapshotMonthGM = NaN; // [FRENTE:sem_pausa] ultimo mes recebido do debug.log
 let lastLobbyMonth = "";
