@@ -16200,6 +16200,7 @@ async function readRotatedDebugTail(logsDir, headSig, offset) {
       const h = await f.slice(0, Math.min(f.size, 256)).text();
       if (h && (h.startsWith(headSig) || headSig.startsWith(h))) { k = i; break; }
     }
+    if (k < 0) treatyParsing = null;
   }
   if (k < 0) {
     const f = files[0];
@@ -16226,6 +16227,7 @@ async function pollDebugLog(initialScan) {
   }
   try { maybeRecheckGameLang(); } catch {}   // [FRENTE:idiomas11]
   try {
+    if (initialScan || !debugLogHeadSig) treatyParsing = null;
     const logsDir = await vic3DirHandle.getDirectoryHandle("logs", { create: false });
     const dbgHandle = await logsDir.getFileHandle("debug.log", { create: false });
     const file = await dbgHandle.getFile();
@@ -19234,6 +19236,7 @@ function councilResetUi(clearStoryStorage = false, opts = {}) {
   dynamicFields.gchat = { count: 0, preview: "", lines: [] }; // [FRENTE:general_chat_dock]
   dynamicFields.notes = [];
   dynamicFields.noteSeq = "note_0";
+  treatyParsing = null;
   dynamicFields.planGroups = [];
   dynamicFields.planQueue = [];
   dynamicFields.planPending = [];
