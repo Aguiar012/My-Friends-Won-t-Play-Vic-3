@@ -16349,12 +16349,17 @@ async function readDebugLogBatch(initialScan) {
     if (!initialScan && !debugLogClosed && chunkText) lastGameLiveTs = Date.now();
     updateReadyBadge();
 
+    let historicalLine = historyFirst;
+    const scanningHistory = initialScan;
     let gpCacheDirty = false;          // [FRENTE:sem_pausa] salva gpCache 1x ao fim do chunk (evita ~150x LZW sincrono por retrato)
     let completedSnapInChunk = null;   // [FRENTE:sem_pausa] consolida multiplos retratos no mesmo chunk em 1 unica entrega
     const lines = chunkText ? chunkText.split(/\r?\n/) : [];
-    if (chunkText.endsWith("\n")) lines.pop(); // The final split item is not a log line.
-    let historicalLine = historyFirst;
-    const scanningHistory = initialScan;
+    if (chunkText.endsWith("\n")) lines.pop();
+    if (initialScan) {
+      const lastEnd = lines.findLastIndex(l => l.includes("AI_SNAPSHOT_END|"));
+      const start = lastEnd < 0 ? -1 : lines.findLastIndex((l, i) => i < lastEnd && l.includes("AI_SNAPSHOT_START|"));
+      if (start > 0) lines.splice(0, start);
+    }
     for (const line of lines) {
       const initialScan = scanningHistory || historicalLine;
       historicalLine = false;
@@ -25452,8 +25457,10 @@ function buildDmPromptV2(ctx) {
     `   - "angry" ou "threat": fúria real / grito / ameaça (bate na mesa e treme a câmera!);`,
     `   - "whisper_look": APENAS segredo/conspiração ("entre nós"); "greedy": ouro/lucro; "laugh": gargalhada; "happy"/"proud"/"sad"/"cold"/"neutral".`,
     ``,
-    `Retorne APENAS um objeto JSON (não array):`,
-    `{"observe":"1 frase curta sobre o que o outro mandou","mask":"ceticismo_frio|indiferenca|confronto|calor_aliado|seda_persuasiva|recusa_seca|barganha_seca","beliefs":[{"tag":"${ctx.playerTag}","trust_delta":-15..15,"belief":"o que você realmente acha do jogador pelas ações dele"}],"thought":"1–2 frases privadas: sua leitura rápida da mesa e como vai reagir","reply":"sua mensagem real no chat em PT-BR coloquial natural (curta se o papo for curto; zero vocativo no início, zero sermão, zero ponto-e-vírgula retórico, sem puxar comércio do nada)","mood":"neutral|happy|scheming|boastful|proud|angry|threat|cold|sad|shock|eyes_pop|laugh|cry_laugh|smirk|deep_sigh|patronize|facepalm|sideeye|whisper_look|greedy","stance":"keep|befriend|protect|reconcile|none|antagonize|dominate|conquer","relations":0,"promises":[],"action":null ou {"type":"<AÇÃO LIBERADA ACIMA>","target":"PLAYER ou <TAG DE TERCEIRO>","why":"..."},"treaty":null ou {"op":"propose","with":"PLAYER","give":"<VOCÊ DÁ>","get":"<JOGADOR DÁ>"} ou {"op":"propose","with":"PLAYER","article":"alliance|defensive_pact"},"event":null ou {"title":"2–4 palavras com gancho","desc":"1–2 frases secas (20–35 palavras): quem fez o quê e o que está em jogo, SEM 'se aceitar/se recusar'","flavor":"Cena de 40–70 palavras com fala entre aspas de alguém de ${ctx.name}, detalhe físico concreto e tensão","options":[{"text":"Atitude do governante jogador (3–8 palavras)","effects":{"kits":[{"kit":"<CHAVE VÁLIDA>","tier":1}],"stance":"befriend"}},{"text":"Recusa na voz do jogador (3–8 palavras)","effects":{"kits":[{"kit":"cold_relations","tier":1}]}}]}}`
+    `Use um único valor de mask (ceticismo_frio, indiferenca, confronto, calor_aliado, seda_persuasiva, recusa_seca, barganha_seca) e stance (keep, befriend, protect, reconcile, none, antagonize, dominate, conquer). Cada trust_delta é um número entre -15 e 15.`,
+    `Quando usar action, inclua type, target e why. Para treaty, use os artigos e os formatos de troca ou pacto acima. Para event, inclua title, desc, flavor e pelo menos duas options com escolhas do jogador. Exemplo de opção: {"text":"Recusar os termos propostos","effects":{"kits":[{"kit":"cold_relations","tier":1}]}}.`,
+    `Retorne apenas um objeto JSON válido. Exemplo de estrutura para uma conversa sem ação formal; adapte a fala e os campos à situação:`,
+    JSON.stringify({ observe: "O jogador abriu a conversa.", mask: "indiferenca", beliefs: [{ tag: ctx.playerTag, trust_delta: 0, belief: "Ainda não expôs seus termos." }], thought: "Vou ouvi-lo antes de propor condições.", reply: "Sobre o que deseja conversar?", mood: "neutral", stance: "keep", relations: 0, promises: [], action: null, treaty: null, event: null })
   ].filter(Boolean).join("\n");
   const mem = (ctx.memory || []).length ? `MEMÓRIA & PROMESSAS:\n${ctx.memory.map(m => `- ${m}`).join("\n")}` : "";
   const hist = (ctx.history || []).length ? `HISTÓRICO DO CHAT:\n${ctx.history.map(h => `${h.who}: ${h.text}`).join("\n")}` : "";
