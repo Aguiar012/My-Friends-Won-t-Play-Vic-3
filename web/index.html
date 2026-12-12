@@ -12417,10 +12417,60 @@ function mindCardsYml(snapIn, countriesIn, playerTagIn) {
 const DIPLOMATIC_INBOX_SLOTS = 5;
 const DIPLOMATIC_INBOX_PREV_MAX = 65;
 
+const DIPLOMATIC_INBOX_LIVE_REVISIONS_KEY = "vic3_ai_inbox_live_revisions";
+let diplomaticInboxLiveRevisions = [];
+try {
+  const saved = JSON.parse(lsGet(DIPLOMATIC_INBOX_LIVE_REVISIONS_KEY) || "[]");
+  if (Array.isArray(saved)) diplomaticInboxLiveRevisions = saved.filter(seq => /^bub_\d+_\d+$/.test(seq));
+} catch {}
+
+function setDiplomaticInboxLiveRevisions(revisions) {
+  diplomaticInboxLiveRevisions = revisions;
+  try { lsSet(DIPLOMATIC_INBOX_LIVE_REVISIONS_KEY, JSON.stringify(revisions)); } catch {}
+}
+
+function acknowledgeDiplomaticInboxLiveRevision(seq) {
+  const index = diplomaticInboxLiveRevisions.indexOf(seq);
+  if (index > 0) setDiplomaticInboxLiveRevisions(diplomaticInboxLiveRevisions.slice(index));
+}
+
 function nextDiplomaticInboxSeq() {
   if (typeof councilState === "undefined" || !councilState) return 1;
   councilState.inboxSeq = (Number(councilState.inboxSeq) || 0) + 1;
   return councilState.inboxSeq;
+}
+
+function dmReadToken(tag, message) {
+  if (!message || !message.who || message.who === "PLAYER" || message.who === "SYS") return "";
+  const seq = Number(message.inboxSeq);
+  const at = Number(message.inboxAt);
+  if (!Number.isSafeInteger(seq) || seq <= 0 || !Number.isSafeInteger(at) || at <= 0) return "";
+  return `${tag}_${seq}_${at}`;
+}
+
+function confirmVisibleDmRead(token) {
+  const id = /^([A-Z][A-Z0-9]{2})_\d+_\d+$/.exec(token);
+  if (!id) return;
+  const tag = id[1];
+  const thread = councilState?.dms?.[tag] || [];
+  const message = thread.find(m => dmReadToken(tag, m) === token);
+  if (message) {
+    if (message.inboxRead) return;
+    message.inboxRead = true;
+  } else {
+    const bubble = councilState?.bubbles?.find(b => b?.tag === tag && b.dmBubble && !b.isIntelLeak &&
+      b.source !== "intel_leak" && `${tag}_${b.inboxSeq}_${b.inboxAt}` === token);
+    if (!bubble || bubble.opened) return;
+    bubble.opened = true;
+  }
+  publishInboxRead();
+}
+
+function publishInboxRead() {
+  dynamicFields.inbox = buildDiplomaticInboxSlots();
+  councilSave();
+  writeLiveBubblesGui();
+  writeDynamicYml();
 }
 
 function inboxCleanPreview(rawText, maxLen = DIPLOMATIC_INBOX_PREV_MAX) {
@@ -12487,11 +12537,12 @@ function inboxTagStats(tag, snap, countries) {
 
   let lastSeq = 0;
   let lastAiSeq = 0;
+  const seenSeq = Number(councilState.inboxSeenSeq?.[t]) || 0;
+  let latestUnread = null;
   let lastPlayerSeq = 0;
   let lastAt = 0;
   let lastGM = -1;
   let latestSpeech = null; // { seq, who, text }
-  let latestAiSpeech = null; // { seq, text }
   let latestSys = null; // { seq, text }
 
   for (let idx = 0; idx < th.length; idx++) {
@@ -12512,11 +12563,12 @@ function inboxTagStats(tag, snap, countries) {
     } else if (who) {
       if (seq > lastAiSeq) lastAiSeq = seq;
       if (!latestSpeech || seq >= latestSpeech.seq) latestSpeech = { seq, who, text: String(m.text) };
-      if (!latestAiSpeech || seq >= latestAiSpeech.seq) latestAiSpeech = { seq, text: String(m.text) };
+      if (!m.inboxRead && seq > seenSeq && (!latestUnread || seq > latestUnread.seq)) {
+        latestUnread = { seq, text: String(m.text), readId: dmReadToken(t, m) };
+      }
     }
   }
 
-  let hasUnopenedBubble = false;
   let latestBubble = null;
   for (let bi = 0; bi < bubs.length; bi++) {
     const b = bubs[bi];
@@ -12530,30 +12582,24 @@ function inboxTagStats(tag, snap, countries) {
     if (seq > lastSeq) lastSeq = seq;
     if (at > lastAt) lastAt = at;
     if (gm > lastGM) lastGM = gm;
-    if (!b.opened) {
-      hasUnopenedBubble = true;
-      if (seq > lastAiSeq) lastAiSeq = seq;
-    }
-    if (!latestBubble || seq >= latestBubble.seq) {
-      latestBubble = { seq, text: bText, opened: !!b.opened, bubSeq: String(b.seq || "") };
-    }
-    if (!latestAiSpeech || seq >= latestAiSpeech.seq) {
-      latestAiSpeech = { seq, text: bText };
+    const bubble = { seq, text: bText, opened: !!b.opened, bubSeq: String(b.seq || "") };
+    if (!latestBubble || seq >= latestBubble.seq) latestBubble = bubble;
+    // A map shortcut to an existing DM has its own dismissal state, not a second inbox item.
+    if (th.some(m => m?.who === t && m.text === bText)) continue;
+    if (!b.opened && seq > seenSeq && (!latestUnread || seq > latestUnread.seq)) {
+      latestUnread = { ...bubble, readId: b.inboxSeq && b.inboxAt ? `${t}_${b.inboxSeq}_${b.inboxAt}` : "" };
+      lastAiSeq = Math.max(lastAiSeq, seq);
     }
   }
 
-  const seenMap = (councilState.inboxSeenSeq && typeof councilState.inboxSeenSeq === "object") ? councilState.inboxSeenSeq : {};
-  const seenSeqRaw = Number(seenMap[t]) || 0;
-  // Rewind guard: se seenSeq excede o maior seq realmente presente nas mensagens atuais, limita ao máximo real
-  const seenSeq = Math.min(seenSeqRaw, lastSeq);
-  const effectiveReadFloor = Math.max(seenSeq, lastPlayerSeq);
-  const unread = (lastAiSeq > effectiveReadFloor) || (hasUnopenedBubble && seenSeq < lastSeq);
-
+  const unread = !!latestUnread;
   if (!latestSpeech && !latestBubble) return empty;
   const en = typeof isGameEn === "function" ? isGameEn() : false;
   const humanize = (txt) => typeof humanizeCountryTags === "function" ? humanizeCountryTags(txt, snap, countries) : String(txt || "");
   let rawPrev = "";
-  if (latestBubble && !latestBubble.opened && (!latestSpeech || latestBubble.seq >= latestSpeech.seq)) {
+  if (latestUnread) {
+    rawPrev = humanize(latestUnread.text);
+  } else if (latestBubble && !latestSpeech) {
     rawPrev = humanize(latestBubble.text);
   } else if (latestSpeech) {
     const youLbl = (typeof gameLoc11 === "function" && gameLoc11("you")) || (en ? "You" : "Você");
@@ -12566,16 +12612,13 @@ function inboxTagStats(tag, snap, countries) {
     rawPrev = humanize(latestSys.text);
   }
   const preview = inboxCleanPreview(rawPrev, DIPLOMATIC_INBOX_PREV_MAX);
-  const fullAiRaw = latestAiSpeech ? humanize(latestAiSpeech.text) : rawPrev;
   const cName = inboxCountryName(t, snap, countries);
-  const full = fullAiRaw ? inboxCleanPreview(`${cName}: ${fullAiRaw}`, 360) : "";
-  const sortSeq = unread ? Math.max(lastAiSeq, lastSeq) : lastSeq;
-  const dmSeqTag = (typeof dynamicFields !== "undefined" && dynamicFields && dynamicFields.dmSeq && dynamicFields.dmSeq[t]) || "";
-  const seqStr = (th.length > 0 && dmSeqTag)
-    || (latestBubble && latestBubble.bubSeq)
-    || `inb_${t}_${lastSeq}`;
+  const full = unread ? inboxCleanPreview(`${cName}: ${rawPrev}`, 360) : "";
+  const sortSeq = latestUnread?.seq || lastSeq;
+  const readId = latestUnread?.readId || "";
+  const seqStr = latestUnread?.bubSeq || `inb_${t}_${sortSeq}`;
 
-  return { hasEntry: !!preview, unread, sortSeq, lastSeq, lastAiSeq, lastPlayerSeq, lastAt, lastGM, preview, full, seqStr };
+  return { hasEntry: !!preview, unread, sortSeq, lastSeq, lastAiSeq, lastPlayerSeq, lastAt, lastGM, preview, full, seqStr, readId };
 }
 
 function reconcileDiplomaticInboxOnRewind() {
@@ -12600,6 +12643,24 @@ function reconcileDiplomaticInboxOnRewind() {
   if ((Number(councilState.inboxSeq) || 0) < maxObservedSeq) {
     councilState.inboxSeq = maxObservedSeq;
   }
+  // Give legacy entries a persistent identity before the first render.
+  const restoredAt = Date.now();
+  for (const [tag, thread] of Object.entries(councilState.dms || {})) {
+    if (!Array.isArray(thread)) continue;
+    for (const [index, m] of thread.entries()) {
+      if (!m || !m.who || m.who === "SYS" || m.who === "PLAYER") continue;
+      if (!(Number(m.inboxSeq) > 0)) {
+        if (index + 1 <= Number(councilState.inboxSeenSeq[tag])) m.inboxRead = true;
+        m.inboxSeq = nextDiplomaticInboxSeq();
+      }
+      if (!(Number(m.inboxAt) > 0)) m.inboxAt = Number(m.at) || restoredAt;
+    }
+  }
+  for (const b of councilState.bubbles || []) {
+    if (!b?.dmBubble || b.isIntelLeak || b.source === "intel_leak") continue;
+    if (!(Number(b.inboxSeq) > 0)) b.inboxSeq = nextDiplomaticInboxSeq();
+    if (!(Number(b.inboxAt) > 0)) b.inboxAt = Number(b.at) || restoredAt;
+  }
   for (const rawTag of Object.keys(councilState.inboxSeenSeq)) {
     const t = String(rawTag || "").trim().toUpperCase();
     if (!t || deadFn(t)) { delete councilState.inboxSeenSeq[rawTag]; continue; }
@@ -12610,34 +12671,6 @@ function reconcileDiplomaticInboxOnRewind() {
       councilState.inboxSeenSeq[rawTag] = st.lastSeq;
     }
   }
-}
-
-function markDiplomaticInboxRead(tag, opts = {}) {
-  const t = String(tag || "").trim().toUpperCase();
-  if (!t || typeof councilState === "undefined" || !councilState) return false;
-  if (!councilState.inboxSeenSeq || typeof councilState.inboxSeenSeq !== "object") {
-    councilState.inboxSeenSeq = {};
-  }
-  const st = inboxTagStats(t);
-  const nextSeen = Math.max(Number(councilState.inboxSeenSeq[t]) || 0, st.lastSeq, st.lastAiSeq);
-  const prevSeen = Number(councilState.inboxSeenSeq[t]) || 0;
-  if (nextSeen > 0) councilState.inboxSeenSeq[t] = nextSeen;
-  if (!opts.skipBubbleDismiss && typeof dismissProactiveDmBubble === "function") {
-    try { dismissProactiveDmBubble(t); } catch {}
-  } else if (!opts.skipBubbleDismiss && Array.isArray(councilState.bubbles)) {
-    for (const b of councilState.bubbles) {
-      if (b && b.dmBubble && String(b.tag || "").toUpperCase() === t && !b.opened) b.opened = true;
-    }
-  }
-  if (typeof dynamicFields !== "undefined" && dynamicFields) {
-    const snapNow = typeof gameState !== "undefined" ? gameState : null;
-    const cList = (snapNow && typeof lobbyCountries === "function") ? lobbyCountries(snapNow) : [];
-    dynamicFields.inbox = buildDiplomaticInboxSlots(snapNow, cList);
-  }
-  if (opts.refreshLive && typeof writeLiveBubblesGui === "function") {
-    try { writeLiveBubblesGui(); } catch {}
-  }
-  return nextSeen !== prevSeen || st.unread;
 }
 
 function buildDiplomaticInboxSlots(snap, countries, playerTag) {
@@ -12682,6 +12715,7 @@ function buildDiplomaticInboxSlots(snap, countries, playerTag) {
       gpIdx: gpIdxOf(t),
       seq: st.sortSeq,
       seqStr: st.seqStr,
+      readId: st.readId,
       lastAt: st.lastAt,
       lastGM: st.lastGM
     });
@@ -12725,9 +12759,14 @@ function syncDiplomaticInboxSlots(snap, countries, playerTag, opts = {}) {
 function buildDiplomaticInboxYmlLines(snap, countries, playerTag) {
   const inbox = buildDiplomaticInboxSlots(snap, countries, playerTag);
   if (typeof dynamicFields !== "undefined" && dynamicFields) dynamicFields.inbox = inbox;
+  // A localization snapshot covers the live revisions already issued when it was built.
+  // Keep the last applied live revision and newer writes until the game acknowledges a newer one.
+  const revision = diplomaticInboxLiveRevisions.at(-1) || "localization";
   const lines = [
     ` AI_INBOX_COUNT:0 "${inbox.count}"`,
-    ` AI_INBOX_UNREAD:0 "${inbox.unreadCount}"`
+    ` AI_INBOX_UNREAD:0 "${inbox.unreadCount}"`,
+    ` AI_INBOX_REVISION:0 "${revision}"`,
+    ...diplomaticInboxLiveRevisions.map(seq => ` AI_INBOX_COVERS_${seq}:0 "${revision}"`)
   ];
   for (let i = 0; i < DIPLOMATIC_INBOX_SLOTS; i++) {
     const sl = inbox.slots[i] || null;
@@ -12737,7 +12776,10 @@ function buildDiplomaticInboxYmlLines(snap, countries, playerTag) {
       ` AI_INBOX_${n}_NAME:0 "${escYml(sl ? sl.name : "")}"`,
       ` AI_INBOX_${n}_PREV:0 "${escYml(sl ? sl.prev : "")}"`,
       ` AI_INBOX_${n}_UNREAD:0 "${sl && sl.unread ? "1" : ""}"`,
-      ` AI_INBOX_${n}_GP_IDX:0 "${escYml(sl ? sl.gpIdx : "")}"`
+      ` AI_INBOX_${n}_GP_IDX:0 "${escYml(sl ? sl.gpIdx : "")}"`,
+      ` AI_INBOX_${n}_FULL:0 "${escYml(sl ? sl.full : "")}"`,
+      ` AI_INBOX_${n}_READ:0 "${escYml(sl?.readId || "")}"`,
+      ` AI_INBOX_${n}_SEQ:0 "${escYml(sl ? sl.seqStr : "")}"`
     );
   }
   return lines.join("\n");
@@ -12808,16 +12850,13 @@ function buildGeneralChatFeed(snap, countries, playerTag) {
       const t = String(rawTag || "").trim().toUpperCase();
       if (!t || t === pTag || deadFn(t) || !Array.isArray(th) || !th.length) continue;
       let lastSeq = 0;
-      let lastPlayerSeq = 0;
       for (let i = 0; i < th.length; i++) {
         const m = th[i];
         if (!m || !String(m.text || "").trim()) continue;
         const sq = (Number.isFinite(Number(m.inboxSeq)) && Number(m.inboxSeq) > 0) ? Number(m.inboxSeq) : (i + 1);
         if (sq > lastSeq) lastSeq = sq;
-        if (String(m.who || "").toUpperCase() === "PLAYER" && sq > lastPlayerSeq) lastPlayerSeq = sq;
       }
       const seenSeq = Math.min(Number(seenMap[t]) || 0, lastSeq);
-      const readFloor = Math.max(seenSeq, lastPlayerSeq);
       const cName = typeof inboxCountryName === "function" ? inboxCountryName(t, snapEff, cList) : t;
       const gpIdx = gpIdxOf(t);
       const dmSeqStr = (typeof dynamicFields !== "undefined" && dynamicFields && dynamicFields.dmSeq && dynamicFields.dmSeq[t]) || `dm_${t}_${lastSeq}`;
@@ -12839,7 +12878,7 @@ function buildGeneralChatFeed(snap, countries, playerTag) {
         const sender = isPlayer
           ? cleanFn(`${youLbl} -> ${cName}`, 28)
           : cleanFn(cName, 28);
-        const unread = !isPlayer && (effSeq > readFloor);
+        const unread = !isPlayer && !m.inboxRead && (effSeq > seenSeq);
         const full = cleanFn(`${cName}: ${humanize(rawTxt)}`, 360);
         dmDedupKeys.add(`${t}|${cleanTxt.slice(0, 40).toLowerCase()}`);
         rawEntries.push({
@@ -13183,7 +13222,7 @@ function storyFmt11(map, vars = {}, langCodeOverride = "") {
 }
 // [FRENTE:story_i18n_11] fim
 
-function buildDynamicYmlContent(langHeader) {
+function buildDynamicYmlContent(langHeader, publishedBubbles) {
   const isLegacy = chatHistoryMode === "legacy";
   const allLobbyLines = normalizeLobbyLines(dynamicFields.lobbyLines);
   const allLobbyDly = normalizeLobbyDly(dynamicFields.lobbyDly);
@@ -13215,6 +13254,9 @@ function buildDynamicYmlContent(langHeader) {
         ` AI_DM_GP${i + 1}_L${k + 1}_KIND:0 "${escYml(slot.kind)}"`,
         ` AI_DM_GP${i + 1}_L${k + 1}_VAL:0 "${escYml(slot.val)}"`
       ])).join("\n");
+    }
+    for (let k = 0; k < 3; k++) {
+      head.push(` AI_DM_GP${i + 1}_L${18 + k}_READ:0 "${escYml(d.readIds?.[k] || "")}"`);
     }
     const slots20 = normalizeDmSlotArray(d, DM_MAX_LINES);
     // Streaming lento 100% seguro (9 fatias progressivas gravadas numa UNICA escrita de .yml — zero Reloaded localization extra!)
@@ -13308,7 +13350,7 @@ ${sguiList(dynamicFields.cmd, 24).concat(Array(24).fill("")).slice(0, 24).map((x
  AI_EVENT_OPT_B:0 "${escYml(df("optB"))}"
  AI_LAST_SUMMARY:0 "${escYml(df("summary"))}"
  AI_CHAT_HISTORY:0 "${escYml(df("chatHistoryLoc"))}"
-${bubbleYml()}
+${bubbleYml(publishedBubbles)}
  AI_PROPOSED_CMD:0 "${escYml(dynamicFields.proposedCmd)}"
  AI_PROPOSED_LABEL:0 "${escYml(dynamicFields.proposedLabel)}"
 ${[0,1,2,3,4,5].map(i => ` AI_PROP_C${i + 1}:0 "${escYml(sguiName(String(dynamicFields.proposedCmd || "").split(";").map(x => x.trim()).filter(x => x && x !== "event ai_gabinete.3")[i] || ""))}"`).join("\n")}
@@ -13400,10 +13442,12 @@ ${/* [FRENTE:bloc] início */ [1,2,3,4,5,6,7,8].map(i => ` AI_BLOC_NAME_${i}:0 "
   } finally { _ymlLangOverride = prevLangOverride; }
 }
 
-async function writeSingleYml(fileHandle, langHeader) {
+async function writeSingleYml(fileHandle, langHeader, publishedBubbles) {
   if (!fileHandle) return false;
-  const content = buildDynamicYmlContent(langHeader);
+  const epoch = councilSessionEpoch;
+  const content = buildDynamicYmlContent(langHeader, publishedBubbles);
   const existing = await readExistingYmlSafe(fileHandle);
+  if (epoch !== councilSessionEpoch) return false;
   // Item 27: preserva qualquer chave ja existente no .yml que esta versao da ponte nao conhece (evita apagar chaves de versoes mais novas)
   const finalContent = mergePreservingUnknownYmlKeys(existing, content);
   // Evita reescrita identica no disco (em --debug_mode cada escrita dispara Reloaded localization no motor)
@@ -13418,6 +13462,7 @@ async function writeSingleYml(fileHandle, langHeader) {
       ymlWriteDeferred = true;
       return false;
     }
+    if (epoch !== councilSessionEpoch) return false;
     const ok = await userdirWriteViaTmp(tmpDirY, udTarget.dir, udTarget.name, finalContent);
     if (!ok) {
       ymlWriteDeferred = true;
@@ -13509,7 +13554,7 @@ function mergePreservingUnknownYmlKeys(existingText, newContent) {
   const extra = [];
   const seenExtra = new Set();
   for (const [key, info] of existingMap.entries()) {
-    if (ownKeys.has(key) || seenExtra.has(key)) continue;
+    if (ownKeys.has(key) || seenExtra.has(key) || key.startsWith("AI_INBOX_COVERS_")) continue;
     seenExtra.add(key);
     extra.push(info.line);
   }
@@ -13800,6 +13845,7 @@ function writeLiveBubblesGui(opts = {}) {
             const sy = typeof bubbleImportanceScore === "function" ? bubbleImportanceScore(y, liveSnap, liveCountries, livePTag) : 0;
             return (sy - sx) || ((y.gm ?? y.month ?? 0) - (x.gm ?? x.month ?? 0)) || ((y.prio || 0) - (x.prio || 0));
           })
+          .filter((b, i, sorted) => sorted.findIndex(other => other.tag === b.tag) === i)
           .slice(0, MAP_LIVE_BUBBLE_MAX);
         const cmds = [];
         for (let i = 0; i < MAP_LIVE_BUBBLE_MAX; i++) {
@@ -13872,6 +13918,7 @@ function writeLiveBubblesGui(opts = {}) {
                 `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_unread', '${sl.unread ? "1" : ""}')]"` ,
                 `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_gp_idx', '${escLiveGuiStr(sl.gpIdx, 4)}')]"` ,
                 sl.full ? `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_full', '${escLiveGuiStr(sl.full, 360)}')]"` : `\t\ton_start = "[GetVariableSystem.Clear('ai_inb_${ni}_full')]"`,
+                sl.readId ? `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_read', '${escLiveGuiStr(sl.readId, 52)}')]"` : `\t\ton_start = "[GetVariableSystem.Clear('ai_inb_${ni}_read')]"`,
                 sl.seqStr ? `\t\ton_start = "[GetVariableSystem.Set('ai_inb_${ni}_seq', '${escLiveGuiStr(sl.seqStr, 36)}')]"` : `\t\ton_start = "[GetVariableSystem.Clear('ai_inb_${ni}_seq')]"`
               );
             } else {
@@ -13882,6 +13929,7 @@ function writeLiveBubblesGui(opts = {}) {
                 `\t\ton_start = "[GetVariableSystem.Clear('ai_inb_${ni}_unread')]"` ,
                 `\t\ton_start = "[GetVariableSystem.Clear('ai_inb_${ni}_gp_idx')]"` ,
                 `\t\ton_start = "[GetVariableSystem.Clear('ai_inb_${ni}_full')]"` ,
+                `\t\ton_start = "[GetVariableSystem.Clear('ai_inb_${ni}_read')]"`,
                 `\t\ton_start = "[GetVariableSystem.Clear('ai_inb_${ni}_seq')]"`
               );
             }
@@ -13922,6 +13970,8 @@ function writeLiveBubblesGui(opts = {}) {
         if (!forceNew && bodySig === lastLiveBubblesBodySig && lastLiveBubblesSeq !== "bub_disk_0") continue;
         liveBubblesSeqNum = (liveBubblesSeqNum + 1) % 1000000;
         const bseq = `bub_${Date.now()}_${liveBubblesSeqNum}`;
+        cmds.push(`\t\ton_start = "[GetVariableSystem.Set('ai_inb_revision', '${bseq}')]"`);
+        setDiplomaticInboxLiveRevisions([...diplomaticInboxLiveRevisions, bseq]);
         cmds.push(`\t\ton_start = "[GetVariableSystem.Set('ai_lb_loaded_seq', '${bseq}')]"`);
         cmds.push(`\t\ton_start = "[GetVariableSystem.Set('ai_lb_seq', '${bseq}')]"`);
         cmds.push(livePTag ? `\t\ton_start = "[GetVariableSystem.Set('ai_live_save_tag', '${escLiveGuiStr(livePTag, 8)}')]"` : `\t\ton_start = "[GetVariableSystem.Clear('ai_live_save_tag')]"`);
@@ -13929,9 +13979,12 @@ function writeLiveBubblesGui(opts = {}) {
         cmds.push(active.length ? `\t\ton_start = "[GetVariableSystem.Set('ai_bubbles_on', 'yes')]"` : `\t\ton_start = "[GetVariableSystem.Clear('ai_bubbles_on')]"` );
         // [FRENTE:ao_vivo] idempotente por ai_lb_loaded_seq + handshake AI_REQ|LIVE_OK|bubbles|<bseq>
         const guiText = `\uFEFF# [FRENTE:ao_vivo] Canal de baloes de mapa ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\nwidget = {\n\tname = "ai_live_bubbles_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = "[IsInGame]"\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_lb_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(GetVariableSystem.Exists('ai_boot_done')), EqualTo_string(GetVariableSystem.Get('ai_lb_loaded_seq'), '${bseq}')), 'ai_lb_noop', 'ai_lb_sync'))]"\n\t}\n\tstate = {\n\t\tname = "ai_lb_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_lb_sync"\n\t\tduration = 0.08\n\t\talpha = 1.0\n${cmds.join("\n")}\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|bubbles|${bseq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n}\n`;
+        const epoch = councilSessionEpoch;
         const okBub = await writeLiveGuiAtomic(modLiveBubblesGuiHandle, guiText, { fileName: "ai_live_bubbles.gui" });
+        if (epoch !== councilSessionEpoch) continue;
         if (!okBub) {
-          setTimeout(() => writeLiveBubblesGui({ forceNewSeq: forceNew }), 2500);
+          setDiplomaticInboxLiveRevisions(diplomaticInboxLiveRevisions.filter(id => id !== bseq));
+          setTimeout(() => { if (epoch === councilSessionEpoch) writeLiveBubblesGui({ forceNewSeq: forceNew }); }, 2500);
           continue;
         }
         lastLiveBubblesSeq = bseq;
@@ -14646,6 +14699,13 @@ function buildLiveDmStreamSlices(countryName, rawAiText) {
   }
   return { full, slices };
 }
+function liveDmReadToken(tag, aiText) {
+  const thread = councilState?.dms?.[tag] || [];
+  const message = thread.findLast(m => m?.who === tag);
+  const text = typeof humanizeCountryTags === "function" ? humanizeCountryTags(aiText) : aiText;
+  return message?.text === dmTrim(lobbyClean(text, 1500), 460) ? dmReadToken(tag, message) : "";
+}
+
 function writeLiveDmGui(payload) {
   if (!modLiveDmGuiHandle || !payload || !payload.tag || !payload.aiText) return Promise.resolve();
   // [FRENTE:chat_fix] registra ldmDone SINCRONAMENTE antes do IIFE async e antes de dmPublish/writeDynamicYml:
@@ -14685,7 +14745,12 @@ function writeLiveDmGui(payload) {
         const sliceLines = slices.map((s, idx) => `\t\ton_start = "[GetVariableSystem.Set('ai_ldm_st${idx + 1}', '${s}')]"`).join("\n");
         const stepStates = [2,3,4,5,6,7,8].map(n => `\tstate = { name = "ai_ldm_${n}" duration = 0.31 alpha = 1.0 on_start = "[GetVariableSystem.Set('ai_ldm_step', '${n}')]" next = "ai_ldm_${n + 1}" }`).join("\n");
         const chatVisibleCond = "And5(GetVariableSystem.Exists('ai_ldm_ready'), Or(GetVariableSystem.Exists('ai_chat_open'), GetVariableSystem.Exists('ai_sala_mode')), Not(GetVariableSystem.Exists('ai_chat_tiny')), Not(InformationPanelBar.IsAnyPanelOpen), EqualTo_string(GetVariableSystem.Get('ai_ldm_tag'), GetVariableSystem.Get('ai_lobby_target')))";
-        const pAnimLines = pSeq ? `\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_pmood', '${pMood}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_pseq', '${pSeq}')]"` : "";
+        const receipt = cur.reply ? dmReadToken(tag, cur.reply) : cur.readId;
+        const readId = escLiveGuiStr(receipt || (cur.playerText && !seq.startsWith("dm_err_") ? liveDmReadToken(tag, cur.aiText) : ""), 52);
+        const readLines = readId
+          ? `\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_read', '${readId}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_read_seq', '${seq}')]"`
+          : `\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_read')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_read_seq')]"`;
+        const pAnimLines = readLines + (pSeq ? `\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_pmood', '${pMood}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_pseq', '${pSeq}')]"` : "");
         // [FRENTE:ao_vivo] idempotente por ai_ldm_loaded_seq (nunca reinicia streaming a cada 5s) + handshake AI_REQ|LIVE_OK|dm|<seq>
         const guiText = `\uFEFF# [FRENTE:ao_vivo] Canal de chat privado ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\n# Carrega silenciosamente e SO inicia streaming + boca 3D quando voce abrir e olhar o chat deste pais!\nwidget = {\n\tname = "ai_live_dm_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = "[IsInGame]"\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_ldm_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n${qrLiveLines()}\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(GetVariableSystem.Exists('ai_boot_done')), EqualTo_string(GetVariableSystem.Get('ai_ldm_loaded_seq'), '${seq}')), 'ai_ldm_noop', 'ai_ldm_load'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_ldm_load"\n\t\tduration = 0.20\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_loaded_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_tag', '${tag}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_mood', '${mood}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_player', '${playerLine}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_full', '${full}')]"${pAnimLines}\n${sliceLines}\n\t\ton_start = "[GetVariableSystem.Clear('ai_await')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_story_opening')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_echo_target')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_ltyping')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_lhas_text')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_send_failed')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage_tag')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '1')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_ready', 'yes')]"\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|dm|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_1"\n\t\ttrigger_when = "[${chatVisibleCond}]"\n\t\tduration = 0.31\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_ready')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_playing', 'yes')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_play_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_stream_done', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '1')]"\n\t\ton_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|LIVE_DM_OK|${tag}|')]"\n\t\tnext = "ai_ldm_2"\n\t}\n${stepStates}\n\tstate = {\n\t\tname = "ai_ldm_9"\n\t\tduration = 0.31\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '9')]"\n\t\ton_finish = "[GetVariableSystem.Set('ai_stream_done', '${seq}')]"\n\t\ton_finish = "[GetVariableSystem.Clear('ai_ldm_step')]"\n\t\ton_finish = "[GetVariableSystem.Clear('ai_ldm_playing')]"\n\t}\n}\n`;
         const okDm = await writeLiveGuiAtomic(modLiveDmGuiHandle, guiText, { fileName: "ai_live_dm.gui", urgent: true });
@@ -14990,7 +15055,11 @@ function writeDynamicYml() {
         // em --debug_mode cada escrita dispara Reloaded localization -> vários simultâneos = crash 0x3DBEE76)
         for (const [h, hdr] of await resolveYmlWriteTargets()) {
           if (isYmlWriteBlockedByGame()) { ymlWriteDirty = true; break; }
-          await writeSingleYml(h, hdr);
+          const publishedBubbles = [];
+          const epoch = councilSessionEpoch;
+          const written = await writeSingleYml(h, hdr, publishedBubbles);
+          if (epoch !== councilSessionEpoch) { ymlWriteDirty = true; break; }
+          if (written) markBubblesSeenOnReload(publishedBubbles);
         }
         if (ymlWriteDeferred) {
           setTimeout(() => writeDynamicYml(), 1800);
@@ -14998,9 +15067,6 @@ function writeDynamicYml() {
         }
         if (dynamicFields && dynamicFields.bridgeStatus === "CONNECTED") lastYmlConnectedWritten = true;
         if (typeof markPendingFunnyVoiceWritten === "function") markPendingFunnyVoiceWritten();
-        // [FRENTE:baloes_mundo] início — marca balões publicados no .yml em pausa estável (base da validade em meses de jogo)
-        if (typeof markBubblesSeenOnReload === "function") markBubblesSeenOnReload();
-        // [FRENTE:baloes_mundo] fim
       }
     } catch (e) {
       console.warn("writeDynamicYml", e && e.message);
@@ -16921,7 +16987,6 @@ async function pollDebugLog(initialScan) {
           const _okTail = line.split("AI_REQ|LIVE_DM_OK|")[1] || "";
           const _okTag = (_okTail.split("|")[0] || "").trim().toUpperCase();
           if (typeof flushPendingFunnyVoice === "function") flushPendingFunnyVoice("live_dm", _okTag);
-          if (_okTag && typeof markDiplomaticInboxRead === "function") markDiplomaticInboxRead(_okTag, { refreshLive: true }); // [FRENTE:diplomatic_inbox]
         }
       } else if (line.includes("AI_REQ|FW_PROBE|")) {
         if (!initialScan) {
@@ -16947,6 +17012,7 @@ async function pollDebugLog(initialScan) {
             seq = parts[0];
           }
           if (ch && seq) liveAckSeqs[ch] = seq;
+          if (ch === "bubbles") acknowledgeDiplomaticInboxLiveRevision(seq);
           if (ch === "dm" && pendingVoiceUtterance && pendingVoiceUtterance.isPlayerReply && typeof flushPendingFunnyVoice === "function") {
             const _tSnap = pendingVoiceUtterance.tag;
             const _qSnap = pendingVoiceUtterance.queuedAt;
@@ -27164,13 +27230,8 @@ function bubbleRemainingInfo(b, gmOrMi) {
     : (rem <= 0 ? "Expira neste mês" : (rem === 1 ? "Expira em 1 mês" : `Expira em ${rem} meses`));
   return { rem, total, pct: String(bucket), ttlTxt };
 }
-function markBubblesSeenOnReload(gmOverride) {
-  if (typeof councilState === "undefined" || !councilState || !Array.isArray(councilState.bubbles)) return 0;
-  const gm = Number.isFinite(gmOverride) ? gmOverride : bubbleGameMonth();
-  const gps = (typeof dynamicFields !== "undefined" && dynamicFields && Array.isArray(dynamicFields.lobbyGps)) ? dynamicFields.lobbyGps : [];
-  // [FRENTE:balao_evento] início — não marca como visto balão que ainda aguarda evento ficar pronto
-  const act = bubbleActive(gm).filter(b => !b.eventPending && (!gps.length || gps.some(g => g && g.tag === b.tag))).slice(0, BUBBLE_SLOTS);
-  // [FRENTE:balao_evento] fim
+function markBubblesSeenOnReload(act) {
+  const gm = bubbleGameMonth();
   let marked = 0;
   for (const b of act) {
     if (!b.seenInReload) {
@@ -28010,7 +28071,8 @@ function pushProactiveDmBubble(c, a, rawHook, dmText, miNow, playerTag, extraFla
     ...(extraFlags && typeof extraFlags === "object" ? extraFlags : {})
   };
   councilState.bubbles = (councilState.bubbles || [])
-    .filter(b => b && b.tag !== c.tag && (gm - (Number.isFinite(b.gm) ? b.gm : (b.month || 0))) <= 12)
+    .filter(b => b && !(b.tag === c.tag && b.source === "proactive_dm" && !b.isIntelLeak && !b.isConsequence) &&
+      (gm - (Number.isFinite(b.gm) ? b.gm : (b.month || 0))) <= 12)
     .concat([entry])
     .slice(-40);
   if (a) { a.lastBubble = entry.month; a.lastBubbleGM = gm; }
@@ -31461,17 +31523,8 @@ function buildWartimeBailoutPromptBlock(c, snap, countries, playerTag) {
   } catch { return ""; }
 }
 // [FRENTE:wartime_bailout] fim
-function dismissProactiveDmBubble(tag) {
-  const tg = String(tag || "").trim().toUpperCase();
-  if (!tg || typeof councilState === "undefined" || !councilState || !Array.isArray(councilState.bubbles)) return;
-  let changed = false;
-  for (const b of councilState.bubbles) {
-    if (b && b.dmBubble && String(b.tag || "").toUpperCase() === tg && !b.opened) { b.opened = true; changed = true; }
-  }
-  if (changed && typeof writeLiveBubblesGui === "function") writeLiveBubblesGui();
-}
 // [FRENTE:proactive_dm_human] fim
-function bubbleYml() {
+function bubbleYml(publishedBubbles) {
   // so publica balao de quem tem bandeira no chat (senao o clique nao abre nada) e mantem viva a vaga temporaria dele
   const gps = dynamicFields.lobbyGps || [];
   // [FRENTE:balao_evento] início — libera canais de balões expirados e não publica balão enquanto o evento ainda está sendo gerado
@@ -31493,7 +31546,9 @@ function bubbleYml() {
       const sy = typeof bubbleImportanceScore === "function" ? bubbleImportanceScore(y, liveSnapB, liveCountriesB, livePTagB) : 0;
       return (sy - sx) || ((y.gm ?? y.month ?? 0) - (x.gm ?? x.month ?? 0)) || ((y.prio || 0) - (x.prio || 0));
     })
+    .filter((b, i, sorted) => sorted.findIndex(other => other.tag === b.tag) === i)
     .slice(0, BUBBLE_SLOTS);
+  if (publishedBubbles) publishedBubbles.push(...act);
   const keep = Date.now() + 900000;
   for (const b of act) {
     if (b.kind === "despacho" || !b.pendingDesp || typeof storyPublish !== "function") continue;
@@ -32305,9 +32360,7 @@ function dmPush(tag, who, text, meta = null) {
   if (!dynamicFields.dmSeq) dynamicFields.dmSeq = {};
   dynamicFields.dmSeq[tag] = `dm_${Date.now()}`;
   // [FRENTE:diplomatic_inbox] início — atualiza leitura/espelho ao vivo do Correio Diplomático
-  if (who === "PLAYER") {
-    if (typeof markDiplomaticInboxRead === "function") markDiplomaticInboxRead(tag, { refreshLive: true });
-  } else if (who !== "SYS") {
+  if (who !== "SYS") {
     if (typeof writeLiveBubblesGui === "function") writeLiveBubblesGui();
   }
   // [FRENTE:diplomatic_inbox] fim
@@ -32431,7 +32484,7 @@ function dmSlots(tag, names, maxSlots = DM_MAX_LINES) {
       const _spkName = (_rawSpk && _rawSpk.toUpperCase() !== String(m.who || "").toUpperCase())
         ? _rawSpk
         : (typeof inboxCountryName === "function" ? inboxCountryName(m.who, typeof gameState !== "undefined" ? gameState : null) : m.who);
-      blocks.push({ isGroup: false, items: [{ text: `#bold ${lobbyClean(_spkName)}#!: ${stage(m.text)}`, kind: "", val: "" }] });
+      blocks.push({ isGroup: false, items: [{ text: `#bold ${lobbyClean(_spkName)}#!: ${stage(m.text)}`, kind: "", val: "", readId: m.inboxRead ? "" : dmReadToken(tag, m) }] });
     }
   }
 
@@ -32473,7 +32526,8 @@ function dmSlots(tag, names, maxSlots = DM_MAX_LINES) {
     out.push({
       text: String((it && it.text) || ""),
       kind: (it && DM_VALID_KINDS.has(it.kind)) ? it.kind : "",
-      val: (it && DM_EFFECT_KINDS.has(it.kind)) ? dmCleanVal(it.val || "") : ""
+      val: (it && DM_EFFECT_KINDS.has(it.kind)) ? dmCleanVal(it.val || "") : "",
+      readId: it?.readId || ""
     });
   }
   return out;
@@ -39642,6 +39696,8 @@ function pushConsequenceBubble(cObj, hook, detailText, tone, gm, playerTag) {
     seenInReload: false,
     seenGM: null,
     source: "consequence",
+    inboxSeq: nextDiplomaticInboxSeq(),
+    inboxAt: Date.now(),
     scope: "world",
     langCode: typeof getGameLangCode === "function" ? getGameLangCode() : (isGameEn() ? "l_english" : "l_braz_por"),
     seq: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 4)}`
@@ -53344,7 +53400,6 @@ async function runPlayerDm(tag, text, snap, countries) {
   agPlayerDm.inbox.push({ from: "PLAYER", text: cleanPlayerText });
   agPlayerDm.waitingPlayer = false;
   agPlayerDm.lastPlayerWritten = gmNow();
-  if (typeof dismissProactiveDmBubble === "function") dismissProactiveDmBubble(tag);
   const playerPromises = extractPromisesFromText(playerTag, tag, cleanPlayerText, "player_dm");
   if (typeof noteIntelMentionInPlayerDm === "function") { try { noteIntelMentionInPlayerDm(tag, cleanPlayerText, snap, countries, playerTag); } catch {} } // [FRENTE:vazamentos]
   if (typeof maybeRecordKingmakerNeutralityAccept === "function") { try { maybeRecordKingmakerNeutralityAccept(tag, cleanPlayerText, snap, countries, playerTag); } catch {} } // [FRENTE:kingmaker]
@@ -53503,6 +53558,7 @@ function dmPublish(countries) {
       ldm: ((councilState && councilState.ldmDone) || {})[g.tag] || "",   // [FRENTE:chat_fix 24/11]
       qr: ((dynamicFields && dynamicFields.dmQr) || {})[g.tag] || null,   // [FRENTE:respostas_rapidas 27/11]
       mood,
+      readIds: slots.slice(-3).map(s => s.readId || ""),
       lines: slots.map(s => s.text),
       kinds: slots.map(s => s.kind),
       vals: slots.map(s => s.val)
@@ -54151,7 +54207,7 @@ async function processLobbyJob(job) {
       dmPush(aTag, "SYS", isGameEn() ? (job.unconditional ? "Unconditional war aid recognized (+35 trust)" : "War alliance recognized (+20 trust)") : (job.unconditional ? "Apoio incondicional na guerra reconhecido (+35 confiança)" : "Aliança na guerra reconhecida (+20 confiança)"), { kind: "info", val: isGameEn() ? `Against ${foeStr}` : `Contra ${foeStr}` });
       if (!dynamicFields.dmMood) dynamicFields.dmMood = {};
       dynamicFields.dmMood[aTag] = "ai_happy";
-      try { queueFunnyRulerVoice(aTag, thankText, "ai_talk_happy", (allyObj && allyObj.ruler) || ""); writeLiveDmGui({ tag: aTag, name: (allyObj && allyObj.name) || aTag, seq: (dynamicFields.dmSeq || {})[aTag] || `dm_${Date.now()}`, mood: "ai_happy", playerText: "", aiText: thankText }); } catch {}
+      try { queueFunnyRulerVoice(aTag, thankText, "ai_talk_happy", (allyObj && allyObj.ruler) || ""); writeLiveDmGui({ tag: aTag, name: (allyObj && allyObj.name) || aTag, seq: (dynamicFields.dmSeq || {})[aTag] || `dm_${Date.now()}`, mood: "ai_happy", playerText: "", aiText: thankText, readId: liveDmReadToken(aTag, thankText) }); } catch {}
       try {
         if (typeof bubbleOffer === "function") {
           bubbleOffer(allyObj, agentGet(aTag), {
@@ -54241,7 +54297,7 @@ async function processLobbyJob(job) {
       dmPush(tTag, "SYS", `${jobLblLoc.charAt(0).toUpperCase() + jobLblLoc.slice(1)} (${deltaStr})`, { kind: "info", val: enAct ? (job.warGratitudeCancelled ? "War gratitude cancelled" : (isPos ? "Favor recorded" : "Resentment recorded")) : (job.warGratitudeCancelled ? "Gratidão de guerra cancelada" : (isPos ? "Favor registrado" : "Ressentimento registrado")) });
       if (!dynamicFields.dmMood) dynamicFields.dmMood = {};
       dynamicFields.dmMood[tTag] = resolveExpressiveDmMood(job.dmMood || (isPos ? "ai_happy" : "ai_angry"), reactText, "", Number(job.trustDelta) || 0);
-      try { queueFunnyRulerVoice(tTag, reactText, dynamicFields.dmMood[tTag], (tgtObj && tgtObj.ruler) || ""); writeLiveDmGui({ tag: tTag, name: (tgtObj && tgtObj.name) || tTag, seq: (dynamicFields.dmSeq || {})[tTag] || `dm_${Date.now()}`, mood: dynamicFields.dmMood[tTag] || "ai_talk", playerText: "", aiText: reactText }); } catch {}
+      try { queueFunnyRulerVoice(tTag, reactText, dynamicFields.dmMood[tTag], (tgtObj && tgtObj.ruler) || ""); writeLiveDmGui({ tag: tTag, name: (tgtObj && tgtObj.name) || tTag, seq: (dynamicFields.dmSeq || {})[tTag] || `dm_${Date.now()}`, mood: dynamicFields.dmMood[tTag] || "ai_talk", playerText: "", aiText: reactText, readId: liveDmReadToken(tTag, reactText) }); } catch {}
       try {
         if (typeof bubbleOffer === "function") {
           bubbleOffer(tgtObj, ag, {
@@ -54535,7 +54591,7 @@ async function processLobbyJob(job) {
           const _aiMood = (dynamicFields.dmMood || {})[tag] || "ai_talk";
           if (_aiReplyTxt && typeof queueFunnyRulerVoice === "function") queueFunnyRulerVoice(tag, _aiReplyTxt, _aiMood, (c && c.ruler) || "", true);
           if (_aiReplyTxt && typeof writeLiveDmGui === "function") {
-            writeLiveDmGui({ tag, name: (c && c.name) || tag, seq: (dynamicFields.dmSeq || {})[tag] || `dm_${Date.now()}`, mood: _aiMood, playerText: "", aiText: _aiReplyTxt });
+            writeLiveDmGui({ tag, name: (c && c.name) || tag, seq: (dynamicFields.dmSeq || {})[tag] || `dm_${Date.now()}`, mood: _aiMood, playerText: "", aiText: _aiReplyTxt, readId: liveDmReadToken(tag, _aiReplyTxt) });
           }
         } catch {}
       } else if (typeof writeLiveDmGui === "function") {
@@ -55107,6 +55163,19 @@ function onInGameRequest(payload) {
     if (typeof writeLiveBubblesGui === "function") writeLiveBubblesGui();
     return;
   }
+  if (payload.startsWith("BUB_READ|")) {
+    const [, tag, seq] = payload.split("|");
+    const bubble = seq && councilState?.bubbles?.find(b => b?.tag === tag && b.seq === seq && b.dmBubble);
+    if (bubble && !bubble.opened) {
+      bubble.opened = true;
+      publishInboxRead();
+    }
+    return;
+  }
+  if (payload.startsWith("DM_READ|")) {
+    confirmVisibleDmRead(payload.split("|")[1]);
+    return;
+  }
   if (payload.startsWith("LOBBY_SEEN|")) { dynamicFields.lobbyUnread = 0; dynamicFields.lobbyNew = 0; return; }
   // [FRENTE:ui_nativa_3camadas] início — abertura direta 1-a-1 a partir do botão Barganhar (country_panel.gui) + 4 aberturas rápidas
   if (payload.startsWith("OPEN_DM|")) {
@@ -55117,7 +55186,6 @@ function onInGameRequest(payload) {
       const cObj = (typeof findCountryByTag === "function" ? findCountryByTag(rawTag, snapNow, cList) : null)
         || { tag: rawTag, name: (typeof inboxCountryName === "function" ? inboxCountryName(rawTag, snapNow, cList) : rawTag), role: "diplo", flagIcon: (gpCache && gpCache[rawTag] && gpCache[rawTag].flag) || "" };
       ensureDiploSlot(cObj, { pin: true });
-      if (typeof markDiplomaticInboxRead === "function") markDiplomaticInboxRead(rawTag, { refreshLive: true }); // [FRENTE:diplomatic_inbox]
       if (!cList.some(x => x && x.tag === rawTag)) requestExtraCountryMeta(rawTag, { force: true });
       const extList = cList.some(x => x && x.tag === rawTag) ? cList : cList.concat([cObj]);
       try { dmPublish(extList); } catch {}
@@ -55154,7 +55222,6 @@ function onInGameRequest(payload) {
     });
     const msg = QUICK_DM_PROMPTS[qKey] || "";
     if (msg && rawTag && /^[A-Z][A-Z0-9]{2}$/.test(rawTag) && !(typeof isDeadTag === "function" && isDeadTag(rawTag))) {
-      if (typeof markDiplomaticInboxRead === "function") markDiplomaticInboxRead(rawTag, { refreshLive: true }); // [FRENTE:diplomatic_inbox]
       const snapNow = (typeof gameState !== "undefined" && gameState) || {};
       const cList = typeof lobbyCountries === "function" ? lobbyCountries(snapNow) : [];
       const cObj = (typeof findCountryByTag === "function" ? findCountryByTag(rawTag, snapNow, cList) : null)
