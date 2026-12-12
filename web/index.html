@@ -53694,11 +53694,11 @@ async function runPlayerDm(tag, text, snap, countries) {
     }
   }
   // o que ela fez neste turno vira cartao(oes) de efeito com _KIND/_VAL (1 linha por efeito quando couber nos 5 slots)
-  const acts = did.filter(n => !/mensagem privada/.test(n)).map(n => n.replace(c.name + " ", "").replace(/\.$/, ""));
-  if (acts.length) dmPushActions(tag, acts, c.name, snap && snap.name);
   const dmFormatError = dmErr?.name === "SyntaxError" && getGameLangCode() === "l_simp_chinese"
     ? "模型返回的回复格式有误，桥接页无法读取。"
     : "";
+  const acts = did.filter(n => !/mensagem privada/.test(n)).map(n => n.replace(c.name + " ", "").replace(/\.$/, ""));
+  if (acts.length) dmPushActions(tag, acts, c.name, snap && snap.name);
   if ((dmFromCount[tag] || 0) === before) {
     const is429Final = !!(dmErr && /429|RESOURCE_EXHAUSTED|quota/i.test(String(dmErr.message || "")));
     if (is429Final) {

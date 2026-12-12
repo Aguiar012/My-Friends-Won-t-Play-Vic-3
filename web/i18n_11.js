@@ -1764,6 +1764,8 @@
       you: "你", inEvent: "(事件中)", readingMsg: "正在阅读您的消息……",
       rumorTitle: "外交风声", feedTitle: "外交事件",
       interceptedDispatch: "截获的外交密电", diploIntel: "外交情报",
+      quickReplyExpired: "这条快速回复已过期，请重新选择。",
+      treatyUnconfirmed: "这份条约提案尚未确认送达。请先查看外交信件，再决定是否请求重发。",
       apiQuota: "API 密钥配额已用尽，请几分钟后再试", apiQuotaShort: "API 配额", bridgeSender: "桥接器",
       treatySigned: "已与您签署条约", treatyRefused: "您拒绝了该条约提案",
       noReply: "{name}这次没有回复",
