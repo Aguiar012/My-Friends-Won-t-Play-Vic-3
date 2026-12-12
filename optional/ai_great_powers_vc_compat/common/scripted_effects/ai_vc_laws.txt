@@ -1,0 +1,42 @@
+﻿ai_vc_report_available_law = {
+	if = {
+		limit = { ai_vc_can_activate_law = { LAW = $LAW$ } }
+		debug_log = "AI_VC_LAW_AVAILABLE|tag=[THIS.GetCountry.GetTagName]|law=$LAW$"
+	}
+}
+
+ai_vc_emit_country_laws = {
+	if = {
+		limit = { this = scope:ai_player }
+		debug_log = "AI_VC_CAPS|version=1"
+	}
+	debug_log = "AI_VC_LAWS|tag=[THIS.GetCountry.GetTagName]"
+	ai_vc_report_available_law = { LAW = law_askeri_tax }
+	ai_vc_report_available_law = { LAW = law_classical_learning }
+	ai_vc_report_available_law = { LAW = law_gram_swaraj }
+	ai_vc_report_available_law = { LAW = law_imperial_examination }
+	ai_vc_report_available_law = { LAW = law_imperial_preference }
+	ai_vc_report_available_law = { LAW = law_madrasa }
+	ai_vc_report_available_law = { LAW = law_pan_islamism }
+	ai_vc_report_available_law = { LAW = law_scotland_yard }
+	ai_vc_report_available_law = { LAW = law_sublime_porte_absolutism }
+}
+
+ai_vc_apply_law = {
+	if = {
+		limit = { ai_vc_can_activate_law = { LAW = $LAW$ } }
+		activate_law = law_type:$LAW$
+		if = {
+			limit = { always = $ACTOR$ }
+			debug_log = "AI_LEVER_OK|$LAW$|actor=[THIS.GetCountry.GetTagName]"
+		}
+		else = { debug_log = "AI_LAW_OK|$LAW$" }
+	}
+	else = { debug_log = "AI_VC_LAW_BLOCKED|tag=[THIS.GetCountry.GetTagName]|law=$LAW$" }
+}
+
+ai_vc_apply_actor_law = {
+	global_var:ai_plan_actor ?= { ai_vc_apply_law = { LAW = $LAW$ ACTOR = yes } }
+	remove_global_variable ?= ai_plan_actor
+	remove_global_variable ?= ai_plan_other
+}

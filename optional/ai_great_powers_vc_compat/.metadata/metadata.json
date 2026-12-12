@@ -1,0 +1,15 @@
+{
+  "name": "My Friends Won't Play Vic 3 × Victorian Century",
+  "id": "ai_great_powers_vc_compat",
+  "version": "1.0.1",
+  "game_id": "victoria3",
+  "supported_game_version": "1.15.*",
+  "short_description": "Adds Victorian Century journal entries and country-specific laws to the AI bridge. Load this patch after Victorian Century and My Friends Won't Play Vic 3.",
+  "tags": [
+    "Fixes"
+  ],
+  "relationships": [],
+  "game_custom_data": {
+    "multiplayer_synchronized": true
+  }
+}

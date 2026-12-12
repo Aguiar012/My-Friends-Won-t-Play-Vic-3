@@ -1,0 +1,120 @@
+﻿# Monthly power bloc telemetry emitter for Gabinete Imperial IA (simulation-thread safe).
+# Uses ONLY country tags and pure simulation script_values / variables / triggers (zero UI getters, zero translated bloc names).
+# Scope: country
+
+# Foreign investment DLC availability telemetry (pure simulation triggers, zero UI getters).
+# Scope: country
+ai_emit_dlc_fi = {
+	if = {
+		limit = { has_dlc_feature = foreign_investment }
+		debug_log = "AI_DLC_FI|treaty=1|play=1"
+	}
+	else_if = {
+		limit = { has_dlc_feature = mp1_treaties }
+		debug_log = "AI_DLC_FI|treaty=1|play=0"
+	}
+	else = {
+		debug_log = "AI_DLC_FI|treaty=0|play=0"
+	}
+	if = { limit = { has_dlc_feature = mp1_treaties } set_global_variable = { name = ai_dlc_mp1 value = 1 } }
+	else = { set_global_variable = { name = ai_dlc_mp1 value = 0 } }
+	if = { limit = { has_dlc_feature = ep2_content } set_global_variable = { name = ai_dlc_ep2 value = 1 } }
+	else = { set_global_variable = { name = ai_dlc_ep2 value = 0 } }
+	if = { limit = { has_dlc_feature = foreign_investment } set_global_variable = { name = ai_dlc_fi value = 1 } }
+	else = { set_global_variable = { name = ai_dlc_fi value = 0 } }
+	debug_log = "AI_DLC_TREATY|mp1=[GetGlobalVariable('ai_dlc_mp1').GetValue|0]|ep2=[GetGlobalVariable('ai_dlc_ep2').GetValue|0]|fi=[GetGlobalVariable('ai_dlc_fi').GetValue|0]"
+	remove_global_variable ?= ai_dlc_mp1
+	remove_global_variable ?= ai_dlc_ep2
+	remove_global_variable ?= ai_dlc_fi
+}
+
+ai_emit_country_bloc = {
+	ai_vc_emit_country_laws = yes
+	# Country tag is ALWAYS emitted in country scope BEFORE entering power_bloc ?= {}
+	if = {
+		limit = { is_in_power_bloc = yes }
+		if = {
+			limit = { is_power_bloc_leader = yes }
+			if = {
+				limit = { has_dlc_feature = power_bloc_features }
+				debug_log = "AI_BLOC|tag=[THIS.GetCountry.GetTagName]|in=1|ldr=1|canf=0|dlc=1"
+			}
+			else = {
+				debug_log = "AI_BLOC|tag=[THIS.GetCountry.GetTagName]|in=1|ldr=1|canf=0|dlc=0"
+			}
+		}
+		else = {
+			if = {
+				limit = { has_dlc_feature = power_bloc_features }
+				debug_log = "AI_BLOC|tag=[THIS.GetCountry.GetTagName]|in=1|ldr=0|canf=0|dlc=1"
+			}
+			else = {
+				debug_log = "AI_BLOC|tag=[THIS.GetCountry.GetTagName]|in=1|ldr=0|canf=0|dlc=0"
+			}
+		}
+		power_bloc ?= {
+			debug_log = "AI_BLOCD|rk=[THIS.ScriptValue('ai_bloc_rank')|0]|m=[THIS.ScriptValue('ai_bloc_members')|0]|coh=[THIS.ScriptValue('ai_bloc_cohesion')|0]"
+			power_bloc_leader ?= {
+				debug_log = "AI_BLOCL|l=[THIS.GetCountry.GetTagName]"
+			}
+		}
+	}
+	else = {
+		if = {
+			limit = {
+				is_subject = no
+				NOT = { is_country_type = decentralized }
+				is_revolutionary = no
+				NOT = { has_law_or_variant = law_type:law_isolationism }
+				country_rank >= rank_value:major_power
+			}
+			if = {
+				limit = { has_dlc_feature = power_bloc_features }
+				debug_log = "AI_BLOC|tag=[THIS.GetCountry.GetTagName]|in=0|ldr=0|canf=1|dlc=1"
+			}
+			else = {
+				debug_log = "AI_BLOC|tag=[THIS.GetCountry.GetTagName]|in=0|ldr=0|canf=1|dlc=0"
+			}
+		}
+		else = {
+			if = {
+				limit = { has_dlc_feature = power_bloc_features }
+				debug_log = "AI_BLOC|tag=[THIS.GetCountry.GetTagName]|in=0|ldr=0|canf=0|dlc=1"
+			}
+			else = {
+				debug_log = "AI_BLOC|tag=[THIS.GetCountry.GetTagName]|in=0|ldr=0|canf=0|dlc=0"
+			}
+		}
+	}
+}
+
+# Emits leverage_advantage (>= 25) of relevant power blocs on this country (player + tracked non-leaders).
+# Scope: country
+ai_emit_country_bloc_leverage = {
+	if = {
+		limit = {
+			is_country_alive = yes
+			NOT = { is_country_type = decentralized }
+			is_power_bloc_leader = no
+		}
+		save_scope_as = ai_bloc_tgt
+		debug_log = "AI_BLOCV|t=[THIS.GetCountry.GetTagName]"
+		every_power_bloc = {
+			limit = {
+				NOT = { any_power_bloc_member = { this = scope:ai_bloc_tgt } }
+				leverage_advantage = {
+					target = scope:ai_bloc_tgt
+					value >= 25
+				}
+			}
+			set_global_variable = {
+				name = ai_bloc_tmp_lev
+				value = "leverage_advantage(scope:ai_bloc_tgt)"
+			}
+			power_bloc_leader ?= {
+				debug_log = "AI_BLOCVL|l=[THIS.GetCountry.GetTagName]|v=[GetGlobalVariable('ai_bloc_tmp_lev').GetValue|0]"
+			}
+			remove_global_variable ?= ai_bloc_tmp_lev
+		}
+	}
+}

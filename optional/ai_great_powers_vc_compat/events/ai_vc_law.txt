@@ -1,0 +1,55 @@
+﻿namespace = ai_vc_law
+
+ai_vc_law.1 = {
+	type = country_event
+	hidden = yes
+	immediate = { ai_vc_apply_law = { LAW = law_askeri_tax ACTOR = no } }
+}
+
+ai_vc_law.2 = {
+	type = country_event
+	hidden = yes
+	immediate = { ai_vc_apply_law = { LAW = law_classical_learning ACTOR = no } }
+}
+
+ai_vc_law.3 = {
+	type = country_event
+	hidden = yes
+	immediate = { ai_vc_apply_law = { LAW = law_gram_swaraj ACTOR = no } }
+}
+
+ai_vc_law.4 = {
+	type = country_event
+	hidden = yes
+	immediate = { ai_vc_apply_law = { LAW = law_imperial_examination ACTOR = no } }
+}
+
+ai_vc_law.5 = {
+	type = country_event
+	hidden = yes
+	immediate = { ai_vc_apply_law = { LAW = law_imperial_preference ACTOR = no } }
+}
+
+ai_vc_law.6 = {
+	type = country_event
+	hidden = yes
+	immediate = { ai_vc_apply_law = { LAW = law_madrasa ACTOR = no } }
+}
+
+ai_vc_law.7 = {
+	type = country_event
+	hidden = yes
+	immediate = { ai_vc_apply_law = { LAW = law_pan_islamism ACTOR = no } }
+}
+
+ai_vc_law.8 = {
+	type = country_event
+	hidden = yes
+	immediate = { ai_vc_apply_law = { LAW = law_scotland_yard ACTOR = no } }
+}
+
+ai_vc_law.9 = {
+	type = country_event
+	hidden = yes
+	immediate = { ai_vc_apply_law = { LAW = law_sublime_porte_absolutism ACTOR = no } }
+}

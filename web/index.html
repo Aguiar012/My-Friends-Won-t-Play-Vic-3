@@ -12,6 +12,8 @@
 <script src="assets/assets_manifest.js"></script>
 <script src="assets/voices/manifest.js"></script>
 <script src="i18n_11.js"></script>
+<script src="vc-journal-titles.js"></script>
+<script src="victorian-century.js"></script>
 <style>
   :root {
     --ink: #0b1214;
@@ -16317,6 +16319,8 @@ async function pollDebugLog(initialScan) {
         // [FRENTE:bloc] início
         parsingSnapshot = { ...kv, ruler: null, enactingLaw: null, embargoes: [], igs: [], laws: [], states: [], wars: [], diploPlays: [], gps: [], neighbors: [], markets: {}, _lastMktTag: "", blocs: {}, blocLeverage: {}, _lastBlocTag: "", _lastBlocLevTag: "", journals: {}, _lastJeTag: "", pacts: [], subjectOverlords: {}, hasWarTelemetry: false, hasPactTelemetry: false, _lastMilTechTag: "", tcap: {}, activeTreaties: [], hasTreatyActTelemetry: false }; // [FRENTE:diario_pais] [FRENTE:8e_gaps_telemetria] [FRENTE:treaty_valid]
         // [FRENTE:bloc] fim
+      } else if (parsingSnapshot && line.includes("AI_VC_")) {
+        readVcSnapshot(line, parsingSnapshot);
       } else if (parsingSnapshot && line.includes("AI_SNAPSHOT_ENACT|")) {
         parsingSnapshot.enactingLaw = parseKvPipe(line.split("AI_SNAPSHOT_ENACT|")[1]);
       } else if (parsingSnapshot && line.includes("AI_SNAPSHOT_EMBARGO|")) {
@@ -18224,8 +18228,9 @@ function compileEffectsToCommand(effects, popupEventId = 1) {
     }
     if (Array.isArray(effects.laws_to_activate)) {
       for (const law of effects.laws_to_activate.slice(0, 3)) {
-        if (VALID_LAWS.has(law) && LAW_EVENT_INDEX[law]) {
-          cmds.push(`event ai_law.${LAW_EVENT_INDEX[law]}`);   // evento (activate_law); "change_law" do console nao e seguro
+        const lawEvent = diplomacyLawEvent(law, gameState.tag);
+        if (lawEvent) {
+          cmds.push(lawEvent);   // evento (activate_law); "change_law" do console nao e seguro
           badges.push(`Lei: ${law.replace("law_", "")}`);
         }
       }
@@ -18277,11 +18282,11 @@ function compileEffectsToCommand(effects, popupEventId = 1) {
   return { cmdString: cmds.join("; "), badges };
 }
 
-const DECREE_SYSTEM_PROMPT = `Você é o motor de simulação histórica, econômica e política do mod "My Friends Won't Play Vic 3" para Victoria 3 (v1.15.1).
+const DECREE_SYSTEM_PROMPT = () => `Você é o motor de simulação histórica, econômica e política do mod "My Friends Won't Play Vic 3" para Victoria 3 (v1.15.1).
 O jogador acabou de promulgar um Decreto Imperial livre dentro do jogo. Analise o ESTADO REAL DO PAÍS e calcule consequências autênticas, imersivas e mecanicamente ricas (incluindo receitas de multas/impostos ou custos ao tesouro, mudanças de lei se cabível, reações favoráveis e contrárias dos Grupos de Interesse, e impactos reais!).
 
 CATÁLOGO DE LEIS VÁLIDAS (use apenas chaves exatas se o decreto alterar leis):
-${[...VALID_LAWS].join(", ")}
+${[...VALID_LAWS, ...availableVcLaws(gameState.tag)].join(", ")}
 
 GRUPOS DE INTERESSE VÁLIDOS:
 ig_armed_forces, ig_devout, ig_industrialists, ig_intelligentsia, ig_landowners, ig_petty_bourgeoisie, ig_rural_folk, ig_trade_unions
@@ -18308,11 +18313,11 @@ Responda ESTRITAMENTE em JSON:
   }
 }`;
 
-const CHAT_SYSTEM_PROMPT = `Você interpreta personagens históricos, governantes ou líderes de Grupos de Interesse dentro de uma campanha viva de Victoria 3 (1836-1936).
+const CHAT_SYSTEM_PROMPT = () => `Você interpreta personagens históricos, governantes ou líderes de Grupos de Interesse dentro de uma campanha viva de Victoria 3 (1836-1936).
 Responda SEMPRE em português do Brasil, mantendo a voz do século XIX e citando dados reais do país do jogador.
 Se fizer sentido propor um acordo ou decreto concreto que o jogador possa assinar com 1 clique, preencha "proposed_decree" (caso contrário, use null).
 
-LEIS VÁLIDAS: ${[...VALID_LAWS].join(", ")}
+LEIS VÁLIDAS: ${[...VALID_LAWS, ...availableVcLaws(gameState.tag)].join(", ")}
 IGS VÁLIDOS: ig_armed_forces, ig_devout, ig_industrialists, ig_intelligentsia, ig_landowners, ig_petty_bourgeoisie, ig_rural_folk, ig_trade_unions
 PACOTES (packet_codes): ${Object.entries(PACKET_CATALOG).map(([k,v]) => `${k}:${v}`).join(", ")}
 
@@ -18338,7 +18343,7 @@ MODO: ${scale === "sandbox" ? "SANDBOX / PODER IMPERIAL ABSOLUTO" : "REALISTA HI
 DECRETO PROMULGADO PELO JOGADOR:
 "${decreeText}"${getTypedTextPromptNote(decreeText)}`;
 
-    const res = await callAiJson(DECREE_SYSTEM_PROMPT, prompt, { callKind: "elite" });
+    const res = await callAiJson(DECREE_SYSTEM_PROMPT(), prompt, { callKind: "elite" });
     if (councilSessionEpoch !== _ep) return;
     const { cmdString, badges } = compileEffectsToCommand(res.effects || {}, 1);
     const seq = `dec_${Date.now()}`;
@@ -18383,7 +18388,7 @@ ${recentLog}
 
 RESPONDA AGORA COMO "${speaker}".${getTypedTextPromptNote(userMsg)}`;
 
-    const res = await callAiJson(CHAT_SYSTEM_PROMPT, prompt, { callKind: "dm", geminiForDm: true });
+    const res = await callAiJson(CHAT_SYSTEM_PROMPT(), prompt, { callKind: "dm", geminiForDm: true });
     if (councilSessionEpoch !== _ep) return;
     const spk = res.speaker_name || speaker;
     const reply = res.reply || "...";
@@ -34271,7 +34276,7 @@ function agentSystemPrompt(c, playerTag, opts = {}) {
     ` "public":""}`
   );
 
-  if (incLaws) parts.push(`CHAVES DE LEI VÁLIDAS: ${Object.keys(AGENT_LEVERS.law).join(", ")}`);
+  if (incLaws) parts.push(`CHAVES DE LEI VÁLIDAS: ${[...Object.keys(AGENT_LEVERS.law), ...availableVcLaws(c.tag)].join(", ")}`);
   // [FRENTE:ruido] início — lista dos últimos títulos/aberturas no prompt para anti-repetição
   if (!opts.fast && typeof buildAntiRepetitionPromptBlock === "function") {
     const antiBlock = buildAntiRepetitionPromptBlock(c.tag, { includeBubbles: true });
@@ -38679,7 +38684,8 @@ function getCountryJournalEntries(tag, snap = null) {
     dedup.add(key);
     const inv = !!(item && typeof item === "object" && item.inv);
     const meta = Array.isArray(dict[key]) ? dict[key] : null;
-    const titulo = (meta && meta[0]) || key.replace(/^je_/, "").replace(/_/g, " ");
+    const vcTitle = s?.vcEnabled && vcJournalTitles[key]?.[getGameLangCode() === "l_simp_chinese" ? 0 : 1];
+    const titulo = vcTitle || (meta && meta[0]) || key.replace(/^je_/, "").replace(/_/g, " ");
     const motivo = (meta && meta[1]) || "";
     const objetivo = (meta && meta[2]) || "";
     const risco = (meta && meta[3]) || "";
@@ -47484,8 +47490,8 @@ function executeAgentTool(name, args, env) {
     ];
     const activeLawLabelsNorm = new Set(((c.laws || []).map(l => String(l || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim())));
     const curatedLaws = lawOk
-      ? PRIORITY_MODERN_LAWS.filter(k => {
-          if (!(AGENT_LEVERS.law && AGENT_LEVERS.law[k])) return false;
+      ? [...availableVcLaws(c.tag, snap), ...PRIORITY_MODERN_LAWS].filter(k => {
+          if (!diplomacyLawEvent(k, c.tag, true, snap)) return false;
           const lbl = typeof labelPt === "function" ? String(labelPt("law", k) || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim() : "";
           return !lbl || !activeLawLabelsNorm.has(lbl);
         }).slice(0, 22)
@@ -47874,7 +47880,7 @@ function validateAgentDraftInLoop(parsed, c, menu, agState, playerTag, allowPubl
     if (nat.subsidize && !(AI_GOV_INDEX && AI_GOV_INDEX.subsidize && AI_GOV_INDEX.subsidize[nat.subsidize])) {
       errs.push(`national.subsidize="${nat.subsidize}" inválida. Válidas: ${Object.keys((AI_GOV_INDEX && AI_GOV_INDEX.subsidize) || {}).join(", ")}.`);
     }
-    if (nat.law && !(AGENT_LEVERS && AGENT_LEVERS.law && AGENT_LEVERS.law[nat.law])) {
+    if (nat.law && !diplomacyLawEvent(nat.law, c.tag, true, snap)) {
       errs.push(`national.law="${nat.law}" NÃO existe. Use uma lei retornada por ver_governo.law_liberado.`);
     }
     if (nat.tax && !(AGENT_LEVERS && AGENT_LEVERS.tax && AGENT_LEVERS.tax[nat.tax])) {
@@ -51440,10 +51446,10 @@ async function agentTurn(c, snap, countries, playerTag, reason, budget, fast, tu
     // 2) Reforma estrutural de Lei (nat.law)
     if (nat.law) {
       if (govUsed >= 2) natSkip("law", "limite de 2 alavancas por turno");
-      else if (!AGENT_LEVERS.law[nat.law]) natSkip("law", `lei inválida (${nat.law})`);
+      else if (!diplomacyLawEvent(nat.law, c.tag, true, snap)) natSkip("law", `lei inválida (${nat.law})`);
       else if (mi - (a.lastLaw ?? -99) < 12) natSkip("law", `cooldown de 12 meses entre reformas (última no mês ${a.lastLaw})`);
       else {
-        trackAct(`reforma: ${labelPt("law", nat.law)}`, [`event ai_sel.${me}`, `event ai_lawa.${AGENT_LEVERS.law[nat.law]}`], "national");
+        trackAct(`reforma: ${labelPt("law", nat.law)}`, [`event ai_sel.${me}`, diplomacyLawEvent(nat.law, c.tag, true, snap)], "national");
         a.lastLaw = mi; govUsed += 1;
         agentRemember(c.tag, `implantei a lei ${nat.law}`);
         const lTxt = isGameEn() ? `${c.name} enacted a reform: ${String(nat.law || "").replace(/^law_/, "").replace(/_/g, " ")}.` : `${c.name} aprovou uma reforma: ${labelPt("law", nat.law)}.`;
@@ -52938,9 +52944,9 @@ async function runNationalTurn(c, snap, countries, playerTag, opts = {}) {
   } else if (nat.tariff && AI_GOV_INDEX.tariff[nat.tariff] && a.tariff !== nat.tariff && gm - (a.tariffAt ?? -999) >= 12) {
     a.tariff = nat.tariff; a.tariffAt = gm;
     applied = enq(`tarifa: ${nat.tariff}`, [`event ai_sel.${me}`, `event ai_gov.${AI_GOV_INDEX.tariff[nat.tariff]}`]);
-  } else if (nat.law && AGENT_LEVERS.law[nat.law] && gm - (a.lastLaw ?? -999) >= 12) {
+  } else if (nat.law && diplomacyLawEvent(nat.law, c.tag, true, snap) && gm - (a.lastLaw ?? -999) >= 12) {
     a.lastLaw = gm;
-    applied = enq(`reforma: ${labelPt("law", nat.law)}`, [`event ai_sel.${me}`, `event ai_lawa.${AGENT_LEVERS.law[nat.law]}`]);
+    applied = enq(`reforma: ${labelPt("law", nat.law)}`, [`event ai_sel.${me}`, diplomacyLawEvent(nat.law, c.tag, true, snap)]);
   } else if (nat.decree && AI_GOV_INDEX.decree[nat.decree] && a.lastDecree !== nat.decree && gm - (a.decreeAt ?? -999) >= 12) {
     a.decreeAt = gm; a.lastDecree = nat.decree;
     const decCmd = typeof resolveDecreeEventCmd === "function" ? resolveDecreeEventCmd(nat.decree) : `event ai_gov.${AI_GOV_INDEX.decree[nat.decree]}`; // [FRENTE:guerra]
@@ -54674,7 +54680,7 @@ function sguiName(cmd) {
   if ((m = s.match(/^event\s+(ai_sel|ai_selo)\.(\d+)$/i))) name = `ai_sg_${m[1].toLowerCase().slice(3)}_${m[2]}`;
   else if ((m = s.match(/^event\s+([a-z_0-9]+)\.(\d+)$/i))) name = `ai_sg_${m[1].toLowerCase()}_${m[2]}`;
   else if ((m = s.match(/^sgui\s+(ai_sg_[a-z_0-9]+)$/i))) name = m[1].toLowerCase();
-  if (name && sguiSet().has(name)) return name;
+  if (name && (sguiSet().has(name) || vcScriptedGuiAllowed(name))) return name;
   console.warn("[sgui] comando sem scripted_gui, descartado:", s);
   return "";
 }

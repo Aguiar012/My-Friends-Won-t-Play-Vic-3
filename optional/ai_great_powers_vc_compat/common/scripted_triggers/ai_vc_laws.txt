@@ -1,0 +1,7 @@
+﻿ai_vc_can_activate_law = {
+	NOT = { has_law = law_type:$LAW$ }
+	any_law = {
+		type = law_type:$LAW$
+		law_is_available = yes
+	}
+}
