@@ -6340,9 +6340,85 @@ function translateRuntimePtToEn(raw, force = false) {
   }
   return s;
 }
+// [FRENTE:jp_fix_d] 日本語UIでは getUiLang() が "en" を返すため、PT原文を英語化すると英語が出てしまう。
+// 日本語UIでは英語訳ではなく、頻出の PT 表示ラベルを日本語化したものを返す(未登録の文は PT 原文のまま)。
+function isUiJa() {
+  return typeof getUiLangCode === "function" && getUiLangCode() === "ja";
+}
+const JA_WEB_RULES = [
+  [/\bPULSO SEMANAL\b/g, "週次パルス"],
+  [/mensagem recebida nesta semana/gi, "今週受信したメッセージ"],
+  [/crise semanal/gi, "週次の危機"],
+  [/\bem guerra\b/gi, "交戦中"],
+  [/\bdeclara rivalidade com\b/gi, "が対立を宣言"],
+  [/\bdeclarou rivalidade a\b/gi, "が対立を宣言"],
+  [/\bencerra rivalidade com\b/gi, "が対立を終結"],
+  [/\bimp[õo]e embargo(?: comercial)? (?:a|contra)\b/gi, "が禁輸措置を発動"],
+  [/\bimp[ôo]s embargo(?: comercial)? (?:a|contra)\b/gi, "が禁輸措置を発動"],
+  [/\bsuspende embargo contra\b/gi, "が禁輸措置を解除"],
+  [/\bsuspendeu o embargo contra\b/gi, "が禁輸措置を解除"],
+  [/\bexpulsa diplomatas de\b/gi, "が外交官を追放"],
+  [/\bexpulsou diplomatas de\b/gi, "が外交官を追放"],
+  [/\bmelhora rela[çc][õo]es com\b/gi, "との関係を改善"],
+  [/\bmelhorou rela[çc][õo]es com\b/gi, "との関係を改善"],
+  [/\bpiora rela[çc][õo]es com\b/gi, "との関係を悪化"],
+  [/\bpiorou rela[çc][õo]es com\b/gi, "との関係を悪化"],
+  [/\bfaz as pazes com\b/gi, "と和解"],
+  [/\bcome[çc]a a mobilizar seus ex[ée]rcitos\b/gi, "が軍の動員を開始"],
+  [/\bcome[çc]ou a mobilizar seus ex[ée]rcitos\b/gi, "が軍の動員を開始"],
+  [/\bfinancia agitadores em\b/gi, "が扇動勢力を資金援助"],
+  [/\bfinanciou agitadores em\b/gi, "が扇動勢力を資金援助"],
+  [/\bagita pela independ[êe]ncia\b/gi, "が独立運動を扇動"],
+  [/\bapoia separatismo em\b/gi, "が分離主義を支援"],
+  [/\bassinaram um tratado de troca:/gi, "が交易条約に署名:"],
+  [/\bassinaram um tratado:/gi, "が条約に署名:"],
+  [/\bconcedeu independ[êe]ncia(?: plena)? a\b/gi, "が独立を承認"],
+  [/\bliberou|libertou\b/gi, "が解放"],
+  [/\bquebrou o contrato\b/gi, "が契約を破棄"],
+  [/\bcumpriu o contrato\b/gi, "が契約を履行"],
+  [/\brompeu o contrato\b/gi, "が契約を放棄"],
+  [/\bVazamento diplom[áa]tico:/gi, "外交情報の漏洩:"],
+  [/\bConsequ[êe]ncia\s*[·:]\s*/gi, "結果 · "],
+  [/\bRepres[áa]lia\b/gi, "報復"],
+  [/\bRetalia[çc][ãa]o\b/gi, "報復措置"],
+  [/\bRecompensa\b/gi, "報酬"],
+  [/\bIntelig[êe]ncia\b/gi, "諜報"],
+  [/\bRumores:\s*/gi, "噂: "],
+  [/\bTrai[çc][ãa]o:\s*/gi, "裏切り: "],
+  [/\bconfian[çc]a\b/gi, "信頼"],
+  [/\bvantagem\b/gi, "優位"],
+  [/\bULTRAMAR\b/g, "海外"],
+  [/\bexige invas[ãa]o naval\/cabe[çc]a de ponte\b/gi, "海軍による侵攻/橋頭堡が必要"],
+  [/\bMercado de\b/g, "市場:"],
+  [/\bescassez de\b/gi, "不足:"],
+  [/\bCarta interceptada:/gi, "傍受された書簡:"],
+  [/\bBastidor interceptado:/gi, "傍受された舞台裏の情報:"],
+  [/\bTrama secreta:/gi, "秘密工作:"],
+  [/\bprofundamente grato\b/gi, "深く感謝"],
+  [/\bressentido\b/gi, "恨み"],
+  [/\bfurioso\b/gi, "激怒"],
+  [/\bdesconfiado\b/gi, "疑念"],
+  [/\bcalmo\b/gi, "冷静"],
+  [/\bprivil[ée]gio de com[ée]rcio\b/gi, "通商特権"],
+  [/\bpacto defensivo\b/gi, "防衛協定"],
+  [/\balian[çc]a militar\b/gi, "軍事同盟"],
+  [/\bgarantia de independ[êe]ncia\b/gi, "独立保証"],
+  [/\bassist[êe]ncia militar\b/gi, "軍事支援"],
+  [/\bacesso militar\b/gi, "軍事アクセス"],
+  [/\bdireito de tr[âa]nsito\b/gi, "通行権"],
+  [/\bisento de tarifas\b/gi, "関税免除"],
+  [/\(rival\/hostil\)/gi, "(対立/敵対)"],
+  [/\(apoio incondicional\)/gi, "(無条件の支持)"]
+];
+function translateRuntimePtToJa(raw) {
+  let s = String(raw || "");
+  for (const [re, rpl] of JA_WEB_RULES) s = s.replace(re, rpl);
+  return s;
+}
 function translateWebLineEn(raw) {
   let s = String(raw || "");
   if (!s || !isUiEn()) return s;
+  if (isUiJa()) return translateRuntimePtToJa(s);
   return translateRuntimePtToEn(s, true);
 }
 function _unusedTranslateWebLineEnLegacy(raw) {
@@ -10936,7 +11012,7 @@ function buildIntelDossierNotes(snapIn, countriesIn) {
     if (isEmb) badges.push(uiDynFmt("jp_fix_badgeEmbargo", {}, "Embargo", "Embargo"));
     if (hasNegAct && hiAct.badge) badges.push(hiAct.badge);
     if (hasGrp) badges.push(`${uiDynFmt("jp_fix_coalitionLbl", {}, "Coalition", "Coalizão")} "${lobbyClean(groupsVsPlayer.get(tag).name || "", 24)}"`);
-    const stLbl = uiDynFmt(`jp_fix_stance_${st}`, {}, INTEL_STANCE_EN[st] || "", INTEL_STANCE_PT[st] || "");
+    const stLbl = st === "reconcile" ? uiDynFmt("jp_fix_d_stance_reconcile", {}, "reconciliation", "conciliação") : uiDynFmt(`jp_fix_stance_${st}`, {}, INTEL_STANCE_EN[st] || "", INTEL_STANCE_PT[st] || "");
     if (st && stLbl && st !== "none" && st !== "keep") badges.push(stLbl);
     const relTxt = Number.isFinite(rel) ? `Rel ${rel >= 0 ? "+" : ""}${Math.round(rel)}` : "";
     const planDetail = fmtPlanOf(tag);

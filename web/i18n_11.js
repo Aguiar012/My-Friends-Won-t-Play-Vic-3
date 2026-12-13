@@ -3215,6 +3215,16 @@
     if (UI_DYN_11[uc]) Object.assign(UI_DYN_11[uc], extra);
   }
 
+  // [FRENTE:jp_fix_d] 日本語化 D 用の追加キー。{ja, en, pt} の3言語で持ち、UI_DYN_11 の各言語へ展開する。
+  const JP_FIX_11_D = {
+    jp_fix_d_stance_reconcile: { ja: "和解", en: "reconciliation", pt: "conciliação" }
+  };
+  for (const [key, vals] of Object.entries(JP_FIX_11_D)) {
+    for (const lc of ["ja", "en", "pt"]) {
+      if (UI_DYN_11[lc]) UI_DYN_11[lc][key] = vals[lc];
+    }
+  }
+
   const GAME_LOC_11_FULL = {
     l_english: {
       moodConfidentAmbitious: "Confident & ambitious",
