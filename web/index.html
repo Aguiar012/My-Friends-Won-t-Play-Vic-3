@@ -10134,19 +10134,18 @@ async function resolveVic3SubdirsInner(pickedHandle) {
         vic3DirHandle = null;
         usingUserdirChannel = false;
         usingSteamBridgeCompanion = false;
-        const isEn = typeof getUiLang === "function" && getUiLang() === "en";
         const errMsg = String((e && e.message) || e || "");
         const isLockOrPerm = (e && e.name === "NotAllowedError") || /NotAllowedError|permission|denied|Controlled folder/i.test(errMsg);
         if (isLockOrPerm) {
-          const err = new Error(isEn
-            ? `Could not write bridge files into '${root.name}' (${errMsg || "permission denied"}). Click "Edit files" when asked, and on Windows check Windows Security › Ransomware protection › Controlled folder access (or pause OneDrive sync on Documents).`
-            : `Não consegui gravar os arquivos da ponte em '${root.name}' (${errMsg || "permissão negada"}). Clique em "Editar arquivos" quando o navegador pedir, e no Windows confira Segurança do Windows › Proteção contra ransomware › Acesso a pastas controlado (ou pause o OneDrive em Documentos).`);
+          const err = new Error(uiDynFmt("jp_fix_bridgeWriteLockErr", { name: root.name, err: errMsg || "permission denied" },
+            `Could not write bridge files into '${root.name}' (${errMsg || "permission denied"}). Click "Edit files" when asked, and on Windows check Windows Security › Ransomware protection › Controlled folder access (or pause OneDrive sync on Documents).`,
+            `Não consegui gravar os arquivos da ponte em '${root.name}' (${errMsg || "permissão negada"}). Clique em "Editar arquivos" quando o navegador pedir, e no Windows confira Segurança do Windows › Proteção contra ransomware › Acesso a pastas controlado (ou pause o OneDrive em Documentos).`));
           err.name = "NotAllowedError";
           throw err;
         }
-        throw new Error(isEn
-          ? `Could not write bridge files into '${root.name}' (${errMsg}). Make sure you clicked "Edit files" when the browser asked for permission, close Victoria 3 if it is locking the folder, and use Google Chrome or Microsoft Edge.`
-          : `Não consegui gravar os arquivos da ponte em '${root.name}' (${errMsg}). Confira se você clicou em "Editar arquivos" quando o navegador pediu permissão, feche o Victoria 3 se estiver travando a pasta e use Google Chrome ou Microsoft Edge.`);
+        throw new Error(uiDynFmt("jp_fix_bridgeWriteErr", { name: root.name, err: errMsg },
+          `Could not write bridge files into '${root.name}' (${errMsg}). Make sure you clicked "Edit files" when the browser asked for permission, close Victoria 3 if it is locking the folder, and use Google Chrome or Microsoft Edge.`,
+          `Não consegui gravar os arquivos da ponte em '${root.name}' (${errMsg}). Confira se você clicou em "Editar arquivos" quando o navegador pediu permissão, feche o Victoria 3 se estiver travando a pasta e use Google Chrome ou Microsoft Edge.`));
       }
     }
   }
@@ -10179,7 +10178,6 @@ async function afterFoldersReady() {
 let _folderPickBusy = false;
 function setFolderButtonsBusy(busy, mode = "pick") {
   _folderPickBusy = !!busy;
-  const isEn = typeof getUiLang === "function" && getUiLang() === "en";
   const pickBtn = document.getElementById("btnPickFolder");
   const pickLbl = document.getElementById("btnPickFolderLabel");
   const recBtn = document.getElementById("btnReconnectQuick");
@@ -10187,16 +10185,17 @@ function setFolderButtonsBusy(busy, mode = "pick") {
   if (pickBtn) pickBtn.disabled = !!busy;
   if (recBtn) recBtn.disabled = !!busy;
   if (busy) {
-    if (mode === "reconnect" && recLbl) recLbl.textContent = isEn ? "Connecting..." : "Conectando...";
-    else if (pickLbl) pickLbl.textContent = isEn ? "Connecting..." : "Conectando...";
+    const connectingTxt = uiDynFmt("jp_fix_connecting", {}, "Connecting...", "Conectando...");
+    if (mode === "reconnect" && recLbl) recLbl.textContent = connectingTxt;
+    else if (pickLbl) pickLbl.textContent = connectingTxt;
   } else {
     const hasSaved = recBtn && recBtn.style && recBtn.style.display && recBtn.style.display !== "none";
     if (pickLbl) {
       pickLbl.textContent = hasSaved
-        ? (isEn ? "Choose another folder..." : "Escolher outra pasta...")
-        : (isEn ? "Select folder" : "Selecionar pasta");
+        ? uiDynFmt("jp_fix_chooseOtherFolder", {}, "Choose another folder...", "Escolher outra pasta...")
+        : uiDynFmt("jp_fix_selectFolder", {}, "Select folder", "Selecionar pasta");
     }
-    if (recLbl) recLbl.textContent = isEn ? "Reconnect saved folder" : "Reconectar pasta salva";
+    if (recLbl) recLbl.textContent = uiDynFmt("jp_fix_reconnectSaved", {}, "Reconnect saved folder", "Reconectar pasta salva");
   }
 }
 
@@ -10206,40 +10205,40 @@ function formatFolderPickerError(e, isEn) {
   const isLinux = typeof navigator !== "undefined" && /Linux|X11/i.test((navigator.platform || "") + " " + (navigator.userAgent || ""));
   if (name === "SecurityError") {
     if (/user\s+activation/i.test(rawMsg)) {
-      return isEn
-        ? 'The browser permission prompt expired while choosing the folder. Click "Select folder" again, go straight to Documents › Paradox Interactive › Victoria 3, and click "Edit files".'
-        : 'A permissão do navegador expirou enquanto você escolhia a pasta. Clique em "Selecionar pasta" de novo, vá direto até Documentos › Paradox Interactive › Victoria 3 e clique em "Editar arquivos".';
+      return uiDynFmt("jp_fix_pickerActivationExpired", {},
+        'The browser permission prompt expired while choosing the folder. Click "Select folder" again, go straight to Documents › Paradox Interactive › Victoria 3, and click "Edit files".',
+        'A permissão do navegador expirou enquanto você escolhia a pasta. Clique em "Selecionar pasta" de novo, vá direto até Documentos › Paradox Interactive › Victoria 3 e clique em "Editar arquivos".');
     }
     if (/cross[\s-]*origin|sub\s*frames?|iframe/i.test(rawMsg)) {
-      return isEn
-        ? "Folder access is blocked inside embedded frames. Open https://myfriendswontplayvic3.pages.dev directly in a full Google Chrome or Microsoft Edge tab."
-        : "O acesso a pastas é bloqueado dentro de quadros incorporados. Abra https://myfriendswontplayvic3.pages.dev diretamente numa aba do Google Chrome ou Microsoft Edge.";
+      return uiDynFmt("jp_fix_pickerFrameBlocked", {},
+        "Folder access is blocked inside embedded frames. Open https://myfriendswontplayvic3.pages.dev directly in a full Google Chrome or Microsoft Edge tab.",
+        "O acesso a pastas é bloqueado dentro de quadros incorporados. Abra https://myfriendswontplayvic3.pages.dev diretamente numa aba do Google Chrome ou Microsoft Edge.");
     }
-    return isEn
-      ? ("Chrome/Edge blocks selecting root or system folders (like Documents, OneDrive, Program Files, or ~/.local) directly. Open INTO Paradox Interactive › Victoria 3 first and click Select Folder."
-        + (isLinux ? " On Linux, Victoria 3's user folder is ~/.local/share/Paradox Interactive/Victoria 3 — if your browser blocks hidden .local paths, symlink it into a visible folder." : ""))
-      : ("O Chrome/Edge bloqueia selecionar pastas raiz/do sistema (como Documentos, OneDrive, Program Files ou ~/.local) direto. Abra DENTRO de Paradox Interactive › Victoria 3 primeiro e clique em Selecionar pasta."
-        + (isLinux ? " No Linux, a pasta de usuário do Victoria 3 fica em ~/.local/share/Paradox Interactive/Victoria 3 — se o navegador bloquear caminhos ocultos .local, crie um atalho/symlink numa pasta visível." : ""));
+    return uiDynFmt("jp_fix_pickerSystemRoot", {},
+      "Chrome/Edge blocks selecting root or system folders (like Documents, OneDrive, Program Files, or ~/.local) directly. Open INTO Paradox Interactive › Victoria 3 first and click Select Folder.",
+      "O Chrome/Edge bloqueia selecionar pastas raiz/do sistema (como Documentos, OneDrive, Program Files ou ~/.local) direto. Abra DENTRO de Paradox Interactive › Victoria 3 primeiro e clique em Selecionar pasta.")
+      + (isLinux ? " " + uiDynFmt("jp_fix_pickerLinuxHint", {},
+        "On Linux, Victoria 3's user folder is ~/.local/share/Paradox Interactive/Victoria 3 — if your browser blocks hidden .local paths, symlink it into a visible folder.",
+        "No Linux, a pasta de usuário do Victoria 3 fica em ~/.local/share/Paradox Interactive/Victoria 3 — se o navegador bloquear caminhos ocultos .local, crie um atalho/symlink numa pasta visível.") : "");
   }
   if (name === "NotAllowedError") {
     if (rawMsg && /Controlled folder access|Acesso a pastas controlado/i.test(rawMsg)) return rawMsg;
-    return isEn
-      ? 'Folder read/write access was denied. Click "Select folder" again and choose "Edit files" when asked. On Windows, if it still fails, check Windows Security › Ransomware protection › Controlled folder access (or pause OneDrive sync on Documents).'
-      : 'O acesso de leitura/escrita à pasta foi bloqueado. Clique em "Selecionar pasta" de novo e escolha "Editar arquivos" quando o navegador pedir. No Windows, se continuar falhando, confira Segurança do Windows › Proteção contra ransomware › Acesso a pastas controlado (ou pause o OneDrive em Documentos).';
+    return uiDynFmt("jp_fix_pickerNotAllowed", {},
+      'Folder read/write access was denied. Click "Select folder" again and choose "Edit files" when asked. On Windows, if it still fails, check Windows Security › Ransomware protection › Controlled folder access (or pause OneDrive sync on Documents).',
+      'O acesso de leitura/escrita à pasta foi bloqueado. Clique em "Selecionar pasta" de novo e escolha "Editar arquivos" quando o navegador pedir. No Windows, se continuar falhando, confira Segurança do Windows › Proteção contra ransomware › Acesso a pastas controlado (ou pause o OneDrive em Documentos).');
   }
-  return rawMsg || name || String(e || (isEn ? "Unknown error selecting folder." : "Erro desconhecido ao selecionar a pasta."));
+  return rawMsg || name || String(e || uiDynFmt("jp_fix_unknownFolderErr", {}, "Unknown error selecting folder.", "Erro desconhecido ao selecionar a pasta."));
 }
 
 async function activateDirectoryHandle(handle) {
   const errEl = document.getElementById("step1Error");
-  const isEn = typeof getUiLang === "function" && getUiLang() === "en";
   if (errEl) { errEl.style.display = "none"; errEl.textContent = ""; }
 
   const perm = await ensureHandleReadWritePermission(handle);
   if (perm !== "granted") {
-    const permErr = new Error(isEn
-      ? 'Read/write permission was not granted. Click "Select folder" again and choose "Edit files" when the browser asks.'
-      : 'Permissão de leitura e escrita não concedida. Clique em "Selecionar pasta" de novo e escolha "Editar arquivos" quando o navegador pedir.');
+    const permErr = new Error(uiDynFmt("jp_fix_permNotGranted", {},
+      'Read/write permission was not granted. Click "Select folder" again and choose "Edit files" when the browser asks.',
+      'Permissão de leitura e escrita não concedida. Clique em "Selecionar pasta" de novo e escolha "Editar arquivos" quando o navegador pedir.'));
     permErr.name = "NotAllowedError";
     throw permErr;
   }
@@ -10303,9 +10302,9 @@ async function connectFolder() {
         if (bn) bn.style.display = "block";
         if (errEl) {
           errEl.style.display = "block";
-          errEl.textContent = isEn
-            ? "Steam's built-in browser blocked the folder picker. Open https://myfriendswontplayvic3.pages.dev in Google Chrome or Microsoft Edge."
-            : "O navegador interno da Steam bloqueou o seletor de pastas. Abra https://myfriendswontplayvic3.pages.dev no Google Chrome ou Microsoft Edge.";
+          errEl.textContent = uiDynFmt("jp_fix_steamPickerBlocked", {},
+            "Steam's built-in browser blocked the folder picker. Open https://myfriendswontplayvic3.pages.dev in Google Chrome or Microsoft Edge.",
+            "O navegador interno da Steam bloqueou o seletor de pastas. Abra https://myfriendswontplayvic3.pages.dev no Google Chrome ou Microsoft Edge.");
         }
       } else if ((typeof isOperaBrowser === "function" && isOperaBrowser()) || (typeof isBraveBrowser === "function" && isBraveBrowser())) {
         try { renderBrowserSupportNotice(false); } catch {}
@@ -10313,15 +10312,15 @@ async function connectFolder() {
         if (bn) bn.style.display = "block";
         if (errEl) {
           errEl.style.display = "block";
-          errEl.textContent = isEn
-            ? "Your browser closed the folder permission silently. Open https://myfriendswontplayvic3.pages.dev in Google Chrome or Microsoft Edge."
-            : "Seu navegador encerrou a permissão de pasta silenciosamente. Abra https://myfriendswontplayvic3.pages.dev no Google Chrome ou Microsoft Edge.";
+          errEl.textContent = uiDynFmt("jp_fix_silentPermClosed", {},
+            "Your browser closed the folder permission silently. Open https://myfriendswontplayvic3.pages.dev in Google Chrome or Microsoft Edge.",
+            "Seu navegador encerrou a permissão de pasta silenciosamente. Abra https://myfriendswontplayvic3.pages.dev no Google Chrome ou Microsoft Edge.");
         }
       } else if (elapsedMs >= 1000 && errEl) {
         errEl.style.display = "block";
-        errEl.textContent = isEn
-          ? 'Folder selection was cancelled before completion. Open INSIDE Documents › Paradox Interactive › Victoria 3 (not the Steam install folder), click "Select Folder", and then click "Edit files" on the browser popup (or use Google Chrome / Microsoft Edge if it keeps looping).'
-          : 'A seleção da pasta foi cancelada antes de concluir. Entre DENTRO de Documentos › Paradox Interactive › Victoria 3 (não a pasta da Steam), clique em "Selecionar pasta" e clique em "Editar arquivos" no popup do navegador (ou use Google Chrome / Microsoft Edge se continuar voltando).';
+        errEl.textContent = uiDynFmt("jp_fix_pickCancelled", {},
+          'Folder selection was cancelled before completion. Open INSIDE Documents › Paradox Interactive › Victoria 3 (not the Steam install folder), click "Select Folder", and then click "Edit files" on the browser popup (or use Google Chrome / Microsoft Edge if it keeps looping).',
+          'A seleção da pasta foi cancelada antes de concluir. Entre DENTRO de Documentos › Paradox Interactive › Victoria 3 (não a pasta da Steam), clique em "Selecionar pasta" e clique em "Editar arquivos" no popup do navegador (ou use Google Chrome / Microsoft Edge se continuar voltando).');
       }
       return;
     }
@@ -10358,9 +10357,9 @@ async function reconnectSavedFolder() {
     if (!saved) {
       if (errEl) {
         errEl.style.display = "block";
-        errEl.textContent = isEn
-          ? 'No saved folder in this browser. Click "Choose another folder..." and select Documents › Paradox Interactive › Victoria 3.'
-          : 'Nenhuma pasta salva neste navegador. Clique em "Escolher outra pasta..." e selecione Documentos › Paradox Interactive › Victoria 3.';
+        errEl.textContent = uiDynFmt("jp_fix_noSavedFolder", {},
+          'No saved folder in this browser. Click "Choose another folder..." and select Documents › Paradox Interactive › Victoria 3.',
+          'Nenhuma pasta salva neste navegador. Clique em "Escolher outra pasta..." e selecione Documentos › Paradox Interactive › Victoria 3.');
       }
       return;
     }
@@ -10372,9 +10371,9 @@ async function reconnectSavedFolder() {
       if (errEl) {
         errEl.style.display = "block";
         const detail = formatFolderPickerError(e, isEn);
-        errEl.textContent = isEn
-          ? `Could not reopen the saved folder (${detail}). Click "Choose another folder..." and select Documents › Paradox Interactive › Victoria 3.`
-          : `Não consegui reabrir a pasta salva (${detail}). Clique em "Escolher outra pasta..." e selecione Documentos › Paradox Interactive › Victoria 3.`;
+        errEl.textContent = uiDynFmt("jp_fix_reopenFailed", { detail },
+          `Could not reopen the saved folder (${detail}). Click "Choose another folder..." and select Documents › Paradox Interactive › Victoria 3.`,
+          `Não consegui reabrir a pasta salva (${detail}). Clique em "Escolher outra pasta..." e selecione Documentos › Paradox Interactive › Victoria 3.`);
       }
     }
   } finally {
@@ -10394,9 +10393,9 @@ async function connectWorkshopModFolder() {
     if (perm !== "granted") {
       if (errEl) {
         errEl.style.display = "block";
-        errEl.textContent = isEn
-          ? 'Read/write permission was not granted for the mod folder. Try again and click "Edit files" when asked.'
-          : 'Permissão de leitura e escrita não concedida para a pasta do mod. Tente de novo e clique em "Editar arquivos" quando o navegador pedir.';
+        errEl.textContent = uiDynFmt("jp_fix_modPermNotGranted", {},
+          'Read/write permission was not granted for the mod folder. Try again and click "Edit files" when asked.',
+          'Permissão de leitura e escrita não concedida para a pasta do mod. Tente de novo e clique em "Editar arquivos" quando o navegador pedir.');
       }
       return;
     }
@@ -10416,9 +10415,9 @@ async function connectWorkshopModFolder() {
     if (!wsHandle) {
       if (errEl) {
         errEl.style.display = "block";
-        errEl.textContent = isEn
-          ? "Could not find My Friends Won't Play Vic 3 in that folder. Make sure you are subscribed on Steam Workshop and select steamapps\\workshop\\content\\529340 (or the mod's numbered folder inside it)."
-          : "Não encontrei o mod My Friends Won't Play Vic 3 nessa pasta. Confira se você está inscrito na Steam Workshop e selecione steamapps\\workshop\\content\\529340 (ou a subpasta numérica do mod).";
+        errEl.textContent = uiDynFmt("jp_fix_modNotFound", {},
+          "Could not find My Friends Won't Play Vic 3 in that folder. Make sure you are subscribed on Steam Workshop and select steamapps\\workshop\\content\\529340 (or the mod's numbered folder inside it).",
+          "Não encontrei o mod My Friends Won't Play Vic 3 nessa pasta. Confira se você está inscrito na Steam Workshop e selecione steamapps\\workshop\\content\\529340 (ou a subpasta numérica do mod).");
       }
       return;
     }
@@ -10444,7 +10443,7 @@ async function connectWorkshopModFolder() {
     if (!e || e.name !== "AbortError") {
       if (errEl) {
         errEl.style.display = "block";
-        errEl.textContent = (isEn ? "Error linking mod folder: " : "Erro ao vincular pasta do mod: ") + formatFolderPickerError(e, isEn);
+        errEl.textContent = uiDynFmt("jp_fix_modLinkErr", { err: formatFolderPickerError(e, isEn) }, "Error linking mod folder: {err}", "Erro ao vincular pasta do mod: {err}");
       }
     }
   } finally {
@@ -10460,7 +10459,6 @@ async function testAiConnection() {
   const outEl = document.getElementById("testAiResult");
   const btn = document.getElementById("btnTestAi");
   const lbl = document.getElementById("btnTestAiLabel");
-  const isEn = typeof getUiLang === "function" && getUiLang() === "en";
   if (errEl) errEl.style.display = "none";
   const cfg = saveConfigLocal();
   // Testar conexão sempre limpa cooldowns antigos para testar a chave atual imediatamente
@@ -10475,12 +10473,12 @@ async function testAiConnection() {
       outEl.style.display = "block";
       outEl.style.background = "rgba(217,83,79,0.14)";
       outEl.style.color = "#ffb3b0";
-      outEl.textContent = isEn ? "Paste an API Key before testing the connection." : "Cole uma API Key antes de testar a conexão.";
+      outEl.textContent = uiDynFmt("jp_fix_pasteKeyFirst", {}, "Paste an API Key before testing the connection.", "Cole uma API Key antes de testar a conexão.");
     }
-    return { ok: false, error: isEn ? "Empty API Key." : "API Key vazia." };
+    return { ok: false, error: uiDynFmt("jp_fix_emptyApiKey", {}, "Empty API Key.", "API Key vazia.") };
   }
   if (btn) btn.disabled = true;
-  if (lbl) lbl.textContent = isEn ? "Testing…" : "Testando…";
+  if (lbl) lbl.textContent = uiDynFmt("jp_fix_testing", {}, "Testing…", "Testando…");
   try {
     const bulkRoute = resolveProviderForCall("bulk");
     const dmRoute = resolveProviderForCall("dm");
@@ -10489,14 +10487,14 @@ async function testAiConnection() {
     const keyWarn = [];
     const pk = ((document.getElementById("apiKeyInput") || {}).value || "").trim();
     if (currentProvider === "inception" && /^(AIza|AQ\.)/.test(pk)) {
-      keyWarn.push(isEn
-        ? "the key in the Inception field looks like a Gemini key (starts with AIza/AQ.)"
-        : "a chave no campo Inception parece ser do Gemini (começa com AIza/AQ.)");
+      keyWarn.push(uiDynFmt("jp_fix_warnInceptionKey", {},
+        "the key in the Inception field looks like a Gemini key (starts with AIza/AQ.)",
+        "a chave no campo Inception parece ser do Gemini (começa com AIza/AQ.)"));
     }
     if (currentProvider === "gemini" && /^sk[_-]/.test(pk)) {
-      keyWarn.push(isEn
-        ? "the key in the Gemini field looks like another provider's key (starts with sk_)"
-        : "a chave no campo Gemini parece ser de outro provedor (começa com sk_)");
+      keyWarn.push(uiDynFmt("jp_fix_warnGeminiKey", {},
+        "the key in the Gemini field looks like another provider's key (starts with sk_)",
+        "a chave no campo Gemini parece ser de outro provedor (começa com sk_)"));
     }
     let firstMeta = {};
     const testBothHybrid = (bulkRoute.provider !== dmRoute.provider) || (bulkRoute.provider === "gemini" && dmRoute.model !== bulkRoute.model);
@@ -10508,7 +10506,7 @@ async function testAiConnection() {
         { reasoningEffort: "instant", maxTokens: 900, callKind: "dm", geminiForDm: true, bypassCooldown: true, meta: mDm }
       );
       firstMeta = mDm;
-      parts.push(`${testBothHybrid ? (isEn ? "Chat/DM" : "Chat/DM") : (isEn ? "Provider" : "Provedor")}: ${mDm.model || dmRoute.provider} (${mDm.ms || 0} ms)`);
+      parts.push(`${testBothHybrid ? "Chat/DM" : uiDynFmt("jp_fix_providerLabel", {}, "Provider", "Provedor")}: ${mDm.model || dmRoute.provider} (${mDm.ms || 0} ms)`);
     }
     if (testBothHybrid && (bulkRoute.key || bulkRoute.geminiFallbackKey)) {
       const mBulk = {};
@@ -10518,7 +10516,7 @@ async function testAiConnection() {
         { reasoningEffort: "instant", maxTokens: 900, callKind: "bulk", bypassCooldown: true, meta: mBulk }
       );
       if (!firstMeta.model) firstMeta = mBulk;
-      parts.push(`${isEn ? "Background" : "Fundo"}: ${mBulk.model || bulkRoute.provider} (${mBulk.ms || 0} ms)`);
+      parts.push(`${uiDynFmt("jp_fix_backgroundLabel", {}, "Background", "Fundo")}: ${mBulk.model || bulkRoute.provider} (${mBulk.ms || 0} ms)`);
     } else if (!parts.length) {
       const mBulk = {};
       await callAiJson(
@@ -10527,7 +10525,7 @@ async function testAiConnection() {
         { reasoningEffort: "instant", maxTokens: 900, callKind: "bulk", bypassCooldown: true, meta: mBulk }
       );
       firstMeta = mBulk;
-      parts.push(`${isEn ? "Provider" : "Provedor"}: ${mBulk.model || bulkRoute.provider} (${mBulk.ms || 0} ms)`);
+      parts.push(`${uiDynFmt("jp_fix_providerLabel", {}, "Provider", "Provedor")}: ${mBulk.model || bulkRoute.provider} (${mBulk.ms || 0} ms)`);
     }
     if (outEl) {
       outEl.style.display = "block";
@@ -10538,15 +10536,16 @@ async function testAiConnection() {
       if (primaryFailed || keyWarn.length) {
         outEl.style.background = "rgba(217,164,65,0.14)";
         outEl.style.color = "#f0cf8a";
-        outEl.textContent = (isEn
-          ? `Warning: the selected provider FAILED and the backup answered (${parts.join(" · ")}). `
-          : `Atenção: o provedor escolhido FALHOU e a resposta veio da chave extra (${parts.join(" · ")}). `)
+        outEl.textContent = uiDynFmt("jp_fix_warnPrimaryFailed", { parts: parts.join(" · ") },
+          `Warning: the selected provider FAILED and the backup answered (${parts.join(" · ")}). `,
+          `Atenção: o provedor escolhido FALHOU e a resposta veio da chave extra (${parts.join(" · ")}). `)
           + (keyWarn.length ? keyWarn.join("; ") + ". " : "")
-          + (fb.length ? (isEn ? "Reason: " : "Motivo: ") + sanitizeSecretText(fb.join(" | ")).slice(0, 220) : "");
+          + (fb.length ? uiDynFmt("jp_fix_reasonLabel", {}, "Reason: ", "Motivo: ") + sanitizeSecretText(fb.join(" | ")).slice(0, 220) : "");
       } else {
-        outEl.textContent = isEn
-          ? `Connection OK — ${parts.join(" · ")}${cfg.backupGeminiKey ? " · backup Gemini ready" : ""}`
-          : `Conexão OK — ${parts.join(" · ")}${cfg.backupGeminiKey ? " · Gemini extra pronta" : ""}`;
+        const backupTxt = cfg.backupGeminiKey ? uiDynFmt("jp_fix_backupReady", {}, " · backup Gemini ready", " · Gemini extra pronta") : "";
+        outEl.textContent = uiDynFmt("jp_fix_connOk", { parts: parts.join(" · "), backup: backupTxt },
+          `Connection OK — ${parts.join(" · ")}${backupTxt}`,
+          `Conexão OK — ${parts.join(" · ")}${backupTxt}`);
       }
     }
     return { ok: true, model: firstMeta.model, ms: firstMeta.ms };
@@ -10556,12 +10555,12 @@ async function testAiConnection() {
       outEl.style.display = "block";
       outEl.style.background = "rgba(217,83,79,0.14)";
       outEl.style.color = "#ffb3b0";
-      outEl.textContent = (isEn ? "Test failed: " : "Falha no teste: ") + safeMsg;
+      outEl.textContent = uiDynFmt("jp_fix_testFailed", {}, "Test failed: ", "Falha no teste: ") + safeMsg;
     }
     return { ok: false, error: safeMsg };
   } finally {
     if (btn) btn.disabled = false;
-    if (lbl) lbl.textContent = (typeof getUiLang === "function" && getUiLang() === "en") ? "Test connection" : "Testar conexão";
+    if (lbl) lbl.textContent = uiDynFmt("jp_fix_testConnBtn", {}, "Test connection", "Testar conexão");
   }
 }
 
@@ -10576,9 +10575,9 @@ async function validateAndFinishSetup() {
     const s1Err = document.getElementById("step1Error");
     if (s1Err) {
       s1Err.style.display = "block";
-      s1Err.textContent = isEn
-        ? "Select your Victoria 3 folder first before connecting your API key."
-        : "Selecione primeiro a pasta do Victoria 3 antes de conectar sua API Key.";
+      s1Err.textContent = uiDynFmt("jp_fix_selectVic3First", {},
+        "Select your Victoria 3 folder first before connecting your API key.",
+        "Selecione primeiro a pasta do Victoria 3 antes de conectar sua API Key.");
     }
     return;
   }
@@ -10593,14 +10592,14 @@ async function validateAndFinishSetup() {
   } catch {}
   if (!cfg.key && !cfg.backupGeminiKey && !cfg.compatKey) {
     errEl.style.display = "block";
-    errEl.textContent = isEn
-      ? "Paste your API Key in the field above before continuing."
-      : "Cole sua API Key no campo acima antes de continuar.";
+    errEl.textContent = uiDynFmt("jp_fix_pasteKeyAbove", {},
+      "Paste your API Key in the field above before continuing.",
+      "Cole sua API Key no campo acima antes de continuar.");
     return;
   }
 
   btn.disabled = true;
-  document.getElementById("btnConnectAiLabel").textContent = isEn ? "Connecting…" : "Conectando…";
+  document.getElementById("btnConnectAiLabel").textContent = uiDynFmt("jp_fix_connectingAi", {}, "Connecting…", "Conectando…");
 
   try {
     await callAiJson(
@@ -10610,7 +10609,7 @@ async function validateAndFinishSetup() {
     );
 
     const spec = PROVIDER_SPECS[cfg.provider] || PROVIDER_SPECS.gemini;
-    const pLabel = (isEn && cfg.provider === "openai_compat") ? "OpenAI-Compatible" : spec.label;
+    const pLabel = (cfg.provider === "openai_compat") ? uiDynFmt("jp_fix_openaiCompat", {}, "OpenAI-Compatible", "Compatível com OpenAI") : spec.label;
     dynamicFields.bridgeStatus = "CONNECTED";
     dynamicFields.beat = (dynamicFields.beat + 1) % 999999;
     dynamicFields.bridgeBadge = isEn ? `#P AI Connected (${pLabel})#!` : `#P IA Conectada (${pLabel})#!`;
@@ -10625,10 +10624,10 @@ async function validateAndFinishSetup() {
     goToStep(3);
   } catch (e) {
     errEl.style.display = "block";
-    errEl.textContent = (isEn ? "Invalid or rejected API Key: " : "Chave inválida ou recusada pelo provedor: ") + sanitizeSecretText(e && e.message || e);
+    errEl.textContent = uiDynFmt("jp_fix_keyRejected", {}, "Invalid or rejected API Key: ", "Chave inválida ou recusada pelo provedor: ") + sanitizeSecretText(e && e.message || e);
   } finally {
     btn.disabled = false;
-    document.getElementById("btnConnectAiLabel").textContent = (typeof getUiLang === "function" && getUiLang() === "en") ? "Connect to Cabinet" : "Conectar ao Gabinete";
+    document.getElementById("btnConnectAiLabel").textContent = uiDynFmt("jp_fix_connectCabinetBtn", {}, "Connect to Cabinet", "Conectar ao Gabinete");
   }
 }
 
