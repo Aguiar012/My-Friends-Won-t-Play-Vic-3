@@ -22794,34 +22794,31 @@ function renderPowerDossier(tag, a, hist, playerTag, allPromises, tagName) {
   for (const dec of decs) {
     if (dec.status === "discarded" || !acts.length) {
       tableRows.push({
-        what: `[${dec.kind || "decisão"}] ${dec.type || dec.label || ""}${dec.target ? " · " + dec.target : ""}`,
+        what: `[${dec.kind || uiDynFmt("jp_fix_decKindDefault", {}, "decision", "decisão")}] ${dec.type || dec.label || ""}${dec.target ? " · " + dec.target : ""}`,
         why: dec.why || dec.params || "",
         cmds: dec.sgui ? [dec.sgui] : [],
         status: dec.status === "discarded" ? "discarded" : "executed",
         time: "",
-        log: dec.status === "discarded" ? (dec.why || "bloqueado pelas regras") : (dec.status || "aceita")
+        log: dec.status === "discarded" ? (dec.why || uiDynFmt("jp_fix_blockedByRules", {}, "blocked by the rules", "bloqueado pelas regras")) : (dec.status || uiDynFmt("jp_fix_decAccepted", {}, "accepted", "aceita"))
       });
     }
   }
   for (const rj of rejs) {
     const txt = typeof rj === "string" ? rj : `${rj.kind}: ${rj.why}`;
     if (tableRows.some(r => r.status === "discarded" && (txt.includes(r.why || "@@@") || (r.log && txt.includes(r.log))))) continue;
-    tableRows.push({ what: typeof rj === "string" ? rj : (rj.kind || "Decisão descartada"), why: typeof rj === "string" ? "" : (rj.why || ""), cmds: [], status: "discarded", time: "", log: "descartada pelo validador" });
+    tableRows.push({ what: typeof rj === "string" ? rj : (rj.kind || uiDynFmt("jp_fix_decDiscardedFallback", {}, "Discarded decision", "Decisão descartada")), why: typeof rj === "string" ? "" : (rj.why || ""), cmds: [], status: "discarded", time: "", log: uiDynFmt("jp_fix_rejectedByValidator", {}, "rejected by the validator", "descartada pelo validador") });
   }
   if (tableRows.length) {
     const secActs = mkEl("div", "sec");
     const okN = tableRows.filter(r => r.status === "executed").length;
     const noN = tableRows.filter(r => r.status === "discarded").length;
-    const actHead = mkEl("div", "sec-t", en ? "Decisions this turn" : "Decisões deste turno");
-    actHead.appendChild(mkEl("span", "meta", en
-      ? `${tableRows.length} decided · ${okN} executed${noN ? " · " + noN + " discarded" : ""}`
-      : `${tableRows.length} decidida(s) · ${okN} executada(s)${noN ? " · " + noN + " descartada(s)" : ""}`));
+    const actHead = mkEl("div", "sec-t", uiDynFmt("jp_fix_decisionsThisTurn", {}, "Decisions this turn", "Decisões deste turno"));
+    actHead.appendChild(mkEl("span", "meta", uiDynFmt("jp_fix_decidedCount", { total: tableRows.length, ok: okN }, `${tableRows.length} decided · ${okN} executed`, `${tableRows.length} decidida(s) · ${okN} executada(s)`)
+      + (noN ? uiDynFmt("jp_fix_discardedCount", { no: noN }, ` · ${noN} discarded`, ` · ${noN} descartada(s)`) : "")));
     secActs.appendChild(actHead);
 
     const tbl = mkEl("table", "acts");
-    tbl.innerHTML = en
-      ? "<thead><tr><th>Action</th><th>In-game commands</th><th>Result</th></tr></thead>"
-      : "<thead><tr><th>Ação</th><th>Comandos no jogo</th><th>Resultado</th></tr></thead>";
+    tbl.innerHTML = `<thead><tr><th>${uiDynFmt("jp_fix_thAction", {}, "Action", "Ação")}</th><th>${uiDynFmt("jp_fix_thCommands", {}, "In-game commands", "Comandos no jogo")}</th><th>${uiDynFmt("jp_fix_thResult", {}, "Result", "Resultado")}</th></tr></thead>`;
     const tb = document.createElement("tbody");
     for (const r of tableRows) {
       const tr = document.createElement("tr");
@@ -22842,13 +22839,13 @@ function renderPowerDossier(tag, a, hist, playerTag, allPromises, tagName) {
       const td3 = document.createElement("td");
       if (r.status === "executed") {
         td3.className = "ok";
-        td3.appendChild(document.createTextNode(`${en ? "executed" : "executada"}${r.time ? " " + r.time : ""}`));
+        td3.appendChild(document.createTextNode(`${uiDynFmt("jp_fix_rowExecuted", {}, "executed", "executada")}${r.time ? " " + r.time : ""}`));
       } else if (r.status === "discarded") {
         td3.className = "no";
-        td3.appendChild(document.createTextNode(en ? "discarded" : "descartada"));
+        td3.appendChild(document.createTextNode(uiDynFmt("jp_fix_rowDiscarded", {}, "discarded", "descartada")));
       } else {
         td3.className = "pend";
-        td3.appendChild(document.createTextNode(en ? "queued" : "na fila"));
+        td3.appendChild(document.createTextNode(uiDynFmt("jp_fix_rowQueued", {}, "queued", "na fila")));
       }
       if (r.log) {
         const sub = mkEl("div", "why", r.log);
@@ -22864,19 +22861,18 @@ function renderPowerDossier(tag, a, hist, playerTag, allPromises, tagName) {
 
   // 6) Evento ao jogador (se houver neste turno)
   if (latest.dispatch) {
-    const isEn = typeof getUiLang === "function" && getUiLang() === "en";
     const d = latest.dispatch;
     const secDisp = mkEl("div", "sec");
-    secDisp.appendChild(mkEl("div", "sec-t", isEn ? "Event sent to you" : "Evento enviado a você"));
+    secDisp.appendChild(mkEl("div", "sec-t", uiDynFmt("jp_fix_evtSentToYou", {}, "Event sent to you", "Evento enviado a você")));
     const card = mkEl("div", "dispatch-card");
     const dHead = mkEl("div", "dispatch-head");
-    dHead.appendChild(mkEl("strong", "", `“${d.title || (isEn ? "Diplomatic event" : "Evento diplomático")}”`));
+    dHead.appendChild(mkEl("strong", "", `“${d.title || uiDynFmt("jp_fix_evtDiplomatic", {}, "Diplomatic event", "Evento diplomático")}”`));
     const dCls = d.status === "shown" ? "t-good" : d.status === "discarded" ? "t-bad" : "t-warn";
     const dLbl = d.status === "shown"
-      ? (isEn ? "shown in game" : "na sua tela")
+      ? uiDynFmt("jp_fix_evtShownInGame", {}, "shown in game", "na sua tela")
       : d.status === "discarded"
-        ? `${isEn ? "skipped" : "descartado"}${d.why ? ": " + d.why : ""}`
-        : (isEn ? "queued" : "aguardando entrega");
+        ? `${uiDynFmt("jp_fix_evtSkipped", {}, "skipped", "descartado")}${d.why ? ": " + d.why : ""}`
+        : uiDynFmt("jp_fix_evtQueued", {}, "queued", "aguardando entrega");
     dHead.appendChild(mkEl("span", `tag ${dCls}`, dLbl));
     card.appendChild(dHead);
     if (d.desc) card.appendChild(mkEl("div", "", d.desc));
@@ -22884,11 +22880,11 @@ function renderPowerDossier(tag, a, hist, playerTag, allPromises, tagName) {
       d.options.forEach((op, idx) => {
         const letter = "ABCD"[idx] || String(idx + 1);
         const kitTxt = (op.kits || []).map(k => `${k.kit} ${"I".repeat(k.tier || 1)}`).join(", ");
-        card.appendChild(mkEl("div", "dispatch-opt", `${letter}) ${op.text}${kitTxt ? (isEn ? " · effects: " : " · efeitos: ") + kitTxt : ""}`));
+        card.appendChild(mkEl("div", "dispatch-opt", `${letter}) ${op.text}${kitTxt ? uiDynFmt("jp_fix_evtEffects", {}, " · effects: ", " · efeitos: ") + kitTxt : ""}`));
       });
     }
     if (d.playerChoice) {
-      card.appendChild(mkEl("div", "dbg-gamelog", `${isEn ? "Your choice" : "Sua escolha"} (${fmtClockTime(d.playerChoice.at)}): [${String(d.playerChoice.opt || "").toUpperCase()}] ${d.playerChoice.text || ""}`));
+      card.appendChild(mkEl("div", "dbg-gamelog", `${uiDynFmt("jp_fix_yourChoice", {}, "Your choice", "Sua escolha")} (${fmtClockTime(d.playerChoice.at)}): [${String(d.playerChoice.opt || "").toUpperCase()}] ${d.playerChoice.text || ""}`));
     }
     secDisp.appendChild(card);
     frag.appendChild(secDisp);
@@ -22896,18 +22892,17 @@ function renderPowerDossier(tag, a, hist, playerTag, allPromises, tagName) {
 
   // 7) Mensagens enviadas neste turno
   if (Array.isArray(latest.messages) && latest.messages.length) {
-    const isEn = typeof getUiLang === "function" && getUiLang() === "en";
     const secMsg = mkEl("div", "sec");
-    secMsg.appendChild(mkEl("div", "sec-t", isEn ? "Diplomatic messages" : "Mensagens diplomáticas"));
+    secMsg.appendChild(mkEl("div", "sec-t", uiDynFmt("jp_fix_msgSection", {}, "Diplomatic messages", "Mensagens diplomáticas")));
     const mList = mkEl("div", "promises");
     for (const m of latest.messages) {
       const row = mkEl("div", "prom");
       row.appendChild(countryFlagEl(m.to, 22));
       const mid = mkEl("div", "");
-      mid.appendChild(mkEl("div", "who", `${cName} → ${m.to === playerTag ? (isEn ? "You (" : "Você (") + playerTag + ")" : tagName(m.to)}`));
+      mid.appendChild(mkEl("div", "who", `${cName} → ${m.to === playerTag ? uiDynFmt("jp_fix_youParen", {}, "You (", "Você (") + playerTag + ")" : tagName(m.to)}`));
       mid.appendChild(mkEl("div", "txt", `“${m.text}”`));
       row.appendChild(mid);
-      row.appendChild(mkEl("span", "tag t-mute", m.mood || (isEn ? "message" : "mensagem")));
+      row.appendChild(mkEl("span", "tag t-mute", m.mood || uiDynFmt("jp_fix_msgDefault", {}, "message", "mensagem")));
       mList.appendChild(row);
     }
     secMsg.appendChild(mList);
@@ -22918,26 +22913,28 @@ function renderPowerDossier(tag, a, hist, playerTag, allPromises, tagName) {
   const relProms = allPromises.filter(p => p && (p.from === tag || p.to === tag));
   if (relProms.length) {
     const secPr = mkEl("div", "sec");
-    secPr.appendChild(mkEl("div", "sec-t", en ? "Book of promises" : "Livro de promessas"));
+    secPr.appendChild(mkEl("div", "sec-t", uiDynFmt("jp_fix_promBook", {}, "Book of promises", "Livro de promessas")));
     const pGrid = mkEl("div", "promises");
     for (const pr of relProms.slice(-6).reverse()) {
       const row = mkEl("div", "prom");
       const pCls = pr.status === "kept" ? "t-good" : pr.status === "broken" ? "t-bad" : "t-warn";
-      const pLbl = en
-        ? (pr.status === "kept" ? "Kept" : pr.status === "broken" ? "Broken" : "Pending")
-        : (pr.status === "kept" ? "Cumprida" : pr.status === "broken" ? "Quebrada" : "Pendente");
+      const pLbl = pr.status === "kept"
+        ? uiDynFmt("jp_fix_promKept", {}, "Kept", "Cumprida")
+        : pr.status === "broken"
+          ? uiDynFmt("jp_fix_promBroken", {}, "Broken", "Quebrada")
+          : uiDynFmt("jp_fix_promPending", {}, "Pending", "Pendente");
       row.appendChild(mkEl("span", `tag ${pCls}`, pLbl));
       const mid = mkEl("div", "");
       const who = mkEl("div", "who");
       who.appendChild(countryFlagEl(pr.from, 16));
-      who.appendChild(document.createTextNode(`${pr.from === playerTag ? (en ? "You" : "Você") : tagName(pr.from)} → `));
+      who.appendChild(document.createTextNode(`${pr.from === playerTag ? uiDynFmt("jp_fix_you", {}, "You", "Você") : tagName(pr.from)} → `));
       who.appendChild(countryFlagEl(pr.to, 16));
-      who.appendChild(document.createTextNode(pr.to === playerTag ? (en ? "You" : "Você") : tagName(pr.to)));
+      who.appendChild(document.createTextNode(pr.to === playerTag ? uiDynFmt("jp_fix_you", {}, "You", "Você") : tagName(pr.to)));
       mid.appendChild(who);
-      const prevAttr = pr.madeByPrevRuler ? ` · ${en ? "previous ruler" : "antecessor"}: ${pr.madeByPrevRuler}` : (pr.toPrevRuler ? ` · ${en ? "to previous ruler" : "ao antecessor"}: ${pr.toPrevRuler}` : "");
-      mid.appendChild(mkEl("div", "txt", `“${pr.summary}” · ${en ? "deadline" : "prazo"} m#${pr.dueMonth ?? "?"}${prevAttr}`));
+      const prevAttr = pr.madeByPrevRuler ? ` · ${uiDynFmt("jp_fix_prevRulerTag", {}, "previous ruler", "antecessor")}: ${pr.madeByPrevRuler}` : (pr.toPrevRuler ? ` · ${uiDynFmt("jp_fix_toPrevRulerTag", {}, "to previous ruler", "ao antecessor")}: ${pr.toPrevRuler}` : "");
+      mid.appendChild(mkEl("div", "txt", `“${pr.summary}” · ${uiDynFmt("jp_fix_deadline", {}, "deadline", "prazo")} m#${pr.dueMonth ?? "?"}${prevAttr}`));
       row.appendChild(mid);
-      row.appendChild(mkEl("span", "dbg-meta", pr.resolvedNote || (pr.status === "open" ? (en ? "tracking" : "em acompanhamento") : `m#${pr.resolvedMonth ?? "?"}`)));
+      row.appendChild(mkEl("span", "dbg-meta", pr.resolvedNote || (pr.status === "open" ? uiDynFmt("jp_fix_tracking", {}, "tracking", "em acompanhamento") : `m#${pr.resolvedMonth ?? "?"}`)));
       pGrid.appendChild(row);
     }
     secPr.appendChild(pGrid);
