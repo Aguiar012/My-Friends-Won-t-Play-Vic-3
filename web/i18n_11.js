@@ -3243,6 +3243,42 @@
     }
   }
 
+  // [jp_fix_c] 日本語化C: プロバイダー/プリセットの表示文言 (ja のみ。en/pt は呼び出し側の fallback)
+  const JP_FIX_11_C = {
+    jp_fix_c_prov_groq_hint: { ja: "Groqの無料プラン: 1分あたりの上限を超えないよう、個人チャットと外交イベントでのみ使います。バックグラウンドの処理は予備のGeminiキーを自動で使います。" },
+    jp_fix_c_prov_groq_keyLabel: { ja: "無料キーを取得 (Groq) ↗" },
+    jp_fix_c_prov_openrouter_hint: { ja: "OpenRouterの無料枠: :free モデルで1日あたり約50リクエストです。" },
+    jp_fix_c_prov_openrouter_keyLabel: { ja: "無料キーを取得 (OpenRouter) ↗" },
+    jp_fix_c_prov_openrouter_nemotron_hint: { ja: "OpenRouterの無料枠 (Nemotron 3 Ultra): 1日あたり約50リクエストです。" },
+    jp_fix_c_prov_openrouter_nemotron_keyLabel: { ja: "無料キーを取得 (OpenRouter) ↗" },
+    jp_fix_c_prov_deepseek_hint: { ja: "DeepSeek (従量課金): 長いキャンペーンでもコストパフォーマンスが非常に高いです。" },
+    jp_fix_c_prov_deepseek_keyLabel: { ja: "APIキーを取得 (DeepSeek) ↗" },
+    jp_fix_c_prov_mistral_hint: { ja: "Mistral API: バックグラウンド処理と外交チャットの両方で使えます。" },
+    jp_fix_c_prov_mistral_keyLabel: { ja: "APIキーを取得 (Mistral) ↗" },
+    jp_fix_c_prov_together_hint: { ja: "Together AI: 高速なオープンウェイトモデルを使えます。" },
+    jp_fix_c_prov_together_keyLabel: { ja: "APIキーを取得 (Together) ↗" },
+    jp_fix_c_prov_custom_label: { ja: "カスタムAPI" },
+    jp_fix_c_prov_custom_hint: { ja: "OpenAI互換のベースURL (/v1/chat/completions) と、正確なモデルIDを入力してください。" },
+    jp_fix_c_prov_custom_keyLabel: { ja: "無料の例 (OpenRouter) ↗" },
+    jp_fix_c_prov_openai_compat_label: { ja: "OpenAI互換" },
+    jp_fix_c_pkey_title: { ja: "{name}のAPIキー" },
+    jp_fix_c_wiz_ready: { ja: "{p} 準備完了" },
+    jp_fix_c_wiz_addkey: { ja: "{p} のAPIキーを追加してください" },
+    jp_fix_c_model_gemini_hybrid: { ja: "自動 · おすすめ (品質と無料枠のバランスが最適)" },
+    jp_fix_c_model_gemini_3_5_flash_lite: { ja: "gemini-3.5-flash-lite (高速 · 1日500回)" },
+    jp_fix_c_model_gemini_3_1_flash_lite: { ja: "gemini-3.1-flash-lite (高速の予備 · 1日500回)" },
+    jp_fix_c_model_gemini_4_hydrogen: { ja: "gemini-4-hydrogen (最も賢い · 1日20回)" },
+    jp_fix_c_model_gemini_3_6_flash: { ja: "gemini-3.6-flash (高品質で高速 · 1日20回)" },
+    jp_fix_c_model_gemini_3_flash_preview: { ja: "gemini-3-flash-preview (バランス型 · 1日20回)" },
+    jp_fix_c_model_gemini_4_live: { ja: "gemini-4-live (リアルタイム · 最速 · 1日の上限なし)" },
+    jp_fix_c_model_gemini_3_8_live: { ja: "gemini-3.8-live (リアルタイム · 1日の上限なし)" },
+    jp_fix_c_model_gemini_3_1_flash_live_preview: { ja: "gemini-3.1-flash-live-preview (リアルタイム · 1日の上限なし)" },
+    jp_fix_c_model_mercury_3: { ja: "mercury-3 (超高速 · 2026/12/28まで)" }
+  };
+  for (const [key, vals] of Object.entries(JP_FIX_11_C)) {
+    if (UI_DYN_11.ja) UI_DYN_11.ja[key] = vals.ja;
+  }
+
   const GAME_LOC_11_FULL = {
     l_english: {
       moodConfidentAmbitious: "Confident & ambitious",

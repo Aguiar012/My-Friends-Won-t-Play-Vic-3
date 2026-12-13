@@ -6165,6 +6165,10 @@ const PROVIDER_SPECS = {
     ]
   }
 };
+// [jp_fix_c] 日本語UIでは ja 辞書 (jp_fix_c_prov_<id>_<field>) を優先し、無ければ従来の英語/ポルトガル語へ
+function provText(id, field, fbEn, fbPt) {
+  return uiDynFmt(`jp_fix_c_prov_${id}_${field}`, {}, fbEn, fbPt);
+}
 let providerKeysCache = { inception: "", openai_compat: "", gemini: "" };
 
 let currentProvider = "gemini";
@@ -7700,7 +7704,7 @@ function applyOpenAiPreset(presetId, opts = {}) {
     if (modEl && (p.model || !opts.keepExisting)) modEl.value = p.model;
   }
   const hintEl = document.getElementById("openaiPresetHint");
-  const hintTxt = (isEn && p.hintEn) ? p.hintEn : (p.hint || "");
+  const hintTxt = provText(pid, "hint", (p.hintEn || p.hint || ""), (p.hint || ""));
   if (hintEl) {
     hintEl.textContent = hintTxt;
     hintEl.style.display = hintTxt ? "block" : "none";
@@ -7721,11 +7725,11 @@ function applyOpenAiPreset(presetId, opts = {}) {
     const link = document.getElementById("getKeyLink");
     if (link && p.keyUrl) {
       link.href = p.keyUrl;
-      link.textContent = (isEn ? p.keyLabelEn : p.keyLabel) || uiDynFmt("jp_fix_getKeyLink", {}, "Get API Key ↗", "Gerar chave ↗");
+      link.textContent = provText(pid, "keyLabel", (p.keyLabelEn || ""), (p.keyLabel || "")) || uiDynFmt("jp_fix_getKeyLink", {}, "Get API Key ↗", "Gerar chave ↗");
     }
     const pkLbl = document.getElementById("primaryKeyLabel");
-    const pName = (isEn && p.labelEn) ? p.labelEn : p.label;
-    if (pkLbl) pkLbl.textContent = uiDynFmt("jp_fix_apiKeyLabel", { name: pName }, `${pName} API Key`, `Chave ${pName}`);
+    const pName = provText(pid, "label", (p.labelEn || p.label), p.label);
+    if (pkLbl) pkLbl.textContent = uiDynFmt("jp_fix_c_pkey_title", { name: pName }, `${pName} API Key`, `Chave ${pName}`);
   }
 }
 
@@ -7792,7 +7796,7 @@ function selectProvider(prov, preferredModel = null) {
     for (const m of spec.models) {
       const opt = document.createElement("option");
       opt.value = m.id;
-      opt.textContent = (enProvSpec && enProvSpec.models && enProvSpec.models[m.id]) || m.name;
+      opt.textContent = uiDynFmt(`jp_fix_c_model_${String(m.id).replace(/[^a-zA-Z0-9]/g, "_")}`, {}, (enProvSpec && enProvSpec.models && enProvSpec.models[m.id]) || m.name, m.name);
       sel.appendChild(opt);
     }
     if (preferredModel && [...(sel.options || [])].some(o => o.value === preferredModel)) {
@@ -8056,7 +8060,7 @@ function renderLiveDashboard() {
     const lpEl = document.getElementById("liveProvider");
     if (lpEl && (!lpEl.textContent || lpEl.textContent.trim() === "—" || lpEl.textContent.trim() === "--")) {
       const pSpec = PROVIDER_SPECS[currentProvider];
-      const pLabel = (isEn && currentProvider === "openai_compat") ? "OpenAI-Compatible" : (pSpec ? pSpec.label : "");
+      const pLabel = (currentProvider === "openai_compat") ? provText("openai_compat", "label", "OpenAI-Compatible", pSpec ? pSpec.label : "") : (pSpec ? pSpec.label : "");
       const mVal = (document.getElementById("modelSelect") || {}).value || "";
       if (pLabel) lpEl.textContent = (mVal && mVal !== "gemini-hybrid") ? `${pLabel} (${mVal})` : pLabel;
     }
@@ -19572,7 +19576,8 @@ function renderWaitingGameCard() {
   const kTxt = document.getElementById("wgTxtKey");
   if (kStep && kIco && kTxt) {
     const activeProv = typeof currentProvider === "string" ? currentProvider : "gemini";
-    const provLabel = (typeof PROVIDER_SPECS === "object" && PROVIDER_SPECS[activeProv] && PROVIDER_SPECS[activeProv].label) || "Google Gemini";
+    const provLabelRaw = (typeof PROVIDER_SPECS === "object" && PROVIDER_SPECS[activeProv] && PROVIDER_SPECS[activeProv].label) || "";
+    const provLabel = provLabelRaw ? provText(activeProv, "label", provLabelRaw, provLabelRaw) : "Google Gemini";
     kStep.className = "wg-step " + (hasKey ? "done" : "pending");
     kIco.textContent = hasKey ? "✓" : "2";
     if (activeProv === "gemini") {
@@ -19581,8 +19586,8 @@ function renderWaitingGameCard() {
         : ud("wgKeyTodo", {}, "Add your Google Gemini API key", "Adicione sua chave do Google Gemini");
     } else {
       kTxt.textContent = hasKey
-        ? (isEn ? `${provLabel} ready` : `${provLabel} pronto`)
-        : (isEn ? `Add your ${provLabel} API key` : `Adicione sua chave do ${provLabel}`);
+        ? uiDynFmt("jp_fix_c_wiz_ready", { p: provLabel }, `${provLabel} ready`, `${provLabel} pronto`)
+        : uiDynFmt("jp_fix_c_wiz_addkey", { p: provLabel }, `Add your ${provLabel} API key`, `Adicione sua chave do ${provLabel}`);
     }
   }
 }
