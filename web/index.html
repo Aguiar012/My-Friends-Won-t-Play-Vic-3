@@ -3557,10 +3557,23 @@ function lsGet(k) {
   }
   return v;
 }
+// [FRENTE:anti_freeze] assinatura rápida (FNV-1a) do último valor gravado por chave: valor idêntico => pula a compressão LZW síncrona + setItem
+const _lsSigMap = new Map();
+function _lsSig(s) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return s.length + ":" + (h >>> 0);
+}
 function lsSet(k, v) {
   const sv = String(v);
-  const val = (/^vic3_ai_/.test(String(k)) && sv.length > 2000) ? LZ_MARK + lzCompressToUTF16(sv) : sv;
-  try { lsStore().setItem(k, val); }
+  const big = /^vic3_ai_/.test(String(k)) && sv.length > 2000;
+  let sig = null;
+  if (big) {
+    sig = _lsSig(sv);
+    try { if (_lsSigMap.get(k) === sig && lsStore().getItem(k) !== null) return; } catch {}
+  }
+  const val = big ? LZ_MARK + lzCompressToUTF16(sv) : sv;
+  try { lsStore().setItem(k, val); if (sig) _lsSigMap.set(k, sig); }
   catch (e) {
     // abre espaço tirando pontos de restauração antigos de OUTRAS campanhas e tenta de novo
     if (lsMakeRoom(k)) { try { lsStore().setItem(k, val); return; } catch (e2) { e = e2; } }
@@ -6175,10 +6188,21 @@ let pollRunning = false;
 // minute or less. Timers inside a Web Worker are not slowed that way, so a worker sends the "tick" and the page
 // reads the log on each message.
 function startPollLoop() {
+  // [FRENTE:anti_freeze] backoff adaptativo: sem mudança no debug.log o intervalo cresce 120ms -> 600ms; qualquer mudança volta a 120ms.
+  // O worker continua a 120ms (postMessage é barato); o gate fica aqui. Teto baixo (600ms) p/ não atrasar a detecção da janela de checksum.
+  let idleMs = 120, nextAt = 0;
   const tick = async () => {
     if (pollRunning) return;
+    const t0 = Date.now();
+    if (t0 < nextAt) return;
     pollRunning = true;
-    try { await pollDebugLog(false); } finally { pollRunning = false; }
+    const sig0 = debugLogOffset + "|" + debugLogHeadSig.length;
+    try { await pollDebugLog(false); } finally {
+      pollRunning = false;
+      const changed = sig0 !== (debugLogOffset + "|" + debugLogHeadSig.length);
+      idleMs = changed ? 120 : Math.min(600, Math.round(idleMs * 1.5));
+      nextAt = changed ? 0 : Date.now() + idleMs - 120;
+    }
   };
   if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   if (pollWorker) { pollWorker.terminate(); pollWorker = null; }
@@ -8981,9 +9005,11 @@ function ponteLogAppend(line) {
   ponteLogQueue.push(`[${ponteLogTimestamp()}] ${clean}\n`);
   return new Promise(resolve => {
     ponteLogWaiters.push(resolve);
-    if (!ponteLogFlushing) flushPonteLog();
+    // [FRENTE:anti_freeze] agrupa ~1s de linhas numa única gravação (antes: getFile+createWritable por linha)
+    if (!ponteLogFlushing && !ponteLogFlushTimer) ponteLogFlushTimer = setTimeout(() => { ponteLogFlushTimer = null; flushPonteLog(); }, 1000);
   });
 }
+let ponteLogFlushTimer = null;
 
 async function flushPonteLog() {
   if (ponteLogFlushing) return;
@@ -19626,7 +19652,7 @@ function councilCheckpoint(month) {
   if (!councilKey || !Number.isFinite(month)) return;
   const now = Date.now();
   const mark = councilKey + "|" + month;
-  if (councilCheckpoint._last === mark && now - (councilCheckpoint._at || 0) < 60000) return;
+  if (councilCheckpoint._last === mark && now - (councilCheckpoint._at || 0) < 300000) return;   // [FRENTE:anti_freeze] 1min -> 5min
   councilCheckpoint._last = mark; councilCheckpoint._at = now;
   try {
     councilPackExtras();
