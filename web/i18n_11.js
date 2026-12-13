@@ -3225,6 +3225,24 @@
     }
   }
 
+  // [jp_fix_a] index.html の画面表示文言を日本語化するためのキー(担当A)
+  const JP_FIX_11_A = {
+    jp_fix_a_clickToHide: { ja: "クリックして非表示", en: "Click to hide", pt: "Clique para esconder" },
+    jp_fix_a_providerFailBanner: { ja: "{prov} が {count} 回失敗しました。AIは Gemini の予備を使用中です。最後のエラー: {txt}", en: "{prov} failed {count}x: AIs are using the Gemini fallback. Last error: {txt}", pt: "{prov} falhou {count}x: as IAs estão usando a reserva Gemini. Último erro: {txt}" },
+    jp_fix_a_draftingDecree: { ja: "勅令を起草中: 「{text}」...", en: "Drafting decree: \"{text}\"...", pt: "Montando decreto: \"{text}\"..." },
+    jp_fix_a_decreeReady: { ja: "勅令の準備完了: ", en: "Decree ready: ", pt: "Decreto pronto: " },
+    jp_fix_a_errorPrefix: { ja: "エラー: ", en: "Error: ", pt: "Erro: " },
+    jp_fix_a_audienceWith: { ja: "謁見: ", en: "Audience with ", pt: "Audiência com " },
+    jp_fix_a_replyFromPrefix: { ja: "返信: ", en: "Reply from ", pt: "Resposta de " },
+    jp_fix_a_replySentSuffix: { ja: "の返答を送信しました", en: " sent.", pt: " enviada." },
+    jp_fix_a_audienceErrorPrefix: { ja: "謁見エラー: ", en: "Audience error: ", pt: "Erro na audiência: " }
+  };
+  for (const [key, vals] of Object.entries(JP_FIX_11_A)) {
+    for (const lc of ["ja", "en", "pt"]) {
+      if (UI_DYN_11[lc]) UI_DYN_11[lc][key] = vals[lc];
+    }
+  }
+
   const GAME_LOC_11_FULL = {
     l_english: {
       moodConfidentAmbitious: "Confident & ambitious",

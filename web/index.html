@@ -18057,13 +18057,13 @@ function noteProviderFail(prov, msg) {
       el = document.createElement("div");
       el.id = "providerFailBanner";
       el.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;padding:8px 14px;background:#5a1d1b;color:#ffd2cf;border-bottom:1px solid #d9534f;font:13px/1.4 sans-serif;cursor:pointer";
-      el.title = "Clique para esconder";
+      el.title = uiDynFmt("jp_fix_a_clickToHide", {}, "Click to hide", "Clique para esconder");
       el.onclick = () => { el.style.display = "none"; };
       document.body.appendChild(el);
     }
     if (el) {
       el.style.display = "block";
-      el.textContent = `${prov === "inception" ? "Mercury (Inception)" : prov} falhou ${providerFailState.count}x: as IAs estão usando a reserva Gemini. Último erro: ${txt}`;
+      el.textContent = uiDynFmt("jp_fix_a_providerFailBanner", { prov: prov === "inception" ? "Mercury (Inception)" : prov, count: providerFailState.count, txt: txt }, "{prov} failed {count}x: AIs are using the Gemini fallback. Last error: {txt}", "{prov} falhou {count}x: as IAs estão usando a reserva Gemini. Último erro: {txt}");
     }
   } catch {}
 }
@@ -18405,7 +18405,7 @@ async function processInGameDecree(decreeText) {
   if (!decreeText || isBusy) return;
   const _ep = councilSessionEpoch;
   isBusy = true;
-  setActivity(isUiEn() ? `Drafting decree: "${decreeText}"...` : `Montando decreto: "${decreeText}"...`, true);
+  setActivity(uiDynFmt("jp_fix_a_draftingDecree", { text: decreeText }, "Drafting decree: \"{text}\"...", "Montando decreto: \"{text}\"..."), true);
 
   try {
     const scale = document.getElementById("scaleSelect").value;
@@ -18432,13 +18432,13 @@ DECRETO PROMULGADO PELO JOGADOR:
     dynamicFields.summary = `#bold ${dynamicFields.title}#!\n${dynamicFields.desc}\n\n#gold ${enDec ? "Effects" : "Impactos"}:#! ${badges.join(" • ")}`;
 
     await writeDynamicYml();
-    setActivity({ prefix: isUiEn() ? "Decree ready: " : "Decreto pronto: ", highlight: dynamicFields.title, tone: "gold" }, false);
+    setActivity({ prefix: uiDynFmt("jp_fix_a_decreeReady", {}, "Decree ready: ", "Decreto pronto: "), highlight: dynamicFields.title, tone: "gold" }, false);
   } catch (e) {
     dynamicFields.seq = `err_${Date.now()}`;
     dynamicFields.cmd = "event ai_gabinete.3";
     dynamicFields.summary = isGameEn() ? `#N AI query error: ${e.message}# !` : `#N Erro ao consultar IA: ${e.message}# !`;
     await writeDynamicYml();
-    setActivity({ highlight: `${isUiEn() ? "Error: " : "Erro: "}${e && e.message ? e.message : e}`, tone: "danger" }, false);
+    setActivity({ highlight: `${uiDynFmt("jp_fix_a_errorPrefix", {}, "Error: ", "Erro: ")}${e && e.message ? e.message : e}`, tone: "danger" }, false);
   } finally {
     isBusy = false;
   }
@@ -18448,7 +18448,7 @@ async function processInGameChat(speaker, userMsg) {
   if (!userMsg || isBusy) return;
   const _ep = councilSessionEpoch;
   isBusy = true;
-  setActivity({ prefix: isUiEn() ? "Audience with " : "Audiência com ", highlight: speaker, suffix: "..." }, true);
+  setActivity({ prefix: uiDynFmt("jp_fix_a_audienceWith", {}, "Audience with ", "Audiência com "), highlight: speaker, suffix: "..." }, true);
   chatHistory.push({ role: "Jogador", speaker: "Vossa Majestade", text: userMsg });
 
   try {
@@ -18497,9 +18497,9 @@ RESPONDA AGORA COMO "${speaker}".${getTypedTextPromptNote(userMsg)}`;
     dynamicFields.cmd = "event ai_gabinete.3";
     await writeDynamicYml();
     if (typeof writeLiveHeartbeatGui === "function") writeLiveHeartbeatGui();
-    setActivity({ prefix: isUiEn() ? "Reply from " : "Resposta de ", highlight: spk, suffix: isUiEn() ? " sent." : " enviada.", tone: "gold" }, false);
+    setActivity({ prefix: uiDynFmt("jp_fix_a_replyFromPrefix", {}, "Reply from ", "Resposta de "), highlight: spk, suffix: uiDynFmt("jp_fix_a_replySentSuffix", {}, " sent.", " enviada."), tone: "gold" }, false);
   } catch (e) {
-    setActivity({ highlight: `${isUiEn() ? "Audience error: " : "Erro na audiência: "}${e && e.message ? e.message : e}`, tone: "danger" }, false);
+    setActivity({ highlight: `${uiDynFmt("jp_fix_a_audienceErrorPrefix", {}, "Audience error: ", "Erro na audiência: ")}${e && e.message ? e.message : e}`, tone: "danger" }, false);
   } finally {
     isBusy = false;
   }
