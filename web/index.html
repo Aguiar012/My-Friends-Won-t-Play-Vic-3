@@ -10841,23 +10841,25 @@ function buildIntelDossierNotes(snapIn, countriesIn) {
   };
   const fmtArcLine = (arc) => {
     const outKey = String((arc.outcome && arc.outcome.type) || arc.outcomeType || "").toLowerCase();
-    const outLbl = isEn ? (INTEL_OUTCOME_EN[outKey] || outKey || "diplomatic action") : (INTEL_OUTCOME_PT[outKey] || outKey || "ação diplomática");
+    const outLbl = outKey
+      ? uiDynFmt(`jp_fix_outcome_${outKey}`, {}, INTEL_OUTCOME_EN[outKey] || outKey, INTEL_OUTCOME_PT[outKey] || outKey)
+      : uiDynFmt("jp_fix_outcomeDefault", {}, "diplomatic action", "ação diplomática");
     const st = Number.isFinite(arc.stage) ? arc.stage : 1;
     const tot = Array.isArray(arc.stages) && arc.stages.length ? arc.stages.length : 3;
     const theme = lobbyClean(arc.theme || "", 78);
-    const othersTxt = Array.isArray(arc.others) && arc.others.length ? (isEn ? ` [w/ ${arc.others.map(nmOf).join("+")}]` : ` [c/ ${arc.others.map(nmOf).join("+")}]`) : "";
-    return `${isEn ? "Arc" : "Arco"} (${st}/${tot}, ${outLbl}${othersTxt})${theme ? ": " + theme : ""}`;
+    const othersTxt = Array.isArray(arc.others) && arc.others.length ? uiDynFmt("jp_fix_withOthers", { names: arc.others.map(nmOf).join("+") }, " [w/ {names}]", " [c/ {names}]") : "";
+    return `${uiDynFmt("jp_fix_arcLbl", {}, "Arc", "Arco")} (${st}/${tot}, ${outLbl}${othersTxt})${theme ? ": " + theme : ""}`;
   };
   const fmtPlanOf = (tag) => {
     const ag = (cs.agents && cs.agents[tag]) || null;
     if (!ag) return "";
     if (ag.strategicPlan && ag.strategicPlan.goal) {
       const sp = ag.strategicPlan;
-      const nx = sp.next_step ? ` · ${isEn ? "next:" : "próx.:"} ${lobbyClean(sp.next_step, 55)}` : "";
-      return `${isEn ? "Plan" : "Plano"} (${sp.stage || 1}/${sp.total_stages || 3}): ${lobbyClean(sp.goal, 76)}${nx}`;
+      const nx = sp.next_step ? ` · ${uiDynFmt("jp_fix_nextStep", {}, "next:", "próx.:")} ${lobbyClean(sp.next_step, 55)}` : "";
+      return `${uiDynFmt("jp_fix_planLbl", {}, "Plan", "Plano")} (${sp.stage || 1}/${sp.total_stages || 3}): ${lobbyClean(sp.goal, 76)}${nx}`;
     }
-    if (Array.isArray(ag.goals) && ag.goals.length) return `${isEn ? "Goal:" : "Meta:"} ${lobbyClean(ag.goals[0], 84)}`;
-    if (Array.isArray(ag.lastThoughts) && ag.lastThoughts.length) return `${isEn ? "Intent:" : "Intenção:"} ${lobbyClean(ag.lastThoughts[ag.lastThoughts.length - 1], 84)}`;
+    if (Array.isArray(ag.goals) && ag.goals.length) return `${uiDynFmt("jp_fix_goalLbl", {}, "Goal:", "Meta:")} ${lobbyClean(ag.goals[0], 84)}`;
+    if (Array.isArray(ag.lastThoughts) && ag.lastThoughts.length) return `${uiDynFmt("jp_fix_intentLbl", {}, "Intent:", "Intenção:")} ${lobbyClean(ag.lastThoughts[ag.lastThoughts.length - 1], 84)}`;
     return "";
   };
   const pForce = (Number(s.batt) || 0) + (Number(s.consc) || 0) || (Number(s.army) || 0);
@@ -10865,7 +10867,7 @@ function buildIntelDossierNotes(snapIn, countriesIn) {
     if (!c || !(c.batt || c.army || c.consc)) return "";
     const tot = (Number(c.batt) || 0) + (Number(c.consc) || 0) || (Number(c.army) || 0);
     const ratioTxt = (showRatio && pForce > 0 && tot > 0)
-      ? ` (${(tot / pForce).toFixed(2)}x${(tot / pForce) < 0.55 ? (isEn ? " weak" : " fraco") : ((tot / pForce) >= 1.2 ? " superior" : "")})`
+      ? ` (${(tot / pForce).toFixed(2)}x${(tot / pForce) < 0.55 ? uiDynFmt("jp_fix_milWeak", {}, " weak", " fraco") : ((tot / pForce) >= 1.2 ? uiDynFmt("jp_fix_milSuperior", {}, " superior", " superior") : "")})`
       : "";
     return ` · ${c.batt || 0}reg+${c.consc || 0}c${ratioTxt}`;
   };
@@ -10929,27 +10931,27 @@ function buildIntelDossierNotes(snapIn, countriesIn) {
     let score = (isWar ? 100 : 0) + (hasArc ? 60 : 0) + (hasGrp ? 50 : 0) + (isNem ? 45 : 0) + (hasNegAct ? 35 : 0) + (isEmb ? 25 : 0) + (isHostile ? 15 : 0);
     if (Number.isFinite(rel) && rel < 0) score += Math.min(20, Math.round(-rel / 5));
     const badges = [];
-    if (isWar) badges.push(isEn ? "At war" : "Em guerra");
-    if (isNem) badges.push(isEn ? "Nemesis" : "Nêmesis");
-    if (isEmb) badges.push("Embargo");
+    if (isWar) badges.push(uiDynFmt("jp_fix_badgeAtWar", {}, "At war", "Em guerra"));
+    if (isNem) badges.push(uiDynFmt("jp_fix_badgeNemesis", {}, "Nemesis", "Nêmesis"));
+    if (isEmb) badges.push(uiDynFmt("jp_fix_badgeEmbargo", {}, "Embargo", "Embargo"));
     if (hasNegAct && hiAct.badge) badges.push(hiAct.badge);
-    if (hasGrp) badges.push(`${isEn ? "Coalition" : "Coalizão"} "${lobbyClean(groupsVsPlayer.get(tag).name || "", 24)}"`);
-    const stLbl = isEn ? INTEL_STANCE_EN[st] : INTEL_STANCE_PT[st];
+    if (hasGrp) badges.push(`${uiDynFmt("jp_fix_coalitionLbl", {}, "Coalition", "Coalizão")} "${lobbyClean(groupsVsPlayer.get(tag).name || "", 24)}"`);
+    const stLbl = uiDynFmt(`jp_fix_stance_${st}`, {}, INTEL_STANCE_EN[st] || "", INTEL_STANCE_PT[st] || "");
     if (st && stLbl && st !== "none" && st !== "keep") badges.push(stLbl);
     const relTxt = Number.isFinite(rel) ? `Rel ${rel >= 0 ? "+" : ""}${Math.round(rel)}` : "";
     const planDetail = fmtPlanOf(tag);
     const detail = hasArc
       ? fmtArcLine(arcsVsPlayer.get(tag))
-      : (hasNegAct ? lobbyClean(hiAct.shortText || hiAct.text || "", 92) : (planDetail || (hasGrp ? `${isEn ? "Group plot" : "Trama em grupo"} (${groupsVsPlayer.get(tag).playKind || (isEn ? "joint action" : "ação conjunta")}): ${lobbyClean(groupsVsPlayer.get(tag).goal || "", 70)}` : (isNem && nemMap.get(tag).reasons ? `${isEn ? "Reason:" : "Motivo:"} ${nemMap.get(tag).reasons.slice(0, 2).join("; ")}` : (isEn ? "Watching for an opening against you." : "Observando abertura contra você.")))));
+      : (hasNegAct ? lobbyClean(hiAct.shortText || hiAct.text || "", 92) : (planDetail || (hasGrp ? `${uiDynFmt("jp_fix_groupPlot", {}, "Group plot", "Trama em grupo")} (${groupsVsPlayer.get(tag).playKind || uiDynFmt("jp_fix_jointAction", {}, "joint action", "ação conjunta")}): ${lobbyClean(groupsVsPlayer.get(tag).goal || "", 70)}` : (isNem && nemMap.get(tag).reasons ? `${uiDynFmt("jp_fix_reasonLabel", {}, "Reason: ", "Motivo: ").trim()} ${nemMap.get(tag).reasons.slice(0, 2).join("; ")}` : uiDynFmt("jp_fix_watchingOpening", {}, "Watching for an opening against you.", "Observando abertura contra você.")))));
     enemyRows.push({
       score,
       line: `• #bold ${nmOf(tag)}#! (${[badges.join(", "), relTxt].filter(Boolean).join(" · ")}${fmtMil(c, true)})\n  #weak ${detail}#!`
     });
   }
   enemyRows.sort((a, b) => b.score - a.score);
-  const box1 = (isEn ? `#red ENEMIES & PLOTS AGAINST YOU#!\n` : `#red INIMIGOS & PLANOS CONTRA VOCÊ#!\n`) + (enemyRows.length
+  const box1 = uiDynFmt("jp_fix_boxEnemies", {}, "#red ENEMIES & PLOTS AGAINST YOU#!", "#red INIMIGOS & PLANOS CONTRA VOCÊ#!") + "\n" + (enemyRows.length
     ? enemyRows.slice(0, 4).map(r => r.line).join("\n")
-    : (isEn ? `#weak No hostile power or direct plot against you detected right now.#!` : `#weak Nenhuma potência hostil ou plano direto contra você detectado agora.#!`));
+    : uiDynFmt("jp_fix_noEnemyNow", {}, "#weak No hostile power or direct plot against you detected right now.#!", "#weak Nenhuma potência hostil ou plano direto contra você detectado agora.#!"));
 
   // Painel 2: ALIADOS, SÚDITOS, CO-BELIGERANTES & GRATIDÃO
   const allyRows = [];
@@ -10970,17 +10972,15 @@ function buildIntelDossierNotes(snapIn, countriesIn) {
     if (!isSub && !isAlly) continue;
     let score = (isWarAlly ? 120 : 0) + (hasGrat ? 95 : 0) + (hasPosAct ? 88 : 0) + (isSub ? 80 : 0) + (c.role === "ally" ? 70 : 0) + (Number.isFinite(rel) ? Math.max(0, Math.round(rel / 2)) : 0);
     const roleParts = [];
-    if (isWarAlly) roleParts.push(isEn ? "Co-belligerent" : "Co-beligerante");
-    if (hasGrat) roleParts.push(isEn ? (grat.unconditional ? "Grateful (unconditional)" : "Grateful (war support)") : (grat.unconditional ? "Grato (apoio incondicional)" : "Grato (apoio em guerra)"));
+    if (isWarAlly) roleParts.push(uiDynFmt("jp_fix_coBelligerent", {}, "Co-belligerent", "Co-beligerante"));
+    if (hasGrat) roleParts.push(grat.unconditional ? uiDynFmt("jp_fix_gratefulUncond", {}, "Grateful (unconditional)", "Grato (apoio incondicional)") : uiDynFmt("jp_fix_gratefulWar", {}, "Grateful (war support)", "Grato (apoio em guerra)"));
     if (hasPosAct && hiPosAct.badge) roleParts.push(hiPosAct.badge);
     if (!isWarAlly && !hasGrat && !hasPosAct) {
-      roleParts.push(isEn
-        ? (c.role === "subject" ? "Subject" : (c.role === "overlord" ? "Overlord" : (c.role === "ally" ? "Ally" : (st === "protect" ? "Protector" : "Cordial"))))
-        : (c.role === "subject" ? "Súdito" : (c.role === "overlord" ? "Suserano" : (c.role === "ally" ? "Aliado" : (st === "protect" ? "Protetor" : "Cordial")))));
+      roleParts.push(c.role === "subject" ? uiDynFmt("jp_fix_roleSubject", {}, "Subject", "Súdito") : (c.role === "overlord" ? uiDynFmt("jp_fix_roleOverlord", {}, "Overlord", "Suserano") : (c.role === "ally" ? uiDynFmt("jp_fix_roleAlly", {}, "Ally", "Aliado") : (st === "protect" ? uiDynFmt("jp_fix_roleProtector", {}, "Protector", "Protetor") : uiDynFmt("jp_fix_roleCordial", {}, "Cordial", "Cordial")))));
     }
     const relTxt = Number.isFinite(rel) ? `Rel ${rel >= 0 ? "+" : ""}${Math.round(rel)}` : "";
-    const tr = (ag && Array.isArray(ag.treaties) && ag.treaties.length) ? `${isEn ? "Treaty:" : "Tratado:"} ${lobbyClean(ag.treaties[ag.treaties.length - 1], 55)}` : "";
-    const planTxt = (hasPosAct && (hiPosAct.shortText || hiPosAct.text) ? lobbyClean(hiPosAct.shortText || hiPosAct.text, 88) : "") || fmtPlanOf(tag) || tr || (isEn ? (isWarAlly ? "Fighting alongside you in the current war." : "Diplomatically aligned at the moment.") : (isWarAlly ? "Lutando ao seu lado na guerra atual." : "Alinhado diplomaticamente no momento."));
+    const tr = (ag && Array.isArray(ag.treaties) && ag.treaties.length) ? `${uiDynFmt("jp_fix_treatyLbl", {}, "Treaty:", "Tratado:")} ${lobbyClean(ag.treaties[ag.treaties.length - 1], 55)}` : "";
+    const planTxt = (hasPosAct && (hiPosAct.shortText || hiPosAct.text) ? lobbyClean(hiPosAct.shortText || hiPosAct.text, 88) : "") || fmtPlanOf(tag) || tr || (isWarAlly ? uiDynFmt("jp_fix_fightingAlongside", {}, "Fighting alongside you in the current war.", "Lutando ao seu lado na guerra atual.") : uiDynFmt("jp_fix_diplAligned", {}, "Diplomatically aligned at the moment.", "Alinhado diplomaticamente no momento."));
     allyRows.push({
       score,
       line: `• #bold ${nmOf(tag)}#! (${[roleParts.join(", "), relTxt].filter(Boolean).join(" · ")}${fmtMil(c, false)})\n  #weak ${planTxt}#!`
@@ -10988,19 +10988,19 @@ function buildIntelDossierNotes(snapIn, countriesIn) {
   }
   allyRows.sort((a, b) => b.score - a.score);
   const activeGroups = activeGroupsAll.slice(0, 2);
-  const grpLines = activeGroups.map(g => `• #gold ${isEn ? "Coalition" : "Coalizão"} ${lobbyClean(g.name || g.id, 36)}#!: ${(g.members || []).map(nmOf).join(", ")}${g.target ? ` → ${isEn ? "target" : "alvo"} ${nmOf(g.target)}` : ""}`);
-  const actHighlightLines = recentImpactActs.slice(0, 2).map(x => `• #gold ${isEn ? "Recent action" : "Ato recente"} (${x.name})#!: ${lobbyClean(x.act.shortText || x.act.label || x.act.text || "", 82)}`);
+  const grpLines = activeGroups.map(g => `• #gold ${uiDynFmt("jp_fix_coalitionLbl", {}, "Coalition", "Coalizão")} ${lobbyClean(g.name || g.id, 36)}#!: ${(g.members || []).map(nmOf).join(", ")}${g.target ? ` → ${uiDynFmt("jp_fix_targetLbl", {}, "target", "alvo")} ${nmOf(g.target)}` : ""}`);
+  const actHighlightLines = recentImpactActs.slice(0, 2).map(x => `• #gold ${uiDynFmt("jp_fix_recentAction", {}, "Recent action", "Ato recente")} (${x.name})#!: ${lobbyClean(x.act.shortText || x.act.label || x.act.text || "", 82)}`);
   const allyBody = allyRows.slice(0, 4).map(r => r.line).concat(grpLines).concat(actHighlightLines);
-  const box2 = (isEn ? `#green ALLIES, SUBJECTS & COALITIONS#!\n` : `#green ALIADOS, SÚDITOS & COALIZÕES#!\n`) + (allyBody.length
+  const box2 = uiDynFmt("jp_fix_boxAllies", {}, "#green ALLIES, SUBJECTS & COALITIONS#!", "#green ALIADOS, SÚDITOS & COALIZÕES#!") + "\n" + (allyBody.length
     ? allyBody.join("\n")
-    : (isEn ? `#weak No active ally, subject, or coalition right now.#!` : `#weak Nenhum aliado, súdito ou coalizão ativa no momento.#!`));
+    : uiDynFmt("jp_fix_noAllyNow", {}, "#weak No active ally, subject, or coalition right now.#!", "#weak Nenhum aliado, súdito ou coalizão ativa no momento.#!"));
 
   // Painel 3: TRAMAS NO MUNDO, GUERRAS & MOVIMENTAÇÕES
   const worldLines = [];
   for (const w of activeWars.slice(0, 2)) {
     const sA = w.sideA.map(nmOf).join("+");
     const sB = w.sideB.map(nmOf).join("+");
-    worldLines.push(`• #bold ${isEn ? "Active war" : "Guerra ativa"}#!: ${sA} × ${sB}`);
+    worldLines.push(`• #bold ${uiDynFmt("jp_fix_activeWar", {}, "Active war", "Guerra ativa")}#!: ${sA} × ${sB}`);
   }
   for (const arc of worldArcs.slice(0, 2)) {
     worldLines.push(`• #bold ${nmOf(arc.actor)} → ${nmOf(arc.target)}#!: ${fmtArcLine(arc)}`);
@@ -11021,9 +11021,9 @@ function buildIntelDossierNotes(snapIn, countriesIn) {
   for (const n of fallbackNotes.filter(Boolean).slice(0, 2)) {
     worldLines.push(`• #weak ${lobbyClean(n, 130)}#!`);
   }
-  const box3 = (isEn ? `#gold WORLD PLOTS & MOVEMENTS#!\n` : `#gold TRAMAS NO MUNDO & MOVIMENTAÇÕES#!\n`) + (worldLines.length
+  const box3 = uiDynFmt("jp_fix_boxWorld", {}, "#gold WORLD PLOTS & MOVEMENTS#!", "#gold TRAMAS NO MUNDO & MOVIMENTAÇÕES#!") + "\n" + (worldLines.length
     ? worldLines.join("\n")
-    : (isEn ? `#weak World in waiting — no active external plot recorded.#!` : `#weak Mundo em compasso de espera — nenhuma trama externa ativa registrada.#!`));
+    : uiDynFmt("jp_fix_worldWaiting", {}, "#weak World in waiting — no active external plot recorded.#!", "#weak Mundo em compasso de espera — nenhuma trama externa ativa registrada.#!"));
 
   return [box1, box2, box3];
 }
