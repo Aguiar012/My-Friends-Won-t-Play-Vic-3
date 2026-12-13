@@ -7436,9 +7436,7 @@ function goToStepGame() {
     const errEl = document.getElementById("step1Error");
     if (errEl) {
       errEl.style.display = "block";
-      errEl.textContent = isEn
-        ? "Select your Victoria 3 folder first before opening the Game view."
-        : "Selecione primeiro a pasta do Victoria 3 antes de abrir a tela do jogo.";
+      errEl.textContent = uiDynFmt("jp_fix_step1Err", {}, "Select your Victoria 3 folder first before opening the Game view.", "Selecione primeiro a pasta do Victoria 3 antes de abrir a tela do jogo.");
     }
     return;
   }
@@ -7452,9 +7450,7 @@ function goToStepGame() {
     const errEl = document.getElementById("step2Error");
     if (errEl) {
       errEl.style.display = "block";
-      errEl.textContent = isEn
-        ? "Paste your API Key and click Connect to Cabinet first."
-        : "Cole sua API Key e clique em Conectar ao Gabinete primeiro.";
+      errEl.textContent = uiDynFmt("jp_fix_step2Err", {}, "Paste your API Key and click Connect to Cabinet first.", "Cole sua API Key e clique em Conectar ao Gabinete primeiro.");
     }
     return;
   }
@@ -7476,13 +7472,13 @@ function goToStep(step) {
   const isEn = typeof getUiLang === "function" && getUiLang() === "en";
 
   p1.className = "step-pill" + (step === 1 ? " active" : " done");
-  p1.querySelector(".pill-label").textContent = isEn ? "1. Folder" : "1. Pasta";
+  p1.querySelector(".pill-label").textContent = uiDynFmt("jp_fix_step1Pill", {}, "1. Folder", "1. Pasta");
 
   p2.className = "step-pill" + (step === 2 ? " active" : step === 3 ? " done" : "");
   p2.querySelector(".pill-label").textContent = "2. API Key";
 
   p3.className = "step-pill" + (step === 3 ? " active" : "");
-  p3.querySelector(".pill-label").textContent = isEn ? "3. Game" : "3. Jogo";
+  p3.querySelector(".pill-label").textContent = uiDynFmt("jp_fix_step3Pill", {}, "3. Game", "3. Jogo");
 
   const verTop = document.getElementById("topVersionChip");
   if (verTop) verTop.textContent = `v${BRIDGE_VERSION}`;
@@ -7573,9 +7569,7 @@ function getMercurySunsetNotice(nowMs = Date.now()) {
       show: true,
       expired: true,
       daysLeft: 0,
-      text: isEn
-        ? "Notice: Inception's Mercury API shut down on Dec 28, 2026. Please switch to Google Gemini or OpenAI-Compatible (Groq, OpenRouter, DeepSeek…)."
-        : "Atenção: a Mercury API da Inception encerrou em 28/12/2026. Troque para Google Gemini ou Compatível com OpenAI (Groq, OpenRouter, DeepSeek…)."
+      text: uiDynFmt("jp_fix_mercuryExpired", {}, "Notice: Inception's Mercury API shut down on Dec 28, 2026. Please switch to Google Gemini or OpenAI-Compatible (Groq, OpenRouter, DeepSeek…).", "Atenção: a Mercury API da Inception encerrou em 28/12/2026. Troque para Google Gemini ou Compatível com OpenAI (Groq, OpenRouter, DeepSeek…).")
     };
   }
   if (daysLeft <= 30) {
@@ -7583,9 +7577,7 @@ function getMercurySunsetNotice(nowMs = Date.now()) {
       show: true,
       expired: false,
       daysLeft,
-      text: isEn
-        ? `Notice: Inception's Mercury API shuts down on Dec 28, 2026 (${daysLeft} day${daysLeft === 1 ? "" : "s"} left). Consider switching to Google Gemini or keeping a backup Gemini key.`
-        : `Aviso: a Mercury API da Inception encerra em 28/12/2026 (faltam ${daysLeft} dia${daysLeft === 1 ? "" : "s"}). Recomendamos usar Google Gemini ou manter uma chave Gemini extra.`
+      text: uiDynFmt("jp_fix_mercuryWarn", { days: daysLeft, s: daysLeft === 1 ? "" : "s" }, "Notice: Inception's Mercury API shuts down on Dec 28, 2026 ({days} day{s} left). Consider switching to Google Gemini or keeping a backup Gemini key.", "Aviso: a Mercury API da Inception encerra em 28/12/2026 (faltam {days} dia{s}). Recomendamos usar Google Gemini ou manter uma chave Gemini extra.")
     };
   }
   return { show: false, expired: false, daysLeft, text: "" };
@@ -7653,11 +7645,11 @@ function applyOpenAiPreset(presetId, opts = {}) {
     const link = document.getElementById("getKeyLink");
     if (link && p.keyUrl) {
       link.href = p.keyUrl;
-      link.textContent = (isEn ? p.keyLabelEn : p.keyLabel) || (isEn ? "Get API Key ↗" : "Gerar chave ↗");
+      link.textContent = (isEn ? p.keyLabelEn : p.keyLabel) || uiDynFmt("jp_fix_getKeyLink", {}, "Get API Key ↗", "Gerar chave ↗");
     }
     const pkLbl = document.getElementById("primaryKeyLabel");
     const pName = (isEn && p.labelEn) ? p.labelEn : p.label;
-    if (pkLbl) pkLbl.textContent = isEn ? `${pName} API Key` : `Chave ${pName}`;
+    if (pkLbl) pkLbl.textContent = uiDynFmt("jp_fix_apiKeyLabel", { name: pName }, `${pName} API Key`, `Chave ${pName}`);
   }
 }
 
@@ -8466,23 +8458,15 @@ function renderBrowserSupportNotice(forceSteam = false) {
   const isSteam = forceSteam || isSteamClientBrowser();
   const isOpera = isOperaBrowser();
   const isBrave = isBraveBrowser();
-  const copySiteBtn = `<div style="margin-top:9px"><button type="button" class="btn" style="padding:6px 12px;font-size:13px" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://myfriendswontplayvic3.pages.dev').catch(()=>{});this.textContent='${isEn ? "Copied" : "Copiado"}'">${isEn ? "Copy site URL" : "Copiar endereço do site"}</button></div>`;
+  const copySiteBtn = `<div style="margin-top:9px"><button type="button" class="btn" style="padding:6px 12px;font-size:13px" onclick="navigator.clipboard&&navigator.clipboard.writeText('https://myfriendswontplayvic3.pages.dev').catch(()=>{});this.textContent='${uiDynFmt("jp_fix_copied", {}, "Copied", "Copiado")}'">${uiDynFmt("jp_fix_copySiteUrl", {}, "Copy site URL", "Copiar endereço do site")}</button></div>`;
   if (isSteam) {
-    el.innerHTML = (isEn
-      ? "<strong>Steam's built-in browser blocks local folder access.</strong><br>Open <code>https://myfriendswontplayvic3.pages.dev</code> in <b>Google Chrome</b> or <b>Microsoft Edge</b> outside Steam."
-      : "<strong>O navegador interno da Steam bloqueia o acesso a pastas locais.</strong><br>Abra <code>https://myfriendswontplayvic3.pages.dev</code> no <b>Google Chrome</b> ou <b>Microsoft Edge</b> fora da Steam.") + copySiteBtn;
+    el.innerHTML = uiDynFmt("jp_fix_browserSteamHtml", {}, "<strong>Steam's built-in browser blocks local folder access.</strong><br>Open <code>https://myfriendswontplayvic3.pages.dev</code> in <b>Google Chrome</b> or <b>Microsoft Edge</b> outside Steam.", "<strong>O navegador interno da Steam bloqueia o acesso a pastas locais.</strong><br>Abra <code>https://myfriendswontplayvic3.pages.dev</code> no <b>Google Chrome</b> ou <b>Microsoft Edge</b> fora da Steam.") + copySiteBtn;
   } else if (isOpera) {
-    el.innerHTML = (isEn
-      ? "<strong>Opera / Opera GX often blocks local folder write permissions.</strong><br>Open <code>https://myfriendswontplayvic3.pages.dev</code> directly in <b>Google Chrome</b> or <b>Microsoft Edge</b>."
-      : "<strong>O Opera / Opera GX costuma bloquear a permissão de escrita em pastas locais.</strong><br>Abra <code>https://myfriendswontplayvic3.pages.dev</code> diretamente no <b>Google Chrome</b> ou <b>Microsoft Edge</b>.") + copySiteBtn;
+    el.innerHTML = uiDynFmt("jp_fix_browserOperaHtml", {}, "<strong>Opera / Opera GX often blocks local folder write permissions.</strong><br>Open <code>https://myfriendswontplayvic3.pages.dev</code> directly in <b>Google Chrome</b> or <b>Microsoft Edge</b>.", "<strong>O Opera / Opera GX costuma bloquear a permissão de escrita em pastas locais.</strong><br>Abra <code>https://myfriendswontplayvic3.pages.dev</code> diretamente no <b>Google Chrome</b> ou <b>Microsoft Edge</b>.") + copySiteBtn;
   } else if (isBrave) {
-    el.innerHTML = isEn
-      ? "<strong>Brave blocked local folder access.</strong><br>Open this page in <b>Google Chrome</b> or <b>Microsoft Edge</b>, or enable <code>brave://flags/#file-system-access-api</code> in a new tab and restart Brave.<div style=\"margin-top:9px\"><button type=\"button\" class=\"btn\" style=\"padding:6px 12px;font-size:13px\" onclick=\"navigator.clipboard&&navigator.clipboard.writeText('brave://flags/#file-system-access-api').catch(()=>{});this.textContent='Copied'\">Copy Brave flag</button></div>"
-      : "<strong>O Brave bloqueou o acesso a pastas locais.</strong><br>Abra esta página no <b>Google Chrome</b> ou <b>Microsoft Edge</b>, ou ative <code>brave://flags/#file-system-access-api</code> numa aba nova e reinicie o Brave.<div style=\"margin-top:9px\"><button type=\"button\" class=\"btn\" style=\"padding:6px 12px;font-size:13px\" onclick=\"navigator.clipboard&&navigator.clipboard.writeText('brave://flags/#file-system-access-api').catch(()=>{});this.textContent='Copiado'\">Copiar flag do Brave</button></div>";
+    el.innerHTML = uiDynFmt("jp_fix_browserBraveHtml", {}, "<strong>Brave blocked local folder access.</strong><br>Open this page in <b>Google Chrome</b> or <b>Microsoft Edge</b>, or enable <code>brave://flags/#file-system-access-api</code> in a new tab and restart Brave.", "<strong>O Brave bloqueou o acesso a pastas locais.</strong><br>Abra esta página no <b>Google Chrome</b> ou <b>Microsoft Edge</b>, ou ative <code>brave://flags/#file-system-access-api</code> numa aba nova e reinicie o Brave.") + `<div style="margin-top:9px"><button type="button" class="btn" style="padding:6px 12px;font-size:13px" onclick="navigator.clipboard&&navigator.clipboard.writeText('brave://flags/#file-system-access-api').catch(()=>{});this.textContent='${uiDynFmt("jp_fix_copied", {}, "Copied", "Copiado")}'">${uiDynFmt("jp_fix_copyBraveFlag", {}, "Copy Brave flag", "Copiar flag do Brave")}</button></div>`;
   } else {
-    el.innerHTML = isEn
-      ? "<strong>Your browser does not support local folder access.</strong><br>Firefox and Safari block direct folder access. Please open this page in <b>Google Chrome</b> or <b>Microsoft Edge</b>."
-      : "<strong>Seu navegador não suporta acesso a pastas locais.</strong><br>Firefox e Safari bloqueiam o seletor de pastas. Abra esta página no <b>Google Chrome</b> ou <b>Microsoft Edge</b>.";
+    el.innerHTML = uiDynFmt("jp_fix_browserUnsupportedHtml", {}, "<strong>Your browser does not support local folder access.</strong><br>Firefox and Safari block direct folder access. Please open this page in <b>Google Chrome</b> or <b>Microsoft Edge</b>.", "<strong>Seu navegador não suporta acesso a pastas locais.</strong><br>Firefox e Safari bloqueiam o seletor de pastas. Abra esta página no <b>Google Chrome</b> ou <b>Microsoft Edge</b>.");
   }
 }
 const UI_I18N_MAP = [
@@ -8978,10 +8962,9 @@ async function checkSavedHandle() {
       }
     });
     if (saved) {
-      const isEn = typeof getUiLang === "function" && getUiLang() === "en";
       document.getElementById("btnReconnectQuick").style.display = "inline-flex";
       document.getElementById("btnPickFolder").className = "btn";
-      document.getElementById("btnPickFolderLabel").textContent = isEn ? "Choose another folder..." : "Escolher outra pasta...";
+      document.getElementById("btnPickFolderLabel").textContent = uiDynFmt("pickOtherFolder", {}, "Choose another folder...", "Escolher outra pasta...");
     }
   } catch {}
 }
@@ -9139,19 +9122,18 @@ function compareBridgeVersions(a, b) {
 
 function showOutdatedNotice(diskVer, reason, modOlder = false) {
   bridgeOutdated = !modOlder;
-  const isEn = typeof getUiLang === "function" && getUiLang() === "en";
   const banner = document.getElementById("outdatedBanner");
   const txt = document.getElementById("outdatedBannerText");
   const ov = document.getElementById("outdatedOverlay");
   const ovDesc = document.getElementById("outdatedOverlayDesc");
   const ovVers = document.getElementById("outdatedOverlayVers");
   const verInfo = diskVer
-    ? (isEn ? `Page: ${BRIDGE_VERSION}  ·  Mod on disk: ${diskVer}` : `Página: ${BRIDGE_VERSION}  ·  Mod no disco: ${diskVer}`)
-    : (isEn ? `Page: ${BRIDGE_VERSION}` : `Página: ${BRIDGE_VERSION}`);
+    ? uiDynFmt("jp_fix_verInfoDisk", { ver: BRIDGE_VERSION, disk: diskVer }, `Page: ${BRIDGE_VERSION}  ·  Mod on disk: ${diskVer}`, `Página: ${BRIDGE_VERSION}  ·  Mod no disco: ${diskVer}`)
+    : uiDynFmt("jp_fix_verInfo", { ver: BRIDGE_VERSION }, `Page: ${BRIDGE_VERSION}`, `Página: ${BRIDGE_VERSION}`);
   if (txt) {
     txt.textContent = modOlder
-      ? (isEn ? `Mod update available on Steam (${verInfo})` : `Atualização do mod disponível na Steam (${verInfo})`)
-      : (isEn ? `Page outdated (${verInfo}) — press Ctrl+F5 to reload!` : `Página desatualizada (${verInfo}) — aperte Ctrl+F5 para atualizar!`);
+      ? uiDynFmt("jp_fix_modUpdateAvail", { verInfo }, `Mod update available on Steam (${verInfo})`, `Atualização do mod disponível na Steam (${verInfo})`)
+      : uiDynFmt("jp_fix_pageOutdated", { verInfo }, `Page outdated (${verInfo}) — press Ctrl+F5 to reload!`, `Página desatualizada (${verInfo}) — aperte Ctrl+F5 para atualizar!`);
   }
   if (banner && banner.style) banner.style.display = "block";
   if (ovDesc && reason) ovDesc.textContent = reason;
@@ -9159,7 +9141,7 @@ function showOutdatedNotice(diskVer, reason, modOlder = false) {
   if (!modOlder && ov && ov.style && !window._outdatedDismissed) ov.style.display = "flex";
   else if (modOlder && ov && ov.style) ov.style.display = "none";
   if (!modOlder) {
-    try { if (typeof document !== "undefined") document.title = isEn ? "[PRESS F5] Page outdated — My Friends Won't Play Vic 3" : "[APERTE F5] Página desatualizada — My Friends Won't Play Vic 3"; } catch {}
+    try { if (typeof document !== "undefined") document.title = uiDynFmt("jp_fix_docTitleOutdated", {}, "[PRESS F5] Page outdated — My Friends Won't Play Vic 3", "[APERTE F5] Página desatualizada — My Friends Won't Play Vic 3"); } catch {}
   }
 }
 
@@ -9173,16 +9155,13 @@ async function checkBridgeVersion(force = false) {
     const f = await modVersionFileHandle.getFile();
     const diskVer = String(await f.text() || "").trim();
     const cmp = diskVer ? compareBridgeVersions(diskVer, BRIDGE_VERSION) : 0;
-    const isEn = typeof getUiLang === "function" && getUiLang() === "en";
     const banner = document.getElementById("outdatedBanner");
     const ov = document.getElementById("outdatedOverlay");
     if (cmp > 0) {
       // Disco mais novo que esta aba: Ctrl+F5 resolve (ações continuam funcionando enquanto o protocolo ai_sg_v2 for compatível)
       showOutdatedNotice(
         diskVer,
-        isEn
-          ? "The mod was updated on disk, but this browser tab is still running an older version. Press Ctrl+F5 to reload and get the latest fixes."
-          : "O mod foi atualizado no disco, mas esta aba ainda está rodando uma versão antiga. Aperte Ctrl+F5 para atualizar e receber as melhorias.",
+        uiDynFmt("jp_fix_bridgeOutdatedDesc", {}, "The mod was updated on disk, but this browser tab is still running an older version. Press Ctrl+F5 to reload and get the latest fixes.", "O mod foi atualizado no disco, mas esta aba ainda está rodando uma versão antiga. Aperte Ctrl+F5 para atualizar e receber as melhorias."),
         false
       );
       console.warn("[versão] Página desatualizada:", BRIDGE_VERSION, "vs disco:", diskVer);
@@ -9192,9 +9171,7 @@ async function checkBridgeVersion(force = false) {
       // Site online mais novo que o mod no disco: avisa sem bloquear o jogo
       showOutdatedNotice(
         diskVer,
-        isEn
-          ? "This page is newer than the mod installed on disk. Check Steam for a mod update."
-          : "Esta página está mais nova que o mod instalado no disco. Verifique se há atualização na Steam.",
+        uiDynFmt("jp_fix_bridgeNewerPage", {}, "This page is newer than the mod installed on disk. Check Steam for a mod update.", "Esta página está mais nova que o mod instalado no disco. Verifique se há atualização na Steam."),
         true
       );
       bridgeOutdated = false;

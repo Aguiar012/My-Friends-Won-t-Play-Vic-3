@@ -4324,6 +4324,39 @@
     l_korean: { grain:"곡물", fish:"생선", meat:"육류", fruit:"과일", groceries:"식료품", fabric:"직물", wood:"목재", hardwood:"경목", clothes:"의복", furniture:"가구", paper:"종이", iron:"철", coal:"석탄", lead:"납", copper:"구리", sulfur:"유황", steel:"강철", tools:"도구", glass:"유리", engines:"엔진", fertilizer:"비료", explosives:"폭약", porcelain:"도자기", silk:"비단", dye:"염료", coffee:"커피", sugar:"설탕", tea:"차", tobacco:"담배", liquor:"증류주", wine:"포도주", opium:"아편", small_arms:"소화기", artillery:"대포", ammunition:"탄약", manowars:"전열함", ironclads:"철갑함", clippers:"범선", steamers:"증기선", rubber:"고무", oil:"석유", luxury_clothes:"고급 의복", luxury_furniture:"고급 가구", fine_art:"미술품", merchant_marine:"상선", transportation:"운송", electricity:"전기" }
   };
 
+  // [jp_fix] 直書き二択(isEn ? 英語 : ポルトガル語)を置き換える追加キー。接頭辞 jp_fix_ を付ける。
+  // 使い方(index.html): uiDynFmt("jp_fix_キー名", { 変数名: 値 }, fbEn, fbPt)  ※文中の {変数名} を置換
+  // ja/en/pt を明示。他の言語は en で補完する。
+  const JP_FIX_11 = {
+    jp_fix_step1Err: { ja: "まず Victoria 3 のフォルダを選択してから、ゲーム画面を開いてください。", en: "Select your Victoria 3 folder first before opening the Game view.", pt: "Selecione primeiro a pasta do Victoria 3 antes de abrir a tela do jogo." },
+    jp_fix_step2Err: { ja: "API Key を貼り付けてから、接続ボタンを押してください。", en: "Paste your API Key and click Connect to Cabinet first.", pt: "Cole sua API Key e clique em Conectar ao Gabinete primeiro." },
+    jp_fix_step1Pill: { ja: "1. フォルダ", en: "1. Folder", pt: "1. Pasta" },
+    jp_fix_step3Pill: { ja: "3. ゲーム", en: "3. Game", pt: "3. Jogo" },
+    jp_fix_mercuryExpired: { ja: "お知らせ: Inception の Mercury API は 2026年12月28日に終了しました。Google Gemini か OpenAI 互換(Groq, OpenRouter, DeepSeek など)へ切り替えてください。", en: "Notice: Inception's Mercury API shut down on Dec 28, 2026. Please switch to Google Gemini or OpenAI-Compatible (Groq, OpenRouter, DeepSeek…).", pt: "Atenção: a Mercury API da Inception encerrou em 28/12/2026. Troque para Google Gemini ou Compatível com OpenAI (Groq, OpenRouter, DeepSeek…)." },
+    jp_fix_mercuryWarn: { ja: "お知らせ: Inception の Mercury API は 2026年12月28日に終了します(あと{days}日)。Google Gemini への切り替え、または予備の Gemini キーの用意をおすすめします。", en: "Notice: Inception's Mercury API shuts down on Dec 28, 2026 ({days} day{s} left). Consider switching to Google Gemini or keeping a backup Gemini key.", pt: "Aviso: a Mercury API da Inception encerra em 28/12/2026 (faltam {days} dia{s}). Recomendamos usar Google Gemini ou manter uma chave Gemini extra." },
+    jp_fix_getKeyLink: { ja: "API Key を取得 ↗", en: "Get API Key ↗", pt: "Gerar chave ↗" },
+    jp_fix_apiKeyLabel: { ja: "{name} の API Key", en: "{name} API Key", pt: "Chave {name}" },
+    jp_fix_browserSteamHtml: { ja: "<strong>Steam の内蔵ブラウザは、ローカルフォルダへのアクセスをブロックします。</strong><br>Steam の外で、<b>Google Chrome</b> または <b>Microsoft Edge</b> から <code>https://myfriendswontplayvic3.pages.dev</code> を開いてください。", en: "<strong>Steam's built-in browser blocks local folder access.</strong><br>Open <code>https://myfriendswontplayvic3.pages.dev</code> in <b>Google Chrome</b> or <b>Microsoft Edge</b> outside Steam.", pt: "<strong>O navegador interno da Steam bloqueia o acesso a pastas locais.</strong><br>Abra <code>https://myfriendswontplayvic3.pages.dev</code> no <b>Google Chrome</b> ou <b>Microsoft Edge</b> fora da Steam." },
+    jp_fix_browserOperaHtml: { ja: "<strong>Opera / Opera GX は、ローカルフォルダへの書き込み権限をブロックすることがよくあります。</strong><br><b>Google Chrome</b> または <b>Microsoft Edge</b> で <code>https://myfriendswontplayvic3.pages.dev</code> を直接開いてください。", en: "<strong>Opera / Opera GX often blocks local folder write permissions.</strong><br>Open <code>https://myfriendswontplayvic3.pages.dev</code> directly in <b>Google Chrome</b> or <b>Microsoft Edge</b>.", pt: "<strong>O Opera / Opera GX costuma bloquear a permissão de escrita em pastas locais.</strong><br>Abra <code>https://myfriendswontplayvic3.pages.dev</code> diretamente no <b>Google Chrome</b> ou <b>Microsoft Edge</b>." },
+    jp_fix_browserBraveHtml: { ja: "<strong>Brave がローカルフォルダへのアクセスをブロックしました。</strong><br>このページを <b>Google Chrome</b> または <b>Microsoft Edge</b> で開くか、新しいタブで <code>brave://flags/#file-system-access-api</code> を有効にして Brave を再起動してください。", en: "<strong>Brave blocked local folder access.</strong><br>Open this page in <b>Google Chrome</b> or <b>Microsoft Edge</b>, or enable <code>brave://flags/#file-system-access-api</code> in a new tab and restart Brave.", pt: "<strong>O Brave bloqueou o acesso a pastas locais.</strong><br>Abra esta página no <b>Google Chrome</b> ou <b>Microsoft Edge</b>, ou ative <code>brave://flags/#file-system-access-api</code> numa aba nova e reinicie o Brave." },
+    jp_fix_browserUnsupportedHtml: { ja: "<strong>このブラウザはローカルフォルダへのアクセスに対応していません。</strong><br>Firefox と Safari は、フォルダへの直接アクセスをブロックします。このページを <b>Google Chrome</b> または <b>Microsoft Edge</b> で開いてください。", en: "<strong>Your browser does not support local folder access.</strong><br>Firefox and Safari block direct folder access. Please open this page in <b>Google Chrome</b> or <b>Microsoft Edge</b>.", pt: "<strong>Seu navegador não suporta acesso a pastas locais.</strong><br>Firefox e Safari bloqueiam o seletor de pastas. Abra esta página no <b>Google Chrome</b> ou <b>Microsoft Edge</b>." },
+    jp_fix_copySiteUrl: { ja: "サイトの URL をコピー", en: "Copy site URL", pt: "Copiar endereço do site" },
+    jp_fix_copyBraveFlag: { ja: "Brave のフラグをコピー", en: "Copy Brave flag", pt: "Copiar flag do Brave" },
+    jp_fix_copied: { ja: "コピーしました", en: "Copied", pt: "Copiado" },
+    jp_fix_verInfoDisk: { ja: "ページ: {ver}  ·  ディスク上の Mod: {disk}", en: "Page: {ver}  ·  Mod on disk: {disk}", pt: "Página: {ver}  ·  Mod no disco: {disk}" },
+    jp_fix_verInfo: { ja: "ページ: {ver}", en: "Page: {ver}", pt: "Página: {ver}" },
+    jp_fix_modUpdateAvail: { ja: "Steam で Mod の更新があります({verInfo})", en: "Mod update available on Steam ({verInfo})", pt: "Atualização do mod disponível na Steam ({verInfo})" },
+    jp_fix_pageOutdated: { ja: "ページが古くなっています({verInfo})。Ctrl+F5 で再読み込みしてください!", en: "Page outdated ({verInfo}) — press Ctrl+F5 to reload!", pt: "Página desatualizada ({verInfo}) — aperte Ctrl+F5 para atualizar!" },
+    jp_fix_docTitleOutdated: { ja: "[F5 を押してください] ページが古くなっています — My Friends Won't Play Vic 3", en: "[PRESS F5] Page outdated — My Friends Won't Play Vic 3", pt: "[APERTE F5] Página desatualizada — My Friends Won't Play Vic 3" },
+    jp_fix_bridgeOutdatedDesc: { ja: "ディスク上の Mod は更新されていますが、このブラウザタブは古いバージョンのままです。Ctrl+F5 で再読み込みして最新の修正を取得してください。", en: "The mod was updated on disk, but this browser tab is still running an older version. Press Ctrl+F5 to reload and get the latest fixes.", pt: "O mod foi atualizado no disco, mas esta aba ainda está rodando uma versão antiga. Aperte Ctrl+F5 para atualizar e receber as melhorias." },
+    jp_fix_bridgeNewerPage: { ja: "このページは、ディスクにインストールされている Mod より新しいです。Steam で Mod の更新を確認してください。", en: "This page is newer than the mod installed on disk. Check Steam for a mod update.", pt: "Esta página está mais nova que o mod instalado no disco. Verifique se há atualização na Steam." }
+  };
+  for (const [key, v] of Object.entries(JP_FIX_11)) {
+    for (const lc of Object.keys(UI_DYN_11)) {
+      UI_DYN_11[lc][key] = v[lc] || v.en;
+    }
+  }
+
   root.UI_LANGS_11 = UI_LANGS_11;
   root.UI_I18N_11_MAP = UI_I18N_11_MAP;
   root.UI_DYN_11 = UI_DYN_11;
