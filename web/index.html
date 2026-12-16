@@ -16902,14 +16902,13 @@ async function pollDebugLog(initialScan) {
             const idx = parseInt(m[2], 10);
             let w = m[3];
             if (w.endsWith("!")) w = w.slice(0, -1);
-            const hasCyrCtrl = /[\u0001\u0010-\u001f]/.test(w);
             const cleanW = w.replace(/[\u0000-\u001f\u007f]/g, "").trim();
             // [FRENTE:fix_send_race] Se a GUI limpar os slots (aiwl01 !..06 !) depois de r1 colidir com P_OK e antes de r2/r3 chegar,
             // não sobrescreve lastTypedNonEmpty durante a limpeza sequencial (preserva a frase completa por 5s para r2/r3 recuperar!)
-            if (!cleanW && !hasCyrCtrl) {
+            if (!cleanW) {
               typedWords[kind][idx] = "";
             } else {
-              typedWords[kind][idx] = w;
+              typedWords[kind][idx] = cleanW;
               const curNow = typeof peekTyped === "function" ? peekTyped(kind) : "";
               if (curNow) lastTypedNonEmpty[kind] = { text: curNow, at: Date.now() };
             }
@@ -18441,11 +18440,6 @@ const CYR_LOWER_7BIT_MAP = {
   "a": "с", "b": "т", "c": "у", "d": "ф", "e": "х", "f": "ц", "g": "ч", "h": "ш",
   "i": "щ", "j": "ъ", "k": "ы", "l": "ь", "m": "э", "n": "ю", "o": "я", "q": "ё"
 };
-const CYR_CTRL_7BIT_MAP = (() => {
-  const m = { "\u0001": "Ё" };
-  for (let i = 0; i < 16; i++) m[String.fromCharCode(0x10 + i)] = String.fromCharCode(0x0410 + i);
-  return m;
-})();
 const CYR_LEAD_UNAMBIGUOUS_MAP = { "$": "Ф", "%": "Х", "&": "Ц", "*": "Ъ", "+": "Ы", "/": "Я" };
 const CYR_LEAD_DELIM_UPPER_MAP = { "!": "С", "\"": "Т", "'": "Ч", "-": "Э", ".": "Ю" };
 const CYR_PURE_DIGIT_WORDS = new Set([
@@ -18489,35 +18483,32 @@ function splitOuterPunctuationForCyr(raw) {
 }
 
 function classifyFoldedCyrToken(rawTok) {
-  const orig = String(rawTok || "").trim();
-  if (!orig) return { kind: "empty", orig };
-  const strippedNoCtrl = orig.replace(/[\u0000-\u001f\u007f]/g, "");
-  const parts = splitOuterPunctuationForCyr(orig);
+  const cleanOrig = String(rawTok || "").replace(/[\u0000-\u001f\u007f]/g, "").trim();
+  if (!cleanOrig) return { kind: "empty", orig: "" };
+  const parts = splitOuterPunctuationForCyr(cleanOrig);
   const core = parts.core;
-  const noCtrlCore = core.replace(/[\u0000-\u001f\u007f]/g, "");
-  if (!/[\u0001\u0010-\u001f]/.test(orig) && !/^\d+$/.test(noCtrlCore) && isPlainNumberOrUnitToken(strippedNoCtrl)) {
-    return { kind: "number", orig: strippedNoCtrl };
+  if (!/^\d+$/.test(core) && isPlainNumberOrUnitToken(cleanOrig)) {
+    return { kind: "number", orig: cleanOrig };
   }
   // Folded Russian never emits ASCII p, r, s, t, u, v, w, x, y, z or native Cyrillic (already UTF-8)
-  if (/[prstuvwxyz]/i.test(noCtrlCore) || /[\u0400-\u04FF]/.test(noCtrlCore)) {
-    return { kind: "latin", orig: strippedNoCtrl };
+  if (/[prstuvwxyz]/i.test(core) || /[\u0400-\u04FF]/.test(core)) {
+    return { kind: "latin", orig: cleanOrig };
   }
-  const hasCtrl = /[\u0001\u0010-\u001f]/.test(core);
-  if (!hasCtrl && !/^\d+$/.test(noCtrlCore) && isPlainNumberOrUnitToken(noCtrlCore)) {
-    return { kind: "number", orig: strippedNoCtrl };
+  if (!/^\d+$/.test(core) && isPlainNumberOrUnitToken(core)) {
+    return { kind: "number", orig: cleanOrig };
   }
-  const hasMidPunctCyr = /[:;<=>?]/.test(noCtrlCore);
-  const onlyTrailingColonAfterLatin = /^[a-oq]{2,}:$/i.test(noCtrlCore);
-  const hasDigits = /\d/.test(noCtrlCore);
-  const hasLowerFold = /[a-oq]/.test(noCtrlCore);
-  if (hasCtrl || (hasMidPunctCyr && noCtrlCore !== "?" && !onlyTrailingColonAfterLatin) || (hasDigits && hasLowerFold)) {
-    return { kind: "strong", orig, parts };
+  const hasMidPunctCyr = /[:;<=>?]/.test(core);
+  const onlyTrailingDelimAfterLatin = /^[a-oq]{2,}[:;]$/i.test(core);
+  const hasDigits = /\d/.test(core);
+  const hasLowerFold = /[a-oq]/.test(core);
+  if ((hasMidPunctCyr && core !== "?" && !onlyTrailingDelimAfterLatin) || (core.length >= 3 && hasDigits && hasLowerFold)) {
+    return { kind: "strong", orig: cleanOrig, parts };
   }
-  if (onlyTrailingColonAfterLatin) return { kind: "weak_colon", orig, parts };
-  if (/^[/]$/.test(noCtrlCore)) return { kind: "slash", orig, parts };
-  if (/^\d+$/.test(noCtrlCore)) return { kind: "digits", orig, parts };
-  if (/^[a-oq]+$/.test(noCtrlCore)) return { kind: "aoq", orig, parts };
-  return { kind: "other", orig: strippedNoCtrl };
+  if (onlyTrailingDelimAfterLatin) return { kind: "weak_colon", orig: cleanOrig, parts };
+  if (/^[/]$/.test(core)) return { kind: "slash", orig: cleanOrig, parts };
+  if (/^\d+$/.test(core)) return { kind: "digits", orig: cleanOrig, parts };
+  if (/^[a-oq]+$/.test(core)) return { kind: "aoq", orig: cleanOrig, parts };
+  return { kind: "other", orig: cleanOrig };
 }
 
 function decodeFoldedCyrWord(parts, useLeadDelim) {
@@ -18525,9 +18516,7 @@ function decodeFoldedCyrWord(parts, useLeadDelim) {
   const core = parts.core || "";
   for (let i = 0; i < core.length; i++) {
     const ch = core[i];
-    if (CYR_CTRL_7BIT_MAP[ch]) {
-      out += CYR_CTRL_7BIT_MAP[ch];
-    } else if (i === 0 && CYR_LEAD_UNAMBIGUOUS_MAP[ch]) {
+    if (i === 0 && CYR_LEAD_UNAMBIGUOUS_MAP[ch]) {
       out += CYR_LEAD_UNAMBIGUOUS_MAP[ch];
     } else if (i === 0 && useLeadDelim && CYR_LEAD_DELIM_UPPER_MAP[ch]) {
       out += CYR_LEAD_DELIM_UPPER_MAP[ch];
@@ -18546,24 +18535,31 @@ function decodeFoldedCyrWord(parts, useLeadDelim) {
 }
 
 function decodePdx7BitCyrillicMessage(rawWords, langCode = "") {
-  const arr = (Array.isArray(rawWords) ? rawWords : []).map(w => String(w || "").trim()).filter(Boolean);
+  const arr = (Array.isArray(rawWords) ? rawWords : [])
+    .map(w => String(w || "").replace(/[\u0000-\u001f\u007f]/g, "").trim())
+    .filter(Boolean);
   if (!arr.length) return "";
   const classified = arr.map(classifyFoldedCyrToken);
   const strongCount = classified.filter(c => c.kind === "strong").length;
   const latinCount = classified.filter(c => c.kind === "latin").length;
   const isRu = String(langCode || "").toLowerCase() === "l_russian";
-  const cyrMode = strongCount >= 1 && (strongCount >= latinCount || isRu || classified.some(c => /[\u0001\u0010-\u001f]/.test(c.orig || "")));
+  const cyrMode = strongCount >= 1 && (
+    isRu
+      ? (strongCount >= latinCount || strongCount >= 2)
+      : (strongCount > latinCount && (
+          strongCount >= 2 ||
+          (arr.length === 1 && strongCount === 1 && (classified[0].parts.core || "").length >= 4 && /[:;<=>?]/.test(classified[0].parts.core || ""))
+        ))
+  );
   if (!cyrMode) {
     return arr
-      .map(w => w.replace(/[\u0000-\u001f\u007f]/g, ""))
-      .filter(Boolean)
       .join(" ")
       .replace(/`/g, "à");
   }
   const out = [];
   for (const c of classified) {
     if (c.kind === "strong") {
-      const noCtrl = (c.parts.core || "").replace(/[\u0000-\u001f\u007f]/g, "");
+      const noCtrl = c.parts.core || "";
       const hasBodyAfterLead = noCtrl.length >= 2 && /[0-9:;<=>?a-oq]/.test(noCtrl.slice(1));
       out.push(decodeFoldedCyrWord(c.parts, hasBodyAfterLead));
     } else if (c.kind === "slash") {
@@ -18572,13 +18568,13 @@ function decodePdx7BitCyrillicMessage(rawWords, langCode = "") {
       const dec = decodeFoldedCyrWord(c.parts, false);
       const cleanDec = dec.slice(c.parts.lead.length, dec.length - c.parts.tail.length).replace(/[?]+$/, "");
       if (CYR_PURE_DIGIT_WORDS.has(cleanDec)) out.push(dec);
-      else out.push(c.orig.replace(/[\u0000-\u001f\u007f]/g, ""));
+      else out.push(c.orig);
     } else if (c.kind === "weak_colon") {
       const stem = (c.parts.core || "").slice(0, -1).toLowerCase();
       if (!CYR_AOQ_COMMON_LATIN_SKIP.has(stem) && (/[kljq]/.test(stem) || CYR_AOQ_KNOWN_WORDS.has(stem))) {
         out.push(decodeFoldedCyrWord(c.parts, false));
       } else {
-        out.push(c.orig.replace(/[\u0000-\u001f\u007f]/g, ""));
+        out.push(c.orig);
       }
     } else if (c.kind === "aoq") {
       const rawCore = c.parts.core || "";
@@ -18586,15 +18582,15 @@ function decodePdx7BitCyrillicMessage(rawWords, langCode = "") {
         if (rawCore === "a" || rawCore === "c" || rawCore === "o") {
           out.push(decodeFoldedCyrWord(c.parts, false));
         } else {
-          out.push(c.orig.replace(/[\u0000-\u001f\u007f]/g, ""));
+          out.push(c.orig);
         }
       } else if (!CYR_AOQ_COMMON_LATIN_SKIP.has(rawCore.toLowerCase()) && (/[kljq]/.test(rawCore) || CYR_AOQ_KNOWN_WORDS.has(rawCore.toLowerCase()))) {
         out.push(decodeFoldedCyrWord(c.parts, false));
       } else {
-        out.push(c.orig.replace(/[\u0000-\u001f\u007f]/g, ""));
+        out.push(c.orig);
       }
     } else {
-      const cleaned = String(c.orig || "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/`/g, "à");
+      const cleaned = String(c.orig || "").replace(/`/g, "à");
       if (cleaned) out.push(cleaned);
     }
   }
@@ -18604,10 +18600,8 @@ function decodePdx7BitCyrillicMessage(rawWords, langCode = "") {
 function peekTyped(kind) {
   const rawWords = [];
   for (let i = 1; i <= 40; i++) {
-    const w = (typedWords[kind] && typedWords[kind][i] ? typedWords[kind][i] : "").trim();
-    if (w && (w.replace(/[\u0000-\u001f\u007f]/g, "") || /[\u0001\u0010-\u001f]/.test(w))) {
-      rawWords.push(w);
-    }
+    const w = (typedWords[kind] && typedWords[kind][i] ? typedWords[kind][i] : "").replace(/[\u0000-\u001f\u007f]/g, "").trim();
+    if (w) rawWords.push(w);
   }
   const gl = typeof getGameLangCode === "function" ? getGameLangCode() : "";
   return decodePdx7BitCyrillicMessage(rawWords, gl);
