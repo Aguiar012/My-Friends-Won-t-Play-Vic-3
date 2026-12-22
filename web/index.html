@@ -13846,6 +13846,7 @@ ${/* [FRENTE:general_chat_dock] início */ typeof buildGeneralChatYmlLines === "
 ${(() => { const intelBoxes = typeof buildIntelDossierNotes === "function" ? buildIntelDossierNotes() : (dynamicFields.notes || []); return [0,1,2].map(i => ` AI_NOTE_${i + 1}:0 "${escYml(intelBoxes[i] || "")}"`).join("\n"); })()}
 ${mindCardsYml()}
  AI_BRIDGE_BEAT:0 "b${dynamicFields.beat}"
+ AI_SIG_N:0 "${sigN}"
  AI_BRIDGE_PAUSED:0 "${dynamicFields.aiPaused ? "1" : "0"}"
  AI_BRIDGE_MODEL:0 "${escYml(dynamicFields.bridgeModel || "")}"
  AI_BRIDGE_VERSION:0 "${escYml(BRIDGE_VERSION)}"
@@ -13895,6 +13896,7 @@ async function writeSingleYml(fileHandle, langHeader, publishedBubbles) {
   const finalContent = mergePreservingUnknownYmlKeys(existing, content);
   // Evita reescrita identica no disco (em --debug_mode cada escrita dispara Reloaded localization no motor)
   if (existing && existing.replace(/^\uFEFF/, "") === finalContent.replace(/^\uFEFF/, "")) return false;
+  setTimeout(() => { if (epoch === councilSessionEpoch) sigYmlWritten(finalContent); }, 300);
   // [FRENTE:ctd_crswap] monta em live_tmp (fora do checksum) e move() em TODOS os modos (userdir, mod local, Workshop e bridge legado)
   const udTarget = userdirYmlTargets ? userdirYmlTargets.get(fileHandle) : null;
   if (udTarget && modWebDirHandle) {
@@ -14257,11 +14259,29 @@ function sigAlreadyRead(ch) { // outra releitura ja levou este arquivo
 function sigNews(fileName, urgent) {
   if (!sigDirHandle) return;
   sigPending.add(fileName.replace(/^ai_live_|\.gui$/g, ""));
-  if (sigTimer) { if (!urgent || sigTimerUrgent) return; clearTimeout(sigTimer); }
-  sigTimerUrgent = !!urgent;
-  const wait = urgent ? 1000 : // 1 s junta a fala e as respostas sugeridas, que chegam logo depois
+  const now = urgent || sigPausedNow();
+  if (sigTimer) { if (!now || sigTimerUrgent) return; clearTimeout(sigTimer); }
+  sigTimerUrgent = !!now;
+  const wait = sigPausedNow() ? 1000 : urgent ? 1000 : // 1 s junta a fala e as respostas sugeridas, que chegam logo depois
      Math.max(1500, SIG_CALM_GAP_MS - (Date.now() - sigLastNewsAt));
   sigTimer = setTimeout(sigFlush, wait);
+}
+function sigPausedNow() { return lastGameSafePauseSeen > 0 && Date.now() - lastGameSafePauseSeen < 8000; }
+let sigYmlStable = "";
+// na pausa os textos vem do .yml: se mudou algo alem do batimento, avisa o jogo para reler
+function sigYmlWritten(content) {
+  const s = content.replace(/^ AI_(?:BRIDGE_BEAT|SIG_N):0 .*$/gm, "");
+  if (s === sigYmlStable) return;
+  sigYmlStable = s;
+  if (sigPausedNow()) sigNews("yml", true);
+}
+async function sigYmlFlush() {
+  if (!sigPausedNow()) return true;
+  for (let i = 0; i < 40 && (ymlWriteRunning || isYmlWriteBlockedByGame()); i++) await new Promise(r => setTimeout(r, 120));
+  if (ymlWriteRunning || isYmlWriteBlockedByGame()) return false;
+  ymlWriteRunning = true;
+  try { const pb = []; for (const [h, hdr] of await resolveYmlWriteTargets()) if (!(await writeSingleYml(h, hdr, pb))) return false; markBubblesSeenOnReload(pb); return true; }
+  finally { ymlWriteRunning = false; if (ymlWriteDirty) writeDynamicYml(); }
 }
 async function sigFlush() {
   sigTimer = null;
@@ -14275,7 +14295,7 @@ async function sigFlush() {
   try {
     // primeiro o numero dentro do ai_live_hb.gui, depois a imagem: quando o jogo vir a imagem nova, o arquivo ja esta pronto
     sigN = sigN % 4 + 1;
-    ok = await writeLiveGuiAtomic(modLiveHbGuiHandle, liveHbGuiText(), { fileName: "ai_live_hb.gui", urgent: true }) && await sigWriteImage();
+    ok = await writeLiveGuiAtomic(modLiveHbGuiHandle, liveHbGuiText(), { fileName: "ai_live_hb.gui", urgent: true }) && await sigYmlFlush() && await sigWriteImage();
   } catch {}
   sigFlushing = false;
   if (ok) { sigLastNewsAt = Date.now(); return; }
@@ -14295,7 +14315,7 @@ function isGameInActiveMatch() {
 function liveHbGuiText() {
   liveHbSeqNum = (liveHbSeqNum + 1) % 1000000;
   const seq = `hb_${Date.now()}_${liveHbSeqNum}`;
-  return `\uFEFF# [FRENTE:ao_vivo] Batimento ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\nwidget = {\n\tname = "ai_live_hb_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = yes\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_hb_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_menu_hb_seq', '${seq}')]"\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_hb_loaded_seq'), '${seq}'), 'ai_hb_noop', 'ai_hb_pulse'))]"\n\t}\n\tstate = {\n\t\tname = "ai_hb_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_hb_pulse"\n\t\tduration = 0.65\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_hb_loaded_seq', '${seq}')]"\n${sigReady ? `\t\ton_start = "[GetVariableSystem.Set('ai_sig_done', '${sigN}')]"\n` : ""}\t\ton_start = "[GetVariableSystem.Set('ai_menu_hb_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set(Select_CString(IsInGame, 'ai_hb_seq', 'ai_menu_hb_noop'), '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_real_fw', Select_CString(And3(GetVariableSystem.Exists('ai_boot_done'), GetVariableSystem.Exists('ai_beat_live'), Not(EqualTo_string(GetVariableSystem.Get('ai_lr_using_sandwich'), 'yes'))), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes'), 'yes', 'no')))]"\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|hb|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n}\n`;
+  return `\uFEFF# [FRENTE:ao_vivo] Batimento ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\nwidget = {\n\tname = "ai_live_hb_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = yes\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_hb_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_menu_hb_seq', '${seq}')]"\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_hb_loaded_seq'), '${seq}'), 'ai_hb_noop', 'ai_hb_pulse'))]"\n\t}\n\tstate = {\n\t\tname = "ai_hb_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_hb_pulse"\n\t\tduration = 0.65\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_hb_loaded_seq', '${seq}')]"\n${sigReady ? `\t\ton_start = "[GetVariableSystem.Set('ai_sig_done', '${sigN}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_sig_seen', '${sigN}')]"\n` : ""}\t\ton_start = "[GetVariableSystem.Set('ai_menu_hb_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set(Select_CString(IsInGame, 'ai_hb_seq', 'ai_menu_hb_noop'), '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_real_fw', Select_CString(And3(GetVariableSystem.Exists('ai_boot_done'), GetVariableSystem.Exists('ai_beat_live'), Not(EqualTo_string(GetVariableSystem.Get('ai_lr_using_sandwich'), 'yes'))), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes'), 'yes', 'no')))]"\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|hb|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n}\n`;
 }
 function writeLiveHeartbeatGui(opts = {}) {
   if (sigFlushing) return Promise.resolve();

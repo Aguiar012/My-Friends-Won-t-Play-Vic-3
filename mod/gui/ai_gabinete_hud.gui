@@ -272,6 +272,35 @@
 			on_start = "[GetVariableSystem.Set('ai_pstable', 'no')]"
 		}
 	}
+	# a condicao de ai_ps_arm so dispara ao passar de falsa a verdadeira; no carregamento do save isso se perdia e a 1a pausa ficava "instavel" ate o jogador despausar
+	widget = {
+		name = "ai_ps_clock"
+		size = { 1 1 }
+		visible = "[IsInGame]"
+		alwaystransparent = yes
+		state = {
+			name = "ai_ps_clock_1"
+			trigger_when = "[And(IsInGame, Not(GetVariableSystem.Exists('ai_ps_clk')))]"
+			duration = 2.0
+			alpha = 1.0
+			on_start = "[GetVariableSystem.Set('ai_ps_clk', 'yes')]"
+			next = "ai_ps_clock_2"
+		}
+		state = {
+			name = "ai_ps_clock_2"
+			duration = 0.2
+			alpha = 1.0
+			on_start = "[GetVariableSystem.Set('ai_ps_hold', 'yes')]"
+			on_finish = "[GetVariableSystem.Clear('ai_ps_hold')]"
+			next = "ai_ps_clock_3"
+		}
+		state = {
+			name = "ai_ps_clock_3"
+			duration = 0.2
+			alpha = 1.0
+			on_finish = "[GetVariableSystem.Clear('ai_ps_clk')]"
+		}
+	}
 	widget = {
 		name = "ai_ps_arm_watch"
 		size = { 1 1 }
@@ -279,11 +308,19 @@
 		alwaystransparent = yes
 		state = {
 			name = "ai_ps_arm"
-			trigger_when = "[And3(IsGamePaused, Not(GetVariableSystem.Exists('ai_x_boot')), And(Not(EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), Not(EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'arming'))))]"
+			trigger_when = "[And3(IsGamePaused, Not(GetVariableSystem.Exists('ai_x_boot')), And(Not(EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), And(Not(GetVariableSystem.Exists('ai_ps_lock')), Not(GetVariableSystem.Exists('ai_ps_hold')))))]"
 			duration = 3.0
 			alpha = 1.0
+			on_start = "[GetVariableSystem.Set('ai_ps_lock', 'yes')]"
 			on_start = "[GetVariableSystem.Set('ai_pstable', 'arming')]"
 			on_finish = "[GetVariableSystem.Set('ai_pstable', Select_CString(And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'arming')), 'yes', 'no'))]"
+			next = "ai_ps_arm_rearm"
+		}
+		state = {
+			name = "ai_ps_arm_rearm"
+			duration = 0.2
+			alpha = 1.0
+			on_finish = "[GetVariableSystem.Clear('ai_ps_lock')]"
 		}
 	}
 	widget = {
@@ -584,6 +621,8 @@
 			on_start = "[GetVariableSystem.Clear('ai_lr_req')]"
 			on_start = "[GetVariableSystem.Clear('ai_pause_seen')]"
 			on_start = "[GetVariableSystem.Clear('ai_pok_sent')]"
+			on_start = "[GetVariableSystem.Clear('ai_ps_lock')]"
+			on_start = "[GetVariableSystem.Clear('ai_ps_hold')]"
 			on_start = "[GetVariableSystem.Set('ai_pstable', 'no')]"
 			on_finish = "[GetVariableSystem.Set('ai_plan_applied', Select_CString(GetVariableSystem.Exists('ai_plan_applied'), GetVariableSystem.Get('ai_plan_applied'), Localize('AI_PLAN_SEQ')))]"
 			on_finish = "[GetVariableSystem.Set('ai_live_applied', Select_CString(GetVariableSystem.Exists('ai_live_applied'), GetVariableSystem.Get('ai_live_applied'), 'plan_0'))]"
