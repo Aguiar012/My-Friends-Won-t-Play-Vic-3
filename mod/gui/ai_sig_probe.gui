@@ -1,4 +1,4 @@
-﻿# [NOITE21:imagem] sonda do sinal: criada pelo console (GUI.CreateWidget) depois de reler gfx/ai_bridge/signal.dds, mede a imagem e se apaga.
+﻿# [NOITE21:imagem] sonda do sinal: criada pelo console (GUI.CreateWidget) depois de reler gfx/ai_bridge/signal.dds, e mede a imagem. PdxGuiDestroyWidget nao apaga: cada sonda deixada custava FPS para sempre; quem limpa a anterior e o GUI.ClearWidgets do ai_sig_poll.
 # largura = numero da novidade (1 a 4); altura = batimento (a/b). Nao registrar em scripted_widgets.
 widget = {
 	name = "ai_sig_probe"
@@ -92,6 +92,6 @@ widget = {
 		trigger_on_create = yes
 		duration = 0.6
 		alpha = 0.02
-		on_finish = "[PdxGuiDestroyWidget(PdxGuiWidget.Self)]"
+
 	}
 }

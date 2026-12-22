@@ -13,7 +13,7 @@ widget = {
 		duration = 4.0
 		alpha = 1.0
 		on_start = "[GetVariableSystem.Set('ai_sig_lock', 'yes')]"
-		on_finish = "[ExecuteConsoleCommandsForced(Select_CString(And4(Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_live_reloading')), Not(GetVariableSystem.Exists('ai_lr_busy')), Not(Or(GetVariableSystem.Exists('ai_lsend'), GetVariableSystem.Exists('ai_enter_req')))), 'gfx.reloadtexture gfx/ai_bridge/signal.dds; GUI.CreateWidget gui/ai_sig_probe.gui ai_sig_probe', 'Log.ResetErrorCount AI_SKIP'))]"
+		on_finish = "[ExecuteConsoleCommandsForced(Select_CString(And4(Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_live_reloading')), Not(GetVariableSystem.Exists('ai_lr_busy')), Not(Or(GetVariableSystem.Exists('ai_lsend'), GetVariableSystem.Exists('ai_enter_req')))), 'gfx.reloadtexture gfx/ai_bridge/signal.dds; GUI.ClearWidgets; GUI.CreateWidget gui/ai_sig_probe.gui ai_sig_probe', 'Log.ResetErrorCount AI_SKIP'))]"
 		next = "ai_sig_rearm"
 	}
 	state = {
@@ -22,7 +22,7 @@ widget = {
 		duration = 1.8
 		alpha = 1.0
 		on_start = "[GetVariableSystem.Set('ai_sig_lock', 'yes')]"
-		on_finish = "[ExecuteConsoleCommandsForced(Select_CString(And4(Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_live_reloading')), Not(GetVariableSystem.Exists('ai_lr_busy')), Not(Or(GetVariableSystem.Exists('ai_lsend'), GetVariableSystem.Exists('ai_enter_req')))), 'gfx.reloadtexture gfx/ai_bridge/signal.dds; GUI.CreateWidget gui/ai_sig_probe.gui ai_sig_probe', 'Log.ResetErrorCount AI_SKIP'))]"
+		on_finish = "[ExecuteConsoleCommandsForced(Select_CString(And4(Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_live_reloading')), Not(GetVariableSystem.Exists('ai_lr_busy')), Not(Or(GetVariableSystem.Exists('ai_lsend'), GetVariableSystem.Exists('ai_enter_req')))), 'gfx.reloadtexture gfx/ai_bridge/signal.dds; GUI.ClearWidgets; GUI.CreateWidget gui/ai_sig_probe.gui ai_sig_probe', 'Log.ResetErrorCount AI_SKIP'))]"
 		next = "ai_sig_rearm"
 	}
 	state = {
