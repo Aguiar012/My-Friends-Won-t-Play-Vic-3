@@ -9,6 +9,7 @@ ai_emit_country_rel_att = {
 			exists = scope:ai_player
 			NOT = { this = scope:ai_player }
 		}
+		ai_emit_foreign_homelands = yes   # [NOITE21:terras]
 		set_global_variable = { name = ai_rel_tmp value = "relations(scope:ai_player)" }
 		if = {
 			limit = { has_attitude = { who = scope:ai_player attitude = rebellious } }

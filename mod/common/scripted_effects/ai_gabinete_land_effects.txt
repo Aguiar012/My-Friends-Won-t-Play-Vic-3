@@ -1,0 +1,17 @@
+﻿# [NOITE21:terras] tells the bridge which homelands of this country are held by somebody else right now,
+# so an AI never claims a state it has already lost (or never owned). Root of the effect: country.
+ai_emit_foreign_homelands = {
+	save_temporary_scope_as = ai_land_me
+	ordered_state = {
+		limit = {
+			is_homeland_of_country_cultures = scope:ai_land_me
+			NOT = { owner = scope:ai_land_me }
+			owner = { NOT = { is_subject_of = scope:ai_land_me } }
+		}
+		order_by = state_population
+		max = 10
+		check_range_bounds = no
+		debug_log = "AI_LAND|state=[THIS.GetState.GetNameNoFormatting]"
+		owner = { debug_log = "AI_LANDOW|tag=[THIS.GetCountry.GetTagName]|name=[THIS.GetCountry.GetNameNoFormatting]" }
+	}
+}

@@ -16834,6 +16834,13 @@ async function readDebugLogBatch(initialScan) {
 
         if (stX) Object.assign(stX, { city: kv.city, rad: kv.rad });
 
+      } else if (parsingSnapshot && line.includes("AI_LAND|")) {   // [NOITE21:terras] homeland held by another country
+        const holder = parsingSnapshot._lastGpRef || parsingSnapshot;
+        (holder.foreignHomelands = holder.foreignHomelands || []).push({ state: parseKvPipe(line.split("AI_LAND|")[1]).state || "", tag: "", name: "" });
+      } else if (parsingSnapshot && line.includes("AI_LANDOW|")) {
+        const list = (parsingSnapshot._lastGpRef || parsingSnapshot).foreignHomelands;
+        const kv = parseKvPipe(line.split("AI_LANDOW|")[1]);
+        if (list && list.length) Object.assign(list[list.length - 1], { tag: String(kv.tag || "").toUpperCase(), name: kv.name || kv.tag || "" });
       } else if (parsingSnapshot && line.includes("AI_SXF|")) {
 
         (parsingSnapshot.famineStates = parsingSnapshot.famineStates || []).push(parseKvPipe(line.split("AI_SXF|")[1]).state);
@@ -17077,6 +17084,7 @@ async function readDebugLogBatch(initialScan) {
             }
           }
           if (parsingSnapshot) {
+            merged.foreignHomelands = [];   // [NOITE21:terras] filled again by the AI_LAND lines that follow
             const exIdx = parsingSnapshot.gps.findIndex(x => x && String(x.tag || "").toUpperCase() === gt);
             if (exIdx >= 0) {
               const ex = parsingSnapshot.gps[exIdx];
@@ -24903,6 +24911,19 @@ function pickRelevantKitsV2(c, snap, textHint = "") {
 }
 // [FRENTE:despacho_oficial] fim
 
+// [NOITE21:terras] who holds the homelands of this country today, straight from the game
+function foreignHomelandsLine(tag, snap, playerTag) {
+  const t = String(tag || "").toUpperCase(), s = snap || {};
+  const isPlayer = t === String(playerTag || s.tag || "").toUpperCase();
+  const src = isPlayer ? s : (s.gps || []).find(g => g && String(g.tag || "").toUpperCase() === t);
+  const lands = (src && src.foreignHomelands) || [];
+  if (!lands.length) return "";
+  const byOwner = new Map();
+  for (const l of lands) if (l && l.state && l.name) byOwner.set(l.name, (byOwner.get(l.name) || []).concat(l.state));
+  if (!byOwner.size) return "";
+  const txt = [...byOwner.entries()].map(([o, st]) => `${o} controla ${st.join(", ")}`).join("; ");
+  return `${isPlayer ? "Terras natais do povo do jogador" : "Terras natais do seu povo"} que hoje são de OUTRO país (dado do jogo, vale mais que a história real): ${txt}. Não diga que elas são ${isPlayer ? "do jogador" : "suas"}.`;
+}
 function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
   const a = agentGet(c.tag);
   const mi = (typeof gmNow === "function" ? gmNow() : ((councilState && Number.isFinite(councilState.gameMonth) && councilState.gameMonth > 0) ? councilState.gameMonth : ((councilState && councilState.monthIndex) || 0))); // [FRENTE:relogio]
@@ -24945,6 +24966,7 @@ function buildRoleplayCtxV2(c, snap, countries, playerTag, opts = {}) {
   }
   // Injeta promessas ativas, ressentimentos/favores e biografia no ctx.memory (Checklist #4 do Neon-3)
   const memLines = [];
+  for (const tLand of [c.tag, playerTag]) { const ln = foreignHomelandsLine(tLand, snap || gameState, playerTag); if (ln) memLines.push(ln); }   // [NOITE21:terras]
   if (a.biography) memLines.push(`Biografia: ${a.biography.slice(0, 220)}`);
   const relP = a.relationsBook && a.relationsBook[playerTag];
   if (relP) {
@@ -25955,7 +25977,7 @@ function buildDispatchPromptV2(ctx) {
     `Retorne APENAS um objeto JSON:`,
     `{"observe":"1 frase curta","thought":"2 frases privadas","treaty":null ou {"op":"propose","with":"PLAYER","give":"<VOCÊ DÁ>","get":"<JOGADOR DÁ>"},"event":{"title":"2–4 palavras","desc":"1–2 frases secas (20–35 palavras), sem se aceitar/se recusar","flavor":"Cena de 40–70 palavras com fala entre aspas e detalhe físico","picture":"unspecific_signed_contract","options":[{"text":"Atitude do governante jogador (3–8 palavras)","contract":null ou {"cond":1..6,"pay":1..4,"val":10,"months":12,"rival":"","terms":"texto detalhado para o Diário"},"effects":{"kits":[{"kit":"warm_relations","tier":1}],"treaty":null ou {"article":"alliance|defensive_pact|guarantee_independence|military_assistance|military_access|trade_privilege|no_tariffs|foreign_investment_rights|money_transfer_med|take_on_debt|law_commitment_no_slavery|law_commitment_free_trade","giver":"me|player"},"action":null ou {"type":"join_war|join_play_side|seek_peace|press_war|rivalry|embargo|lift_embargo|obligation|bloc_invite|humiliation_play|open_market_play|ban_slavery_play|official_truce"},"stance":"befriend"}},{"text":"Recusa na voz do jogador (3–8 palavras)","contract":null,"effects":{"kits":[{"kit":"cold_relations","tier":1}],"stance":"none"}}]}}` // [FRENTE:contrato_ia] [FRENTE:efeito_nativo]
   ].filter(Boolean).join("\n");
-  const mem = (ctx.memory || []).length ? `MEMÓRIA & PROMESSAS:\n${ctx.memory.slice(0, 5).map(m => `- ${m}`).join("\n")}` : "";
+  const mem = (ctx.memory || []).length ? `MEMÓRIA & PROMESSAS:\n${ctx.memory.slice(0, 7).map(m => `- ${m}`).join("\n")}` : "";
   const user = [
     `CENÁRIO (${ctx.date}):`,
     `- Você (${ctx.tag}): PIB ${ctx.gdp}, prestígio ${ctx.prestige}, saldo ${ctx.balance}, guerras: ${ctx.wars || "nenhuma"}.`,
@@ -35267,6 +35289,7 @@ function agentContext(c, snap, countries, playerTag, reason, directToPlayer, ctx
     const succLineW = typeof buildSuccessionPromptLine === "function" ? buildSuccessionPromptLine(c.tag, playerTag, snap) : "";
     const rlLineW = typeof buildRedLinesPromptBlock === "function" ? buildRedLinesPromptBlock(c.tag, playerTag, snap, { compact: true }) : ""; // [FRENTE:red_lines]
     return [
+      foreignHomelandsLine(c.tag, snap, playerTag),   // [NOITE21:terras]
       aidBannerW,
       succLineW,
       rlLineW,
@@ -35330,6 +35353,7 @@ ${(aW.memory || []).slice(-8).join("\n") || "(vazia)"}`,
     const succLineC = typeof buildSuccessionPromptLine === "function" ? buildSuccessionPromptLine(c.tag, playerTag, snap) : "";
     const rlLineC = typeof buildRedLinesPromptBlock === "function" ? buildRedLinesPromptBlock(c.tag, playerTag, snap, { compact: true }) : ""; // [FRENTE:red_lines]
     return [
+      foreignHomelandsLine(c.tag, snap, playerTag),   // [NOITE21:terras]
       aidBannerC,
       succLineC,
       rlLineC,
@@ -35415,6 +35439,7 @@ ${(aW.memory || []).slice(-8).join("\n") || "(vazia)"}`,
     typeof buildSuccessionPromptLine === "function" ? buildSuccessionPromptLine(c.tag, playerTag, snap) : "",
     typeof buildRedLinesPromptBlock === "function" ? buildRedLinesPromptBlock(c.tag, playerTag, snap, { compact: true }) : "", // [FRENTE:red_lines]
     `DATA: ${snap.date || "?"} (mês ${mi} da partida). MOTIVO DESTE TURNO: ${reason}.`,
+    foreignHomelandsLine(c.tag, snap, playerTag),   // [NOITE21:terras]
     agentSoulBlock(c, snap, countries, playerTag),
     ...(typeof arcAgentBlock === "function" ? arcAgentBlock(c.tag, playerTag) : []), // [FRENTE:diretor]
     `PAÍSES (TAG nome, papel em relação ao jogador humano, prestígio, forças, governante):`,
