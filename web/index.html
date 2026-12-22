@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'none';" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'none';" />
 <meta name="description" content="Local browser bridge for the My Friends Won't Play Vic 3 mod: AI-powered Great Powers with real-time diplomacy, events, treaties, and a living campaign chronicle." />
 <title>My Friends Won't Play Vic 3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -9430,8 +9430,8 @@ async function bindModLocalizationDir(gabDir) {
     try { modLiveGuiHandle = await guiDir.getFileHandle("ai_live_plan.gui", { create: true }); } catch { modLiveGuiHandle = null; }
     try { modLiveDmGuiHandle = await guiDir.getFileHandle("ai_live_dm.gui", { create: true }); } catch { modLiveDmGuiHandle = null; }
     try { modLiveBubblesGuiHandle = await guiDir.getFileHandle("ai_live_bubbles.gui", { create: true }); } catch { modLiveBubblesGuiHandle = null; }
+    await sigAttach(gabDir); // antes do batimento: o 1o ai_live_hb.gui ja precisa ligar o sinal
     try { modLiveHbGuiHandle = await guiDir.getFileHandle("ai_live_hb.gui", { create: true }); } catch { modLiveHbGuiHandle = null; }
-    await sigAttach(gabDir);
     if (modLiveHbGuiHandle && typeof writeLiveHeartbeatGui === "function") writeLiveHeartbeatGui();
     try {
       const deerFh = await guiDir.getFileHandle("ai_gabinete_hud.gui", { create: false });
@@ -10257,8 +10257,8 @@ async function bindUserdirChannel(root) {
   modLiveGuiHandle = await guiDir.getFileHandle("ai_live_plan.gui", { create: false });
   modLiveDmGuiHandle = await guiDir.getFileHandle("ai_live_dm.gui", { create: false });
   modLiveBubblesGuiHandle = await guiDir.getFileHandle("ai_live_bubbles.gui", { create: false });
+  await sigAttach(root); // antes do batimento: o 1o ai_live_hb.gui ja precisa ligar o sinal
   modLiveHbGuiHandle = await guiDir.getFileHandle("ai_live_hb.gui", { create: false });
-  await sigAttach(root);
   usingUserdirChannel = true;
   if (created) { try { localStorage.setItem(USERDIR_CREATED_KEY, String(Date.now())); } catch {} }
   await userdirRefreshReady(true, root);
@@ -14271,7 +14271,8 @@ function sigNews(fileName, urgent) {
      Math.max(1500, SIG_CALM_GAP_MS - (Date.now() - sigLastNewsAt));
   sigTimer = setTimeout(sigFlush, wait);
 }
-function sigPausedNow() { return lastGameSafePauseSeen > 0 && Date.now() - lastGameSafePauseSeen < 8000; }
+// parado, o jogo so grava o log em blocos (~40 s): vale a ultima noticia (P_OK mais novo que RUN), nao os ultimos 8 s
+function sigPausedNow() { return lastGameSafePauseSeen > lastGameRunSeen && Date.now() - lastGameSafePauseSeen < 60000; }
 let sigYmlStable = "";
 // na pausa os textos vem do .yml: se mudou algo alem do batimento, avisa o jogo para reler
 function sigYmlWritten(content) {
@@ -14320,7 +14321,7 @@ function isGameInActiveMatch() {
 function liveHbGuiText() {
   liveHbSeqNum = (liveHbSeqNum + 1) % 1000000;
   const seq = `hb_${Date.now()}_${liveHbSeqNum}`;
-  return `\uFEFF# [FRENTE:ao_vivo] Batimento ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\nwidget = {\n\tname = "ai_live_hb_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = yes\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_hb_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_menu_hb_seq', '${seq}')]"\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_hb_loaded_seq'), '${seq}'), 'ai_hb_noop', 'ai_hb_pulse'))]"\n\t}\n\tstate = {\n\t\tname = "ai_hb_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_hb_pulse"\n\t\tduration = 0.65\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_hb_loaded_seq', '${seq}')]"\n${sigReady ? `\t\ton_start = "[GetVariableSystem.Set('ai_sig_done', '${sigN}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_sig_seen', '${sigN}')]"\n` : ""}\t\ton_start = "[GetVariableSystem.Set('ai_menu_hb_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set(Select_CString(IsInGame, 'ai_hb_seq', 'ai_menu_hb_noop'), '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_real_fw', Select_CString(And3(GetVariableSystem.Exists('ai_boot_done'), GetVariableSystem.Exists('ai_beat_live'), Not(EqualTo_string(GetVariableSystem.Get('ai_lr_using_sandwich'), 'yes'))), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes'), 'yes', 'no')))]"\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|hb|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n}\n`;
+  return `\uFEFF# [FRENTE:ao_vivo] Batimento ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\nwidget = {\n\tname = "ai_live_hb_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = yes\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_hb_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_menu_hb_seq', '${seq}')]"\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_hb_loaded_seq'), '${seq}'), 'ai_hb_noop', 'ai_hb_pulse'))]"\n\t}\n\tstate = {\n\t\tname = "ai_hb_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_hb_pulse"\n\t\tduration = 0.65\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_hb_loaded_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_hb_ver', '${sanitizeGuiVarVal(BRIDGE_VERSION || "")}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_hb_fmt', '${sanitizeGuiVarVal(BRIDGE_SGUI_FMT || "ai_sg_v2")}')]"\n${sigReady ? `\t\ton_start = "[GetVariableSystem.Set('ai_sig_done', '${sigN}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_sig_seen', '${sigN}')]"\n` : ""}\t\ton_start = "[GetVariableSystem.Set('ai_menu_hb_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set(Select_CString(IsInGame, 'ai_hb_seq', 'ai_menu_hb_noop'), '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_real_fw', Select_CString(And3(GetVariableSystem.Exists('ai_boot_done'), GetVariableSystem.Exists('ai_beat_live'), Not(EqualTo_string(GetVariableSystem.Get('ai_lr_using_sandwich'), 'yes'))), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_real_fw'), 'yes'), 'yes', 'no')))]"\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|hb|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n}\n`;
 }
 function writeLiveHeartbeatGui(opts = {}) {
   if (sigFlushing) return Promise.resolve();

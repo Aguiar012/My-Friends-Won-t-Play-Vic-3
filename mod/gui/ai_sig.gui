@@ -1,6 +1,6 @@
 ﻿# [NOITE21:imagem] A releitura ao vivo (debug_mode; reload gui; debug_mode) recalcula o checksum duas vezes e trava a tela (1 a 12 s, conforme o disco).
 # Em vez de reler as cegas, o jogo rele uma imagem minuscula (custo zero, fora do checksum, sem modo debug) e so faz a releitura quando ela mudou.
-# ai_sig_done vem do ai_live_hb.gui e liga a sonda; ai_sig_seen = numero da novidade ja lida (pelo ai_live_hb.gui andando, pelo AI_SIG_N do .yml na pausa); ai_sig_n/ai_sig_b vem da sonda. ai_sig_bad = nao funcionou, volta ao ritmo antigo.
+# ai_sig_done vem do ai_live_hb.gui e liga a sonda; ai_sig_seen = numero da novidade ja lida (pelo ai_live_hb.gui andando, pelo AI_SIG_N do .yml na pausa); ai_sig_n/ai_sig_b vem da sonda. ai_sig_bad = nao funcionou, volta ao ritmo antigo. ai_sig_ymltried = novidade que ja pediu releitura nesta pausa (sem isso relia a cada 8 s para sempre). A sonda espera o save terminar de carregar (ai_boot_done e sem ai_x_boot): nao mexe em textura durante a carga.
 widget = {
 	name = "ai_sig_poll"
 	layer = windows_layer
@@ -10,7 +10,7 @@ widget = {
 	alwaystransparent = yes
 	state = {
 		name = "ai_sig_calm"
-		trigger_when = "[And5(IsInGame, GetVariableSystem.Exists('ai_sig_done'), Not(GetVariableSystem.Exists('ai_sig_lock')), Not(GetVariableSystem.Exists('ai_sig_bad')), Not(GetVariableSystem.Exists('ai_await')))]"
+		trigger_when = "[And5(And3(IsInGame, GetVariableSystem.Exists('ai_boot_done'), Not(GetVariableSystem.Exists('ai_x_boot'))), GetVariableSystem.Exists('ai_sig_done'), Not(GetVariableSystem.Exists('ai_sig_lock')), Not(GetVariableSystem.Exists('ai_sig_bad')), Not(GetVariableSystem.Exists('ai_await')))]"
 		duration = 4.0
 		alpha = 1.0
 		on_start = "[GetVariableSystem.Set('ai_sig_lock', 'yes')]"
@@ -19,7 +19,7 @@ widget = {
 	}
 	state = {
 		name = "ai_sig_fast"
-		trigger_when = "[And5(IsInGame, GetVariableSystem.Exists('ai_sig_done'), Not(GetVariableSystem.Exists('ai_sig_lock')), Not(GetVariableSystem.Exists('ai_sig_bad')), GetVariableSystem.Exists('ai_await'))]"
+		trigger_when = "[And5(And3(IsInGame, GetVariableSystem.Exists('ai_boot_done'), Not(GetVariableSystem.Exists('ai_x_boot'))), GetVariableSystem.Exists('ai_sig_done'), Not(GetVariableSystem.Exists('ai_sig_lock')), Not(GetVariableSystem.Exists('ai_sig_bad')), GetVariableSystem.Exists('ai_await'))]"
 		duration = 1.8
 		alpha = 1.0
 		on_start = "[GetVariableSystem.Set('ai_sig_lock', 'yes')]"
@@ -111,10 +111,11 @@ widget = {
 	alwaystransparent = yes
 	state = {
 		name = "ai_sig_yml"
-		trigger_when = "[And5(And3(GetVariableSystem.Exists('ai_sig_n'), Not(GetVariableSystem.Exists('ai_sig_bad')), Not(GetVariableSystem.Exists('ai_sig_ymlask'))), And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), Not(EqualTo_string(GetVariableSystem.Get('ai_sig_n'), GetVariableSystem.Get('ai_sig_seen'))), Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_await')))]"
+		trigger_when = "[And(And5(And3(GetVariableSystem.Exists('ai_sig_n'), Not(GetVariableSystem.Exists('ai_sig_bad')), Not(GetVariableSystem.Exists('ai_sig_ymlask'))), And(IsGamePaused, EqualTo_string(GetVariableSystem.Get('ai_pstable'), 'yes')), Not(EqualTo_string(GetVariableSystem.Get('ai_sig_n'), GetVariableSystem.Get('ai_sig_seen'))), Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_await'))), Not(EqualTo_string(GetVariableSystem.Get('ai_sig_n'), GetVariableSystem.Get('ai_sig_ymltried'))))]"
 		duration = 3.0
 		alpha = 1.0
 		on_start = "[GetVariableSystem.Set('ai_sig_ymlask', 'yes')]"
+		on_start = "[GetVariableSystem.Set('ai_sig_ymltried', GetVariableSystem.Get('ai_sig_n'))]"
 		on_start = "[GetVariableSystem.Set('ai_sw_req', 'yes')]"
 		next = "ai_sig_rearm"
 	}
