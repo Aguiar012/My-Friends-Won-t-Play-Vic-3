@@ -29683,12 +29683,12 @@ function _kingmakerArticleLabel(artKey) {
   if (typeof treatyLabelLoc === "function" && typeof AGENT_TREATIES === "object" && AGENT_TREATIES[k]) return String(treatyLabelLoc(k) || AGENT_TREATIES[k].label || k).slice(0, 36);
   return String((typeof AGENT_TREATIES === "object" && AGENT_TREATIES[k] && AGENT_TREATIES[k].label) || k.replace(/_/g, " ")).slice(0, 36);
 }
-function _kingmakerHasTieWithPlayer(tag, obj, snap, playerTag) {
+function _kingmakerHasTieWithPlayer(tag, obj, snap, playerTag, formalOnly = false) {
   const t = String(tag || "").trim().toUpperCase(), pTag = String(playerTag || "").trim().toUpperCase();
   if (!t || !pTag || t === pTag) return false;
-  if (obj && (["ally", "subject", "overlord"].includes(obj.role) || (Number.isFinite(Number(obj.rel)) && Number(obj.rel) >= 20))) return true;
+  if (obj && (["ally", "subject", "overlord"].includes(obj.role) || (!formalOnly && Number.isFinite(Number(obj.rel)) && Number(obj.rel) >= 20))) return true;
   const relP = councilState && councilState.agents && councilState.agents[t] && councilState.agents[t].relationsBook && councilState.agents[t].relationsBook[pTag];
-  if (relP && Number.isFinite(Number(relP.trust)) && Number(relP.trust) >= 20) return true;
+  if (!formalOnly && relP && Number.isFinite(Number(relP.trust)) && Number(relP.trust) >= 20) return true;
   const hasPair = (arr, ka, kb) => (Array.isArray(arr) ? arr : []).some(x => {
     if (!x) return false;
     const a = String(x[ka] || x.a || "").toUpperCase(), b = String(x[kb] || x.b || "").toUpperCase();
@@ -29762,7 +29762,9 @@ function evaluateKingmakerQualification(ev, crisisEntry, snap, countries, player
     return !!(ps && (ps.isPeerGp || ps.gdpRatio >= 0.18 || ps.armyRatio >= 0.25));
   };
   if (playerTier !== "regional" && !sideSignificant(init, initObj, psInit, tieInit) && !sideSignificant(tgt, tgtObj, psTgt, tieTgt)) return deny("irrelevant_tiny_play");
-  if (!isPlayerGpOrTop && !regionRelevant && !hasTie) return deny("player_not_relevant");
+  // [NOITE21:leilao] a small country is courted only over a crisis next door or by someone it has a real tie with (alliance, treaty, bloc, subject), not just decent relations
+  const formalTie = isPlayerGpOrTop || _kingmakerHasTieWithPlayer(init, initObj, s, pTag, true) || _kingmakerHasTieWithPlayer(tgt, tgtObj, s, pTag, true);
+  if (!isPlayerGpOrTop && !regionRelevant && !formalTie) return deny("player_not_relevant");
   // [NOITE21:crise] a great power against a tribe far away (Kongo, Fang...) is not a bidding war for the player. No data yet = small.
   const farMinor = (tg, obj, ps) => {
     if (nbSet.has(tg) || (obj && ["gp", "ally", "subject", "overlord", "neighbor"].includes(obj.role))) return false;
@@ -29773,7 +29775,7 @@ function evaluateKingmakerQualification(ev, crisisEntry, snap, countries, player
 
   const plArmy = (psInit && Number(psInit.playerArmy)) || 0;
   const maxSideArmy = Math.max((psInit && Number(psInit.actorArmy)) || 0, (psTgt && Number(psTgt.actorArmy)) || 0);
-  if (plArmy > 0 && maxSideArmy > 0 && plArmy < maxSideArmy * 0.12 && !isPlayerGpOrTop && !hasTie) return deny("player_too_weak_to_kingmake");
+  if (plArmy > 0 && maxSideArmy > 0 && plArmy < maxSideArmy * 0.12 && !isPlayerGpOrTop && !formalTie) return deny("player_too_weak_to_kingmake");
 
   const reasons = [isPlayerGpOrTop ? playerTier : "", touchesNeighbor ? "neighbor" : (regionRelevant ? "region" : ""), hasTie ? "relations_or_treaty" : ""].filter(Boolean);
   return { ok: true, why: "", pairKey, init, tgt, initObj, tgtObj, reasons, mi };
@@ -29839,7 +29841,10 @@ function buildKingmakerSideOffer(sideTag, oppTag, sideObj, oppObj, snap, countri
 
   const aff = typeof computeAiMoneyAffordability === "function" ? computeAiMoneyAffordability(aTag, s, cList, { country: sideObj, warAlly: false }) : { ok: false, maxAllowed: 0 };
   if (aff && aff.ok && aff.maxAllowed >= 1000) {
-    const picked = [["money_transfer_high", 7500], ["money_transfer_med", 3000], ["money_transfer_low", 1000]].find(t => t[1] <= aff.maxAllowed && isValidUni(t[0]));
+    // [NOITE21:leilao] nobody pays a small country more than about a quarter of its own weekly income
+    const plInc = Number((typeof getCountryTcap === "function" && getCountryTcap(pTag, s) || {}).inc) || (Number(s.gdp) || 0) * 0.011;
+    const payCap = plInc > 0 ? Math.max(1000, plInc * 0.25) : Infinity;
+    const picked = [["money_transfer_high", 7500], ["money_transfer_med", 3000], ["money_transfer_low", 1000]].find(t => t[1] <= aff.maxAllowed && t[1] <= payCap && isValidUni(t[0]));
     if (picked) {
       const tmp = { treaty: { op: "propose", with: "PLAYER", article: picked[0], giver: aTag }, messages: [] };
       if (typeof finalizeTreatyMoneyAndSpeech === "function") finalizeTreatyMoneyAndSpeech(tmp, sideObj, s, cList, pTag, { directToPlayer: false });
