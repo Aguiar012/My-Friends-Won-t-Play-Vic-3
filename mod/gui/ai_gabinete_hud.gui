@@ -1,471 +1,9 @@
-﻿types ai_gabinete_types
-{
-	type ai_gabinete_window_type = default_popup
-	{
-		name = "ai_gabinete_main_window"
-		visible = "[And(IsInGame, GetVariableSystem.Exists('ai_gabinete_open'))]"
-		datacontext = "[GetMetaPlayer.GetPlayedOrObservedCountry]"
-
-		blockoverride "window_header_name"
-		{
-			raw_text = "[Localize('AI_UI_SETTINGS_PREFIX')][Country.GetNameNoFormatting]"
-		}
-
-		blockoverride "header_close_button_visibility"
-		{
-			visible = yes
-		}
-
-		blockoverride "header_close_button"
-		{
-			visible = yes
-			onclick = "[GetVariableSystem.Clear('ai_gabinete_open')]"
-		}
-
-		blockoverride "side_margins"
-		{
-			margin = { 28 0 }
-		}
-
-		blockoverride "entire_scrollarea"
-		{
-			scrollarea = {
-				using = default_list_position
-				layoutpolicy_vertical = preferred
-				layoutpolicy_horizontal = preferred
-				minimumsize = { 600 610 }
-				maximumsize = { 600 760 }
-				scrollbarpolicy_horizontal = always_off
-
-				scrollbar_vertical = {
-					using = vertical_scrollbar
-				}
-
-				scrollwidget = {
-					flowcontainer = {
-						direction = vertical
-						spacing = 12
-						margin = { 10 10 }
-						minimumsize = { 580 -1 }
-
-						flowcontainer = {
-							direction = vertical
-							spacing = 12
-							visible = "[EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')]"
-
-							flowcontainer = {
-								direction = vertical
-								spacing = 10
-								margin = { 16 14 }
-								minimumsize = { 576 -1 }
-								background = { using = entry_bg_simple_solid alpha = 0.92 }
-
-								textbox = {
-									autoresize = yes
-									max_width = 544
-									multiline = yes
-									align = left|nobaseline
-									using = header_font
-									using = fontsize_large
-									raw_text = "#gold [Localize('AI_UI_CONNECT_BROWSER_TITLE')]#!"
-								}
-
-								divider_gold = { size = { 544 2 } alpha = 0.55 }
-
-								textbox = {
-									autoresize = yes
-									max_width = 544
-									multiline = yes
-									align = left|nobaseline
-									using = tooltip_font
-									fontsize = 14
-									raw_text = "[Localize('AI_UI_CONNECT_STEP1')]"
-								}
-
-								editbox = {
-									name = "ai_ingame_url_box"
-									size = { 544 38 }
-									margin_left = 10
-									margin_right = 10
-									maxcharacters = 300
-									alwaystransparent = no
-									focuspolicy = all
-									align = left|nobaseline
-									using = tooltip_font
-									background = { using = text_edit_bg }
-									raw_text = "[Localize('AI_BRIDGE_URL')]"
-								}
-
-								textbox = {
-									autoresize = yes
-									max_width = 544
-									multiline = yes
-									align = left|nobaseline
-									using = tooltip_font
-									fontsize = 14
-									raw_text = "[Localize('AI_UI_CONNECT_STEP2')]"
-								}
-
-								button = {
-									using = default_button_primary_action
-									using = confirm_button_sound
-									size = { 544 44 }
-									margin_left = 12
-									margin_right = 12
-									elide = right
-									raw_text = "[Localize('AI_UI_ALREADY_CONNECTED_BTN')]"
-									onclick = "[GetVariableSystem.Set('ai_sw_req', 'manual')]"
-								}
-							}
-						}
-
-						flowcontainer = {
-							direction = vertical
-							spacing = 8
-							visible = "[Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'))]"
-
-							flowcontainer = {
-								direction = vertical
-								spacing = 6
-								margin = { 14 10 }
-								minimumsize = { 576 -1 }
-								background = { using = entry_bg_simple_solid alpha = 0.94 }
-
-								flowcontainer = {
-									direction = horizontal
-									spacing = 10
-									icon = { size = { 20 20 } parentanchor = vcenter texture = "gfx/interface/icons/ai_gabinete/ai_dot_green.dds" visible = "[And(GetVariableSystem.Exists('ai_beat_live'), Not(GetVariableSystem.Exists('ai_beat_stale')))]" }
-									icon = { size = { 20 20 } parentanchor = vcenter texture = "gfx/interface/icons/ai_gabinete/ai_dot_yellow.dds" visible = "[And(Not(GetVariableSystem.Exists('ai_beat_live')), Not(GetVariableSystem.Exists('ai_beat_stale')))]" }
-									icon = { size = { 20 20 } parentanchor = vcenter texture = "gfx/interface/icons/ai_gabinete/ai_dot_red.dds" visible = "[GetVariableSystem.Exists('ai_beat_stale')]" }
-									textbox = {
-										autoresize = yes
-										max_width = 352
-										multiline = yes
-										parentanchor = vcenter
-										align = left|nobaseline
-										using = tooltip_font
-										visible = "[And(GetVariableSystem.Exists('ai_beat_live'), Not(GetVariableSystem.Exists('ai_beat_stale')))]"
-										raw_text = "#bold [Localize('AI_UI_BRIDGE_CONNECTED')]#! #weak [Localize('AI_BRIDGE_MODEL')]#!"
-									}
-									textbox = {
-										autoresize = yes
-										max_width = 352
-										multiline = yes
-										parentanchor = vcenter
-										align = left|nobaseline
-										using = tooltip_font
-										visible = "[And(Not(GetVariableSystem.Exists('ai_beat_live')), Not(GetVariableSystem.Exists('ai_beat_stale')))]"
-										raw_text = "#bold [Localize('AI_UI_BRIDGE_CHECKING')]#! #weak [Localize('AI_UI_BRIDGE_CHECK_HINT')]#!"
-									}
-									textbox = {
-										autoresize = yes
-										max_width = 352
-										multiline = yes
-										parentanchor = vcenter
-										align = left|nobaseline
-										using = tooltip_font
-										visible = "[GetVariableSystem.Exists('ai_beat_stale')]"
-										raw_text = "#R [Localize('AI_UI_BRIDGE_NO_SIGNAL')]#!"
-									}
-									button = {
-										using = default_button
-										size = { 146 32 }
-										margin_left = 8
-										margin_right = 8
-										elide = right
-										parentanchor = vcenter
-										raw_text = "[Localize('AI_UI_RECONNECT')]"
-										raw_tooltip = "[Localize('AI_UI_RECONNECT_TT')]"
-										onclick = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|PING|')]"
-										onclick = "[GetVariableSystem.Clear('ai_beat_stale')]"
-										onclick = "[GetVariableSystem.Clear('ai_beat_miss1')]"
-										onclick = "[GetVariableSystem.Clear('ai_beat_live')]"
-										onclick = "[GetVariableSystem.Set('ai_beat_ping', 'yes')]"
-									}
-								}
-
-								textbox = {
-									autoresize = yes
-									max_width = 548
-									multiline = yes
-									align = left|nobaseline
-									using = tooltip_font
-									fontsize = 14
-									visible = "[GetVariableSystem.Exists('ai_bridge_outdated')]"
-									raw_text = "[Localize('AI_UI_BRIDGE_OUTDATED_SETTINGS')]"
-								}
-
-								textbox = {
-									autoresize = yes
-									max_width = 548
-									multiline = yes
-									align = left|nobaseline
-									using = tooltip_font
-									fontsize = 14
-									visible = "[GetVariableSystem.Exists('ai_beat_stale')]"
-									raw_text = "[Localize('AI_UI_BRIDGE_LOST_DESC')]"
-								}
-
-								textbox = {
-									autoresize = yes
-									max_width = 548
-									multiline = yes
-									align = left|nobaseline
-									using = tooltip_font
-									fontsize = 14
-									raw_text = "[Localize('AI_UI_BRIDGE_URL_HINT')]"
-								}
-								editbox = {
-									size = { 548 34 }
-									margin_left = 10
-									margin_right = 10
-									maxcharacters = 300
-									alwaystransparent = no
-									focuspolicy = all
-									align = left|nobaseline
-									using = tooltip_font
-									fontsize = 14
-									background = { using = text_edit_bg }
-									raw_text = "[Localize('AI_BRIDGE_URL')]"
-								}
-							}
-
-							flowcontainer = {
-								direction = vertical
-								spacing = 6
-								margin = { 14 10 }
-								minimumsize = { 576 -1 }
-								background = { using = entry_bg_simple_solid alpha = 0.94 }
-
-								textbox = {
-									autoresize = yes
-									max_width = 548
-									elide = right
-									align = left|nobaseline
-									using = header_font
-									fontsize = 17
-									raw_text = "#gold [Localize('AI_UI_UX3_TITLE')]#!"
-								}
-								divider_gold = { size = { 548 2 } alpha = 0.55 }
-
-								textbox = {
-									autoresize = yes
-									max_width = 548
-									multiline = yes
-									align = left|nobaseline
-									using = tooltip_font
-									fontsize = 14
-									raw_text = "[Localize('AI_UI_UX3_L1')]"
-								}
-								textbox = {
-									autoresize = yes
-									max_width = 548
-									multiline = yes
-									align = left|nobaseline
-									using = tooltip_font
-									fontsize = 14
-									raw_text = "[Localize('AI_UI_UX3_L2')]"
-								}
-								textbox = {
-									autoresize = yes
-									max_width = 548
-									multiline = yes
-									align = left|nobaseline
-									using = tooltip_font
-									fontsize = 14
-									raw_text = "[Localize('AI_UI_UX3_L3')]"
-								}
-
-								flowcontainer = {
-									direction = horizontal
-									spacing = 10
-									button = {
-										using = default_button
-										size = { 360 34 }
-										margin_left = 10
-										margin_right = 10
-										elide = right
-										parentanchor = vcenter
-										raw_text = "[Localize('AI_UI_OPEN_MOVEMENTS')]"
-										raw_tooltip = "[Localize('AI_UI_OPEN_MOVEMENTS_TT')]"
-										onclick = "[GetVariableSystem.Set('ai_note_open', 'yes')]"
-										onclick = "[GetVariableSystem.Clear('ai_gabinete_open')]"
-									}
-								}
-							}
-
-							flowcontainer = {
-								direction = vertical
-								spacing = 6
-								margin = { 14 10 }
-								minimumsize = { 576 -1 }
-								background = { using = entry_bg_simple_solid alpha = 0.94 }
-
-								textbox = {
-									autoresize = yes
-									max_width = 548
-									elide = right
-									align = left|nobaseline
-									using = header_font
-									fontsize = 17
-									raw_text = "#gold [Localize('AI_UI_AI_CONTROLS_TITLE')]#!"
-								}
-								divider_gold = { size = { 548 2 } alpha = 0.55 }
-
-								textbox = {
-									autoresize = yes
-									max_width = 548
-									multiline = yes
-									align = left|nobaseline
-									using = tooltip_font
-									fontsize = 14
-									visible = "[And(And(GetVariableSystem.Exists('ai_beat_live'), Not(GetVariableSystem.Exists('ai_beat_stale'))), Or(GetVariableSystem.Exists('ai_paused_ui'), And(EqualTo_string(Localize('AI_BRIDGE_PAUSED'), '1'), Not(GetVariableSystem.Exists('ai_resumed_ui')))))]"
-									raw_text = "[Localize('AI_UI_AI_PAUSED_BANNER')]"
-								}
-
-								flowcontainer = {
-									direction = horizontal
-									spacing = 10
-									button = {
-										using = default_button
-										size = { 214 34 }
-										margin_left = 8
-										margin_right = 8
-										elide = right
-										parentanchor = vcenter
-										raw_text = "[Localize('AI_UI_PAUSE_AIS')]"
-										visible = "[Not(Or(GetVariableSystem.Exists('ai_paused_ui'), And(EqualTo_string(Localize('AI_BRIDGE_PAUSED'), '1'), Not(GetVariableSystem.Exists('ai_resumed_ui')))))]"
-										raw_tooltip = "[Localize('AI_UI_PAUSE_AIS_TT')]"
-										onclick = "[GetVariableSystem.Set('ai_paused_ui', 'yes')]"
-										onclick = "[GetVariableSystem.Clear('ai_resumed_ui')]"
-										onclick = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|AI_PAUSE|')]"
-										onclick = "[GetVariableSystem.Set('ai_beat_ping', 'yes')]"
-										onclick = "[GetVariableSystem.Set('ai_qdm_pad', 'yes')]"
-									}
-									button = {
-										using = default_button_primary_action
-										size = { 214 34 }
-										margin_left = 8
-										margin_right = 8
-										elide = right
-										parentanchor = vcenter
-										raw_text = "[Localize('AI_UI_RESUME_AIS')]"
-										visible = "[Or(GetVariableSystem.Exists('ai_paused_ui'), And(EqualTo_string(Localize('AI_BRIDGE_PAUSED'), '1'), Not(GetVariableSystem.Exists('ai_resumed_ui'))))]"
-										onclick = "[GetVariableSystem.Clear('ai_paused_ui')]"
-										onclick = "[GetVariableSystem.Set('ai_resumed_ui', 'yes')]"
-										onclick = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|AI_RESUME|')]"
-										onclick = "[GetVariableSystem.Set('ai_beat_ping', 'yes')]"
-										onclick = "[GetVariableSystem.Set('ai_qdm_pad', 'yes')]"
-									}
-									button = {
-										using = default_button
-										size = { 184 34 }
-										margin_left = 8
-										margin_right = 8
-										elide = right
-										parentanchor = vcenter
-										raw_text = "[Localize('AI_UI_CLEAR_CHAT')]"
-										raw_tooltip = "[Localize('AI_UI_CLEAR_CHAT_TT')]"
-										onclick = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|LOBBY_CLEAR|')]"
-										onclick = "[GetVariableSystem.Set('ai_beat_ping', 'yes')]"
-										onclick = "[GetVariableSystem.Set('ai_qdm_pad', 'yes')]"
-									}
-								}
-
-								textbox = {
-									autoresize = yes
-									max_width = 548
-									multiline = yes
-									align = left|nobaseline
-									using = tooltip_font
-									fontsize = 14
-									visible = "[And(GetVariableSystem.Exists('ai_plan_applied'), Not(EqualTo_string(Localize('AI_PLAN_SEQ'), GetVariableSystem.Get('ai_plan_applied'))))]"
-									raw_text = "[Localize('AI_UI_PENDING_ACTIONS_BANNER')]"
-								}
-								textbox = {
-									autoresize = yes
-									max_width = 548
-									multiline = yes
-									align = left|nobaseline
-									using = tooltip_font
-									fontsize = 13
-									raw_text = "#weak [Localize('AI_UI_SYNC_SAFETY_NOTE')]#!"
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-}
-
-widget = {
-	name = "error_deer"
+﻿widget = {
+	name = "ai_gabinete_hud"
 	size = { 100% 100% }
-	visible = yes
+	visible = "[IsInGame]"
 	layer = layer_lens_toolbar
 	alwaystransparent = yes
-
-	widget = {
-		parentanchor = bottom|hcenter
-		position = { 500 -50 }
-		visible = "[InDebugMode]"
-		using = clickthrough_blocker
-
-		background = {
-			using = dark_area
-			alpha = 0.4
-			margin = { 8 6 }
-		}
-
-		flowcontainer = {
-			direction = vertical
-			resizeparent = yes
-			spacing = 10
-
-			button = {
-				onclick = "[ExecuteConsoleCommand('gui.debug')]"
-				using = default_button
-				input_action = "toggle_gui_debug"
-				size = { 0 0 }
-				visible = "[InDebugMode]"
-			}
-
-			button = {
-				name = "error_counter"
-				using = default_button
-				visible = "[And(ErrorDeer.HasErrors, IsInGame)]"
-				size = { 250 90 }
-				onclick = "[ErrorDeer.OpenErrorLog]"
-				onrightclick = "[ExecuteConsoleCommand('Log.ResetErrorCount')]"
-				tooltip = "ERROR_MANUL_TOOLTIP"
-
-				textbox = {
-					position = { 15 0 }
-					name = "error_text"
-					autoresize = yes
-					parentanchor = vcenter
-					align = left|nobaseline
-					multiline = yes
-					maximumsize = { 220 -1 }
-					text = "ERROR_MANUL"
-					using = fontsize_large
-				}
-			}
-
-			flowcontainer = {
-				direction = vertical
-				name = "debug_speed_data"
-				textbox = {
-					name = "debug_current_fps"
-					visible = "[InDebugMode]"
-					autoresize = yes
-					raw_text = "FPS: [GetCurrentFps|0]"
-				}
-			}
-		}
-	}
 
 	widget = {
 		name = "ai_sync_controller"
@@ -475,7 +13,7 @@ widget = {
 
 		state = {
 			name = "ai_init_seq"
-			trigger_on_create = yes
+			trigger_when = "[IsInGame]"
 			duration = 0.2
 			alpha = 1.0
 			on_start = "[GetVariableSystem.Set('ai_applied_seq', Select_CString(GetVariableSystem.Exists('ai_applied_seq'), GetVariableSystem.Get('ai_applied_seq'), Localize('AI_SEQ')))]"
@@ -579,7 +117,7 @@ widget = {
 		alwaystransparent = yes
 		state = {
 			name = "ai_run_wait"
-			trigger_on_create = yes
+			trigger_when = "[IsInGame]"
 			duration = 2.0
 			alpha = 1.0
 			on_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or4(GetVariableSystem.Exists('ai_lsend'), GetVariableSystem.Exists('ai_qr_send'), GetVariableSystem.Exists('ai_live_reloading'), GetVariableSystem.Exists('ai_sw_busy')), 'ai_run_wait', 'ai_run_send'))]"
@@ -620,7 +158,7 @@ widget = {
 		alwaystransparent = yes
 		state = {
 			name = "ai_fw_boot_absorb"
-			trigger_on_create = yes
+			trigger_when = "[IsInGame]"
 			duration = 0.2
 			alpha = 1.0
 			on_start = "[GetVariableSystem.Clear('ai_boot_done')]"
@@ -774,7 +312,7 @@ widget = {
 
 		state = {
 			name = "ai_beat_init"
-			trigger_on_create = yes
+			trigger_when = "[IsInGame]"
 			duration = 0.5
 			alpha = 1.0
 			on_start = "[GetVariableSystem.Set('ai_beat_seen', Localize('AI_BRIDGE_BEAT'))]"
@@ -941,6 +479,23 @@ widget = {
 			on_start = "[GetVariableSystem.Clear('ai_dm_stage_tag')]"
 		}
 	}
+	# [NOITE21:sinal] com o jogo pausado o sinal so chega pelo .yml, e o ai_bridge_watch so olha a cada 55 s: toda partida nova
+	# comecava com "sem ponte" por mais de 1 minuto. Batimento mudou = ponte viva, na hora.
+	widget = {
+		name = "ai_beat_yml_watch"
+		size = { 1 1 }
+		visible = "[IsInGame]"
+		alwaystransparent = yes
+		state = {
+			name = "ai_beat_yml_tick"
+			trigger_when = "[And3(GetVariableSystem.Exists('ai_beat_seen'), Not(StringIsEmpty(GetVariableSystem.Get('ai_beat_seen'))), Not(EqualTo_string(Localize('AI_BRIDGE_BEAT'), GetVariableSystem.Get('ai_beat_seen'))))]"
+			duration = 0.05
+			alpha = 1.0
+			on_start = "[GetVariableSystem.Set('ai_beat_live', 'yes')]"
+			on_start = "[GetVariableSystem.Clear('ai_beat_miss1')]"
+			on_start = "[GetVariableSystem.Clear('ai_beat_stale')]"
+		}
+	}
 	widget = {
 		name = "ai_hb_watch"
 		size = { 1 1 }
@@ -958,6 +513,20 @@ widget = {
 			on_start = "[GetVariableSystem.Clear('ai_beat_stale')]"
 		}
 	}
+	# [NOITE21:sessao] trigger_when so dispara na virada falso->verdadeiro. Em partida nova o numero da campanha e sorteado
+	# durante o carregamento, e o vigia perdia essa virada (sessao presa em 0_TAG, Enviar mudo). A trava rearma o vigia a cada 0,5 s.
+	widget = {
+		size = { 1 1 }
+		visible = "[IsInGame]"
+		alwaystransparent = yes
+		state = {
+			name = "ai_sess_rearm"
+			trigger_when = "[GetVariableSystem.Exists('ai_sess_lock')]"
+			duration = 0.5
+			alpha = 0.99
+			on_finish = "[GetVariableSystem.Clear('ai_sess_lock')]"
+		}
+	}
 	widget = {
 		name = "ai_chat_session_watcher"
 		size = { 1 1 }
@@ -965,9 +534,10 @@ widget = {
 		alwaystransparent = yes
 		state = {
 			name = "ai_chat_session_changed"
-			trigger_when = "[And(GetPlayer.IsValid, Not(EqualTo_string(GetVariableSystem.Get('ai_chat_session'), Concatenate3(Localize('AI_CURRENT_CAMP'), '_', GetPlayer.GetTagName))))]"
+			trigger_when = "[And3(GetPlayer.IsValid, Not(GetVariableSystem.Exists('ai_sess_lock')), Not(EqualTo_string(GetVariableSystem.Get('ai_chat_session'), Concatenate3(Localize('AI_CURRENT_CAMP'), '_', GetPlayer.GetTagName))))]"
 			duration = 0.02
 			alpha = 1.0
+			on_start = "[GetVariableSystem.Set('ai_sess_lock', 'yes')]"
 			on_start = "[GetVariableSystem.Set('ai_chat_session', Concatenate3(Localize('AI_CURRENT_CAMP'), '_', GetPlayer.GetTagName))]"
 			on_start = "[GetVariableSystem.Clear('ai_await')]"
 			on_start = "[GetVariableSystem.Clear('ai_echo_target')]"
@@ -1001,7 +571,7 @@ widget = {
 
 		state = {
 			name = "ai_plan_init"
-			trigger_on_create = yes
+			trigger_when = "[And(IsInGame, GetPlayer.IsValid)]"
 			duration = 6.0
 			alpha = 1.0
 			on_start = "[GetVariableSystem.Set('ai_x_boot', 'yes')]"
@@ -1797,7 +1367,7 @@ widget = {
 		alwaystransparent = yes
 		state = {
 			name = "ai_sp_init"
-			trigger_on_create = yes
+			trigger_when = "[IsInGame]"
 			duration = 0.2
 			alpha = 1.0
 			on_start = "[GetVariableSystem.Set('ai_story_seen', Select_CString(GetVariableSystem.Exists('ai_story_seen'), GetVariableSystem.Get('ai_story_seen'), Localize('AI_STORY_SEQ')))]"
@@ -5618,148 +5188,4 @@ widget = {
 	}
 
 	ai_gabinete_window_type = {}
-}
-
-widget = {
-	name = "ai_bridge_gate_blocker"
-	layer = confirmation
-	size = { 100% 100% }
-	alwaystransparent = no
-	using = clickthrough_blocker
-	visible = "[And3(IsInGame, Not(IsPauseMenuShown), Not(GetVariableSystem.Exists('ai_beat_live')))]"
-
-	widget = {
-		size = { 1 1 }
-		state = {
-			name = "ai_gate_autopause"
-			trigger_when = "[And4(IsInGame, Not(IsPauseMenuShown), Not(IsGamePaused), Not(GetVariableSystem.Exists('ai_beat_live')))]"
-			duration = 0.15
-			alpha = 1.0
-			on_start = "[TimeKeeper.TogglePause]"
-		}
-	}
-
-	background = {
-		using = dark_area
-		alpha = 0.72
-	}
-
-	widget = {
-		parentanchor = center
-		widgetanchor = center
-		size = { 620 374 }
-		using = entry_bg_fancy_solid_bg
-		blockoverride "entry_bg_fancy_bg_alpha" { alpha = 0.98 }
-
-		flowcontainer = {
-			parentanchor = center
-			direction = vertical
-			spacing = 12
-			margin = { 26 22 }
-			minimumsize = { 568 -1 }
-
-			flowcontainer = {
-				direction = horizontal
-				spacing = 10
-
-				icon = {
-					size = { 24 24 }
-					parentanchor = vcenter
-					texture = "gfx/interface/icons/ai_gabinete/ai_dot_yellow.dds"
-					visible = "[Not(GetVariableSystem.Exists('ai_beat_stale'))]"
-				}
-				icon = {
-					size = { 24 24 }
-					parentanchor = vcenter
-					texture = "gfx/interface/icons/ai_gabinete/ai_dot_red.dds"
-					visible = "[GetVariableSystem.Exists('ai_beat_stale')]"
-				}
-
-				textbox = {
-					parentanchor = vcenter
-					autoresize = yes
-					multiline = yes
-					max_width = 520
-					align = left|nobaseline
-					using = header_font
-					fontsize = 20
-					visible = "[Not(GetVariableSystem.Exists('ai_beat_stale'))]"
-					raw_text = "#gold [Localize('AI_UI_CONNECTING_TITLE')]#!"
-				}
-				textbox = {
-					parentanchor = vcenter
-					autoresize = yes
-					multiline = yes
-					max_width = 520
-					align = left|nobaseline
-					using = header_font
-					fontsize = 20
-					visible = "[GetVariableSystem.Exists('ai_beat_stale')]"
-					raw_text = "#R [Localize('AI_UI_NOT_DETECTED_TITLE')]#!"
-				}
-			}
-
-			divider_gold = { size = { 560 3 } alpha = 0.65 }
-
-			textbox = {
-				autoresize = yes
-				max_width = 560
-				multiline = yes
-				align = left|nobaseline
-				using = tooltip_font
-				fontsize = 15
-				visible = "[Not(GetVariableSystem.Exists('ai_beat_stale'))]"
-				raw_text = "[Localize('AI_UI_CONNECTING_DESC')]"
-			}
-
-			textbox = {
-				autoresize = yes
-				max_width = 560
-				multiline = yes
-				align = left|nobaseline
-				using = tooltip_font
-				fontsize = 15
-				visible = "[GetVariableSystem.Exists('ai_beat_stale')]"
-				raw_text = "[Localize('AI_UI_NOT_DETECTED_DESC')]"
-			}
-
-			editbox = {
-				size = { 560 38 }
-				margin_left = 10
-				margin_right = 10
-				maxcharacters = 300
-				alwaystransparent = no
-				focuspolicy = all
-				align = left|nobaseline
-				using = tooltip_font
-				background = { using = text_edit_bg }
-				raw_text = "[Localize('AI_BRIDGE_URL')]"
-			}
-
-			textbox = {
-				autoresize = yes
-				max_width = 560
-				multiline = yes
-				align = left|nobaseline
-				using = tooltip_font
-				fontsize = 13
-				visible = "[GetVariableSystem.Exists('ai_beat_stale')]"
-				raw_text = "#weak [Localize('AI_UI_OVERLAY_TIP')]#!"
-			}
-
-			button = {
-				using = default_button_primary_action
-				using = confirm_button_sound
-				size = { 560 44 }
-				margin_left = 12
-				margin_right = 12
-				elide = right
-				raw_text = "[Localize('AI_UI_CHECK_CONN_NOW')]"
-				onclick = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|PING|')]"
-				onclick = "[GetVariableSystem.Clear('ai_beat_stale')]"
-				onclick = "[GetVariableSystem.Clear('ai_beat_miss1')]"
-				onclick = "[GetVariableSystem.Set('ai_beat_ping', 'yes')]"
-			}
-		}
-	}
 }

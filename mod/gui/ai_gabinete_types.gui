@@ -1,0 +1,401 @@
+﻿types ai_gabinete_types
+{
+	type ai_gabinete_window_type = default_popup
+	{
+		name = "ai_gabinete_main_window"
+		visible = "[And(IsInGame, GetVariableSystem.Exists('ai_gabinete_open'))]"
+		datacontext = "[GetMetaPlayer.GetPlayedOrObservedCountry]"
+
+		blockoverride "window_header_name"
+		{
+			raw_text = "[Localize('AI_UI_SETTINGS_PREFIX')][Country.GetNameNoFormatting]"
+		}
+
+		blockoverride "header_close_button_visibility"
+		{
+			visible = yes
+		}
+
+		blockoverride "header_close_button"
+		{
+			visible = yes
+			onclick = "[GetVariableSystem.Clear('ai_gabinete_open')]"
+		}
+
+		blockoverride "side_margins"
+		{
+			margin = { 28 0 }
+		}
+
+		blockoverride "entire_scrollarea"
+		{
+			scrollarea = {
+				using = default_list_position
+				layoutpolicy_vertical = preferred
+				layoutpolicy_horizontal = preferred
+				minimumsize = { 600 610 }
+				maximumsize = { 600 760 }
+				scrollbarpolicy_horizontal = always_off
+
+				scrollbar_vertical = {
+					using = vertical_scrollbar
+				}
+
+				scrollwidget = {
+					flowcontainer = {
+						direction = vertical
+						spacing = 12
+						margin = { 10 10 }
+						minimumsize = { 580 -1 }
+
+						flowcontainer = {
+							direction = vertical
+							spacing = 12
+							visible = "[EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED')]"
+
+							flowcontainer = {
+								direction = vertical
+								spacing = 10
+								margin = { 16 14 }
+								minimumsize = { 576 -1 }
+								background = { using = entry_bg_simple_solid alpha = 0.92 }
+
+								textbox = {
+									autoresize = yes
+									max_width = 544
+									multiline = yes
+									align = left|nobaseline
+									using = header_font
+									using = fontsize_large
+									raw_text = "#gold [Localize('AI_UI_CONNECT_BROWSER_TITLE')]#!"
+								}
+
+								divider_gold = { size = { 544 2 } alpha = 0.55 }
+
+								textbox = {
+									autoresize = yes
+									max_width = 544
+									multiline = yes
+									align = left|nobaseline
+									using = tooltip_font
+									fontsize = 14
+									raw_text = "[Localize('AI_UI_CONNECT_STEP1')]"
+								}
+
+								editbox = {
+									name = "ai_ingame_url_box"
+									size = { 544 38 }
+									margin_left = 10
+									margin_right = 10
+									maxcharacters = 300
+									alwaystransparent = no
+									focuspolicy = all
+									align = left|nobaseline
+									using = tooltip_font
+									background = { using = text_edit_bg }
+									raw_text = "[Localize('AI_BRIDGE_URL')]"
+								}
+
+								textbox = {
+									autoresize = yes
+									max_width = 544
+									multiline = yes
+									align = left|nobaseline
+									using = tooltip_font
+									fontsize = 14
+									raw_text = "[Localize('AI_UI_CONNECT_STEP2')]"
+								}
+
+								button = {
+									using = default_button_primary_action
+									using = confirm_button_sound
+									size = { 544 44 }
+									margin_left = 12
+									margin_right = 12
+									elide = right
+									raw_text = "[Localize('AI_UI_ALREADY_CONNECTED_BTN')]"
+									onclick = "[GetVariableSystem.Set('ai_sw_req', 'manual')]"
+								}
+							}
+						}
+
+						flowcontainer = {
+							direction = vertical
+							spacing = 8
+							visible = "[Not(EqualTo_string(Localize('AI_BRIDGE_STATUS'), 'UNCONFIGURED'))]"
+
+							flowcontainer = {
+								direction = vertical
+								spacing = 6
+								margin = { 14 10 }
+								minimumsize = { 576 -1 }
+								background = { using = entry_bg_simple_solid alpha = 0.94 }
+
+								flowcontainer = {
+									direction = horizontal
+									spacing = 10
+									icon = { size = { 20 20 } parentanchor = vcenter texture = "gfx/interface/icons/ai_gabinete/ai_dot_green.dds" visible = "[And(GetVariableSystem.Exists('ai_beat_live'), Not(GetVariableSystem.Exists('ai_beat_stale')))]" }
+									icon = { size = { 20 20 } parentanchor = vcenter texture = "gfx/interface/icons/ai_gabinete/ai_dot_yellow.dds" visible = "[And(Not(GetVariableSystem.Exists('ai_beat_live')), Not(GetVariableSystem.Exists('ai_beat_stale')))]" }
+									icon = { size = { 20 20 } parentanchor = vcenter texture = "gfx/interface/icons/ai_gabinete/ai_dot_red.dds" visible = "[GetVariableSystem.Exists('ai_beat_stale')]" }
+									textbox = {
+										autoresize = yes
+										max_width = 352
+										multiline = yes
+										parentanchor = vcenter
+										align = left|nobaseline
+										using = tooltip_font
+										visible = "[And(GetVariableSystem.Exists('ai_beat_live'), Not(GetVariableSystem.Exists('ai_beat_stale')))]"
+										raw_text = "#bold [Localize('AI_UI_BRIDGE_CONNECTED')]#! #weak [Localize('AI_BRIDGE_MODEL')]#!"
+									}
+									textbox = {
+										autoresize = yes
+										max_width = 352
+										multiline = yes
+										parentanchor = vcenter
+										align = left|nobaseline
+										using = tooltip_font
+										visible = "[And(Not(GetVariableSystem.Exists('ai_beat_live')), Not(GetVariableSystem.Exists('ai_beat_stale')))]"
+										raw_text = "#bold [Localize('AI_UI_BRIDGE_CHECKING')]#! #weak [Localize('AI_UI_BRIDGE_CHECK_HINT')]#!"
+									}
+									textbox = {
+										autoresize = yes
+										max_width = 352
+										multiline = yes
+										parentanchor = vcenter
+										align = left|nobaseline
+										using = tooltip_font
+										visible = "[GetVariableSystem.Exists('ai_beat_stale')]"
+										raw_text = "#R [Localize('AI_UI_BRIDGE_NO_SIGNAL')]#!"
+									}
+									button = {
+										using = default_button
+										size = { 146 32 }
+										margin_left = 8
+										margin_right = 8
+										elide = right
+										parentanchor = vcenter
+										raw_text = "[Localize('AI_UI_RECONNECT')]"
+										raw_tooltip = "[Localize('AI_UI_RECONNECT_TT')]"
+										onclick = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|PING|')]"
+										onclick = "[GetVariableSystem.Clear('ai_beat_stale')]"
+										onclick = "[GetVariableSystem.Clear('ai_beat_miss1')]"
+										onclick = "[GetVariableSystem.Clear('ai_beat_live')]"
+										onclick = "[GetVariableSystem.Set('ai_beat_ping', 'yes')]"
+									}
+								}
+
+								textbox = {
+									autoresize = yes
+									max_width = 548
+									multiline = yes
+									align = left|nobaseline
+									using = tooltip_font
+									fontsize = 14
+									visible = "[GetVariableSystem.Exists('ai_bridge_outdated')]"
+									raw_text = "[Localize('AI_UI_BRIDGE_OUTDATED_SETTINGS')]"
+								}
+
+								textbox = {
+									autoresize = yes
+									max_width = 548
+									multiline = yes
+									align = left|nobaseline
+									using = tooltip_font
+									fontsize = 14
+									visible = "[GetVariableSystem.Exists('ai_beat_stale')]"
+									raw_text = "[Localize('AI_UI_BRIDGE_LOST_DESC')]"
+								}
+
+								textbox = {
+									autoresize = yes
+									max_width = 548
+									multiline = yes
+									align = left|nobaseline
+									using = tooltip_font
+									fontsize = 14
+									raw_text = "[Localize('AI_UI_BRIDGE_URL_HINT')]"
+								}
+								editbox = {
+									size = { 548 34 }
+									margin_left = 10
+									margin_right = 10
+									maxcharacters = 300
+									alwaystransparent = no
+									focuspolicy = all
+									align = left|nobaseline
+									using = tooltip_font
+									fontsize = 14
+									background = { using = text_edit_bg }
+									raw_text = "[Localize('AI_BRIDGE_URL')]"
+								}
+							}
+
+							flowcontainer = {
+								direction = vertical
+								spacing = 6
+								margin = { 14 10 }
+								minimumsize = { 576 -1 }
+								background = { using = entry_bg_simple_solid alpha = 0.94 }
+
+								textbox = {
+									autoresize = yes
+									max_width = 548
+									elide = right
+									align = left|nobaseline
+									using = header_font
+									fontsize = 17
+									raw_text = "#gold [Localize('AI_UI_UX3_TITLE')]#!"
+								}
+								divider_gold = { size = { 548 2 } alpha = 0.55 }
+
+								textbox = {
+									autoresize = yes
+									max_width = 548
+									multiline = yes
+									align = left|nobaseline
+									using = tooltip_font
+									fontsize = 14
+									raw_text = "[Localize('AI_UI_UX3_L1')]"
+								}
+								textbox = {
+									autoresize = yes
+									max_width = 548
+									multiline = yes
+									align = left|nobaseline
+									using = tooltip_font
+									fontsize = 14
+									raw_text = "[Localize('AI_UI_UX3_L2')]"
+								}
+								textbox = {
+									autoresize = yes
+									max_width = 548
+									multiline = yes
+									align = left|nobaseline
+									using = tooltip_font
+									fontsize = 14
+									raw_text = "[Localize('AI_UI_UX3_L3')]"
+								}
+
+								flowcontainer = {
+									direction = horizontal
+									spacing = 10
+									button = {
+										using = default_button
+										size = { 360 34 }
+										margin_left = 10
+										margin_right = 10
+										elide = right
+										parentanchor = vcenter
+										raw_text = "[Localize('AI_UI_OPEN_MOVEMENTS')]"
+										raw_tooltip = "[Localize('AI_UI_OPEN_MOVEMENTS_TT')]"
+										onclick = "[GetVariableSystem.Set('ai_note_open', 'yes')]"
+										onclick = "[GetVariableSystem.Clear('ai_gabinete_open')]"
+									}
+								}
+							}
+
+							flowcontainer = {
+								direction = vertical
+								spacing = 6
+								margin = { 14 10 }
+								minimumsize = { 576 -1 }
+								background = { using = entry_bg_simple_solid alpha = 0.94 }
+
+								textbox = {
+									autoresize = yes
+									max_width = 548
+									elide = right
+									align = left|nobaseline
+									using = header_font
+									fontsize = 17
+									raw_text = "#gold [Localize('AI_UI_AI_CONTROLS_TITLE')]#!"
+								}
+								divider_gold = { size = { 548 2 } alpha = 0.55 }
+
+								textbox = {
+									autoresize = yes
+									max_width = 548
+									multiline = yes
+									align = left|nobaseline
+									using = tooltip_font
+									fontsize = 14
+									visible = "[And(And(GetVariableSystem.Exists('ai_beat_live'), Not(GetVariableSystem.Exists('ai_beat_stale'))), Or(GetVariableSystem.Exists('ai_paused_ui'), And(EqualTo_string(Localize('AI_BRIDGE_PAUSED'), '1'), Not(GetVariableSystem.Exists('ai_resumed_ui')))))]"
+									raw_text = "[Localize('AI_UI_AI_PAUSED_BANNER')]"
+								}
+
+								flowcontainer = {
+									direction = horizontal
+									spacing = 10
+									button = {
+										using = default_button
+										size = { 214 34 }
+										margin_left = 8
+										margin_right = 8
+										elide = right
+										parentanchor = vcenter
+										raw_text = "[Localize('AI_UI_PAUSE_AIS')]"
+										visible = "[Not(Or(GetVariableSystem.Exists('ai_paused_ui'), And(EqualTo_string(Localize('AI_BRIDGE_PAUSED'), '1'), Not(GetVariableSystem.Exists('ai_resumed_ui')))))]"
+										raw_tooltip = "[Localize('AI_UI_PAUSE_AIS_TT')]"
+										onclick = "[GetVariableSystem.Set('ai_paused_ui', 'yes')]"
+										onclick = "[GetVariableSystem.Clear('ai_resumed_ui')]"
+										onclick = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|AI_PAUSE|')]"
+										onclick = "[GetVariableSystem.Set('ai_beat_ping', 'yes')]"
+										onclick = "[GetVariableSystem.Set('ai_qdm_pad', 'yes')]"
+									}
+									button = {
+										using = default_button_primary_action
+										size = { 214 34 }
+										margin_left = 8
+										margin_right = 8
+										elide = right
+										parentanchor = vcenter
+										raw_text = "[Localize('AI_UI_RESUME_AIS')]"
+										visible = "[Or(GetVariableSystem.Exists('ai_paused_ui'), And(EqualTo_string(Localize('AI_BRIDGE_PAUSED'), '1'), Not(GetVariableSystem.Exists('ai_resumed_ui'))))]"
+										onclick = "[GetVariableSystem.Clear('ai_paused_ui')]"
+										onclick = "[GetVariableSystem.Set('ai_resumed_ui', 'yes')]"
+										onclick = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|AI_RESUME|')]"
+										onclick = "[GetVariableSystem.Set('ai_beat_ping', 'yes')]"
+										onclick = "[GetVariableSystem.Set('ai_qdm_pad', 'yes')]"
+									}
+									button = {
+										using = default_button
+										size = { 184 34 }
+										margin_left = 8
+										margin_right = 8
+										elide = right
+										parentanchor = vcenter
+										raw_text = "[Localize('AI_UI_CLEAR_CHAT')]"
+										raw_tooltip = "[Localize('AI_UI_CLEAR_CHAT_TT')]"
+										onclick = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|LOBBY_CLEAR|')]"
+										onclick = "[GetVariableSystem.Set('ai_beat_ping', 'yes')]"
+										onclick = "[GetVariableSystem.Set('ai_qdm_pad', 'yes')]"
+									}
+								}
+
+								textbox = {
+									autoresize = yes
+									max_width = 548
+									multiline = yes
+									align = left|nobaseline
+									using = tooltip_font
+									fontsize = 14
+									visible = "[And(GetVariableSystem.Exists('ai_plan_applied'), Not(EqualTo_string(Localize('AI_PLAN_SEQ'), GetVariableSystem.Get('ai_plan_applied'))))]"
+									raw_text = "[Localize('AI_UI_PENDING_ACTIONS_BANNER')]"
+								}
+								textbox = {
+									autoresize = yes
+									max_width = 548
+									multiline = yes
+									align = left|nobaseline
+									using = tooltip_font
+									fontsize = 13
+									raw_text = "#weak [Localize('AI_UI_SYNC_SAFETY_NOTE')]#!"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

@@ -3564,10 +3564,21 @@ function lsGet(k) {
   }
   return v;
 }
+// [NOITE21:leve] (ideia do PR #20, kfg231) valor grande igual ao ultimo gravado: pula a compressao e a gravacao
+const _lsSigMap = new Map();
+function _lsSig(s) {
+  let h = 0x811c9dc5, g = 5381;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h = Math.imul(h ^ c, 0x01000193); g = (Math.imul(g, 33) + c) | 0; }
+  return s.length + ":" + (h >>> 0) + ":" + (g >>> 0);
+}
 function lsSet(k, v) {
   const sv = String(v);
-  const val = (/^vic3_ai_/.test(String(k)) && sv.length > 2000) ? LZ_MARK + lzCompressToUTF16(sv) : sv;
-  try { lsStore().setItem(k, val); }
+  const big = /^vic3_ai_/.test(String(k)) && sv.length > 2000;
+  const sig = big ? _lsSig(sv) : "";
+  if (big) { try { if (_lsSigMap.get(k) === sig && lsStore().getItem(k) !== null) return; } catch {} }
+  _lsSigMap.delete(k);
+  const val = big ? LZ_MARK + lzCompressToUTF16(sv) : sv;
+  try { lsStore().setItem(k, val); if (big) _lsSigMap.set(k, sig); }
   catch (e) {
     // abre espaço tirando pontos de restauração antigos de OUTRAS campanhas e tenta de novo
     if (lsMakeRoom(k)) { try { lsStore().setItem(k, val); return; } catch (e2) { e = e2; } }
@@ -9173,13 +9184,15 @@ function ponteLogTimestamp() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
 }
 
+let ponteLogFlushTimer = null;
 function ponteLogAppend(line) {
   const clean = String(line || "").replace(/\r?\n/g, " ").trim();
   if (!clean) return Promise.resolve();
   ponteLogQueue.push(`[${ponteLogTimestamp()}] ${clean}\n`);
   return new Promise(resolve => {
     ponteLogWaiters.push(resolve);
-    if (!ponteLogFlushing) flushPonteLog();
+    // [NOITE21:leve] junta ~1 s de linhas numa gravacao so
+    if (!ponteLogFlushing && !ponteLogFlushTimer) ponteLogFlushTimer = setTimeout(() => { ponteLogFlushTimer = null; flushPonteLog(); }, 1000);
   });
 }
 
@@ -9289,7 +9302,7 @@ async function bindModLocalizationDir(gabDir) {
     try { modLiveHbGuiHandle = await guiDir.getFileHandle("ai_live_hb.gui", { create: true }); } catch { modLiveHbGuiHandle = null; }
     if (modLiveHbGuiHandle && typeof writeLiveHeartbeatGui === "function") writeLiveHeartbeatGui();
     try {
-      const deerFh = await guiDir.getFileHandle("error_deer.gui", { create: false });
+      const deerFh = await guiDir.getFileHandle("ai_gabinete_hud.gui", { create: false });
       const deerTxt = await (await deerFh.getFile()).text();
       chatHistoryMode = deerTxt.includes("AI_LOBBY_L20") ? "20" : "legacy";
     } catch {
@@ -10998,6 +11011,55 @@ function normalizeDmSlotArray(d, size) {
   return out;
 }
 
+// [NOITE21:pt] motivos e atos sao guardados em portugues (vao para os prompts); na tela saem no idioma do jogo
+const PLAYER_ACT_LABEL_EN = {
+  take_on_debt: "paid off their debt", bankroll: "bankrolled their treasury", release_independent: "granted independence",
+  civil_war_won: "saved them in the civil war", increase_autonomy: "raised their autonomy", guarantee_independence: "guaranteed their independence",
+  support_independence: "supported their independence", alliance: "signed a formal alliance", defensive_pact: "signed a defensive pact",
+  military_assistance: "gave military assistance", recognize_independence: "recognized their sovereignty", state_transfer: "ceded territory",
+  grant_state: "granted a state", foreign_investment_rights: "opened investment rights", lift_embargo: "lifted the embargo",
+  break_rivalry: "ended the rivalry", decrease_payments: "lowered their payments", exempt_from_service: "exempted them from military service",
+  grant_own_market: "granted their own market", royal_marriage: "arranged a royal marriage", increase_relations: "began improving relations",
+  release_subject: "released them as a subject", demand_accepted: "gave in to a demand", abandon_side: "abandoned them in a diplomatic play",
+  switch_sides: "switched sides against an ally", subject_backstab: "betrayed the overlord in war", broke_treaty: "broke a treaty in force",
+  repudiate_obligation: "repudiated an obligation", expel_diplomats: "expelled diplomats", violate_sovereignty: "violated their sovereignty",
+  orchestrate_coup: "orchestrated a coup", support_separatism: "fuelled separatism", rivalry: "declared a rivalry", embargo: "imposed a trade embargo",
+  decrease_autonomy: "reduced their autonomy", wargoal_added: "added a war goal", treaty_enforced: "enforced a treaty", withdrawn_treaty: "withdrew from a treaty",
+  treaty_declined: "declined a treaty proposal", sway_rejected: "refused to back them in a play", declare_neutrality: "declared neutrality in a crisis",
+  demand_rejected: "rejected a diplomatic demand", call_in_obligation: "called in an obligation", redeem_obligation: "redeemed an obligation",
+  become_subject: "made them a subject", raise_payments: "raised their payments", take_state: "took a state from them",
+  force_become_subject: "forced them into subjecthood", force_regime_change: "forced a regime change", damage_relations: "damaged relations",
+  lost_war: "defeat in war", power_bloc_formed: "founded a power bloc", power_bloc_struggle_started: "contested bloc leadership",
+  power_bloc_struggle_ended: "took over bloc leadership"
+};
+function playerActScreenText(act) {
+  if (!act) return "";
+  const pt = act.shortText || act.label || act.text || "";
+  if (!isGameEn() && !isGameZh()) return pt;
+  const en = PLAYER_ACT_LABEL_EN[act.kind];
+  if (!en) return sysFactText(pt);
+  const d = Number(act.trustDelta) || 0;
+  return `${en} (${d >= 0 ? "+" : ""}${d} trust)`;
+}
+const SYS_FACT_EN = [
+  [/em guerra aberta/gi, "at open war"], [/atitude hostil/gi, "hostile attitude"],
+  [/rela[çc][ãa]o cr[íi]tica/gi, "critical relations"], [/rela[çc][ãa]o negativa/gi, "poor relations"],
+  [/disputa de fronteira\/esfera vizinha/gi, "border or sphere dispute"], [/conten[çc][ãa]o de inf[âa]mia/gi, "containing your infamy"],
+  [/rivalidade estrat[ée]gica/gi, "strategic rivalry"], [/\bmeta (antagonize|dominate|conquer)\b/gi, (m, g) => `secret goal: ${g.toLowerCase()}`],
+  [/rancor\/desconfian[çc]a acumulada/gi, "old grudges"], [/compromisso quebrado/gi, "broken promise"],
+  [/choque abolicionista contra escravid[ãa]o/gi, "abolitionism against slavery"],
+  [/press[ãa]o por abertura de portos contra isolacionismo/gi, "pressure to open your ports"], [/choque ideol[óo]gico entre regimes/gi, "clash of regimes"],
+  [/alian[çc]a com /gi, "alliance with "], [/pacto de defesa com /gi, "defensive pact with "],
+  [/garantia de independ[êe]ncia com /gi, "guarantee of independence with "], [/uni[ãa]o aduaneira com /gi, "customs union with "],
+  [/tr[ée]gua formal com /gi, "truce with "]
+];
+function sysFactText(str) {
+  let s = String(str || "");
+  if (!isGameEn() && !isGameZh()) return s;
+  for (const [re, en] of SYS_FACT_EN) s = s.replace(re, en);
+  return s;
+}
+
 // [FRENTE:intel_planos] Dossiê de Inteligência in-game (AI_NOTE_1=Inimigos/Ameaças, AI_NOTE_2=Aliados/Súditos, AI_NOTE_3=Tramas no mundo + notas)
 const INTEL_STANCE_PT = {
   antagonize: "hostil", conquer: "quer conquistar", dominate: "quer dominar",
@@ -11176,7 +11238,7 @@ function buildIntelDossierNotes(snapIn, countriesIn) {
     const planDetail = fmtPlanOf(tag);
     const detail = hasArc
       ? fmtArcLine(arcsVsPlayer.get(tag))
-      : (hasNegAct ? lobbyClean(hiAct.shortText || hiAct.text || "", 92) : (planDetail || (hasGrp ? `${gameText("Group plot", "Trama em grupo", "联合计划")} (${(zh ? (INTEL_OUTCOME_ZH[groupsVsPlayer.get(tag).playKind] || "联合行动") : (groupsVsPlayer.get(tag).playKind || (isEn ? "joint action" : "ação conjunta")))}): ${lobbyClean(groupsVsPlayer.get(tag).goal || "", 70)}` : (isNem && nemMap.get(tag).reasons ? `${gameText("Reason:", "Motivo:", "原因：")} ${nemMap.get(tag).reasons.slice(0, 2).join("; ")}` : (gameText("Watching for an opening against you.", "Observando abertura contra você.", "正在寻找对你采取行动的机会。"))))));
+      : (hasNegAct ? lobbyClean(playerActScreenText(hiAct), 92) : (planDetail || (hasGrp ? `${gameText("Group plot", "Trama em grupo", "联合计划")} (${(zh ? (INTEL_OUTCOME_ZH[groupsVsPlayer.get(tag).playKind] || "联合行动") : (groupsVsPlayer.get(tag).playKind || (isEn ? "joint action" : "ação conjunta")))}): ${lobbyClean(groupsVsPlayer.get(tag).goal || "", 70)}` : (isNem && nemMap.get(tag).reasons ? `${gameText("Reason:", "Motivo:", "原因：")} ${sysFactText(nemMap.get(tag).reasons.slice(0, 2).join("; "))}` : (gameText("Watching for an opening against you.", "Observando abertura contra você.", "正在寻找对你采取行动的机会。"))))));
     enemyRows.push({
       score,
       line: `• #bold ${nmOf(tag)}#! (${[badges.join(", "), relTxt].filter(Boolean).join(" · ")}${fmtMil(c, true)})\n  #weak ${detail}#!`
@@ -11215,8 +11277,8 @@ function buildIntelDossierNotes(snapIn, countriesIn) {
         : (c.role === "subject" ? "Súdito" : (c.role === "overlord" ? "Suserano" : (c.role === "ally" ? "Aliado" : (st === "protect" ? "Protetor" : "Cordial")))));
     }
     const relTxt = Number.isFinite(rel) ? `Rel ${rel >= 0 ? "+" : ""}${Math.round(rel)}` : "";
-    const tr = (ag && Array.isArray(ag.treaties) && ag.treaties.length) ? `${gameText("Treaty:", "Tratado:", "条约：")} ${lobbyClean(ag.treaties[ag.treaties.length - 1], 55)}` : "";
-    const planTxt = (hasPosAct && (hiPosAct.shortText || hiPosAct.text) ? lobbyClean(hiPosAct.shortText || hiPosAct.text, 88) : "") || fmtPlanOf(tag) || tr || (zh ? (isWarAlly ? "正在与你并肩作战。" : "目前在外交上与你立场一致。") : isEn ? (isWarAlly ? "Fighting alongside you in the current war." : "Diplomatically aligned at the moment.") : (isWarAlly ? "Lutando ao seu lado na guerra atual." : "Alinhado diplomaticamente no momento."));
+    const tr = (ag && Array.isArray(ag.treaties) && ag.treaties.length) ? `${gameText("Treaty:", "Tratado:", "条约：")} ${lobbyClean(sysFactText(ag.treaties[ag.treaties.length - 1]), 55)}` : "";
+    const planTxt = (hasPosAct && (hiPosAct.shortText || hiPosAct.text) ? lobbyClean(playerActScreenText(hiPosAct), 88) : "") || fmtPlanOf(tag) || tr || (zh ? (isWarAlly ? "正在与你并肩作战。" : "目前在外交上与你立场一致。") : isEn ? (isWarAlly ? "Fighting alongside you in the current war." : "Diplomatically aligned at the moment.") : (isWarAlly ? "Lutando ao seu lado na guerra atual." : "Alinhado diplomaticamente no momento."));
     allyRows.push({
       score,
       line: `• #bold ${nmOf(tag)}#! (${[roleParts.join(", "), relTxt].filter(Boolean).join(" · ")}${fmtMil(c, false)})\n  #weak ${planTxt}#!`
@@ -11225,7 +11287,7 @@ function buildIntelDossierNotes(snapIn, countriesIn) {
   allyRows.sort((a, b) => b.score - a.score);
   const activeGroups = activeGroupsAll.slice(0, 2);
   const grpLines = activeGroups.map(g => `• #gold ${gameText("Coalition", "Coalizão", "联盟")} ${lobbyClean(g.name || g.id, 36)}#!: ${(g.members || []).map(nmOf).join(", ")}${g.target ? ` → ${gameText("target", "alvo", "目标")} ${nmOf(g.target)}` : ""}`);
-  const actHighlightLines = recentImpactActs.slice(0, 2).map(x => `• #gold ${gameText("Recent action", "Ato recente", "近期行动")} (${x.name})#!: ${lobbyClean(x.act.shortText || x.act.label || x.act.text || "", 82)}`);
+  const actHighlightLines = recentImpactActs.slice(0, 2).map(x => `• #gold ${gameText("Recent action", "Ato recente", "近期行动")} (${x.name})#!: ${lobbyClean(playerActScreenText(x.act), 82)}`);
   const allyBody = allyRows.slice(0, 4).map(r => r.line).concat(grpLines).concat(actHighlightLines);
   const box2 = gameText("#green ALLIES, SUBJECTS & COALITIONS#!\n", "#green ALIADOS, SÚDITOS & COALIZÕES#!\n", "#green 盟友、附属国与联盟#!\n") + (allyBody.length
     ? allyBody.join("\n")
@@ -11815,7 +11877,7 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
       thinkParts.push(gl("thinkBetrayed", {}, "Feels betrayed after you broke off war support.", "Sente-se traído por você ter rompido o apoio de guerra."));
     }
     if (lastAct) {
-      const actTxt = untagPt(lastAct.shortText || lastAct.label || lastAct.text || "");
+      const actTxt = untagPt(playerActScreenText(lastAct));
       if (actTxt && !isStalePtProse(actTxt)) {
         thinkParts.push(`${gl("thinkRecentAct", {}, "Recent action:", "Ato recente:")} ${actTxt}.`);
       }
@@ -11836,7 +11898,7 @@ function buildCountryMindCards(snapIn, countriesIn, playerTagIn) {
     if (!thinkParts.length) {
       const relStr = `${rel >= 0 ? "+" : ""}${rel}`;
       if (isNem && nemMap.get(tag) && Array.isArray(nemMap.get(tag).reasons) && nemMap.get(tag).reasons.length) {
-        const reasons = nemMap.get(tag).reasons.slice(0, 2).join("; ");
+        const reasons = sysFactText(nemMap.get(tag).reasons.slice(0, 2).join("; "));
         thinkParts.push(gl("thinkRival", { reasons }, `Views you as a strategic rival (${reasons}).`, `Vê você como rival estratégico (${reasons}).`));
       } else if (isEmb) {
         thinkParts.push(gl("thinkEmbargo", {}, "Maintains a trade embargo against you and blocks rapprochement.", "Mantém embargo comercial contra você e bloqueia aproximação."));
