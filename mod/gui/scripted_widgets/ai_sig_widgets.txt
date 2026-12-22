@@ -1,0 +1,5 @@
+﻿gui/ai_sig.gui = ai_sig_poll
+gui/ai_sig.gui = ai_sig_news
+gui/ai_sig.gui = ai_sig_beat
+gui/ai_sig.gui = ai_sig_guard
+gui/ai_sig.gui = ai_sig_hello

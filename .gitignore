@@ -6,3 +6,4 @@ Thumbs.db
 node_modules/
 __pycache__/
 *.log
+mod/gfx/ai_bridge/

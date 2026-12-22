@@ -1,0 +1,99 @@
+﻿# [NOITE21:imagem] A releitura ao vivo (debug_mode; reload gui; debug_mode) recalcula o checksum duas vezes e trava a tela (1 a 12 s, conforme o disco).
+# Em vez de reler as cegas, o jogo rele uma imagem minuscula (custo zero, fora do checksum, sem modo debug) e so faz a releitura quando ela mudou.
+# ai_sig_done vem do ai_live_hb.gui (numero da novidade ja lida); ai_sig_n/ai_sig_b vem da sonda. ai_sig_bad = nao funcionou, volta ao ritmo antigo.
+widget = {
+	name = "ai_sig_poll"
+	layer = windows_layer
+	size = { 1 1 }
+	visible = "[IsInGame]"
+	alwaystransparent = yes
+	state = {
+		name = "ai_sig_calm"
+		trigger_when = "[And5(IsInGame, GetVariableSystem.Exists('ai_sig_done'), Not(GetVariableSystem.Exists('ai_sig_lock')), Not(GetVariableSystem.Exists('ai_sig_bad')), Not(GetVariableSystem.Exists('ai_await')))]"
+		duration = 4.0
+		alpha = 1.0
+		on_start = "[GetVariableSystem.Set('ai_sig_lock', 'yes')]"
+		on_finish = "[ExecuteConsoleCommandsForced(Select_CString(And4(Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_live_reloading')), Not(GetVariableSystem.Exists('ai_lr_busy')), Not(Or(GetVariableSystem.Exists('ai_lsend'), GetVariableSystem.Exists('ai_enter_req')))), 'gfx.reloadtexture gfx/ai_bridge/signal.dds; GUI.CreateWidget gui/ai_sig_probe.gui ai_sig_probe', 'Log.ResetErrorCount AI_SKIP'))]"
+		next = "ai_sig_rearm"
+	}
+	state = {
+		name = "ai_sig_fast"
+		trigger_when = "[And5(IsInGame, GetVariableSystem.Exists('ai_sig_done'), Not(GetVariableSystem.Exists('ai_sig_lock')), Not(GetVariableSystem.Exists('ai_sig_bad')), GetVariableSystem.Exists('ai_await'))]"
+		duration = 1.8
+		alpha = 1.0
+		on_start = "[GetVariableSystem.Set('ai_sig_lock', 'yes')]"
+		on_finish = "[ExecuteConsoleCommandsForced(Select_CString(And4(Not(GetVariableSystem.Exists('ai_sw_busy')), Not(GetVariableSystem.Exists('ai_live_reloading')), Not(GetVariableSystem.Exists('ai_lr_busy')), Not(Or(GetVariableSystem.Exists('ai_lsend'), GetVariableSystem.Exists('ai_enter_req')))), 'gfx.reloadtexture gfx/ai_bridge/signal.dds; GUI.CreateWidget gui/ai_sig_probe.gui ai_sig_probe', 'Log.ResetErrorCount AI_SKIP'))]"
+		next = "ai_sig_rearm"
+	}
+	state = {
+		name = "ai_sig_rearm"
+		duration = 0.2
+		alpha = 0.99
+		on_finish = "[GetVariableSystem.Clear('ai_sig_lock')]"
+	}
+}
+widget = {
+	name = "ai_sig_news"
+	layer = windows_layer
+	size = { 1 1 }
+	visible = "[IsInGame]"
+	alwaystransparent = yes
+	state = {
+		name = "ai_sig_ask"
+		trigger_when = "[And5(And(GetVariableSystem.Exists('ai_sig_n'), Not(GetVariableSystem.Exists('ai_sig_bad'))), Not(EqualTo_string(GetVariableSystem.Get('ai_sig_n'), GetVariableSystem.Get('ai_sig_done'))), Not(IsGamePaused), EqualTo_string(GetVariableSystem.Get('ai_lr_quiet'), 'yes'), Not(Or(GetVariableSystem.Exists('ai_lr_busy'), GetVariableSystem.Exists('ai_sig_asked'))))]"
+		duration = 6.0
+		alpha = 1.0
+		on_start = "[GetVariableSystem.Set('ai_sig_asked', 'yes')]"
+		on_start = "[GetVariableSystem.Set('ai_lr_req', 'yes')]"
+		next = "ai_sig_rearm"
+	}
+	state = {
+		name = "ai_sig_rearm"
+		duration = 0.2
+		alpha = 0.99
+		on_finish = "[GetVariableSystem.Clear('ai_sig_asked')]"
+	}
+}
+widget = {
+	name = "ai_sig_beat"
+	layer = windows_layer
+	size = { 1 1 }
+	visible = "[IsInGame]"
+	alwaystransparent = yes
+	state = {
+		name = "ai_sig_tick"
+		trigger_when = "[And(GetVariableSystem.Exists('ai_sig_b'), Not(EqualTo_string(GetVariableSystem.Get('ai_sig_b'), GetVariableSystem.Get('ai_sig_b_seen'))))]"
+		duration = 0.2
+		alpha = 1.0
+		on_start = "[GetVariableSystem.Set('ai_hb_seq', Select_CString(GetVariableSystem.Exists('ai_sig_b_seen'), Concatenate('sig_', GetVariableSystem.Get('ai_sig_b')), GetVariableSystem.Get('ai_hb_seq')))]"
+		on_finish = "[GetVariableSystem.Set('ai_sig_b_seen', GetVariableSystem.Get('ai_sig_b'))]"
+	}
+}
+widget = {
+	name = "ai_sig_guard"
+	layer = windows_layer
+	size = { 1 1 }
+	visible = "[IsInGame]"
+	alwaystransparent = yes
+	state = {
+		name = "ai_sig_try"
+		trigger_when = "[And3(GetVariableSystem.Exists('ai_sig_done'), Not(GetVariableSystem.Exists('ai_sig_n')), Not(GetVariableSystem.Exists('ai_sig_bad')))]"
+		duration = 45.0
+		alpha = 1.0
+		on_finish = "[GetVariableSystem.Set(Select_CString(GetVariableSystem.Exists('ai_sig_n'), 'ai_sig_noop', 'ai_sig_bad'), 'yes')]"
+	}
+}
+widget = {
+	name = "ai_sig_hello"
+	layer = windows_layer
+	size = { 1 1 }
+	visible = "[IsInGame]"
+	alwaystransparent = yes
+	state = {
+		name = "ai_sig_hi"
+		trigger_when = "[GetVariableSystem.Exists('ai_sig_n')]"
+		duration = 1.3
+		alpha = 1.0
+		on_finish = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|SIG_OK|')]"
+	}
+}

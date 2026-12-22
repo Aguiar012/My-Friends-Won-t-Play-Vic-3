@@ -1,0 +1,97 @@
+﻿# [NOITE21:imagem] sonda do sinal: criada pelo console (GUI.CreateWidget) depois de reler gfx/ai_bridge/signal.dds, mede a imagem e se apaga.
+# largura = numero da novidade (1 a 4); altura = batimento (a/b). Nao registrar em scripted_widgets.
+widget = {
+	name = "ai_sig_probe"
+	layer = windows_layer
+	size = { 1 1 }
+	alwaystransparent = yes
+	alpha = 0.01
+	icon = { name = "ai_sig_img" texture = "gfx/ai_bridge/signal.dds" alwaystransparent = yes }
+	widget = { name = "ai_sig_r1a" size = { 16 16 } alwaystransparent = yes
+		state = {
+			name = "hit"
+			trigger_when = "[EqualTo_CVector2f(PdxGetWidgetScreenSize(PdxGuiWidget.Self), PdxGetWidgetScreenSize(PdxGuiWidget.AccessParent.FindChild('ai_sig_img').Self))]"
+			duration = 0.05
+			alpha = 1.0
+			on_start = "[GetVariableSystem.Set('ai_sig_n', '1')]"
+			on_start = "[GetVariableSystem.Set('ai_sig_b', 'a')]"
+		}
+	}
+	widget = { name = "ai_sig_r1b" size = { 16 32 } alwaystransparent = yes
+		state = {
+			name = "hit"
+			trigger_when = "[EqualTo_CVector2f(PdxGetWidgetScreenSize(PdxGuiWidget.Self), PdxGetWidgetScreenSize(PdxGuiWidget.AccessParent.FindChild('ai_sig_img').Self))]"
+			duration = 0.05
+			alpha = 1.0
+			on_start = "[GetVariableSystem.Set('ai_sig_n', '1')]"
+			on_start = "[GetVariableSystem.Set('ai_sig_b', 'b')]"
+		}
+	}
+	widget = { name = "ai_sig_r2a" size = { 32 16 } alwaystransparent = yes
+		state = {
+			name = "hit"
+			trigger_when = "[EqualTo_CVector2f(PdxGetWidgetScreenSize(PdxGuiWidget.Self), PdxGetWidgetScreenSize(PdxGuiWidget.AccessParent.FindChild('ai_sig_img').Self))]"
+			duration = 0.05
+			alpha = 1.0
+			on_start = "[GetVariableSystem.Set('ai_sig_n', '2')]"
+			on_start = "[GetVariableSystem.Set('ai_sig_b', 'a')]"
+		}
+	}
+	widget = { name = "ai_sig_r2b" size = { 32 32 } alwaystransparent = yes
+		state = {
+			name = "hit"
+			trigger_when = "[EqualTo_CVector2f(PdxGetWidgetScreenSize(PdxGuiWidget.Self), PdxGetWidgetScreenSize(PdxGuiWidget.AccessParent.FindChild('ai_sig_img').Self))]"
+			duration = 0.05
+			alpha = 1.0
+			on_start = "[GetVariableSystem.Set('ai_sig_n', '2')]"
+			on_start = "[GetVariableSystem.Set('ai_sig_b', 'b')]"
+		}
+	}
+	widget = { name = "ai_sig_r3a" size = { 48 16 } alwaystransparent = yes
+		state = {
+			name = "hit"
+			trigger_when = "[EqualTo_CVector2f(PdxGetWidgetScreenSize(PdxGuiWidget.Self), PdxGetWidgetScreenSize(PdxGuiWidget.AccessParent.FindChild('ai_sig_img').Self))]"
+			duration = 0.05
+			alpha = 1.0
+			on_start = "[GetVariableSystem.Set('ai_sig_n', '3')]"
+			on_start = "[GetVariableSystem.Set('ai_sig_b', 'a')]"
+		}
+	}
+	widget = { name = "ai_sig_r3b" size = { 48 32 } alwaystransparent = yes
+		state = {
+			name = "hit"
+			trigger_when = "[EqualTo_CVector2f(PdxGetWidgetScreenSize(PdxGuiWidget.Self), PdxGetWidgetScreenSize(PdxGuiWidget.AccessParent.FindChild('ai_sig_img').Self))]"
+			duration = 0.05
+			alpha = 1.0
+			on_start = "[GetVariableSystem.Set('ai_sig_n', '3')]"
+			on_start = "[GetVariableSystem.Set('ai_sig_b', 'b')]"
+		}
+	}
+	widget = { name = "ai_sig_r4a" size = { 64 16 } alwaystransparent = yes
+		state = {
+			name = "hit"
+			trigger_when = "[EqualTo_CVector2f(PdxGetWidgetScreenSize(PdxGuiWidget.Self), PdxGetWidgetScreenSize(PdxGuiWidget.AccessParent.FindChild('ai_sig_img').Self))]"
+			duration = 0.05
+			alpha = 1.0
+			on_start = "[GetVariableSystem.Set('ai_sig_n', '4')]"
+			on_start = "[GetVariableSystem.Set('ai_sig_b', 'a')]"
+		}
+	}
+	widget = { name = "ai_sig_r4b" size = { 64 32 } alwaystransparent = yes
+		state = {
+			name = "hit"
+			trigger_when = "[EqualTo_CVector2f(PdxGetWidgetScreenSize(PdxGuiWidget.Self), PdxGetWidgetScreenSize(PdxGuiWidget.AccessParent.FindChild('ai_sig_img').Self))]"
+			duration = 0.05
+			alpha = 1.0
+			on_start = "[GetVariableSystem.Set('ai_sig_n', '4')]"
+			on_start = "[GetVariableSystem.Set('ai_sig_b', 'b')]"
+		}
+	}
+	state = {
+		name = "ai_sig_end"
+		trigger_on_create = yes
+		duration = 0.6
+		alpha = 0.02
+		on_finish = "[PdxGuiDestroyWidget(PdxGuiWidget.Self)]"
+	}
+}
