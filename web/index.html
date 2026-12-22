@@ -2944,7 +2944,7 @@
 
     <div class="footer-links">
       <span>100% local no navegador · nenhum arquivo sai da sua máquina</span>
-      <span id="setupVerStep1">v2026.11.27.6</span>
+      <span id="setupVerStep1">v2026.12.22.1</span>
     </div>
   </div>
 
@@ -3182,7 +3182,7 @@
         <span id="readyBadgeText">Aguardando Victoria 3...</span>
       </div>
       <span class="chip" id="liveProvider"></span>
-      <span class="chip ver" id="topVersionChip">v2026.11.27.6</span>
+      <span class="chip ver" id="topVersionChip">v2026.12.22.1</span>
       <div class="lang-switch" aria-label="Language">
         <select class="lang-select" id="topLangSelect" aria-label="Language" onchange="setUiLang(this.value)">
           <option value="en">English</option>
@@ -6202,7 +6202,7 @@ let providerKeysCache = { inception: "", openai_compat: "", gemini: "" };
 let currentProvider = "gemini";
 let currentStep = 1;
 let vic3DirHandle = null;
-const BRIDGE_VERSION = "2026.11.27.6";
+const BRIDGE_VERSION = "2026.12.22.1";
 const BRIDGE_SGUI_FMT = "ai_sg_v2";
 let modGabDirHandle = null;
 let modLocPtHandle = null;
@@ -10297,6 +10297,11 @@ async function removeUserdirBridgeFiles() {
       } catch {}
     }
     try { await root.removeEntry("localization"); } catch {}
+  } catch {}
+  try { // [NOITE21:imagem]
+    const gx = await root.getDirectoryHandle("gfx", { create: false });
+    try { await gx.removeEntry("ai_bridge", { recursive: true }); n++; } catch {}
+    try { await root.removeEntry("gfx"); } catch {}
   } catch {}
   try { await root.removeEntry(USERDIR_BRIDGE_DIR, { recursive: true }); n++; } catch {}
   if (usingUserdirChannel) {   // [userdir2 27/11] no modo mod local os handles sao do mod: nao mexe
