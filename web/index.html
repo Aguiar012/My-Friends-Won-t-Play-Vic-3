@@ -25950,8 +25950,16 @@ function buildPlayerDealOpportunities(c, snap, countries, playerTag, opts = {}) 
         text: `Inimigo comum: ${nm(t)} — você ${aiWhy}; ${pName} ${pWhy}. Ideia: propor uma ação conjunta contra ${nm(t)} (embargo, rivalidade, apoio numa jogada) cobrando algo dele, ou oferecer algo para ele pressionar ${nm(t)}.` });
     }
     // 2) guerra da IA: pede ajuda
-    if (myEnemies.size) {
-      const enemyNames = [...myEnemies].slice(0, 2).map(nm).join(" e ");
+    // [NOITE21:ajuda] a power does not beg for help against a tribe, a local revolt or anyone far weaker, nor from a country too small to matter in that war
+    const forceOf = (t, x) => { const m = typeof getCountryMilitaryStrength === "function" ? getCountryMilitaryStrength(t, snap, countries) : null; return (m && Number(m.total)) || num(x && x.army) || (num(x && x.batt) + num(x && x.consc)); };
+    const myForce = forceOf(c.tag, c), plForce = forceOf(pk, snap);
+    const realFoes = [...myEnemies].filter(t => {
+      if (!/^[A-Z]{3}$/.test(t) || !PLAN_TAG_INDEX[t]) return false;
+      const f = forceOf(t, (countries || []).find(k => k && k.tag === t));
+      return f > 0 && f >= myForce * 0.4 && (!plForce || plForce >= f * 0.12 || (snap.neighbors || []).some(n => String((n && n.tag) || n || "").toUpperCase() === t));
+    });
+    if (realFoes.length) {
+      const enemyNames = realFoes.slice(0, 2).map(nm).join(" e ");
       const rich = num(c.gold) > 500000 && num(c.balance) > 0;
       out.push({ kind: "minha_guerra", score: 90, text: `Sua guerra: você luta contra ${enemyNames}. Ideia: pedir que ${pName} entre do seu lado, oferecendo ${rich ? "dinheiro (money_transfer)" : "mercadoria que falta a ele ou apoio contra os rivais dele"} em troca.` });
     }
