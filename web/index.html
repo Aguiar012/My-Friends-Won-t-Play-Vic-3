@@ -6261,11 +6261,141 @@ let keepAliveCtx = null;
 function isUiEn() {
   return typeof getUiLang === "function" && getUiLang() === "en";
 }
+// [NOITE21:pt] rotulos prontos em portugues (acoes, desfechos, notas) -> ingles; frases inteiras, da mais longa para a mais curta
+const SYS_LABEL_PT_EN = Object.entries({
+ "financia em segredo (£25 mil)": "secretly funds (£25k)",
+ "abre jogada diplomática (humilhação) contra": "opens a diplomatic play (humiliation) against",
+ "abre jogada para abrir o mercado de": "opens a play to force open the market of",
+ "abre jogada de mudança de regime contra": "opens a regime change play against",
+ "abre jogada para abolir a escravidão em": "opens a play to abolish slavery in",
+ "faz propaganda interna": "runs domestic propaganda",
+ "reforça o tesouro (+£40 mil)": "tops up the treasury (+£40k)",
+ "exige um estado de": "demands a state from",
+ "entra na jogada diplomática apoiando": "joins the diplomatic play in support of",
+ "abre jogada para ANEXAR": "opens a play to ANNEX",
+ "abre jogada para anexar seu súdito": "opens a play to annex its subject",
+ "abre jogada para tornar domínio": "opens a play to make a dominion of",
+ "abre jogada por mais autonomia contra o suserano": "opens a play for more autonomy against its overlord",
+ "abre jogada para reduzir a autonomia do súdito": "opens a play to cut the autonomy of its subject",
+ "abre jogada pela independência contra": "opens a play for independence against",
+ "abre jogada para libertar o súdito": "opens a play to liberate the subject",
+ "abre jogada para tomar para si o súdito": "opens a play to take over the subject",
+ "abre jogada para forçar a entrada no seu bloco de": "opens a play to force into its power bloc",
+ "abre jogada para arrancar do bloco rival": "opens a play to pull out of the rival bloc",
+ "abre jogada exigindo direitos de investimento em": "opens a play demanding investment rights in",
+ "busca paz (baixa apoio à guerra) com": "seeks peace (lower war support) with",
+ "sustenta esforço de guerra contra": "keeps up the war effort against",
+ "firma trégua formal de 3 anos com": "signs a formal 3-year truce with",
+ "entra na guerra em curso ao lado de": "joins the ongoing war on the side of",
+ "manda um exército para o front de": "sends an army to the front of",
+ "amplia influência de bloco (+100) em": "expands bloc leverage (+100) in",
+ "projeta influência de bloco (+250) em": "projects bloc leverage (+250) in",
+ "lança ofensiva de bloco (+500) em": "launches a bloc offensive (+500) in",
+ "convida para seu bloco de poder": "invites to its power bloc",
+ "entra no bloco de poder de": "joins the power bloc of",
+ "deixa seu bloco de poder": "leaves its power bloc",
+ "funda um novo bloco de poder": "founds a new power bloc",
+ "apoia o separatismo em": "supports separatism in",
+ "isenta obrigação devida por": "waives the obligation owed by",
+ "viola a soberania de": "violates the sovereignty of",
+ "negocia troca de estados divididos com": "negotiates a swap of split states with",
+ "orquestra golpe de Estado em": "orchestrates a coup in",
+ "financia lobbies políticos em": "funds political lobbies in",
+ "apoia o regime do súdito": "supports the regime of its subject",
+ "compartilha conhecimento com": "shares knowledge with",
+ "força acesso militar do súdito": "forces military access on its subject",
+ "propõe casamento real com": "proposes a royal marriage with",
+ "reduz tributos do súdito": "lowers the payments of its subject",
+ "isenta de serviço militar": "exempts from military service",
+ "concede mercado próprio ao súdito": "grants an own market to its subject",
+ "aumenta a autonomia do súdito": "raises the autonomy of its subject",
+ "assume obrigação oficial com": "takes on a formal obligation to",
+ "retira garantia/pacto defensivo com": "withdraws the guarantee/defensive pact with",
+ "Apoiar o Separatismo": "Support Separatism",
+ "Expulsar Diplomatas": "Expel Diplomats",
+ "Isentar Obrigação": "Waive Obligation",
+ "Violar Soberania": "Violate Sovereignty",
+ "Negociar Estados": "Negotiate States",
+ "Orquestrar Golpe": "Orchestrate Coup",
+ "Financiar Lobbies": "Fund Lobbies",
+ "Apoiar Regime": "Support Regime",
+ "Compartilhamento de Conhecimento": "Knowledge Sharing",
+ "Forçar Acesso Militar": "Force Military Access",
+ "Propor Casamento Real": "Propose Royal Marriage",
+ "Reduzir Tributos do Súdito": "Lower Subject Payments",
+ "Isentar de Serviço Militar": "Exempt from Service",
+ "Conceder Mercado Próprio": "Grant Own Market",
+ "Aumentar Autonomia do Súdito": "Increase Subject Autonomy",
+ "Assumir Obrigação Oficial": "Take On Obligation",
+ "Retirar Proteção Militar": "Withdraw Military Protection",
+ "jogada de humilhação": "humiliation play",
+ "exigir um estado": "demand a state",
+ "abrir o mercado à força": "force the market open",
+ "mudança de regime": "regime change",
+ "forçar a abolição da escravidão": "force the abolition of slavery",
+ "tornar protetorado": "make a protectorate",
+ "tornar tributário": "make a tributary",
+ "tomar um porto de tratado": "take a treaty port",
+ "reaver um estado reivindicado": "retake a claimed state",
+ "conter uma potência ameaçadora": "contain a threatening power",
+ "anexar o país inteiro": "annex the whole country",
+ "anexar o próprio súdito": "annex its own subject",
+ "tornar domínio": "make a dominion",
+ "exigir mais autonomia do suserano": "demand more autonomy from the overlord",
+ "reduzir a autonomia do súdito": "reduce the subject's autonomy",
+ "lutar pela independência": "fight for independence",
+ "libertar o súdito de outro": "liberate another power's subject",
+ "tomar o súdito de outro": "take another power's subject",
+ "forçar a entrada no bloco de poder": "force entry into the power bloc",
+ "arrancar do bloco de poder rival": "pull out of the rival power bloc",
+ "exigir direitos de investimento": "demand investment rights",
+ "entrar na jogada ao lado do alvo": "join the play on the target's side",
+ "convidar para o bloco de poder": "invite to the power bloc",
+ "rivalidade declarada": "declared rivalry",
+ "financiar agitadores": "fund agitators",
+ "aproximação formal": "formal rapprochement",
+ "desfecho narrado (sem ação no mapa)": "narrated outcome (no map action)",
+ "mandou uma mensagem privada para você": "sent you a private message",
+ "melhorou as relações com você": "improved relations with you",
+ "piorou as relações com você": "damaged relations with you",
+ "quer sua atenção:": "wants your attention:",
+ "(balão no mapa)": "(bubble on the map)",
+ "assina trégua oficial (3 anos) com": "signs a formal truce (3 years) with",
+ "enviou o evento": "sent you the event",
+ "sobre a crise regional": "about the regional crisis",
+ "mudou o rumo do país:": "changed the course of the country:",
+ "baixou um decreto nacional:": "issued a national decree:",
+ "estaria se preparando para uma guerra contra": "is said to be preparing for war against",
+ "Diplomatas notam conversas reservadas entre": "Diplomats note private talks between",
+ "reagiu a": "reacted to"
+}).sort((a, b) => b[0].length - a[0].length);
+let _sysLabelRe = null;
+function sysLabelsPtToEn(str) {
+  let s = String(str || "");
+  if (!/[a-zà-ú]/i.test(s)) return s;
+  if (!_sysLabelRe) {
+    const map = new Map(SYS_LABEL_PT_EN);
+    // estrategias e decretos (AI_LABELS_PT): o ingles sai da propria chave do jogo
+    for (const kind of ["strategy", "decree"]) for (const [k, v] of Object.entries((typeof AI_LABELS_PT === "object" && AI_LABELS_PT[kind]) || {})) {
+      if (typeof v === "string" && v.length > 5 && !map.has(v)) map.set(v, k.replace(/^(?:ai_strategy|decree|law|ig)_/, "").replace(/_/g, " "));
+    }
+    const esc = x => x.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&");
+    const keys = [...map.keys()].sort((a, b) => b.length - a.length);
+    _sysLabelRe = { re: new RegExp("(?<![\\p{L}])(?:" + keys.map(esc).join("|") + ")(?![\\p{L}])", "gu"), map };
+  }
+  return s.replace(_sysLabelRe.re, m => _sysLabelRe.map.get(m) || m);
+}
+function looksPortuguese(txt) {
+  const s = String(txt || "").replace(/["“][^"”]*["”]/g, "");
+  return /[ãõ]|ção\b|\b(?:não|você|uma|são|pelo|pela|jogada|súdito|foi|seu|sua)\b/i.test(s);
+}
+
 // [FRENTE:idiomas11] traduz frases mecânicas residuais em PT (PLAYER_ACT_RULES, CONSEQ_*, ARC_OUTCOMES, DIPLO_ACTION_SPECS, AI_LABELS_PT)
 // tanto para a interface web em EN quanto para o .yml/DM/worldFeed em jogos não-PT
 function translateRuntimePtToEn(raw, force = false) {
   let s = String(raw || "");
   if (!s || (!force && !isGameEn())) return s;
+  s = sysLabelsPtToEn(s);
   const rules = [
     [/\bPULSO SEMANAL\b/g, "WEEKLY PULSE"],
     [/mensagem recebida nesta semana/gi, "message received this week"],
@@ -55411,18 +55541,21 @@ function isNotifQueued(evCmd) {
   return all.some(grp => Array.isArray(grp) && grp.some(c => String(c || "").trim() === evCmd));
 }
 function pushNotes(list, opts = {}) {
-  const clean = list.map(t => lobbyClean(t).slice(0, 160)).filter(Boolean);
+  // [NOITE21:pt] jogo em outro idioma: traduz o que e nosso; o que ainda parecer portugues nao vai para a tela
+  const noteLang = typeof getGameLangCode === "function" ? getGameLangCode() : "";
+  const foreignNote = noteLang && noteLang !== "l_braz_por" && noteLang !== "l_simp_chinese";
+  const clean = list.map(t => lobbyClean(foreignNote ? sysFactText(translateRuntimePtToEn(t, true)) : t).slice(0, 160)).filter(t => t && !(foreignNote && noteLang !== "l_spanish" && looksPortuguese(t)));
   if (!clean.length) return;
   dynamicFields.notes = clean.slice().reverse().concat(dynamicFields.notes).slice(0, 3);
   dynamicFields.noteSeq = `note_${Date.now()}`;
   renderLiveDashboard();
   if (opts && opts.notify === false) return;
   // Item 44: evita enxurrada de "Evento Diplomático" no mesmo dia — filtra ruido de DM/relacoes/evento ja aberto e limita a 1/mes (coalescido na fila)
-  const isNoisy = t => /mandou uma mensagem privada|melhorou as relações|piorou as relações|enviou o evento/i.test(t);
+  const isNoisy = t => /mandou uma mensagem privada|melhorou as relações|piorou as relações|enviou o evento|sent you a private message|(?:improved|damaged) relations with you|sent you the event/i.test(t);
   const top = clean.slice().reverse().find(t => !isNoisy(t));
   if (!top) return;
   const mi = gmNow(); // [FRENTE:relogio]
-  const isRumor = /^(Rumores:|Rumor:|Diplomatas notam|Traição:)/i.test(top);
+  const isRumor = /^(Rumores:|Rumors?:|Diplomatas notam|Diplomats note|Traição:|Betrayal:)/i.test(top);
   if (isRumor) {
     if (councilState && councilState.lastRumorNotifMonth === mi) return;
     dynamicFields.notifRumorTitle = (typeof gameLoc11 === "function" && gameLoc11("rumorTitle")) || (isGameEn() ? "Chancery Rumors" : "Rumores de Chancelaria");
