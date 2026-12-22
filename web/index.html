@@ -11427,8 +11427,14 @@ function buildIntelDossierNotes(snapIn, countriesIn) {
   // Painel 3: TRAMAS NO MUNDO, GUERRAS & MOVIMENTAÇÕES
   const worldLines = [];
   for (const w of activeWars.slice(0, 2)) {
-    const sA = w.sideA.map(nmOf).join("+");
-    const sB = w.sideB.map(nmOf).join("+");
+    // [NOITE21:mundo] ate 3 nomes por lado; colonias sem nome (so a sigla) entram na conta "+N"
+    const sideTxt = side => {
+      const all = side.map(nmOf), named = all.filter(n => n && !/^[A-Z0-9]{3}$/.test(n)).slice(0, 3);
+      const show = named.length ? named : all.slice(0, 3);
+      return show.join(", ") + (all.length > show.length ? ` +${all.length - show.length}` : "");
+    };
+    const sA = sideTxt(w.sideA);
+    const sB = sideTxt(w.sideB);
     worldLines.push(`• #bold ${gameText("Active war", "Guerra ativa", "进行中的战争")}#!: ${sA} × ${sB}`);
   }
   for (const arc of worldArcs.slice(0, 2)) {
@@ -16547,7 +16553,42 @@ function isInternalRevoltTarget(actorTag, targetTag, targetName, snap, ev = null
   return false;
 }
 
+// [NOITE21:mundo] versao em ingles (jogos que nao estao em portugues); o chines parte daqui via worldEventSummaryZh
+function worldSummaryTextEn(ev) {
+  const a = ev.actorName || ev.actor || "A power";
+  const t = ev.targetName || ev.target || "another country";
+  const bks = (ev.backers || []).map(b => b && (b.name || b.tag)).filter(Boolean);
+  switch (ev.kind) {
+    case "annex": return ev.isInternalRevolt ? `${a} crushed the ${t} uprising and took the land back.` : `${a} annexed ${t} outright, wiping it off the map.`;
+    case "war_won": return ev.isInternalRevolt ? `${a} defeated the ${t} rebels and restored order.` : `${a} won the war against ${t}.`;
+    case "wargoal": return ev.isInternalRevolt ? `${a} forced the ${t} rebels to surrender and took the province back.` : `${a} enforced its war demands on ${t}.`;
+    case "diplo_play": return `${a} started a diplomatic play against ${t}${ev.region ? " in " + ev.region : ""}${bks.length ? ` (backed by ${bks.join(", ")})` : ""}.`;
+    case "play_sway": {
+      const jb = (ev.backers || []).find(b => b && b.joined) || (ev.backers || [])[0];
+      const side = (ev.swaySide && ev.swaySide.side) || (jb && jb.side) || "target";
+      const ally = (ev.swaySide && ev.swaySide.name) || (side === "initiator" ? a : t);
+      return `${(jb && (jb.name || jb.tag)) || "An ally"} sided with ${ally} in the diplomatic play against ${side === "initiator" ? t : a}.`;
+    }
+    case "war_start": return `War broke out between ${a} and ${t}${bks.length ? ` (also involved: ${bks.join(", ")})` : ""}.`;
+    case "war_end": return `The war between ${a} and ${t} is over.`;
+    case "back_down": return `${t} backed down under pressure from ${a}.`;
+    case "treaty_signed": {
+      const det = {
+        take_on_debt: "debt takeover", alliance: "alliance", defensive_pact: "defensive pact",
+        guarantee_independence: "guarantee of independence", support_independence: "support for independence",
+        money_transfer: "money transfer", state_transfer: "cession of a state", treaty_port: "treaty port",
+        transfer_subject: "transfer of a subject", military_assistance: "military assistance",
+        foreign_investment_rights: "investment rights", recognize_independence: "recognition of independence",
+        trade_privilege: "trade privilege", goods_transfer: "supply of goods", law_commitment: "commitment to a law"
+      }[ev.detail];
+      return `${a} and ${t} signed a formal treaty${det ? ` (${det})` : ""}.`;
+    }
+    default: return `${a} made a diplomatic move involving ${t}.`;
+  }
+}
 function worldSummaryText(ev) {
+  const gl = typeof getGameLangCode === "function" ? getGameLangCode() : "";
+  if (gl && gl !== "l_braz_por") return worldSummaryTextEn(ev);
   const a = ev.actorName || ev.actor || "Uma potência";
   const t = ev.targetName || ev.target || "outro país";
   switch (ev.kind) {
