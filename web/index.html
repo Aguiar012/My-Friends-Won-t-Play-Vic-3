@@ -29697,6 +29697,13 @@ function evaluateKingmakerQualification(ev, crisisEntry, snap, countries, player
   };
   if (playerTier !== "regional" && !sideSignificant(init, initObj, psInit, tieInit) && !sideSignificant(tgt, tgtObj, psTgt, tieTgt)) return deny("irrelevant_tiny_play");
   if (!isPlayerGpOrTop && !regionRelevant && !hasTie) return deny("player_not_relevant");
+  // [NOITE21:crise] a great power against a tribe far away (Kongo, Fang...) is not a bidding war for the player. No data yet = small.
+  const farMinor = (tg, obj, ps) => {
+    if (nbSet.has(tg) || (obj && ["gp", "ally", "subject", "overlord", "neighbor"].includes(obj.role))) return false;
+    const known = typeof getCountryTcap !== "function" || !!getCountryTcap(tg, s) || !!(typeof AGENT_SOULS === "object" && AGENT_SOULS && AGENT_SOULS[tg]);
+    return !known || !ps || !(ps.isPeerGp || ps.gdpRatio >= (playerTier === "regional" ? 0.18 : 0.05));
+  };
+  if (farMinor(init, initObj, psInit) || farMinor(tgt, tgtObj, psTgt)) return deny("far_minor_side");
 
   const plArmy = (psInit && Number(psInit.playerArmy)) || 0;
   const maxSideArmy = Math.max((psInit && Number(psInit.actorArmy)) || 0, (psTgt && Number(psTgt.actorArmy)) || 0);
@@ -29822,7 +29829,7 @@ function _kingmakerFallbackDmText(sideSpec, oppMeta) {
       ? `${oppMeta.name} will try to drag you into our crisis. Stay out until it settles, and we pledge to propose ${sideSpec.offerLabel} right afterward.`
       : `${oppMeta.name} vai tentar te arrastar para essa crise. Fique de fora até resolver, e prometemos propor ${sideSpec.offerLabel} logo em seguida.`;
   }
-  const isInitSide = sideSpec && sideSpec.role === "initiator";
+  const isInitSide = sideSpec && sideSpec.side === "initiator";   // [NOITE21:crise] era .role (nao existe)
   return en
     ? (isInitSide
       ? `${oppMeta.name} is surely courting you too, so let's be direct: back our side in this diplomatic play for ${sideSpec.offerLabel}. Name your counter-offer if you want more.`
@@ -46874,7 +46881,7 @@ function computeAiMoneyAffordability(agentTag, snap = null, countries = null, op
   } else if (inDebt && !warAlly) {
     afford = Math.min(afford, tc && Number.isFinite(tc.mmax) ? Math.min(3000, tc.mmax * 0.25) : 3000);
   }
-  if (!Number.isFinite(afford)) afford = 50000;
+  if (!Number.isFinite(afford)) afford = 1000;   // [NOITE21:crise] nothing known about its finances: only the smallest offer (it was 50000, so tribes offered 7.5k a week)
   const finalMax = Math.max(0, Math.floor(afford));
   return {
     ok: finalMax >= 1000,
