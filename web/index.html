@@ -13688,7 +13688,7 @@ function buildDynamicYmlContent(langHeader, publishedBubbles) {
 
   const dmYml = [0,1,2,3,4,5,6,7].map(i => {
     const d = (dynamicFields.dmKeys || [])[i] || { seq: "dm_0", mood: "idle", lines: [], kinds: [], vals: [] };
-    const head = [` AI_DM_GP${i + 1}_SEQ:0 "${escYml(d.seq || "dm_0")}"`, ` AI_DM_GP${i + 1}_MOOD:0 "${escYml(d.mood || "idle")}"`, ` AI_DM_GP${i + 1}_LDM:0 "${escYml(d.ldm || "")}"`];   // [FRENTE:chat_fix 24/11]
+    const head = [` AI_DM_GP${i + 1}_SEQ:0 "${escYml(d.seq || "dm_0")}"`, ` AI_DM_GP${i + 1}_MOOD:0 "${escYml(d.mood || "idle")}"`, ` AI_DM_GP${i + 1}_LDM:0 "${escYml(d.ldm || "")}"`, ` AI_DM_GP${i + 1}_FIT:0 "${d.fit === "no" ? "no" : "yes"}"`];   // [FRENTE:chat_fix 24/11]
     { const _q = d && d.qr && Array.isArray(d.qr.opts) ? d.qr : null; head.push(` AI_DM_GP${i + 1}_QRSEQ:0 "${escYml(_q ? _q.seq : "")}"`); for (let _k = 0; _k < 3; _k++) head.push(` AI_DM_GP${i + 1}_QR${_k + 1}:0 "${escYml(_q ? (_q.opts[_k] || "") : "")}"`); }   // [FRENTE:respostas_rapidas 27/11]
     if (isLegacy) {
       const full20 = normalizeDmSlotArray(d, DM_MAX_LINES);
@@ -15255,6 +15255,71 @@ function liveDmReadToken(tag, aiText) {
   return message?.text === dmTrim(lobbyClean(text, 1500), 460) ? dmReadToken(tag, message) : "";
 }
 
+// [NOITE21:falas] falas trocadas com o jogo ANDANDO, por pais. O .yml so e relido na pausa e o canal ao vivo so tinha 1 lugar: a mensagem de outro pais
+// (ou a sua 2a mensagem) apagava da tela a conversa que voce estava lendo. O HUD procura por ai_lti<n>_<sessao>_<TAG>_<ultima fala que o .yml ja tem>.
+// Fica na memoria da campanha (councilState): sobrevive a recarregar a pagina e volta junto com um save antigo.
+function liveTailStore() { return councilState ? (councilState.liveTail = councilState.liveTail || {}) : {}; }
+function liveTailAdd(p, before) {
+  if (!p || p.qrOnly || !p.tag || !p.seq) return;
+  const liveTail = liveTailStore();
+  const t = liveTail[p.tag] || (liveTail[p.tag] = { base: String(before || ""), items: [] });
+  t.at = Date.now();
+  const it = { seq: p.seq, name: p.name || p.tag, player: String(p.playerText || "").slice(0, 300), ai: String(p.aiText || "").slice(0, 700), skip: /^dm_(err|sw|clear)_/.test(p.seq) };
+  const k = t.items.findIndex(x => x.seq === p.seq);
+  if (k >= 0) t.items[k] = it; else t.items.push(it);
+  if (t.items.length > 6) t.old = (t.old || []).concat(t.items.splice(0, t.items.length - 6).map(x => x.seq)).slice(-24);   // o jogo pode ainda estar com um texto oficial antigo
+  Object.keys(liveTail).sort((a, b) => liveTail[b].at - liveTail[a].at).slice(8).forEach(k => delete liveTail[k]);
+}
+// altura aproximada (px) de uma fala na janela do chat (56 letras por linha; ideogramas contam em dobro)
+function chatPx(x, n = 999) {
+  const t = Array.from(String(x || "").replace(/#[a-z_]+\s+/gi, "").replace(/#!/g, ""));
+  return t.length ? 27 + 19 * Math.ceil(Math.min(n, t.reduce((w, c) => w + (c.charCodeAt(0) > 0x2E80 ? 2 : 1), 0)) / 56) : 0;
+}
+function dmLastPx(lines, kinds, from) {   // as 3 ultimas linhas do historico (L18..L20)
+  let h = 0;
+  for (let k = from; k <= 20; k++) { const i = (lines || []).length - 21 + k; if (i >= 0) h += (kinds && kinds[i] && kinds[i] !== "msg") ? 66 : chatPx(lines[i]); }
+  return h;
+}
+function liveTailLines() {
+  const liveTail = liveTailStore();
+  const L = [], set = (nameExpr, v) => L.push(`\t\ton_start = "[GetVariableSystem.Set(${nameExpr}, '${v}')]"`);
+  const cut = (x, n) => { const c = Array.from(String(x || "")); return c.length > n ? c.slice(0, n - 1).join("").trimEnd() + "\u2026" : c.join(""); };
+  const plain = (x) => String(x || "").replace(/#[a-z_]+\s+/gi, "").replace(/#!/g, "");
+  const you = (typeof gameLoc11 === "function" && gameLoc11("you")) || (isGameEn() ? "You" : "Você");
+  // a janela do chat cresce para cima: em 1080p sobram ~545 px para historico + falas ao vivo. So vao as anteriores que cabem.
+  const fit = (list, max) => {
+    const out = []; let h = 0;
+    for (let k = list.length - 1; k >= 0 && out.length < 3; k--) {
+      const n = out.length ? 220 : 460;
+      h += chatPx(list[k].player, n) + chatPx(list[k].ai, n);
+      if (out.length && h > max) break;
+      out.unshift(list[k]);
+    }
+    return out;
+  };
+  for (const tag of Object.keys(liveTail).sort((a, b) => liveTail[b].at - liveTail[a].at).slice(0, 4)) {
+    const t = liveTail[tag], real = t.items.filter(x => !x.skip), last = real[real.length - 1];
+    for (const x of real.slice(-4)) {
+      const n = x === last ? 460 : 220;
+      const ai = typeof humanizeCountryTags === "function" ? humanizeCountryTags(x.ai) : x.ai;
+      set(`'ai_ltp_${x.seq}'`, x.player ? `${you}: ${escLiveGuiStr(cut(plain(lobbyClean(x.player, 300)), n), 300)}` : "");
+      set(`'ai_lta_${x.seq}'`, escLiveGuiStr(cut(plain(buildLiveDmStreamSlices(x.name, ai).full), n + 40), 520));
+    }
+    let hist = 210;
+    try {
+      const d = (dynamicFields.dmKeys || [])[(dynamicFields.lobbyGps || []).findIndex(g => g && g.tag === tag)];
+      if (d) hist = Math.max(210, Math.min(330, 95 + dmLastPx(d.lines, d.kinds, d.fit === "no" ? 19 : 18)));
+    } catch {}
+    const bases = new Set(["x", t.base, ...(t.old || []), ...t.items.map(x => x.seq)]);
+    for (const b of bases) {
+      const from = t.items.findIndex(x => x.seq === b) + 1;
+      const show = fit(t.items.slice(from).filter(x => !x.skip), 545 - hist);
+      for (let i = 0; i < 3; i++) set(`Concatenate3('ai_lti${i + 1}_', GetVariableSystem.Get('ai_chat_session'), '_${tag}_${escLiveGuiStr(b, 40)}')`, show[i] ? show[i].seq : "");
+    }
+  }
+  return L.length ? L.join("\n") + "\n" : "";
+}
+
 function writeLiveDmGui(payload) {
   if (!modLiveDmGuiHandle || !payload || !payload.tag || !payload.aiText) return Promise.resolve();
   // [FRENTE:chat_fix] registra ldmDone SINCRONAMENTE antes do IIFE async e antes de dmPublish/writeDynamicYml:
@@ -15263,6 +15328,7 @@ function writeLiveDmGui(payload) {
   const _syncSeq = escLiveGuiStr(payload.seq || `dm_${Date.now()}`, 40);
   payload = { ...payload, tag: _syncTag, seq: _syncSeq, epoch: councilSessionEpoch };
   lastLiveDmPayload = payload;   // [FRENTE:respostas_rapidas 27/11]
+  try { liveTailAdd(payload, councilState && councilState.ldmDone && councilState.ldmDone[_syncTag]); } catch {}   // [NOITE21:falas] antes de trocar o ldmDone
   try {
     if (councilState) { councilState.ldmDone = councilState.ldmDone || {}; councilState.ldmDone[_syncTag] = _syncSeq; }
     if (Array.isArray(dynamicFields && dynamicFields.lobbyGps) && Array.isArray(dynamicFields.dmKeys)) {
@@ -15313,7 +15379,7 @@ function writeLiveDmGui(payload) {
           : `\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_read')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_read_seq')]"`;
         const pAnimLines = readLines + (pSeq ? `\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_pmood', '${pMood}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_pseq', '${pSeq}')]"` : "");
         // [FRENTE:ao_vivo] idempotente por ai_ldm_loaded_seq (nunca reinicia streaming a cada 5s) + handshake AI_REQ|LIVE_OK|dm|<seq>
-        const guiText = `\uFEFF# [FRENTE:ao_vivo] Canal de chat privado ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\n# Carrega silenciosamente e SO inicia streaming + boca 3D quando voce abrir e olhar o chat deste pais!\nwidget = {\n\tname = "ai_live_dm_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = "[IsInGame]"\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_ldm_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(GetVariableSystem.Exists('ai_boot_done')), ${wrongSave}), 'ai_ldm_noop', 'ai_ldm_refresh'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_refresh"\n\t\tduration = 0.05\n\t\talpha = 1.0\n${qrLiveLines()}\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_loaded_seq'), '${seq}'), 'ai_ldm_noop', 'ai_ldm_load'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_ldm_load"\n\t\tduration = 0.20\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_loaded_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_dm_tag', '${player}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_dm_camp', '${campaign}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_tag', '${tag}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_mood', '${mood}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_player', '${playerLine}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_full', '${full}')]"${pAnimLines}\n${sliceLines}\n${finishWait}\t\ton_start = "[GetVariableSystem.Clear('ai_story_opening')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage_tag')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '1')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_ready', 'yes')]"\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|dm|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_1"\n\t\ttrigger_when = "[${chatVisibleCond}]"\n\t\tduration = 0.31\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_ready')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_playing', 'yes')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_play_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_stream_done', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '1')]"\n\t\ton_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|LIVE_DM_OK|${tag}|')]"\n\t\tnext = "ai_ldm_2"\n\t}\n${stepStates}\n\tstate = {\n\t\tname = "ai_ldm_9"\n\t\tduration = 0.31\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '9')]"\n\t\ton_finish = "[GetVariableSystem.Set('ai_stream_done', '${seq}')]"\n\t\ton_finish = "[GetVariableSystem.Clear('ai_ldm_step')]"\n\t\ton_finish = "[GetVariableSystem.Clear('ai_ldm_playing')]"\n\t}\n}\n`;
+        const guiText = `\uFEFF# [FRENTE:ao_vivo] Canal de chat privado ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\n# Carrega silenciosamente e SO inicia streaming + boca 3D quando voce abrir e olhar o chat deste pais!\nwidget = {\n\tname = "ai_live_dm_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = "[IsInGame]"\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_ldm_check"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(Or(Not(GetVariableSystem.Exists('ai_boot_done')), ${wrongSave}), 'ai_ldm_noop', 'ai_ldm_refresh'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_refresh"\n\t\tduration = 0.05\n\t\talpha = 1.0\n${qrLiveLines()}${liveTailLines()}\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_ldm_loaded_seq'), '${seq}'), 'ai_ldm_noop', 'ai_ldm_load'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_noop"\n\t\tduration = 0.05\n\t\talpha = 0.99\n\t}\n\tstate = {\n\t\tname = "ai_ldm_load"\n\t\tduration = 0.20\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_loaded_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_dm_tag', '${player}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_dm_camp', '${campaign}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_tag', '${tag}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_mood', '${mood}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_player', '${playerLine}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_full', '${full}')]"${pAnimLines}\n${sliceLines}\n${finishWait}\t\ton_start = "[GetVariableSystem.Clear('ai_story_opening')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage')]"\n\t\ton_start = "[GetVariableSystem.Clear('ai_dm_stage_tag')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '1')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_ready', 'yes')]"\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|dm|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n\tstate = {\n\t\tname = "ai_ldm_1"\n\t\ttrigger_when = "[${chatVisibleCond}]"\n\t\tduration = 0.31\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Clear('ai_ldm_ready')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_playing', 'yes')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_play_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_stream_done', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '1')]"\n\t\ton_start = "[ExecuteConsoleCommandsForced('Log.ResetErrorCount AI_REQ|LIVE_DM_OK|${tag}|')]"\n\t\tnext = "ai_ldm_2"\n\t}\n${stepStates}\n\tstate = {\n\t\tname = "ai_ldm_9"\n\t\tduration = 0.31\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_ldm_step', '9')]"\n\t\ton_finish = "[GetVariableSystem.Set('ai_stream_done', '${seq}')]"\n\t\ton_finish = "[GetVariableSystem.Clear('ai_ldm_step')]"\n\t\ton_finish = "[GetVariableSystem.Clear('ai_ldm_playing')]"\n\t}\n}\n`;
         const okDm = await writeLiveGuiAtomic(modLiveDmGuiHandle, guiText, { fileName: "ai_live_dm.gui", urgent: true, qrOnly: !!cur.qrOnly });
         if (cur.epoch !== councilSessionEpoch || lastLiveDmPayload !== cur) continue;
         if (!okDm) {
@@ -54547,7 +54613,8 @@ function dmPublish(countries) {
       readIds: slots.slice(-3).map(s => s.readId || ""),
       lines: slots.map(s => s.text),
       kinds: slots.map(s => s.kind),
-      vals: slots.map(s => s.val)
+      vals: slots.map(s => s.val),
+      fit: dmLastPx(slots.map(s => s.text), slots.map(s => s.kind), 18) > 290 ? "no" : "yes"   // [NOITE21:cabe]
     };
   });
 }
