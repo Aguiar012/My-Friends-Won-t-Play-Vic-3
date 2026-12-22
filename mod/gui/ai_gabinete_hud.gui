@@ -8,6 +8,7 @@
 	widget = {
 		name = "ai_sync_controller"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 
@@ -113,6 +114,7 @@
 	widget = {
 		name = "ai_run_beacon"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = yes
 		alwaystransparent = yes
 		state = {
@@ -133,6 +135,7 @@
 	widget = {
 		name = "ai_pok_fast_beacon"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 		state = {
@@ -154,6 +157,7 @@
 	widget = {
 		name = "ai_fw_boot_ctrl"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 		state = {
@@ -187,6 +191,7 @@
 	widget = {
 		name = "ai_sw_executor"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 
@@ -246,6 +251,7 @@
 	widget = {
 		name = "ai_sw_busy_drop"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 		state = {
@@ -261,6 +267,7 @@
 	widget = {
 		name = "ai_ps_unpaused_watch"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 		state = {
@@ -276,6 +283,7 @@
 	widget = {
 		name = "ai_ps_clock"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 		state = {
@@ -304,6 +312,7 @@
 	widget = {
 		name = "ai_ps_arm_watch"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 		state = {
@@ -326,6 +335,7 @@
 	widget = {
 		name = "ai_pause_sync"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 
@@ -344,6 +354,7 @@
 	widget = {
 		name = "ai_bridge_watch"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 
@@ -448,6 +459,7 @@
 	widget = {
 		name = "ai_chat_save_watcher"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[And(IsInGame, GetPlayer.IsValid)]"
 		alwaystransparent = yes
 		state = {
@@ -468,6 +480,7 @@
 	widget = {
 		name = "ai_live_save_watcher"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[And(IsInGame, GetPlayer.IsValid)]"
 		alwaystransparent = yes
 		state = {
@@ -490,6 +503,7 @@
 	widget = {
 		name = "ai_live_dm_watcher"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[And(IsInGame, GetPlayer.IsValid)]"
 		alwaystransparent = yes
 		state = {
@@ -521,6 +535,7 @@
 	widget = {
 		name = "ai_beat_yml_watch"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 		state = {
@@ -536,6 +551,7 @@
 	widget = {
 		name = "ai_hb_watch"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 		state = {
@@ -554,6 +570,7 @@
 	# durante o carregamento, e o vigia perdia essa virada (sessao presa em 0_TAG, Enviar mudo). A trava rearma o vigia a cada 0,5 s.
 	widget = {
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 		state = {
@@ -567,6 +584,7 @@
 	widget = {
 		name = "ai_chat_session_watcher"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[And(IsInGame, GetPlayer.IsValid)]"
 		alwaystransparent = yes
 		state = {
@@ -603,6 +621,7 @@
 	widget = {
 		name = "ai_plan_executor"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[And(IsInGame, GetPlayer.IsValid)]"
 		alwaystransparent = yes
 
@@ -1389,6 +1408,7 @@
 	widget = {
 		name = "ai_chat_wake_watcher"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 		state = {
@@ -1402,6 +1422,7 @@
 	widget = {
 		name = "ai_story_poll_watcher"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[And(IsInGame, GetMetaPlayer.GetPlayedOrObservedCountry.IsValid)]"
 		alwaystransparent = yes
 		state = {
@@ -1473,6 +1494,7 @@
 	widget = {
 		name = "ai_dm_open_watcher"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[And3(IsInGame, GetMetaPlayer.GetPlayedOrObservedCountry.IsValid, Not(GetVariableSystem.Exists('ai_yml_stale')))]"
 		alwaystransparent = yes
 		widget = {
@@ -1694,6 +1716,7 @@
 	widget = {
 		name = "ai_dm_slot_sync_watcher"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[And(Not(GetVariableSystem.Exists('ai_yml_stale')), And(IsInGame, GetMetaPlayer.GetPlayedOrObservedCountry.IsValid))]"
 		alwaystransparent = yes
 		widget = {
@@ -1817,6 +1840,7 @@
 	widget = {
 		name = "ai_inbox_revision_watcher"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[And(IsInGame, GetPlayer.IsValid)]"
 		alwaystransparent = yes
 		state = {
@@ -4702,6 +4726,7 @@
 	widget = {
 		name = "ai_chat_reveal"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 		state = {
@@ -4840,6 +4865,7 @@
 	widget = {
 		name = "ai_native_chat_dispatch"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[And(IsInGame, GetPlayer.IsValid)]"
 		alwaystransparent = yes
 		state = {
@@ -4902,6 +4928,7 @@
 	widget = {
 		name = "ai_reply_clear_fast"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 		state = {
@@ -4923,6 +4950,7 @@
 	widget = {
 		name = "ai_reply_wait"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 		state = {
@@ -5100,6 +5128,7 @@
 	widget = {
 		name = "ai_lsend_watchdog"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 		state = {
@@ -5119,6 +5148,7 @@
 	widget = {
 		name = "ai_story_opening_wd"
 		size = { 1 1 }
+		max_update_rate = 15
 		visible = "[IsInGame]"
 		alwaystransparent = yes
 		state = {
