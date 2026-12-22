@@ -3128,6 +3128,13 @@
           </select>
         </label>
         <!-- [FRENTE:neon2_salao] fim -->
+        <label class="field-label"><span id="lblContactMode">Quanto as IAs te procuram</span>
+          <select id="contactModeSelect" onchange="onContactModeChange()">
+            <option value="normal" selected>Normal (mensagens, propostas e eventos)</option>
+            <option value="calm">Calmo (pouca mensagem, só de países importantes para você)</option>
+            <option value="plans">Só planos e conspirações (ninguém puxa conversa; você escreve quando quiser)</option>
+          </select>
+        </label>
         <label class="field-label"><span id="lblPortraitAnim">Animações dos retratos 3D</span>
           <select id="portraitAnimSelect" onchange="onPortraitAnimModeChange(this.value)">
             <option value="expressive" selected>Expressivas (reações completas e gestos)</option>
@@ -6152,8 +6159,8 @@ const PROVIDER_SPECS = {
     ]
   },
   openai_compat: {
-    label: "Compatível com OpenAI",
-    keyLabelText: "Chave da API (Compatível com OpenAI)",
+    get label() { return getUiLangCode() === "pt" ? "Compatível com OpenAI" : "OpenAI-Compatible"; },
+    get keyLabelText() { return getUiLangCode() === "pt" ? "Chave da API (Compatível com OpenAI)" : "API key (OpenAI-Compatible)"; },
     keyUrl: "https://console.groq.com/keys",
     keyLabel: "Gerar chave grátis (Groq) ↗",
     models: [
@@ -7560,6 +7567,40 @@ function onAiScopeChange() {
   try { if (typeof lsSet === "function") lsSet("ai_scope_mode", norm); } catch {}
   try { if (typeof saveConfigLocal === "function") saveConfigLocal(); } catch {}
 }
+// [NOITE21:contato] how often the AIs look for the player: "normal", "calm" (few contacts, no small countries) or
+// "plans" (nobody writes first; only long-term plans, conspiracies and wars with the player reach them).
+// Replies to what the player writes or does are never limited.
+const CONTACT_MODES = new Set(["normal", "calm", "plans"]);
+function normalizeContactMode(val) {
+  const s = String(val || "").trim().toLowerCase();
+  return CONTACT_MODES.has(s) ? s : "normal";
+}
+function getContactMode() {
+  try { return normalizeContactMode(lsGet("ai_contact_mode")); } catch { return "normal"; }
+}
+function onContactModeChange() {
+  const el = document.getElementById("contactModeSelect");
+  if (!el) return;
+  lsSet("ai_contact_mode", normalizeContactMode(el.value));
+  try { saveConfigLocal(); } catch {}
+}
+function contactGapFactor() { return getContactMode() === "calm" ? 3 : 1; }
+// "important to the player": great powers and countries with a direct tie. Used by the calm mode.
+function isKeyContactCountry(tag, opts = {}) {
+  const t = String((tag && tag.tag) || tag || "").toUpperCase();
+  const snap = opts.snap || (typeof gameState !== "undefined" ? gameState : null);
+  const list = Array.isArray(opts.countries) ? opts.countries : (typeof lobbyCountries === "function" && snap ? lobbyCountries(snap) : []);
+  const c = (tag && tag.role && tag) || list.find(x => x && x.tag === t) || (typeof gpCache === "object" && gpCache && gpCache[t]) || {};
+  if (["gp", "neighbor", "ally", "subject", "overlord", "war", "enemy"].includes(c.role)) return true;
+  return ((snap && snap.neighbors) || []).some(n => String((n && n.tag) || n || "").toUpperCase() === t);
+}
+function contactBlockReason(tag, opts = {}) {
+  const mode = getContactMode();
+  if (mode === "normal" || opts.arcId || opts.force) return "";
+  const role = (opts.country && opts.country.role) || "";
+  if (mode === "plans") return (role === "war" || role === "enemy") ? "" : "o jogador escolheu só receber planos e conspirações (ninguém puxa conversa)";
+  return isKeyContactCountry(opts.country || tag, opts) ? "" : "o jogador escolheu o modo calmo: só países importantes para ele puxam conversa";
+}
 async function runWithConcurrency(items, limit, fn) {
   const arr = Array.isArray(items) ? items : [];
   if (!arr.length) return [];
@@ -8677,6 +8718,10 @@ const UI_I18N_MAP = [
   ["#lblAiScope", "text", "Escopo das IAs (países ativos)", "AI Scope (active nations)"],
   ["#lblScale", "text", "Decretos", "Decrees"],
   ["#lblAiStyle", "text", "Tom", "Tone"],
+  ["#lblContactMode", "text", "Quanto as IAs te procuram", "How often the AIs contact you"],
+  ["#contactModeSelect option[value='normal']", "text", "Normal (mensagens, propostas e eventos)", "Normal (messages, offers and events)"],
+  ["#contactModeSelect option[value='calm']", "text", "Calmo (pouca mensagem, só de países importantes para você)", "Calm (few messages, only from countries that matter to you)"],
+  ["#contactModeSelect option[value='plans']", "text", "Só planos e conspirações (ninguém puxa conversa; você escreve quando quiser)", "Plans and conspiracies only (nobody writes first; you can still write to anyone)"],
   ["#lblMatchPrompt", "text", "Instruções extras para a campanha (opcional)", "Extra campaign instructions (optional)"],
   ["#routeBulkSelect option[value='primary']", "text", "Usar provedor principal", "Use primary provider"],
   ["#routeBulkSelect option[value='openai_compat']", "text", "Compatível com OpenAI (URL e modelo acima)", "OpenAI-Compatible (URL & model above)"],
@@ -8951,6 +8996,8 @@ function loadConfig() {
       const scEl = document.getElementById("aiScopeSelect");
       const savedScope = normalizeAiScopeMode(lsGet("ai_scope_mode") || cfg.aiScopeMode || "balanced");
       if (scEl) scEl.value = savedScope;
+      const ctEl = document.getElementById("contactModeSelect");
+      if (ctEl) ctEl.value = getContactMode();
       if (cfg.scale) document.getElementById("scaleSelect").value = cfg.scale;
       if (cfg.aiStyle) document.getElementById("aiStyleSelect").value = cfg.aiStyle;
       const paEl = document.getElementById("portraitAnimSelect");
@@ -15902,6 +15949,28 @@ const RUIDO_CONTINENT_BY_TAG = {
   NSW: "OC", TAS: "OC", SAS: "OC", WAU: "OC", WIR: "OC", KAU: "OC", UNT: "OC", NZL: "OC", AUL: "OC", PLY: "OC",
   HAW: "OC", FJI: "OC", TAH: "OC"
 };
+// [NOITE21:regioes] every country tag -> small region, generated from the game's own strategic regions and capitals.
+// Used to decide whether a foreign event is "close" to the player. ruidoTagContinent stays for land/sea reasoning (all of Asia is one landmass there).
+const TAG_ZONE = (() => {
+  const out = {};
+  for (const [zone, tags] of Object.entries({
+  EU: "ALA ALB ANH ANL ARN ASU AUS BAD BAV BEL BKR BNT BOH BOS BRA BRE BRI BUL BYE BYZ CAS CAT CHC CHV CIR CNW COB COR CRE CRI CRO CZH DAG DEN DON DZG EDE ENG EST FIN FLA FRA FRM GAL GBR GER GLI GRE GRN HAM HAN HEK HES HOH HOL HRE HUN IBE ICL ION IRE ITA IUS JAN KLM KRA KRL KUK LAT LEO LIM LIP LIT LOM LUB LUC LUX MEC MEI MLT MOD MOL MON MRD MRI MST NAS NAV NCA NET NGF NOR OCC OLD PAP PAR PLC POL POM POR PRC PRM PRU RHE RHN ROM RSM RSR RUS SAR SAV SAX SCA SCH SCM SCN SCO SCW SER SGF SIC SLO SLV SMI SPA SPC SRB SWE SWI TAR TKI TRE TRS TUR TUS UBD UDM UKR ULS UNL VEN WAL WEI WES WLD WLL WLS WUR YUG",
+  NA: "ABS ALK ALT APC ARP ASA ATB ATL BAH BLF BNN CAL CAN CCM CHE CLI COL COM COS CSA CSC CTF CUB DES DKT DOM ELS FLR FND FSA GRG GUA HAI HBC HON IRC IRO JAM LKT LOU MAY MCO MEX MKT MSC MTC NAH NBS NCR NEN NEW NIC NNV NVJ NVL NVS NZP OAX ONT ORG PCO PNM PUE PWN QUE RIO SC1 SCR SEQ SLS SML TEX TIS UCA UOM USA UTE WIN YUC",
+  SA: "AGJ AMZ ARG AYM BHI BOL BRZ CHL CLM CTR ECU EQT GCO GNI GRI IQU MNG MUI NPU ORN PAT PAU PBC PEU PLT PNI PRA PRG SC2 SC3 SC4 SLK SPU THL TPI TWT URU VNZ WYU",
+  EA: "AHU AIN ALI BEI BRY CHI CKC EZO FER FRS GNG GUI HNA JAP KMC KNT KOR MCH MGL QIA RYU SHA SHN SIB SIH SKH TNS TPG TUV ULT URL XIB YAK YUE YUN YUZ ZHI",
+  ME: "ABU ARA ASS BHN BJA CYP DFR DFT DNK EGY EOT EQU HDJ IRQ ISR JAB KAT KUR LAH LEB MAH NBA NEJ NUE OMA PAL SUD SYR TPS YEM ZAI",
+  CA: "ABK AFG ARB ARM AZB BKH BLH BUK CAU CHT DIR GEO HER HZJ KAB KAF KAL KAN KAZ KHI KHR KOK KUN KYR KZH LBL LUR MAI MAK MAZ MNL OZH PER SVN SWT TJI TRC TRH TRM UZB UZH XIN",
+  IN: "ALW ASM AWA BAG BAS BCE BER BGL BHO BHT BHU BHV BHW BIC BIH BIK BUN CAR CEY COC COO DHA DRA GAR GUJ GWA HND HYD IDA IDS IND JAI JAS JEY JHN JOD JUN KAS KHP KKI KNO KOT KPR KUT LAD MEW MGH MHR MLD MNP MUG MYB MYS NAG NAR NAW NEP NGA ORI PAK PAN PLP PTA PTN PUD RAJ SAT SIK SIN SUR TIB TIP TRA",
+  SE: "ACE ARK BAL BLG BNJ BRU BTN BUR CAM CHP CMI DAI DEI DGR HTH IDN JAV JMB JOH KHM KHN KLO KLT KRN KTI LAN LAO LUA MGD MND MPH PHI PON PPU PRK SAK SCT SEL SHS SIA SLW SMB SRK STG SUL TID TOB VIE YOG",
+  OC: "AOT ARH ARR AST BLA DLY DYB FJI GML GRW HAW HLA JRR KAU KKT KLN KNC KNK KRI KTU KYN LRR MCR MDI MRA MRN MYI NGU NNG NRU NSW NTO NTU NYL NYP NYR NZL PAA PLY PMA PNS SAS TAS TNG ULR UNT VNT WAS WDJ WKB WRD WRR WTI YGU YUR YYT",
+  AF: "ACH ADG ADR AGC AHG AIR AIT AJJ AJR ALD ANK ANU ARS ASH ATR AUL AWS AYI BEN BGI BGM BLE BMB BMM BND BNG BNY BOB BOR BRD BRG BRK BRN BSS BST BTG BUG CAY CHK CHW CMB CON CYR DAH DAK DIN DIO DLA DLM ETH EWE FNG FTJ FTR FZN GAO GGO GJM GLD GZA HAR HAU HDY HHE HMB HOB HRO IBL IBO ISQ JLF KBA KBD KBU KFA KKY KNG KON KRG KRT KRU KSN KSS KZM LBA LBY LGA LIB LMW LND LNG LUO LZO MAD MAL MAS MBS MDK MGB MJK MJT MKU MNB MNC MOR MOS MRV MSH MSI MSK MSN MTB MTP MZB NAL NAM NYM OGD OMO ORA ORM OUA OVB OVM OYO PDI PHL QWR RGB RWD SAF SAH SAN SDM SGU SHW SIL SKM SKY SNA SNG SOK SRA SRR SSU SWZ TBI TEK TGI TGR TIR TIV TKE TMN TRI TRK TRN TRZ TSW TUA TUG TUN UTR UYA VND WAD WBL WLG WLO WLT WSG WTU XHO YKA ZAN ZIM ZND ZUL ZWY"
+  })) for (const t of tags.split(" ")) out[t] = zone;
+  return out;
+})();
+function ruidoTagZone(tag, region = "") {
+  const t = String(tag || "").trim().toUpperCase();
+  return TAG_ZONE[t] || ruidoTagContinent(t, region);
+}
 const RUIDO_COLONIAL_POWERS = new Set(["GBR", "FRA", "NET", "SPA", "POR", "RUS", "USA"]);
 function ruidoContinentFromRegion(region) {
   const r = String(region || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -15921,6 +15990,21 @@ function ruidoTagContinent(tag, region = "") {
 }
 // [FRENTE:ruido] fim
 
+// [NOITE21:regioes] does something that happened between two other countries matter to the player?
+function worldFactMattersToPlayer(tagA, tagB, snap, countries, playerTag) {
+  const p = String(playerTag || (snap && snap.tag) || "").toUpperCase();
+  const tags = [tagA, tagB].map(t => String(t || "").toUpperCase()).filter(Boolean);
+  if (!p || !tags.length) return true;
+  const list = Array.isArray(countries) ? countries : [];
+  const nb = new Set(((snap && snap.neighbors) || []).map(n => String((n && n.tag) || n || "").toUpperCase()));
+  const obj = t => list.find(c => c && c.tag === t) || (typeof gpCache === "object" && gpCache && gpCache[t]) || { tag: t };
+  if (tags.some(t => nb.has(t) || ["neighbor", "ally", "subject", "overlord", "war", "enemy"].includes(obj(t).role))) return true;
+  const pz = ruidoTagZone(p);
+  if (pz && tags.some((t, i) => ruidoTagZone(t) === pz && (!RUIDO_COLONIAL_POWERS.has(t) || !tags[1 - i] || ruidoTagZone(tags[1 - i]) === pz))) return true;
+  const ps = evalPowerScale(null, snap, list, p);
+  return !!(ps && ps.playerTier !== "regional" && tags.length === 2 && tags.every(t => obj(t).role === "gp"));
+}
+
 function recordRegionalCrisis(ev, snap, playerTag) {
   if (!councilState || !ev) return null;
   const pTag = String(playerTag || (snap && snap.tag) || "").toUpperCase();
@@ -15934,7 +16018,7 @@ function recordRegionalCrisis(ev, snap, playerTag) {
   const mainParts = [init, tgt];
   const allParts = [init, tgt, ...rawBackers.map(b => String((b && b.tag) || "").toUpperCase())].filter(Boolean);
   const _colPow = typeof RUIDO_COLONIAL_POWERS !== "undefined" ? RUIDO_COLONIAL_POWERS : new Set(["GBR", "FRA", "NET", "SPA", "POR", "RUS", "USA"]);
-  const _getCont = (t, r) => (typeof ruidoTagContinent === "function") ? ruidoTagContinent(t, r) : "";
+  const _getCont = (t, r) => ruidoTagZone(t, r);
   const _regCont = (typeof ruidoContinentFromRegion === "function") ? ruidoContinentFromRegion(ev.region || "") : "";
   const pCont = _getCont(pTag, "");
   const initCont = _getCont(init, "");
@@ -25240,7 +25324,7 @@ async function maybeAllyWarning(snap, countries, playerTag, mi, budget) {
         const allied = ((snap && snap.pacts) || []).some(p => p && ((p.a === c.tag && p.b === pk) || (p.b === c.tag && p.a === pk)) && /alliance|defensive_pact/.test(String(p.t || "")));
         return { c, a, score: (Number(c.rel) || 0) * 0.55 + tr * 0.45 + (allied ? 25 : 0) };
       })
-      .filter(x => x.score >= 10 && (typeof canAgentDmPlayer !== "function" || canAgentDmPlayer(x.a, false, { country: x.c, snap, countries, playerTag: pk, bypassCooldown: true }).ok))
+      .filter(x => x.score >= 10 && (typeof canAgentDmPlayer !== "function" || canAgentDmPlayer(x.a, false, { country: x.c, snap, countries, playerTag: pk, bypassCooldown: true, warning: true }).ok))
       .sort((x, y) => y.score - x.score);
     if (!cands.length) return null;
     const inf = cands[0];
@@ -25299,6 +25383,7 @@ const WORLD_GOSSIP_TEXT_RE = /alian|alliance|pacto|pact|tratado|treaty|guerra|wa
 async function maybeWorldGossip(snap, countries, playerTag, mi, budget) {
   try {
     if (!councilState || !playerTag) return null;
+    if (getContactMode() !== "normal") return null;   // [NOITE21:contato]
     if (mi - (Number(councilState.lastWorldGossipGM) || -99) < WORLD_GOSSIP_GAP_MONTHS) return null;
     if (Number(councilState.lastAllyWarnGM) === mi) return null;
     if (!councilState.gossipDone || typeof councilState.gossipDone !== "object") councilState.gossipDone = {};
@@ -25308,7 +25393,8 @@ async function maybeWorldGossip(snap, countries, playerTag, mi, budget) {
       && (WORLD_GOSSIP_KIND_RE.test(String(e.kind || "")) || (String(e.kind || "") === "ai_action" && WORLD_GOSSIP_TEXT_RE.test(String(e.text))))
       && !/^player_|intel_leak/.test(String(e.kind || ""))
       && String(e.actor || "").toUpperCase() !== pk && String(e.target || "").toUpperCase() !== pk && !String(e.text).includes(pName)
-      && (mi - (Number(e.month) || 0)) <= 3 && !councilState.gossipDone[e.key || e.id]);
+      && (mi - (Number(e.month) || 0)) <= 3 && !councilState.gossipDone[e.key || e.id]
+      && worldFactMattersToPlayer(e.actor, e.target, snap, countries, pk));   // [NOITE21:regioes] Korea does not need news about Egypt and the Ottomans
     if (!evs.length) return null;
     const ev = evs[evs.length - 1];
     const actors = [String(ev.actor || "").toUpperCase(), String(ev.target || "").toUpperCase()].filter(Boolean);
@@ -25499,7 +25585,7 @@ const DEAL_PITCH_GAP_MONTHS = 3;
 async function maybeDealPitch(snap, countries, playerTag, mi, budget) {
   try {
     if (!councilState || !playerTag) return null;
-    if (mi - (Number(councilState.lastDealPitchGM) || -99) < DEAL_PITCH_GAP_MONTHS) return null;
+    if (mi - (Number(councilState.lastDealPitchGM) || -99) < DEAL_PITCH_GAP_MONTHS * contactGapFactor()) return null;
     if (Number(councilState.lastAllyWarnGM) === mi || Number(councilState.lastWorldGossipGM) === mi) return null;
     if (!councilState.dealPitched || typeof councilState.dealPitched !== "object") councilState.dealPitched = {};
     const pk = String(playerTag).toUpperCase();
@@ -27149,7 +27235,7 @@ function evaluateTheoryOfMindMonthly(snap, countries, playerTag, opts = {}) {
     if (!a || aTag === pTag || isDeadTag(aTag) || !a.mindModels || typeof a.mindModels !== "object") continue;
     const actorObj = getBoardActorObj(aTag, snap, countries, pTag);
     if (!actorObj) continue;
-    const myCont = typeof ruidoTagContinent === "function" ? ruidoTagContinent(aTag) : "";
+    const myCont = ruidoTagZone(aTag);
     for (const [tTag, mm] of Object.entries(a.mindModels)) {
       if (!mm || !mm.expect || !mm.baseline) continue;
       if (isDeadTag(tTag) || /^REV_/i.test(tTag)) { delete a.mindModels[tTag]; continue; }
@@ -27171,7 +27257,7 @@ function evaluateTheoryOfMindMonthly(snap, countries, playerTag, opts = {}) {
       );
       const newWars = newWarsRaw && !selfInitiatedWar;
       const attackedMeOrAlly = !selfInitiatedWar && newFoes.some(f => f === aTag || ((a.relationsBook && a.relationsBook[f] && a.relationsBook[f].trust) || 0) >= 25);
-      const tCont = typeof ruidoTagContinent === "function" ? ruidoTagContinent(tTag) : "";
+      const tCont = ruidoTagZone(tTag);
       const sameRegion = !!(myCont && tCont && myCont === tCont);
       const armySurge = base.army >= 20 && cur.army >= Math.round(base.army * 1.25);
       const infSurge = (cur.infamy - base.infamy) >= 15;
@@ -27956,6 +28042,8 @@ function bubbleOffer(c, a, raw, snap, countries, playerTag, opts = {}) {
   const mi = gm;   // [junção 22/11] F1 passou os contadores de agente para meses de jogo
   if (!raw || typeof raw !== "object") return { ok: false, why: "bubble sem formato {text,dm,why}" };
   if (c.tag === playerTag) return { ok: false, why: "o jogador não fala por balão" };
+  const cBlk = contactBlockReason(c.tag, { ...opts, country: c, snap, countries });   // [NOITE21:contato]
+  if (cBlk) return { ok: false, why: cBlk };
   // codigos internos (PNI, GBR...) viram nome do pais: o jogador nao conhece as tags
   const tagNames = Object.fromEntries((countries || []).map(x => [x.tag, x.name]).concat([[playerTag, (snap && snap.name) || playerTag]]));
   const untag = t => String(t || "").replace(/\b[A-Z]{3}\b/g, m => tagNames[m] || (gpCache[m] && gpCache[m].name) || m);
@@ -28960,6 +29048,7 @@ function noteIntelMentionInPlayerDm(targetTag, playerText, snap, countries, play
 
 async function triggerWorldGpCrisisBubbles(crisis, ev, snap, playerTag) {
   if (!crisis || !snap || !playerTag || dynamicFields.aiPaused || Date.now() < aiCooldownUntil) return;
+  if (getContactMode() !== "normal" && !crisis.touchesNeighbor && !crisis.touchesArc) return;   // [NOITE21:contato]
   const pTag = String(playerTag).toUpperCase();
   const mi = gmNow(snap);
   councilState.worldCrisisWoke = councilState.worldCrisisWoke || {};
@@ -29380,6 +29469,7 @@ function _kingmakerFallbackDmText(sideSpec, oppMeta) {
 }
 
 async function triggerKingmakerBidding(ev, crisisEntry, snap, countries, playerTag, opts = {}) {
+  if (getContactMode() === "plans") return { triggered: false, why: "contact_mode_plans" };   // [NOITE21:contato]
   const t0 = Date.now();
   if (typeof councilState === "undefined" || !councilState) return { triggered: false, why: "no_council_state" };
   if (typeof dynamicFields !== "undefined" && dynamicFields && dynamicFields.aiPaused) return { triggered: false, why: "paused" };
@@ -32286,6 +32376,8 @@ function selectMonthlyBubbleBatch(candidates, snap, countries, playerTag, opts =
     : 1;
   const need = Math.max(0, Math.min(BUBBLE_MAX_NEW_PER_MONTH, desiredTotal) - alreadyThisGM.length);
   if (need <= 0) return [];
+  // [NOITE21:contato] calm/plans modes: bubbles only from running plans (arcs)
+  if (!Number.isFinite(opts.targetCount) && getContactMode() !== "normal") candidates = candidates.filter(c => c && c.source === "arc");
 
   const isEligible = (cand, cdGM, allowActiveReplace) => {
     if (!cand || !cand.tag || usedTagsThisGM.has(cand.tag)) return false;
@@ -33362,13 +33454,15 @@ function playerPropGate(fromTag, opts = {}) {
   }
   // [FRENTE:dm_join_war] conversa direta no chat onde o jogador pediu/negociou ativamente quebra bloqueio antigo de proposta ignorada e limite anual
   if (opts && opts.directToPlayer) return { ok: true, why: "" };
+  const cBlk = contactBlockReason(f, opts || {});   // [NOITE21:contato]
+  if (cBlk) return { ok: false, why: cBlk };
   const blk = ((councilState && councilState.playerPropBlock) || {})[f];
   if (blk && mi < blk.until) return { ok: false, why: `o jogador ${blk.why} sua última proposta (mês ${blk.month}); nada de nova proposta até o mês ${blk.until}` };
   // [FRENTE:ruido] início — limite de 1 proposta por país por ano de jogo (gameMonth)
   const sentSameYear = ((councilState && councilState.playerPropSent) || []).find(s => {
     if (!s || s.from !== f) return false;
     const sGm = Number.isFinite(s.gm) ? s.gm : s.month;
-    return Number.isFinite(sGm) && (gm - sGm) >= 0 && (gm - sGm) < PLAYER_PROP_COUNTRY_YEAR_GM;
+    return Number.isFinite(sGm) && (gm - sGm) >= 0 && (gm - sGm) < PLAYER_PROP_COUNTRY_YEAR_GM * contactGapFactor();
   });
   if (sentSameYear) return { ok: false, why: `${f} já enviou proposta de tratado/troca há menos de 1 ano de jogo (limite 1/ano por país)` };
   // [FRENTE:ruido] fim
@@ -34921,16 +35015,21 @@ function canAgentDmPlayer(a, directToPlayer, opts = null) {
       return { ok: false, why: `porte pequeno demais frente a ${tierPt} (PIB ${Math.round(psDmGate.gdpRatio * 100)}%, exército ${Math.round(psDmGate.armyRatio * 100)}%) para interromper com DM espontânea` };
     }
   }
+  if (!(opts && opts.warning)) {   // [NOITE21:contato] a friend's warning about a plot against the player always gets through
+    const blk = contactBlockReason(a && a.tag, { ...(opts || {}), country: (opts && opts.country) || null });
+    if (blk) return { ok: false, why: blk };
+  }
   // [FRENTE:mp_comm] + [FRENTE:crise_mundial] Contato orgânico estilo MP (crise mundial GP x GP pode furar cooldown para chamar o jogador durante as Manobras)
   if (opts && opts.bypassCooldown) return { ok: true, why: "" };
   const lastFromMe = a && Number.isFinite(a.lastPlayerMsg) ? a.lastPlayerMsg : -99;
-  const cdMonths = (psDmGate && psDmGate.isPeerGp && psDmGate.playerTier !== "regional") ? 6 : UNSOLICITED_DM_COUNTRY_COOLDOWN_MONTHS;
+  const cdMonths = ((psDmGate && psDmGate.isPeerGp && psDmGate.playerTier !== "regional") ? 6 : UNSOLICITED_DM_COUNTRY_COOLDOWN_MONTHS) * contactGapFactor();
   if (mi - lastFromMe < cdMonths) {
     return { ok: false, why: `cooldown de ${cdMonths} meses entre DMs espontâneas ao jogador` };
   }
   const lastGlobalDm = (councilState && Number.isFinite(councilState.lastUnsolicitedPlayerDmMonth)) ? councilState.lastUnsolicitedPlayerDmMonth : -999;
-  if (mi - lastGlobalDm < UNSOLICITED_DM_GLOBAL_GAP_MONTHS) {
-    return { ok: false, why: `limite global de 1 DM espontânea a cada ${UNSOLICITED_DM_GLOBAL_GAP_MONTHS} meses` };
+  const globalGap = UNSOLICITED_DM_GLOBAL_GAP_MONTHS * contactGapFactor();
+  if (mi - lastGlobalDm < globalGap) {
+    return { ok: false, why: `limite global de 1 DM espontânea a cada ${globalGap} meses` };
   }
   return { ok: true, why: "" };
 }
@@ -34943,7 +35042,8 @@ function canAgentSpontaneousContact(a, mi = gmNow()) {
 }
 function canEmitSpontaneousEventThisMonth(mi = gmNow()) {
   const last = councilState && councilState.lastSpontaneousEventMonth != null ? councilState.lastSpontaneousEventMonth : -999;
-  return (mi - last) >= SPONTANEOUS_GLOBAL_GAP_MONTHS;
+  if (getContactMode() === "plans") return false;   // [NOITE21:contato]
+  return (mi - last) >= SPONTANEOUS_GLOBAL_GAP_MONTHS * contactGapFactor();
 }
 const SPONTANEOUS_OPINION_COOLDOWN_MONTHS = 3;
 function computeSpontaneousEventPriority(c, ev, res, snap, playerTag, baseScore = 0, extraMeta = null) {
@@ -48775,8 +48875,8 @@ async function runAgentToolTurn(c, snap, countries, playerTag, sys, userPrompt, 
     if (!menu || menu.canDmPlayer === false || !snap || !playerTag || c.tag === playerTag) return "";
     const psDm = typeof evalPowerScale === "function" ? evalPowerScale(c, snap, countries, playerTag) : null;
     if (psDm && !psDm.canInterruptPlayer) return "";
-    const myContDm = typeof ruidoTagContinent === "function" ? ruidoTagContinent(c.tag) : "";
-    const plContDm = typeof ruidoTagContinent === "function" ? ruidoTagContinent(playerTag) : "";
+    const myContDm = ruidoTagZone(c.tag);
+    const plContDm = ruidoTagZone(playerTag);
     const sameRegionDm = !!(myContDm && plContDm && myContDm === plContDm);
     const hasDirectTie = sameRegionDm || c.role === "neighbor" || c.role === "subject" || c.role === "overlord" || c.role === "ally" || c.role === "war" || c.role === "enemy" || Math.abs(Number(c.rel) || 0) >= 25;
     if (!hasDirectTie) return "";
@@ -53281,7 +53381,7 @@ function selectAgentsForMonth(ai, snap, countries, playerTag, opts = {}) {
     const infV = Number(agentNum(infRaw)) || 0;
     const hasRecentConq = wfSel.some(e => e && (gm - (e.month || 0) <= 18) && String(e.actor || "").toUpperCase() === t && (["wargoal", "become_subject", "annex"].includes(e.kind) || /(anexou|subjugou|protetorado|conquistou)/i.test(String(e.text || ""))));
     if (infV >= 25 || hasRecentConq) {
-      const ct = typeof ruidoTagContinent === "function" ? ruidoTagContinent(t) : "";
+      const ct = ruidoTagZone(t);
       if (ct) expansionAlertContinents.add(ct);
     }
   };
@@ -53312,7 +53412,7 @@ function selectAgentsForMonth(ai, snap, countries, playerTag, opts = {}) {
       if ((gm - lastGp) >= 2) return 1;
     }
     const isNeighbor = c.role === "neighbor" || neighborTags.has(c.tag);
-    const cCont = typeof ruidoTagContinent === "function" ? ruidoTagContinent(c.tag) : "";
+    const cCont = ruidoTagZone(c.tag);
     if (!isTinyDwarf && cCont && expansionAlertContinents.has(cCont) && c.role !== "gp" && c.role !== "subject") return 1;
     if (!isTinyDwarf && isNeighbor && (agentMoodLevel(c) >= 4 || (Array.isArray(c.wars) && c.wars.length > 0) || (Array.isArray(snap && snap.wars) && snap.wars.length > 0) || Number(c.rel) <= -20)) return 1;
     if (!isTinyDwarf && (councilState.treatyOffers || []).some(o => o && o.to === c.tag)) return 1;
@@ -54950,6 +55050,7 @@ async function processLobbyJob(job) {
     if (job.kind === "regional_crisis") {
       const ev = job.world || {}, crisis = job.crisis || null, playerTag = String(snap.tag || "").toUpperCase();
       if (!playerTag || dynamicFields.aiPaused) return;
+      if (getContactMode() !== "normal" && !(crisis && (crisis.touchesArc || crisis.touchesNeighbor))) return;   // [NOITE21:contato]
       const summary = job.summary || worldSummaryText(ev);
       const miR = gmNow(); // [FRENTE:relogio]
       const extCountries = countries.slice();
