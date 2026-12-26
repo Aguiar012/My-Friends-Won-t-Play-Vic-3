@@ -7497,11 +7497,25 @@ function planGroupActorKey(grp) {
   return "";
 }
 // [FRENTE:relogio] fim
+function isPlayerDraftPlanGroup(grp) {
+  const tag = String(gameState?.tag || "").toUpperCase();
+  const id = PLAN_TAG_INDEX[tag];
+  if (!id || !Array.isArray(grp)) return false;
+  let targetsPlayer = false;
+  for (const cmd of grp) {
+    const text = String(cmd || "").trim();
+    const target = /^event\s+ai_selo\.(\d+)$/i.exec(text);
+    if (target) targetsPlayer = target[1] === String(id);
+    else if (targetsPlayer && /^event\s+ai_(?:tprop|txch)\.\d+$/i.test(text)) return true;
+  }
+  return false;
+}
 function planGroupPriority(grp) {
   if (grp && grp._arc) return 5;   // [FRENTE:diretor] desfecho de arco nunca cai da fila
   const t = (grp || []).map(c => String(c || "")).join(" ");
   // [FRENTE:contrato_nativo] 21/11 noite: contrato que o JOGADOR firmou nunca pode cair (antes era prioridade 0 e foi descartado com a fila cheia)
   if (/ai_ctr\.|ai_sg_ct[a-z]_/.test(t)) return 4;
+  if (isPlayerDraftPlanGroup(grp)) return 3;
   if (/ai_story[b-c]?[1-4]\./.test(t)) return 3;                                   // evento ao jogador
   // [FRENTE:relogio] início — alavanca interna (national) desce para prioridade 1; jogadas/blocos/tratados seguem em 2
   if (isNationalPlanGroup(grp)) return 1;
@@ -7554,7 +7568,8 @@ function planPendingInsert(grp) {
   if (pend.length > PLAN_PENDING_MAX && typeof pruneObsoletePlanQueue === "function") {
     try { pruneObsoletePlanQueue(); } catch {}
   }
-  while (pend.length > PLAN_PENDING_MAX) planMarkDropped(pend.pop(), `fila cheia (${PLAN_PENDING_MAX}); prioridade mais baixa descartada`);
+  const kept = dynamicFields.planPending;
+  while (kept.length > PLAN_PENDING_MAX) planMarkDropped(kept.pop(), `fila cheia (${PLAN_PENDING_MAX}); prioridade mais baixa descartada`);
 }
 // [FRENTE:fila] fim
 // 20/11 (bug do evento repetido): numero do cabecalho ai_sg_gid_<k> de cada grupo. Persistente (localStorage) para
@@ -7571,9 +7586,9 @@ function nextGidSlot() {
   return n;
 }
 function nextPlanSeq() { return `plan_${Date.now()}_${++_planSeqCounter}`; }
-function recordPlanSeqSnapshot(seq) {
-  const gids = (dynamicFields.planGroups || []).map(g => g && g._gid).filter(Boolean);
-  const len = (dynamicFields.planQueue || []).length;
+function recordPlanSeqSnapshot(seq, batch = null) {
+  const gids = batch ? batch.gids.slice() : (dynamicFields.planGroups || []).map(g => g && g._gid).filter(Boolean);
+  const len = batch ? batch.len : (dynamicFields.planQueue || []).length;
   planSeqLen[seq] = len;
   planSeqLedger[seq] = { len, gids, ts: Date.now() };
   const keys = Object.keys(planSeqLedger);
@@ -13891,7 +13906,7 @@ ${/* [FRENTE:bloc] início */ [1,2,3,4,5,6,7,8].map(i => ` AI_BLOC_NAME_${i}:0 "
   } finally { _ymlLangOverride = prevLangOverride; }
 }
 
-async function writeSingleYml(fileHandle, langHeader, publishedBubbles) {
+async function writeSingleYml(fileHandle, langHeader, publishedBubbles, forSignal = false) {
   if (!fileHandle) return false;
   const epoch = councilSessionEpoch;
   const content = buildDynamicYmlContent(langHeader, publishedBubbles);
@@ -13900,8 +13915,14 @@ async function writeSingleYml(fileHandle, langHeader, publishedBubbles) {
   // Item 27: preserva qualquer chave ja existente no .yml que esta versao da ponte nao conhece (evita apagar chaves de versoes mais novas)
   const finalContent = mergePreservingUnknownYmlKeys(existing, content);
   // Evita reescrita identica no disco (em --debug_mode cada escrita dispara Reloaded localization no motor)
-  if (existing && existing.replace(/^\uFEFF/, "") === finalContent.replace(/^\uFEFF/, "")) return false;
-  setTimeout(() => { if (epoch === councilSessionEpoch) sigYmlWritten(finalContent); }, 300);
+  if (existing && existing.replace(/^\uFEFF/, "") === finalContent.replace(/^\uFEFF/, "")) return forSignal;
+  function committed() {
+    if (epoch !== councilSessionEpoch) return false;
+    if (!forSignal) setTimeout(() => {
+      if (epoch === councilSessionEpoch) sigYmlWritten(finalContent);
+    }, 300);
+    return true;
+  }
   // [FRENTE:ctd_crswap] monta em live_tmp (fora do checksum) e move() em TODOS os modos (userdir, mod local, Workshop e bridge legado)
   const udTarget = userdirYmlTargets ? userdirYmlTargets.get(fileHandle) : null;
   if (udTarget && modWebDirHandle) {
@@ -13918,7 +13939,7 @@ async function writeSingleYml(fileHandle, langHeader, publishedBubbles) {
       ymlWriteDeferred = true;
       return false;
     }
-    return true;
+    return committed();
   }
   const bytes = new TextEncoder().encode(finalContent);
   const fallbackName = (udTarget && udTarget.name) || (fileHandle && fileHandle.name) || langHeader || "yml";
@@ -13926,7 +13947,7 @@ async function writeSingleYml(fileHandle, langHeader, publishedBubbles) {
     try {
       await fileHandle.writeAtomic(bytes, { fileName: fallbackName, bom: true });
       recordBridgeWriteSuccess();
-      return true;
+      return committed();
     } catch (e) {
       recordBridgeWriteDeferral("yml_atomic", fallbackName, e);
       ymlWriteDeferred = true;
@@ -13950,7 +13971,7 @@ async function writeSingleYml(fileHandle, langHeader, publishedBubbles) {
     return false;
   }
   recordBridgeWriteSuccess();
-  return true;
+  return committed();
 }
 
 async function readExistingYmlSafe(fileHandle) {
@@ -14101,7 +14122,7 @@ async function writeLiveGuiAtomic(fileHandle, guiText, opts = {}) {
     if (!(await ensureChecksumClearForGuiWrite(fileName, { urgent: true }, 5000))) return false;
   }
   const okLive = await enqueueLiveGuiWrite(fileName, () => epoch === councilSessionEpoch && _writeLiveGuiAtomicInner(fileHandle, guiText, opts));
-  if (okLive && !stageOnly && fileName !== "ai_live_hb.gui" && !(opts && opts.qrOnly)) sigNews(fileName, fileName === "ai_live_dm.gui" || !!awaitedPlayerJob);
+  if (okLive && epoch === councilSessionEpoch && !stageOnly && fileName !== "ai_live_hb.gui" && !(opts && opts.qrOnly)) sigNews(fileName, opts.playerDraft || fileName === "ai_live_dm.gui" || !!awaitedPlayerJob);
   return okLive;
 }
 async function _writeLiveGuiAtomicInner(fileHandle, guiText, opts = {}) {
@@ -14241,15 +14262,30 @@ async function sigAttach(rootHandle) {
   } catch (e) { console.warn("sigAttach", e && e.message); }
 }
 async function sigWriteImage() {
-  if (!sigDirHandle) return false;
-  try {
-    const fh = await sigDirHandle.getFileHandle("signal.dds", { create: true });
-    const wr = await fh.createWritable({ keepExistingData: false });
-    await wr.write(sigDdsBytes(16 * sigN, 16 * (sigB + 1)));
-    await wr.close();
-    sigReady = true; sigLastWriteAt = Date.now();
-    return true;
-  } catch (e) { return false; }
+  const dir = sigDirHandle, epoch = councilSessionEpoch;
+  if (!dir) return false;
+  const width = 16 * sigN, height = 16 * (sigB + 1);
+  // A slow heartbeat must not overwrite the next reload signal with the previous width.
+  return enqueueLiveGuiWrite("signal.dds", async () => {
+    if (dir !== sigDirHandle || epoch !== councilSessionEpoch) return false;
+    let wr;
+    try {
+      const fh = await dir.getFileHandle("signal.dds", { create: true });
+      wr = await fh.createWritable({ keepExistingData: false });
+      await wr.write(sigDdsBytes(width, height));
+      if (dir !== sigDirHandle || epoch !== councilSessionEpoch) {
+        await wr.abort();
+        return false;
+      }
+      await wr.close();
+      if (dir !== sigDirHandle || epoch !== councilSessionEpoch) return false;
+      sigReady = true; sigLastWriteAt = Date.now();
+      return true;
+    } catch (e) {
+      try { if (wr) await wr.abort(); } catch {}
+      return false;
+    }
+  });
 }
 function sigBeatTick() {
   if (!sigDirHandle || sigFlushing || Date.now() - sigLastWriteAt < 18000) return;
@@ -14264,11 +14300,16 @@ function sigAlreadyRead(ch) { // outra releitura ja levou este arquivo
 function sigNews(fileName, urgent) {
   if (!sigDirHandle) return;
   sigPending.add(fileName.replace(/^ai_live_|\.gui$/g, ""));
-  const now = urgent || sigPausedNow();
-  if (sigTimer) { if (!now || sigTimerUrgent) return; clearTimeout(sigTimer); }
-  sigTimerUrgent = !!now;
-  const wait = sigPausedNow() ? 1000 : urgent ? 1000 : // 1 s junta a fala e as respostas sugeridas, que chegam logo depois
-     Math.max(1500, SIG_CALM_GAP_MS - (Date.now() - sigLastNewsAt));
+  scheduleBridgeSignal(urgent || sigPausedNow());
+}
+function scheduleBridgeSignal(urgent, retry = false) {
+  if (sigFlushing) { sigTimerUrgent ||= !!urgent; return; }
+  if (sigTimer) {
+    if (!urgent || sigTimerUrgent) return;
+    clearTimeout(sigTimer);
+  }
+  sigTimerUrgent = !!urgent;
+  const wait = retry ? 2500 : urgent ? 1000 : Math.max(1500, SIG_CALM_GAP_MS - (Date.now() - sigLastNewsAt));
   sigTimer = setTimeout(sigFlush, wait);
 }
 // parado, o jogo so grava o log em blocos (~40 s): vale a ultima noticia (P_OK mais novo que RUN), nao os ultimos 8 s
@@ -14281,34 +14322,49 @@ function sigYmlWritten(content) {
   sigYmlStable = s;
   if (sigPausedNow()) sigNews("yml", true);
 }
-async function sigYmlFlush() {
+async function sigYmlFlush(epoch) {
   if (!sigPausedNow()) return true;
-  for (let i = 0; i < 40 && (ymlWriteRunning || isYmlWriteBlockedByGame()); i++) await new Promise(r => setTimeout(r, 120));
-  if (ymlWriteRunning || isYmlWriteBlockedByGame()) return false;
+  for (let i = 0; epoch === councilSessionEpoch && i < 40 && (ymlWriteRunning || isYmlWriteBlockedByGame()); i++) await new Promise(r => setTimeout(r, 120));
+  if (epoch !== councilSessionEpoch || ymlWriteRunning || isYmlWriteBlockedByGame()) return false;
   ymlWriteRunning = true;
-  try { const pb = []; for (const [h, hdr] of await resolveYmlWriteTargets()) if (!(await writeSingleYml(h, hdr, pb))) return false; markBubblesSeenOnReload(pb); return true; }
+  try {
+    const pb = [];
+    for (const [h, hdr] of await resolveYmlWriteTargets()) {
+      if (epoch !== councilSessionEpoch || !(await writeSingleYml(h, hdr, pb, true))) return false;
+    }
+    if (epoch !== councilSessionEpoch) return false;
+    markBubblesSeenOnReload(pb);
+    return true;
+  }
   finally { ymlWriteRunning = false; if (ymlWriteDirty) writeDynamicYml(); }
 }
 async function sigFlush() {
   sigTimer = null;
   if (!sigDirHandle || sigFlushing) return;
   for (const ch of [...sigPending]) if (sigAlreadyRead(ch)) sigPending.delete(ch);
+  sigTimerUrgent = false;
   if (!sigPending.size) return;
   sigFlushing = true;
+  const epoch = councilSessionEpoch;
   const taken = [...sigPending]; sigPending.clear();
   let ok = false;
   const prev = sigN;
   try {
     // primeiro o numero dentro do ai_live_hb.gui, depois a imagem: quando o jogo vir a imagem nova, o arquivo ja esta pronto
     sigN = sigN % 4 + 1;
-    ok = await writeLiveGuiAtomic(modLiveHbGuiHandle, liveHbGuiText(), { fileName: "ai_live_hb.gui", urgent: true }) && await sigYmlFlush() && await sigWriteImage();
+    ok = await writeLiveGuiAtomic(modLiveHbGuiHandle, liveHbGuiText(), { fileName: "ai_live_hb.gui", urgent: true }) &&
+      epoch === councilSessionEpoch && await sigYmlFlush(epoch) &&
+      epoch === councilSessionEpoch && await sigWriteImage();
   } catch {}
   sigFlushing = false;
-  if (ok) { sigLastNewsAt = Date.now(); return; }
-  sigN = prev;
-  taken.forEach(x => sigPending.add(x));
-  sigTimerUrgent = true;
-  sigTimer = setTimeout(sigFlush, 2500);
+  if (epoch === councilSessionEpoch) {
+    if (ok) sigLastNewsAt = Date.now();
+    else {
+      sigN = prev;
+      taken.forEach(ch => sigPending.add(ch));
+    }
+  }
+  if (sigPending.size) scheduleBridgeSignal(sigTimerUrgent || !ok, !ok);
 }
 let liveHbWriteRunning = false;
 let liveHbDirty = false;
@@ -14361,12 +14417,31 @@ let lastLiveBubblesSeq = "bub_disk_0";
 let lastLiveBubblesBodySig = "";
 const MAP_LIVE_BUBBLE_MAX = 3; // [FRENTE:paradox_map_bubbles] máx. 3 balões simultâneos no mapa (moderado e limpo)
 
+const deferredGuiRefresh = new Map();
+function deferGuiRefresh(channel, resume, retryMs = 0) {
+  const delay = Math.max(retryMs, checksumBgBusyUntil - Date.now());
+  if (delay <= 0) {
+    clearTimeout(deferredGuiRefresh.get(channel));
+    deferredGuiRefresh.delete(channel);
+    return false;
+  }
+  if (!deferredGuiRefresh.has(channel)) {
+    const epoch = councilSessionEpoch;
+    deferredGuiRefresh.set(channel, setTimeout(() => {
+      deferredGuiRefresh.delete(channel);
+      if (epoch === councilSessionEpoch) resume();
+    }, delay + 50));
+  }
+  return true;
+}
+
 function writeLiveBubblesGui(opts = {}) {
   if (inspectingSaveKey) return Promise.resolve();
   if (!modLiveBubblesGuiHandle) return Promise.resolve();
   if (opts && opts.forceNewSeq) liveBubblesForceSeq = true;
   liveBubblesDirty = true;
   if (liveBubblesWriteRunning) return Promise.resolve();
+  if (deferGuiRefresh("bubbles", () => writeLiveBubblesGui())) return Promise.resolve();
   liveBubblesWriteRunning = true;
   (async () => {
     try {
@@ -14534,7 +14609,8 @@ function writeLiveBubblesGui(opts = {}) {
         if (epoch !== councilSessionEpoch) continue;
         if (!okBub) {
           setDiplomaticInboxLiveRevisions(diplomaticInboxLiveRevisions.filter(id => id !== bseq));
-          setTimeout(() => { if (epoch === councilSessionEpoch) writeLiveBubblesGui({ forceNewSeq: forceNew }); }, 2500);
+          liveBubblesForceSeq ||= forceNew;
+          deferGuiRefresh("bubbles", () => writeLiveBubblesGui(), 2500);
           continue;
         }
         lastLiveBubblesSeq = bseq;
@@ -15503,18 +15579,19 @@ function buildLivePlanGuiContent() {
   // [FRENTE:ao_vivo] separa ai_lp_boot (trigger_on_create) de ai_lp_wait (retry valido sem loop em trigger_on_create),
   // aplica guarda idempotente ai_lp_loaded_seq e emite AI_REQ|LIVE_OK|plan|<seq> no on_finish.
   const text = `\uFEFF# [FRENTE:ao_vivo] Canal de acoes mecanicas ao vivo da ponte (recarregado via reload gui ou -filewatcher; nunca toca em pdx_localize)\nwidget = {\n\tname = "ai_live_plan_feeder"\n\tlayer = windows_layer\n\tsize = { 1 1 }\n\tvisible = "[IsInGame]"\n\talwaystransparent = yes\n\n\tstate = {\n\t\tname = "ai_lp_boot"\n\t\ttrigger_on_create = yes\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t\tnext = "ai_lp_wait"\n\t}\n\tstate = {\n\t\tname = "ai_lp_wait"\n\t\tduration = 0.15\n\t\talpha = 0.99\n\t\ton_finish = "[PdxGuiWidget.TriggerAnimation(Select_CString(EqualTo_string(GetVariableSystem.Get('ai_lp_loaded_seq'), '${seq}'), 'ai_lp_noop', Select_CString(Not(GetVariableSystem.Exists('ai_x_busy')), 'ai_lp_apply', 'ai_lp_retry')))]"\n\t}\n\tstate = {\n\t\tname = "ai_lp_retry"\n\t\tduration = 1.0\n\t\talpha = 1.0\n\t\tnext = "ai_lp_wait"\n\t}\n\tstate = {\n\t\tname = "ai_lp_noop"\n\t\tduration = 0.05\n\t\talpha = 1.0\n\t}\n\tstate = {\n\t\tname = "ai_lp_apply"\n\t\tduration = 0.32\n\t\talpha = 1.0\n\t\ton_start = "[GetVariableSystem.Set('ai_lp_loaded_seq', '${seq}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_fw_active', Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'yes', Select_CString(EqualTo_string(GetVariableSystem.Get('ai_fw_active'), 'yes'), 'yes', 'no')))]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_ver', '${ver}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_fmt', '${fmt}')]"\n\t\ton_start = "[GetVariableSystem.Set('ai_live_seq', '${seq}')]"\n${slotLines}\n\t\ton_finish = "[ExecuteConsoleCommandsForced(Select_CString(GetVariableSystem.Exists('ai_boot_done'), 'Log.ResetErrorCount AI_REQ|LIVE_OK|plan|${seq}', 'Log.ResetErrorCount AI_SKIP'))]"\n\t}\n}\n`;
-  return { sig, text, seq, gids, len: safeCmds.length, hasRealPlan };
+  return { playerDraft: safeGroups.some(isPlayerDraftPlanGroup), sig, text, seq, gids, len: safeCmds.length, hasRealPlan };
 }
 
 function flushLivePlanGuiNow(opts = {}) {
   if (liveGuiDebounceTimer) { clearTimeout(liveGuiDebounceTimer); liveGuiDebounceTimer = null; }
   liveGuiDebounceFirstAt = 0;
   if (!modLiveGuiHandle) return Promise.resolve();
-  const allowEmpty = !!(opts && opts.allowEmpty);
+  const allowEmpty = liveGuiAllowEmpty || !!(opts && opts.allowEmpty);
   const built = buildLivePlanGuiContent();
   if ((!built.hasRealPlan && !allowEmpty) || built.sig === lastLiveGuiSig) return Promise.resolve();
   liveGuiWriteDirty = true;
   liveGuiAllowEmpty ||= allowEmpty;
+  if (deferGuiRefresh("plan", () => writeLivePlanGui({ immediate: true, allowEmpty: liveGuiAllowEmpty }))) return Promise.resolve();
   if (liveGuiWriteRunning) return Promise.resolve();
   liveGuiWriteRunning = true;
   (async () => {
@@ -15527,18 +15604,15 @@ function flushLivePlanGuiNow(opts = {}) {
         const cur = buildLivePlanGuiContent();
         if ((!cur.hasRealPlan && !clearEmpty) || cur.sig === lastLiveGuiSig) continue;
         // Registra os gids exatos no ledger para onPlanDone drenar somente os grupos executados ao vivo (preservando stories p/ pausa)
-        if (cur.hasRealPlan && typeof planSeqLedger === "object" && planSeqLedger) {
-          planSeqLedger[cur.seq] = { len: cur.len, gids: cur.gids.slice() };
-        }
-        if (cur.hasRealPlan && typeof planSeqLen === "object" && planSeqLen) {
-          planSeqLen[cur.seq] = cur.len;
-        }
-        const okPlan = await writeLiveGuiAtomic(modLiveGuiHandle, cur.text, { fileName: "ai_live_plan.gui" });
+        if (cur.hasRealPlan) recordPlanSeqSnapshot(cur.seq, cur);
+        const okPlan = await writeLiveGuiAtomic(modLiveGuiHandle, cur.text, {
+          fileName: "ai_live_plan.gui",
+          playerDraft: cur.playerDraft || (dynamicFields.planPending || []).some(isPlayerDraftPlanGroup)
+        });
         if (epoch !== councilSessionEpoch) continue;
         if (!okPlan) {
-          setTimeout(() => {
-            if (epoch === councilSessionEpoch) writeLivePlanGui({ immediate: true, allowEmpty: clearEmpty });
-          }, 2500);
+          liveGuiAllowEmpty ||= clearEmpty;
+          deferGuiRefresh("plan", () => writeLivePlanGui({ immediate: true, allowEmpty: liveGuiAllowEmpty }), 2500);
           continue;
         }
         lastLiveGuiSig = cur.sig;
@@ -15561,9 +15635,11 @@ function writeLivePlanGui(opts = {}) {
   if (!modLiveGuiHandle) return Promise.resolve();
   const allowEmpty = !!(opts && opts.allowEmpty);
   const built = buildLivePlanGuiContent();
+  const playerWaiting = built.playerDraft || (dynamicFields.planPending || []).some(isPlayerDraftPlanGroup);
+  if (playerWaiting && sigPending.has("plan") && !sigTimerUrgent) sigNews("ai_live_plan.gui", true);
   if ((!built.hasRealPlan && !allowEmpty) || built.sig === lastLiveGuiSig) return Promise.resolve();
   // [FRENTE:perf] 23/11: debounce/coalesce (1.8s, cap 3.5s) agrupa ondas paralelas em 1 unica gravacao de gui/ai_live_plan.gui
-  if ((opts && opts.immediate) || typeof setTimeout !== "function") {
+  if (playerWaiting || (opts && opts.immediate) || typeof setTimeout !== "function") {
     return flushLivePlanGuiNow({ allowEmpty });
   }
   const now = Date.now();
@@ -20694,6 +20770,16 @@ function clearCampaignStorageKeys(key) {
 }
 function invalidateCampaign() {
   councilSessionEpoch++;
+  for (const timer of deferredGuiRefresh.values()) clearTimeout(timer);
+  deferredGuiRefresh.clear();
+  clearTimeout(sigTimer);
+  sigTimer = null;
+  sigTimerUrgent = false;
+  sigPending.clear();
+  clearTimeout(liveGuiDebounceTimer);
+  liveGuiDebounceTimer = null;
+  liveGuiDebounceFirstAt = 0;
+  liveGuiAllowEmpty = false;
   councilCheckpoint._last = "";
   if (typeof setDiplomaticInboxLiveRevisions === "function") setDiplomaticInboxLiveRevisions([]);
   try { memRemove(QR_CACHE_KEY); } catch {}
@@ -55193,12 +55279,14 @@ function bumpReply() {
   const seq = `rep_${Date.now()}`;
   dynamicFields.replySeq = dynamicFields.replySeq === seq ? `${seq}_1` : seq;
 }
+function isInteractivePlayerJob(job) {
+  return !!job && ["dm", "group_chat", "reply", "story_write"].includes(job.kind);
+}
 async function flushPlayer() {
   if (playerBusy || !playerQueue.length) return;
   playerBusy = true;
   const _ep = typeof councilSessionEpoch === "number" ? councilSessionEpoch : 0;
-  const _pInteractive = new Set(["dm", "group_chat", "reply", "story_write"]);
-  const _pIdx = playerQueue.findIndex(j => j && _pInteractive.has(j.kind));
+  const _pIdx = playerQueue.findIndex(isInteractivePlayerJob);
   const job = _pIdx >= 0 ? playerQueue.splice(_pIdx, 1)[0] : playerQueue.shift();
   try { await processLobbyJob(job); }
   catch (e) { console.warn("jogador", e); }
@@ -55210,16 +55298,20 @@ async function flushPlayer() {
         bumpReply();
       }
       if (playerQueue.length) setTimeout(flushPlayer, 50);
+      if (!lobbyBusy && lobbyQueue.length && !playerQueue.some(isInteractivePlayerJob)) setTimeout(flushLobby, 0);
       writeDynamicYml();
     }
   }
 }
 
 async function flushLobby() {
-  if (lobbyBusy || !lobbyQueue.length) return;
+  if (lobbyBusy || !lobbyQueue.length || playerBusy) return;
+  if (playerQueue.some(isInteractivePlayerJob)) {
+    flushPlayer();
+    return;
+  }
   const route = resolveProviderForCall("bulk");
   if (!route.key && !route.geminiFallbackKey) return;
-  if (playerBusy) { setTimeout(flushLobby, 1500); return; }   // o jogador tem prioridade na cota da API
   const epoch = councilSessionEpoch;
   lobbyBusy = true;
   const job = lobbyQueue.shift();
@@ -55913,6 +56005,18 @@ function planEnqueue(cmds) {
   if (typeof isDuplicateControlPlanGroup === "function" && isDuplicateControlPlanGroup(cmds)) {
     return dynamicFields.planSeq;
   }
+  const nationalActor = isNationalPlanGroup(cmds) ? planGroupActorKey(cmds) : "";
+  // Keep the original game-side deduplication slot while the same action is in flight.
+  if (!cmds._arc && (nationalActor || isPlayerDraftPlanGroup(cmds))) {
+    const sig = planGroupActionSig(cmds);
+    const matches = grp => !grp._arc && (!nationalActor || planGroupActorKey(grp) === nationalActor)
+      && planGroupActionSig(grp) === sig;
+    const duplicate = dynamicFields.planGroups.find(matches) || dynamicFields.planPending.find(matches);
+    if (duplicate) {
+      if (cmds._gid && cmds._gid !== duplicate._gid) planMarkDropped(cmds, "ação idêntica já na fila");
+      return;
+    }
+  }
   const curLen = dynamicFields.planGroups.reduce((s, g) => s + g.length, 0);
   if (!cmds._gid) cmds._gid = ++_planGroupIdCounter;
   // Idempotencia: o jogo executa AI_PLAN_C1..12 de novo a cada AI_PLAN_SEQ novo; grupos ja executados cujo PLAN_DONE
@@ -55922,59 +56026,50 @@ function planEnqueue(cmds) {
     cmds._gslot = k;
     if (k !== null) cmds.unshift(`sgui ai_sg_gid_${k}`);
   }
-  // [FRENTE:7c_national_2slots] alavancas internas: permite até 2 alavancas DISTINTAS por país na fila (mesmo teto de ver_governo/agentTurn), evitando derrubar a 1ª medida e queimar cooldown
-  if (isNationalPlanGroup(cmds)) {
-    const ak = planGroupActorKey(cmds);
-    const newSig = typeof planGroupActionSig === "function" ? planGroupActionSig(cmds) : "";
-    let replacedInActive = false;
-    if (ak) {
-      // Remove apenas duplicatas exatas da mesma alavanca em planPending
-      for (let j = dynamicFields.planPending.length - 1; j >= 0; j--) {
-        const pg = dynamicFields.planPending[j];
-        if (isNationalPlanGroup(pg) && planGroupActorKey(pg) === ak) {
-          const oldSig = typeof planGroupActionSig === "function" ? planGroupActionSig(pg) : "";
-          if (newSig && oldSig === newSig) {
-            planMarkDropped(pg, `alavanca interna idêntica substituída para ${ak}`);
-            dynamicFields.planPending.splice(j, 1);
-          }
-        }
-      }
-      // Conta alavancas internas desse país já ativas ou pendentes (limite 2)
-      const activeNatIdxs = [];
-      dynamicFields.planGroups.forEach((g, idx) => { if (isNationalPlanGroup(g) && planGroupActorKey(g) === ak) activeNatIdxs.push(idx); });
-      const sameActiveIdx = newSig ? activeNatIdxs.find(idx => (typeof planGroupActionSig === "function" ? planGroupActionSig(dynamicFields.planGroups[idx]) : "") === newSig) : -1;
-      const pendingNatCount = dynamicFields.planPending.filter(g => isNationalPlanGroup(g) && planGroupActorKey(g) === ak).length;
-      const replaceIdx = sameActiveIdx >= 0 ? sameActiveIdx : ((activeNatIdxs.length + pendingNatCount >= 2 && activeNatIdxs.length) ? activeNatIdxs[0] : -1);
-      if (replaceIdx >= 0) {
-        const oldGrp = dynamicFields.planGroups[replaceIdx];
-        const newLen = curLen - oldGrp.length + cmds.length;
-        planMarkDropped(oldGrp, sameActiveIdx >= 0 ? `alavanca interna repetida substituída para ${ak}` : `limite de 2 alavancas internas atingido para ${ak}`);
-        if (newLen <= PLAN_SLOTS) {
-          dynamicFields.planGroups.splice(replaceIdx, 1, cmds);
-        } else {
-          dynamicFields.planGroups.splice(replaceIdx, 1);
-          planPendingInsert(cmds);
-        }
-        replacedInActive = true;
-      }
-    }
-    if (!replacedInActive) {
-      if (curLen + cmds.length <= PLAN_SLOTS) dynamicFields.planGroups.push(cmds);
-      else planPendingInsert(cmds);
-    }
-  } else if (curLen + cmds.length <= PLAN_SLOTS) {
-    dynamicFields.planGroups.push(cmds);
-  } else {
-    planPendingInsert(cmds);   // [FRENTE:fila]
+  if (cmds.length > PLAN_SLOTS) {
+    planMarkDropped(cmds, "grupo excede os slots do plano");
+    return;
   }
+  let activeChanged = false;
+  function appendOrWait() {
+    const priority = planGroupPriority(cmds);
+    const olderFirst = curLen > 0 && dynamicFields.planPending.some(grp => planGroupPriority(grp) >= priority);
+    if (curLen + cmds.length > PLAN_SLOTS || olderFirst) {
+      planPendingInsert(cmds);
+      return;
+    }
+    dynamicFields.planGroups.push(cmds);
+    activeChanged = true;
+  }
+  // Keep at most two distinct domestic actions per country, including waiting groups.
+  let replaceIdx = -1;
+  if (nationalActor) {
+    const sameActor = g => isNationalPlanGroup(g) && planGroupActorKey(g) === nationalActor;
+    const count = dynamicFields.planGroups.filter(sameActor).length + dynamicFields.planPending.filter(sameActor).length;
+    if (count >= 2) replaceIdx = dynamicFields.planGroups.findIndex(sameActor);
+  }
+  if (replaceIdx < 0) {
+    appendOrWait();
+  } else {
+    const oldGrp = dynamicFields.planGroups[replaceIdx];
+    planMarkDropped(oldGrp, `limite de 2 alavancas internas atingido para ${nationalActor}`);
+    if (curLen - oldGrp.length + cmds.length <= PLAN_SLOTS) {
+      dynamicFields.planGroups.splice(replaceIdx, 1, cmds);
+    } else {
+      dynamicFields.planGroups.splice(replaceIdx, 1);
+      planPendingInsert(cmds);
+    }
+    activeChanged = true;
+  }
+  const stStats = ensureCouncilStats();
+  stStats.lastPlanEnqueuedAt = Date.now();
+  if (!activeChanged) return;
   // [FRENTE:relogio] fim
   dynamicFields.planQueue = dynamicFields.planGroups.flat();
   dynamicFields.planCmd = dynamicFields.planQueue.join("; ") || "event ai_gabinete.3";
   dynamicFields.planSeq = nextPlanSeq();
   recordPlanSeqSnapshot(dynamicFields.planSeq);
-  const stStats = ensureCouncilStats();
-  stStats.lastPlanEnqueuedAt = Date.now();
-  return dynamicFields.planSeq;
+  return dynamicFields.planGroups.includes(cmds) ? dynamicFields.planSeq : undefined;
 }
 function findMindActionRecord(meta, gid) {
   if (meta && meta.tag) {
@@ -56018,6 +56113,8 @@ function onPlanDone(seq) {
     }
     dynamicFields.planGroups = remaining;
   } else {
+    // Only the current batch can be acknowledged by length alone.
+    if (seq !== dynamicFields.planSeq) return;
     let gone = 0;
     while ((dynamicFields.planGroups || []).length && gone + dynamicFields.planGroups[0].length <= n) {
       const grp = dynamicFields.planGroups.shift();
@@ -56079,26 +56176,27 @@ function onPlanDone(seq) {
   const promoted = [];
   // [FRENTE:relogio] início — promoção mantém no máximo 1 alavanca interna por país no mesmo lote de releitura
   const activeNatActors = new Set(dynamicFields.planGroups.filter(isNationalPlanGroup).map(planGroupActorKey).filter(Boolean));
-  const deferredNat = [];
-  while (dynamicFields.planPending.length) {
-    const nextGrp = dynamicFields.planPending[0];
-    const nextLen = nextGrp.length;
-    const curLen = dynamicFields.planGroups.reduce((s, g) => s + g.length, 0);
-    if (curLen + nextLen > PLAN_SLOTS && curLen > 0) break;
-    const grp = dynamicFields.planPending.shift();
-    if (isNationalPlanGroup(grp)) {
-      const ak = planGroupActorKey(grp);
-      if (ak && activeNatActors.has(ak)) {
-        deferredNat.push(grp);
-        continue;
-      }
-      if (ak) activeNatActors.add(ak);
+  let usedSlots = dynamicFields.planGroups.reduce((sum, group) => sum + group.length, 0);
+  for (let index = 0; index < dynamicFields.planPending.length;) {
+    const grp = dynamicFields.planPending[index];
+    if (grp.length > PLAN_SLOTS) {
+      dynamicFields.planPending.splice(index, 1);
+      planMarkDropped(grp, "grupo excede os slots do plano");
+      continue;
     }
+    const actor = isNationalPlanGroup(grp) ? planGroupActorKey(grp) : "";
+    if (actor && activeNatActors.has(actor)) {
+      index++;
+      continue;
+    }
+    if (usedSlots + grp.length > PLAN_SLOTS) break;
+    dynamicFields.planPending.splice(index, 1);
+    if (actor) activeNatActors.add(actor);
     dynamicFields.planGroups.push(grp);
     promoted.push(grp);
+    usedSlots += grp.length;
   }
-  if (deferredNat.length) dynamicFields.planPending = deferredNat.concat(dynamicFields.planPending);
-  // [FRENTE:relogio] fim
+
   dynamicFields.planQueue = (dynamicFields.planGroups || []).flat();
   dynamicFields.planCmd = dynamicFields.planQueue.join("; ") || "event ai_gabinete.3";
   if (dynamicFields.planQueue.length) {
